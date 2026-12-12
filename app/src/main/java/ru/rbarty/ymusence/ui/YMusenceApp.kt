@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -57,6 +59,9 @@ fun YMusenceApp(
     var largeImage by remember { mutableStateOf(prefs.getString("largeImage", "ymusence") ?: "") }
     var smallImage by remember { mutableStateOf(prefs.getString("smallImage", "") ?: "") }
     var saved by remember { mutableStateOf(false) }
+    var profileName by remember { mutableStateOf("My presence") }
+    var profileNames by remember { mutableStateOf(prefs.getStringSet("profiles", emptySet())?.toList()?.sorted() ?: emptyList()) }
+    var profilesExpanded by remember { mutableStateOf(false) }
 
     Surface(Modifier.fillMaxSize(), color = Night) {
         Column(
@@ -134,6 +139,35 @@ fun YMusenceApp(
                     }
                 }
 
+                EditorField(stringResource(R.string.profile_name_field), profileName, { profileName = it; saved = false })
+                Box {
+                    Button(onClick = { profilesExpanded = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30204E)),
+                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.load_profile), color = Color.White)
+                    }
+                    DropdownMenu(expanded = profilesExpanded, onDismissRequest = { profilesExpanded = false }) {
+                        if (profileNames.isEmpty()) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.no_profiles)) }, onClick = { profilesExpanded = false })
+                        } else {
+                            profileNames.forEach { name ->
+                                DropdownMenuItem(text = { Text(name) }, onClick = {
+                                    val json = prefs.getString("profile:" + name, null)
+                                    if (json != null) {
+                                        val data = org.json.JSONObject(json)
+                                        profileName = name
+                                        appName = data.optString("appName", "Y.musence")
+                                        details = data.optString("details", "")
+                                        state = data.optString("state", "")
+                                        largeImage = data.optString("largeImage", "")
+                                        smallImage = data.optString("smallImage", "")
+                                        saved = true
+                                    }
+                                    profilesExpanded = false
+                                })
+                            }
+                        }
+                    }
+                }
                 EditorField(stringResource(R.string.app_name_field), appName, { appName = it; saved = false })
                 EditorField(stringResource(R.string.details_field), details, { details = it; saved = false })
                 EditorField(stringResource(R.string.state_field), state, { state = it; saved = false })
@@ -151,6 +185,22 @@ fun YMusenceApp(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(if (saved) R.string.draft_saved else R.string.save_draft), color = Color.White) }
+                Button(
+                    onClick = {
+                        val safeName = profileName.trim().ifBlank { "My presence" }
+                        val data = org.json.JSONObject().put("appName", appName).put("details", details)
+                            .put("state", state).put("largeImage", largeImage).put("smallImage", smallImage)
+                        val updated = (profileNames + safeName).distinct().sorted()
+                        prefs.edit().putString("profile:" + safeName, data.toString())
+                            .putStringSet("profiles", updated.toSet()).apply()
+                        profileName = safeName
+                        profileNames = updated
+                        saved = true
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF49316F)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.save_profile), color = Color.White) }
                 Text(stringResource(R.string.editor_local_note), color = Muted, fontSize = 10.sp)
             }
 

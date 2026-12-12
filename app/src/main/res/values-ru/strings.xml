@@ -25,6 +25,10 @@
     <string name="playing_status">ИГРАЕТ В СЕЙЧАС</string>
     <string name="details_placeholder">Описание активности</string>
     <string name="state_placeholder">Дополнительная строка</string>
+    <string name="profile_name_field">Название профиля</string>
+    <string name="load_profile">Загрузить сохранённый профиль</string>
+    <string name="no_profiles">Сохранённых профилей пока нет</string>
+    <string name="save_profile">Сохранить как профиль</string>
     <string name="app_name_field">Название приложения</string>
     <string name="details_field">Подробности (Details)</string>
     <string name="state_field">Состояние (State)</string>

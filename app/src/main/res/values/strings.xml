@@ -25,6 +25,10 @@
     <string name="playing_status">NOW PLAYING</string>
     <string name="details_placeholder">Activity details</string>
     <string name="state_placeholder">Additional line</string>
+    <string name="profile_name_field">Profile name</string>
+    <string name="load_profile">Load saved profile</string>
+    <string name="no_profiles">No saved profiles yet</string>
+    <string name="save_profile">Save as profile</string>
     <string name="app_name_field">Application name</string>
     <string name="details_field">Details</string>
     <string name="state_field">State</string>
