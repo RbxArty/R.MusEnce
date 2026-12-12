@@ -67,4 +67,13 @@
     <string name="delete_profile">Удалить</string>
     <string name="delete_profile_confirmation">Удалить профиль «%1$s»? Это действие нельзя отменить.</string>
     <string name="cancel">Отмена</string>
+    <string name="profile_backup_title">Резервная копия профилей</string>
+    <string name="profile_backup_description">Экспортируй профили в JSON-файл или импортируй их на другом устройстве. Существующие профили сохраняются, совпадения названий импортируются как отдельные копии.</string>
+    <string name="export_profiles">Экспортировать профили</string>
+    <string name="import_profiles">Импортировать профили</string>
+    <string name="backup_exported">Резервная копия успешно экспортирована.</string>
+    <string name="backup_export_failed">Не удалось экспортировать резервную копию.</string>
+    <string name="backup_imported">Импортировано профилей:</string>
+    <string name="backup_import_failed">Не удалось импортировать резервную копию.</string>
+    <string name="backup_invalid">Возможно, файл повреждён или имеет неподдерживаемый формат.</string>
 </resources>

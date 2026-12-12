@@ -22,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,6 +94,87 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
+    var transferMessage by remember { mutableStateOf("") }
+    var pendingBackupJson by remember { mutableStateOf("") }
+    val backupExportedText = stringResource(R.string.backup_exported)
+    val backupExportFailedText = stringResource(R.string.backup_export_failed)
+    val backupImportedText = stringResource(R.string.backup_imported)
+    val backupImportFailedText = stringResource(R.string.backup_import_failed)
+    val backupInvalidText = stringResource(R.string.backup_invalid)
+    val createBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri == null) {
+            transferMessage = ""
+        } else {
+            transferMessage = try {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+                    it.write(pendingBackupJson)
+                } ?: throw IllegalStateException("Unable to open destination")
+                backupExportedText
+            } catch (_: Exception) {
+                backupExportFailedText
+            }
+        }
+    }
+    val openBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            transferMessage = try {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: throw IllegalStateException("Unable to read backup")
+                val root = org.json.JSONObject(raw)
+                if (root.optString("format") != "ymusence-profile-backup" || root.optInt("version") != 1) {
+                    throw IllegalArgumentException("Unsupported backup")
+                }
+                val entries = root.optJSONArray("profiles") ?: throw IllegalArgumentException("Missing profiles")
+                if (entries.length() == 0) throw IllegalArgumentException("Empty backup")
+                val existingNames = profileNames.toMutableSet()
+                val existingIds = profileNames.mapNotNull { name ->
+                    prefs.getString("profile:" + name, null)?.let { org.json.JSONObject(it).optString("profileId").takeIf { id -> id.isNotBlank() } }
+                }.toMutableSet()
+                val importedNames = linkedMapOf<String, String>()
+                val editor = prefs.edit()
+                var importedCount = 0
+                for (index in 0 until entries.length()) {
+                    val entry = entries.optJSONObject(index) ?: throw IllegalArgumentException("Invalid profile entry")
+                    val originalName = entry.optString("name").trim()
+                    if (originalName.isBlank()) throw IllegalArgumentException("Empty profile name")
+                    val data = entry.optJSONObject("data") ?: throw IllegalArgumentException("Invalid profile data")
+                    var finalName = originalName
+                    var suffix = 2
+                    while (finalName in existingNames) {
+                        finalName = originalName + " (imported " + suffix + ")"
+                        suffix++
+                    }
+                    existingNames.add(finalName)
+                    var profileId = data.optString("profileId").ifBlank { UUID.randomUUID().toString() }
+                    if (profileId in existingIds) profileId = UUID.randomUUID().toString()
+                    existingIds.add(profileId)
+                    data.put("profileId", profileId)
+                        .put("schemaVersion", 1)
+                        .put("revision", 1L)
+                        .put("updatedAtEpochMs", System.currentTimeMillis())
+                        .put("modifiedByDeviceId", syncDeviceId)
+                    editor.putString("profile:" + finalName, data.toString())
+                    importedNames[originalName] = finalName
+                    importedCount++
+                }
+                val mergedNames = existingNames.toList().sorted()
+                val requestedActive = root.optString("activeProfile")
+                val restoredActive = importedNames[requestedActive] ?: activeProfile
+                editor.putStringSet("profiles", mergedNames.toSet())
+                    .putString("activeProfile", restoredActive)
+                    .apply()
+                profileNames = mergedNames
+                activeProfile = restoredActive
+                "$backupImportedText ($importedCount)"
+            } catch (_: Exception) {
+                backupImportFailedText + " " + backupInvalidText
+            }
+        }
+    }
 
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
         if (autoTrackDraft && track?.isPlaying == true) {
@@ -261,6 +344,38 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                         "profiles" -> {
                             PageHeading(stringResource(R.string.profiles_tab), stringResource(R.string.profiles_description))
+                            Panel(stringResource(R.string.profile_backup_title).uppercase(), accent = true) {
+                                Text(stringResource(R.string.profile_backup_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Spacer(Modifier.height(10.dp))
+                                GradientButton(stringResource(R.string.export_profiles)) {
+                                    try {
+                                        val exported = org.json.JSONArray()
+                                        profileNames.forEach { name ->
+                                            val raw = prefs.getString("profile:" + name, null)
+                                            if (raw != null) {
+                                                val data = ensureProfileMetadata(prefs, name, raw, syncDeviceId)
+                                                exported.put(org.json.JSONObject().put("name", name).put("data", data))
+                                            }
+                                        }
+                                        pendingBackupJson = org.json.JSONObject()
+                                            .put("format", "ymusence-profile-backup")
+                                            .put("version", 1)
+                                            .put("exportedAtEpochMs", System.currentTimeMillis())
+                                            .put("activeProfile", activeProfile)
+                                            .put("profiles", exported)
+                                            .toString(2)
+                                        createBackupLauncher.launch("Y.MusEnce-backup.json")
+                                    } catch (_: Exception) {
+                                        transferMessage = backupExportFailedText
+                                    }
+                                }
+                                GradientButton(stringResource(R.string.import_profiles)) {
+                                    openBackupLauncher.launch(arrayOf("application/json", "text/*"))
+                                }
+                                if (transferMessage.isNotBlank()) {
+                                    Text(transferMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                }
+                            }
                             if (profileNames.isEmpty()) Panel(stringResource(R.string.profiles_tab).uppercase()) {
                                 Text(stringResource(R.string.no_profiles), color = Muted, fontSize = 13.sp)
                                 GradientButton(stringResource(R.string.editor_tab)) { page = "editor" }

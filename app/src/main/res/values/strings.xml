@@ -67,4 +67,13 @@
     <string name="delete_profile">Delete</string>
     <string name="delete_profile_confirmation">Delete the profile “%1$s”? This action cannot be undone.</string>
     <string name="cancel">Cancel</string>
+    <string name="profile_backup_title">Profile backup</string>
+    <string name="profile_backup_description">Export your saved profiles to a JSON file or import them on another device. Existing profiles are kept; name conflicts are imported as separate copies.</string>
+    <string name="export_profiles">Export profiles</string>
+    <string name="import_profiles">Import profiles</string>
+    <string name="backup_exported">Backup exported successfully.</string>
+    <string name="backup_export_failed">Could not export the backup.</string>
+    <string name="backup_imported">Profiles imported:</string>
+    <string name="backup_import_failed">Could not import the backup.</string>
+    <string name="backup_invalid">The file may be invalid or unsupported.</string>
 </resources>
