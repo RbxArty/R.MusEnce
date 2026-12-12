@@ -65,5 +65,6 @@
     <string name="duplicate_profile">Duplicate</string>
     <string name="rename_profile">Rename</string>
     <string name="delete_profile">Delete</string>
+    <string name="delete_profile_confirmation">Delete the profile “%1$s”? This action cannot be undone.</string>
     <string name="cancel">Cancel</string>
 </resources>

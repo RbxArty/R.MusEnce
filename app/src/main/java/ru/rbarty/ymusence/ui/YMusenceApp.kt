@@ -87,6 +87,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profileName by remember { mutableStateOf("My presence") }
     var activeProfile by remember { mutableStateOf(prefs.getString("activeProfile", "") ?: "") }
     var renameTarget by remember { mutableStateOf<String?>(null) }
+    var deleteTarget by remember { mutableStateOf<String?>(null) }
     var renameValue by remember { mutableStateOf("") }
     var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
@@ -314,18 +315,9 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         TextButton(onClick = { renameTarget = name; renameValue = name }) {
                                             Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF))
                                         }
-                                        TextButton(onClick = {
-                                            val updated = profileNames - name
-                                            val editor = prefs.edit().remove("profile:" + name).putStringSet("profiles", updated.toSet())
-                                            val nextActive = if (activeProfile == name) updated.firstOrNull().orEmpty() else activeProfile
-                                            editor.putString("activeProfile", nextActive).apply()
-                                            profileNames = updated
-                                            activeProfile = nextActive
-                                            if (profileName == name) {
-                                                profileName = nextActive
-                                                saved = false
-                                            }
-                                        }) { Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A)) }
+                                        TextButton(onClick = { deleteTarget = name }) {
+                                            Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A))
+                                        }
                                     }
                                 }
                             }
@@ -397,6 +389,41 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 BottomNavigation(page = page, onSelect = { page = it })
             }
         }
+    }
+    if (deleteTarget != null) {
+        val target = deleteTarget!!
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text(stringResource(R.string.delete_profile), color = Color.White) },
+            text = { Text(stringResource(R.string.delete_profile_confirmation, target), color = Muted) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val updated = profileNames - target
+                    val nextActive = if (activeProfile == target) updated.firstOrNull().orEmpty() else activeProfile
+                    prefs.edit().remove("profile:" + target)
+                        .putStringSet("profiles", updated.toSet())
+                        .putString("activeProfile", nextActive)
+                        .apply()
+                    profileNames = updated
+                    activeProfile = nextActive
+                    if (profileName == target) {
+                        profileName = nextActive
+                        saved = false
+                    }
+                    deleteTarget = null
+                }) {
+                    Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) {
+                    Text(stringResource(R.string.cancel), color = Muted)
+                }
+            },
+            containerColor = Deep,
+            titleContentColor = Color.White,
+            textContentColor = Muted
+        )
     }
     if (renameTarget != null) {
         AlertDialog(

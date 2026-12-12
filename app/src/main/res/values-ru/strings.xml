@@ -65,5 +65,6 @@
     <string name="duplicate_profile">Дублировать</string>
     <string name="rename_profile">Переименовать</string>
     <string name="delete_profile">Удалить</string>
+    <string name="delete_profile_confirmation">Удалить профиль «%1$s»? Это действие нельзя отменить.</string>
     <string name="cancel">Отмена</string>
 </resources>
