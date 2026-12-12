@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -263,10 +264,23 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 if (!listenerAccess || track == null) {
                                     Text(stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 } else {
-                                    Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
-                                    if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
-                                    Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = Color(0xFFE88BFF), fontSize = 11.sp)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        track?.artwork?.let { cover ->
+                                            Image(
+                                                bitmap = cover.asImageBitmap(),
+                                                contentDescription = stringResource(R.string.album_artwork),
+                                                modifier = Modifier.size(76.dp).clip(RoundedCornerShape(13.dp)),
+                                                contentScale = ContentScale.Crop
+                                            )
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
+                                            if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
+                                            Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = Color(0xFFE88BFF), fontSize = 11.sp)
+                                        }
+                                    }
                                     val durationMs = track?.durationMs ?: 0L
                                     val positionMs = track?.positionMs ?: 0L
                                     if (durationMs > 0L) {

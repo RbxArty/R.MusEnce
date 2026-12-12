@@ -5,6 +5,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -20,7 +21,8 @@ data class MusicTrack(
     val packageName: String = "",
     val isPlaying: Boolean = false,
     val positionMs: Long = 0L,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val artwork: Bitmap? = null
 )
 
 object MusicSessionState {
@@ -119,7 +121,9 @@ class MusicSessionListener : NotificationListenerService() {
                         (basePosition + (elapsed * playback.playbackSpeed).toLong()).coerceAtLeast(0L)
                     } else basePosition
                 } ?: 0L,
-                durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
+                durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
+                artwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
             )
         )
     }

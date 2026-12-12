@@ -80,4 +80,5 @@
     <string name="discord_presence_setup_description">The Application ID identifies Y.MusEnce to Discord. It is not your personal account ID and will be configured by the app developer, so you will not need to enter it or sign in.</string>
     <string name="discord_presence_setup_status">Discord publishing is not connected in this build yet.</string>
     <string name="track_progress">Track progress</string>
+    <string name="album_artwork">Album artwork</string>
 </resources>
