@@ -76,4 +76,10 @@
     <string name="backup_imported">Profiles imported:</string>
     <string name="backup_import_failed">Could not import the backup.</string>
     <string name="backup_invalid">The file may be invalid or unsupported.</string>
+    <string name="discord_application_id">Discord Application ID</string>
+    <string name="discord_app_id_description">Enter the Application ID from the General Information page of your Discord Developer Portal application. This is a public identifier, not a password or token.</string>
+    <string name="save_discord_app_id">Save Application ID</string>
+    <string name="discord_app_id_saved">Application ID saved on this device.</string>
+    <string name="discord_app_id_invalid">Enter a valid Application ID (17–20 digits).</string>
+    <string name="discord_rpc_next_step">This saves the configuration only. The official Discord Rich Presence transport will be connected in the next integration stage.</string>
 </resources>

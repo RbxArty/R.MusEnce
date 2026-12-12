@@ -76,4 +76,10 @@
     <string name="backup_imported">Импортировано профилей:</string>
     <string name="backup_import_failed">Не удалось импортировать резервную копию.</string>
     <string name="backup_invalid">Возможно, файл повреждён или имеет неподдерживаемый формат.</string>
+    <string name="discord_application_id">Discord Application ID</string>
+    <string name="discord_app_id_description">Введи Application ID со страницы General Information своего приложения в Discord Developer Portal. Это публичный идентификатор, а не пароль или токен.</string>
+    <string name="save_discord_app_id">Сохранить Application ID</string>
+    <string name="discord_app_id_saved">Application ID сохранён на этом устройстве.</string>
+    <string name="discord_app_id_invalid">Введи корректный Application ID (17–20 цифр).</string>
+    <string name="discord_rpc_next_step">Сейчас сохраняется только конфигурация. Подключение официального транспорта Discord Rich Presence будет следующим этапом.</string>
 </resources>
