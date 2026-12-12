@@ -10,4 +10,27 @@
     <string name="paused">На паузе</string>
     <string name="playing">Воспроизводится</string>
     <string name="media_source">Источник</string>
+    <string name="home_tab">Главная</string>
+    <string name="editor_tab">Редактор</string>
+    <string name="workspace">Рабочее пространство</string>
+    <string name="music_presence">Музыкальная активность</string>
+    <string name="music_presence_desc">Получение текущего трека из Android</string>
+    <string name="custom_presence">Своя активность</string>
+    <string name="custom_presence_desc">Создание собственного Rich Presence</string>
+    <string name="automation">Автоматизация</string>
+    <string name="automation_desc">Правила и автоматическое переключение</string>
+    <string name="editor_title">Редактор активности</string>
+    <string name="editor_description">Настрой текст и ключи изображений для будущей публикации.</string>
+    <string name="presence_preview">Предпросмотр</string>
+    <string name="playing_status">ИГРАЕТ В СЕЙЧАС</string>
+    <string name="details_placeholder">Описание активности</string>
+    <string name="state_placeholder">Дополнительная строка</string>
+    <string name="app_name_field">Название приложения</string>
+    <string name="details_field">Подробности (Details)</string>
+    <string name="state_field">Состояние (State)</string>
+    <string name="large_image_field">Ключ большого изображения</string>
+    <string name="small_image_field">Ключ маленького изображения</string>
+    <string name="save_draft">Сохранить черновик</string>
+    <string name="draft_saved">Черновик сохранён</string>
+    <string name="editor_local_note">Черновик хранится только на этом устройстве. Публикация в Discord пока не подключена.</string>
 </resources>

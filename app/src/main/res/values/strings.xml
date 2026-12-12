@@ -10,4 +10,27 @@
     <string name="paused">Paused</string>
     <string name="playing">Playing</string>
     <string name="media_source">Source</string>
+    <string name="home_tab">Home</string>
+    <string name="editor_tab">Editor</string>
+    <string name="workspace">Workspace</string>
+    <string name="music_presence">Music presence</string>
+    <string name="music_presence_desc">Read the active track from Android</string>
+    <string name="custom_presence">Custom presence</string>
+    <string name="custom_presence_desc">Build your own Rich Presence</string>
+    <string name="automation">Automation</string>
+    <string name="automation_desc">Rules and automatic switching</string>
+    <string name="editor_title">Presence editor</string>
+    <string name="editor_description">Configure activity text and image keys for future publishing.</string>
+    <string name="presence_preview">Preview</string>
+    <string name="playing_status">NOW PLAYING</string>
+    <string name="details_placeholder">Activity details</string>
+    <string name="state_placeholder">Additional line</string>
+    <string name="app_name_field">Application name</string>
+    <string name="details_field">Details</string>
+    <string name="state_field">State</string>
+    <string name="large_image_field">Large image key</string>
+    <string name="small_image_field">Small image key</string>
+    <string name="save_draft">Save draft</string>
+    <string name="draft_saved">Draft saved</string>
+    <string name="editor_local_note">The draft is stored on this device only. Discord publishing is not connected yet.</string>
 </resources>
