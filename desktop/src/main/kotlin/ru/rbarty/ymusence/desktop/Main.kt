@@ -8,6 +8,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -40,6 +43,22 @@ private fun DesktopApp() {
     var activity by remember { mutableStateOf("Listening to music") }
     var details by remember { mutableStateOf("Track title") }
     var state by remember { mutableStateOf("Artist name") }
+    var applicationId by remember { mutableStateOf("") }
+    var connectionStatus by remember { mutableStateOf("Not connected") }
+    var busy by remember { mutableStateOf(false) }
+    val client = remember { DiscordIpcClient() }
+    val scope = rememberCoroutineScope()
+    DisposableEffect(client) { onDispose { client.close() } }
+    fun runDiscordAction(action: suspend () -> String) {
+        if (busy) return
+        scope.launch {
+            busy = true
+            connectionStatus = "Connecting…"
+            try { connectionStatus = withContext(Dispatchers.IO) { action() } }
+            catch (error: Exception) { connectionStatus = error.message ?: "Discord connection failed." }
+            finally { busy = false }
+        }
+    }
     Row(Modifier.fillMaxSize().background(Background)) {
         Column(
             Modifier.width(238.dp).fillMaxHeight().background(Color(0xFF100B19)).padding(20.dp),
@@ -75,12 +94,12 @@ private fun DesktopApp() {
             when(page) {
                 "Home" -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        InfoCard("CURRENT ACTIVITY", "No music detected", Modifier.weight(1f))
-                        InfoCard("SYNC", "Not connected", Modifier.weight(1f))
+                        InfoCard("DISCORD CONNECTION", connectionStatus, Modifier.weight(1f))
+                        InfoCard("CURRENT ACTIVITY", if (connectionStatus.startsWith("Connected")) "Ready to publish" else "Not publishing", Modifier.weight(1f))
                     }
                     GlassPanel("GET STARTED") {
-                        Text("Create a profile or open the editor to prepare your activity.", color = Muted)
-                        GradientButton("Open editor") { page = "Profiles" }
+                        Text("Add your Discord Application ID in Settings, then connect to the running Discord desktop app.", color = Muted)
+                        GradientButton("Open settings") { page = "Settings" }
                     }
                 }
                 "Profiles" -> {
@@ -90,8 +109,10 @@ private fun DesktopApp() {
                                 LabeledField("Activity", activity) { activity = it }
                                 LabeledField("Details", details) { details = it }
                                 LabeledField("State", state) { state = it }
-                                GradientButton("Save draft") { }
-                                Text("Draft editor preview only. Discord publishing is not connected.", color = Muted, fontSize = 11.sp)
+                                GradientButton("Publish to Discord") {
+                                    runDiscordAction { client.publish(details, state); "Rich Presence published." }
+                                }
+                                Text("Discord displays the registered application name. Activity type: Listening.", color = Muted, fontSize = 11.sp)
                             }
                         }
                         Column(Modifier.weight(1f)) {
@@ -107,10 +128,17 @@ private fun DesktopApp() {
                     }
                 }
                 "Automation" -> GlassPanel("COMING NEXT") {
-                    Text("Music detection and desktop automation require a platform-specific player integration.", color = Muted)
+                    Text("Discord IPC publishing is in place. Automatic desktop music-player detection and track switching are not connected yet.", color = Muted)
                 }
                 else -> GlassPanel("ACCOUNT & CLOUD") {
-                    Text("Cloud sync is planned. No account or remote storage is configured yet.", color = Muted)
+                    Text("Application ID", color = Muted, fontSize = 12.sp)
+                    OutlinedTextField(applicationId, { applicationId = it.filter(Char::isDigit).take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("17–20 digit Application ID") })
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GradientButton(if (busy) "Please wait…" else "Connect Discord") { runDiscordAction { client.connect(applicationId) } }
+                        OutlinedButton(onClick = { client.close(); connectionStatus = "Disconnected" }, enabled = !busy) { Text("Disconnect") }
+                    }
+                    Text(connectionStatus, color = if (connectionStatus.startsWith("Connected") || connectionStatus.contains("published")) Color(0xFF8FE3B0) else Muted)
+                    Text("Discord must be running on this computer. Uses local IPC; no Discord password, OAuth login or user token is requested.", color = Muted, fontSize = 11.sp)
                 }
             }
         }
