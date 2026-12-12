@@ -1,0 +1,52 @@
+package ru.rbarty.ymusence.presence
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+import ru.rbarty.ymusence.media.MusicTrack
+
+class DiscordPresenceMapperTest {
+    @Test
+    fun mapsTrackMetadataAndPlaybackWindow() {
+        val payload = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "  Night Drive  ", artist = "  Artist  ", isPlaying = true, positionMs = 30_000L, durationMs = 180_000L),
+            nowEpochSeconds = 1_000L
+        )
+
+        assertNotNull(payload)
+        assertEquals("Night Drive", payload!!.details)
+        assertEquals("Artist", payload.state)
+        assertEquals(970L, payload.startTimestampSeconds)
+        assertEquals(1_150L, payload.endTimestampSeconds)
+    }
+
+    @Test
+    fun pausedTrackDoesNotPublishPlaybackTimestamps() {
+        val payload = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", artist = "Artist", isPlaying = false, positionMs = 45_000L, durationMs = 200_000L),
+            nowEpochSeconds = 1_000L
+        )
+
+        assertNotNull(payload)
+        assertNull(payload!!.startTimestampSeconds)
+        assertNull(payload.endTimestampSeconds)
+    }
+
+    @Test
+    fun blankTitleIsNotPublishable() {
+        assertNull(DiscordPresenceMapper.fromTrack(MusicTrack(title = "   "), 1_000L))
+    }
+
+    @Test
+    fun clampsPositionToDuration() {
+        val payload = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", isPlaying = true, positionMs = 250_000L, durationMs = 200_000L),
+            nowEpochSeconds = 1_000L
+        )
+
+        assertNotNull(payload)
+        assertEquals(1_000L, payload!!.startTimestampSeconds)
+        assertEquals(1_000L, payload.endTimestampSeconds)
+    }
+}
