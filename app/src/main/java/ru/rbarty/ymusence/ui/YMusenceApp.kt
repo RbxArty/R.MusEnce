@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.ui
 
 import android.content.Context
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,7 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -107,12 +110,12 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                     }
                     Spacer(Modifier.width(10.dp))
-                    // Branded compact app mark; launcher artwork is supplied as a separate resource.
-                    Box(Modifier.size(39.dp).background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(12.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center) {
-                        Text("✦", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    }
+                    Image(
+                        painter = painterResource(R.drawable.ymusence_icon),
+                        contentDescription = "Y.musence",
+                        modifier = Modifier.size(39.dp).clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop
+                    )
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Y.musence", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
