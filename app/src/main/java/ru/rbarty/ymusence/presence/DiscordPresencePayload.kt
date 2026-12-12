@@ -1,0 +1,43 @@
+package ru.rbarty.ymusence.presence
+
+import ru.rbarty.ymusence.media.MusicTrack
+
+/**
+ * Platform-neutral Rich Presence data prepared from the Android media session.
+ * The official Discord Social SDK adapter can translate this model into its Activity API.
+ */
+data class DiscordPresencePayload(
+    val details: String,
+    val state: String,
+    val startTimestampSeconds: Long?,
+    val endTimestampSeconds: Long?
+)
+
+object DiscordPresenceMapper {
+    fun fromTrack(track: MusicTrack, nowEpochSeconds: Long): DiscordPresencePayload? {
+        val title = track.title.trim()
+        if (title.isEmpty()) return null
+
+        val artist = track.artist.trim()
+        val duration = track.durationMs.coerceAtLeast(0L)
+        val position = track.positionMs.coerceAtLeast(0L).let {
+            if (duration > 0L) it.coerceAtMost(duration) else it
+        }
+
+        val timestamps = if (track.isPlaying && duration > 0L) {
+            val elapsedSeconds = position / 1_000L
+            val remainingSeconds = ((duration - position).coerceAtLeast(0L)) / 1_000L
+            (nowEpochSeconds - elapsedSeconds).coerceAtLeast(0L) to
+                (nowEpochSeconds + remainingSeconds).coerceAtLeast(0L)
+        } else {
+            null
+        }
+
+        return DiscordPresencePayload(
+            details = title.take(128),
+            state = artist.take(128),
+            startTimestampSeconds = timestamps?.first,
+            endTimestampSeconds = timestamps?.second
+        )
+    }
+}
