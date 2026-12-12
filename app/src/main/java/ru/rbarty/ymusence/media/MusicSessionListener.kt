@@ -108,9 +108,15 @@ class MusicSessionListener : NotificationListenerService() {
 
         MusicSessionState.publish(
             MusicTrack(
-                title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty(),
-                artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)
-                    ?: metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty(),
+                title = metadata.firstNonBlankText(
+                    MediaMetadata.METADATA_KEY_TITLE,
+                    MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+                ),
+                artist = metadata.firstNonBlankText(
+                    MediaMetadata.METADATA_KEY_ARTIST,
+                    MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
+                    MediaMetadata.METADATA_KEY_AUTHOR
+                ),
                 album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
                 packageName = selected.packageName,
                 isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING,
@@ -124,9 +130,13 @@ class MusicSessionListener : NotificationListenerService() {
                 durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
                 artwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                     ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
             )
         )
     }
+
+    private fun MediaMetadata.firstNonBlankText(vararg keys: String): String =
+        keys.firstNotNullOfOrNull { key -> getString(key)?.takeIf(String::isNotBlank) }.orEmpty()
 
     private fun clearControllers() {
         controllers.forEach { (controller, callback) -> controller.unregisterCallback(callback) }
