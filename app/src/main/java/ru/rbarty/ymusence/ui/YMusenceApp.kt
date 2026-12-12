@@ -295,7 +295,7 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
 @Composable
 private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
     Column(modifier.clip(RoundedCornerShape(16.dp))
-        .background(if (page == target) diagonal(listOf(Violet, Magenta, Red)) else Color.Transparent)
+        .background(if (page == target) diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
         .clickable { onSelect(target) }.padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(icon, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
