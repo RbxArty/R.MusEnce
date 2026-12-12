@@ -60,7 +60,7 @@ fun YMusenceApp(
     var smallImage by remember { mutableStateOf(prefs.getString("smallImage", "") ?: "") }
     var saved by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("My presence") }
-    var profileNames by remember { mutableStateOf(prefs.getStringSet("profiles", emptySet())?.toList()?.sorted() ?: emptyList()) }
+    var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
 
     Surface(Modifier.fillMaxSize(), color = Night) {
