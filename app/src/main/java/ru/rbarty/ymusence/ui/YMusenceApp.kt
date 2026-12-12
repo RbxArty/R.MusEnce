@@ -30,7 +30,8 @@ import ru.rbarty.ymusence.media.MusicSessionState
 private val Night = Color(0xFF090711)
 private val Violet = Color(0xFF8B5CF6)
 private val Muted = Color(0xFFA8A2B8)
-private val FieldColors @Composable get() = OutlinedTextFieldDefaults.colors(
+@Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White,
     unfocusedTextColor = Color.White,
     focusedBorderColor = Violet,
@@ -182,7 +183,7 @@ private fun Panel(title: String, content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun EditorField(label: String, value: String, onValueChange: (String) -> Unit) {
     OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), colors = FieldColors)
+        modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors())
 }
 
 @Composable
