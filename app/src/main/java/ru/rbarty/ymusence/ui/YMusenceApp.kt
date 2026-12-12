@@ -17,6 +17,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -78,6 +79,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profileName by remember { mutableStateOf("My presence") }
     var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
+    var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
+
+    LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
+        if (autoTrackDraft && track?.isPlaying == true) {
+            details = track?.title?.takeIf { it.isNotBlank() } ?: details
+            state = track?.artist?.takeIf { it.isNotBlank() } ?: state
+        }
+    }
 
     Surface(Modifier.fillMaxSize(), color = Night) {
         Box(Modifier.fillMaxSize().background(
@@ -106,6 +115,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             DropdownMenuItem(text = { Text(stringResource(R.string.editor_tab)) }, onClick = { page = "editor"; menuExpanded = false })
                             DropdownMenuItem(text = { Text(stringResource(R.string.profiles_tab)) }, onClick = { page = "profiles"; menuExpanded = false })
                             DropdownMenuItem(text = { Text(stringResource(R.string.statistics_tab)) }, onClick = { page = "stats"; menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.automation)) }, onClick = { page = "automation"; menuExpanded = false })
                             DropdownMenuItem(text = { Text(stringResource(R.string.about_tab)) }, onClick = { page = "about"; menuExpanded = false })
                         }
                     }
@@ -166,7 +176,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             Text(stringResource(R.string.workspace).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                             FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA") { page = "home" }
                             FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { page = "editor" }
-                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { page = "stats" }
+                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { page = "automation" }
                         }
                         "editor" -> {
                             PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
@@ -247,6 +257,43 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         page = "editor"
                                     }
                                 }
+                            }
+                        }
+                        "automation" -> {
+                            PageHeading(stringResource(R.string.automation), stringResource(R.string.automation_screen_description))
+                            Panel(stringResource(R.string.track_automation_title).uppercase(), accent = true) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(stringResource(R.string.auto_track_draft), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(stringResource(R.string.auto_track_draft_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                    }
+                                    Switch(
+                                        checked = autoTrackDraft,
+                                        onCheckedChange = {
+                                            autoTrackDraft = it
+                                            prefs.edit().putBoolean("autoTrackDraft", it).apply()
+                                        }
+                                    )
+                                }
+                            }
+                            Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
+                                Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                                Spacer(Modifier.height(10.dp))
+                                Text(stringResource(R.string.rule_trigger_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.rule_trigger_value), color = Color.White, fontSize = 13.sp)
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(R.string.rule_action_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.rule_action_value), color = Color.White, fontSize = 13.sp)
+                            }
+                            Panel(stringResource(R.string.automation_status_title).uppercase()) {
+                                Text(
+                                    stringResource(if (autoTrackDraft) R.string.automation_enabled else R.string.automation_disabled),
+                                    color = if (autoTrackDraft) Color(0xFF9AF0D1) else Muted,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(stringResource(R.string.automation_local_note), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
                             }
                         }
                         "stats" -> {
