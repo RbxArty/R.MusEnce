@@ -12,6 +12,15 @@
     <string name="media_source">Источник</string>
     <string name="home_tab">Главная</string>
     <string name="editor_tab">Редактор</string>
+    <string name="profiles_tab">Профили</string>
+    <string name="statistics_tab">Статистика</string>
+    <string name="about_tab">О приложении</string>
+    <string name="profiles_description">Твои сохранённые профили активности.</string>
+    <string name="saved_profile_local">Сохранено на этом устройстве</string>
+    <string name="statistics_description">Краткая информация об активной медиасессии.</string>
+    <string name="statistics_not_collected">Подробная статистика прослушивания пока не собирается.</string>
+    <string name="about_description">Приложение для музыки и Rich Presence в космическом стеклянном оформлении.</string>
+    <string name="discord_not_connected">Публикация в Discord пока не подключена.</string>
     <string name="workspace">Рабочее пространство</string>
     <string name="music_presence">Музыкальная активность</string>
     <string name="music_presence_desc">Получение текущего трека из Android</string>
@@ -22,7 +31,7 @@
     <string name="editor_title">Редактор активности</string>
     <string name="editor_description">Настрой текст и ключи изображений для будущей публикации.</string>
     <string name="presence_preview">Предпросмотр</string>
-    <string name="playing_status">ИГРАЕТ В СЕЙЧАС</string>
+    <string name="playing_status">ИГРАЕТ СЕЙЧАС</string>
     <string name="details_placeholder">Описание активности</string>
     <string name="state_placeholder">Дополнительная строка</string>
     <string name="profile_name_field">Название профиля</string>

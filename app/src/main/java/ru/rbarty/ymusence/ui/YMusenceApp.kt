@@ -3,6 +3,7 @@ package ru.rbarty.ymusence.ui
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -19,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -29,26 +32,36 @@ import androidx.compose.ui.unit.sp
 import ru.rbarty.ymusence.R
 import ru.rbarty.ymusence.media.MusicSessionState
 
-private val Night = Color(0xFF090711)
-private val Violet = Color(0xFF8B5CF6)
-private val Muted = Color(0xFFA8A2B8)
+private val Night = Color(0xFF07040F)
+private val Deep = Color(0xFF10091F)
+private val Violet = Color(0xFF842BFF)
+private val Purple = Color(0xFF6415D9)
+private val Magenta = Color(0xFFE000B8)
+private val Red = Color(0xFFFF244D)
+private val Muted = Color(0xFFB9A6D0)
+private val Glass = Color(0xCC171024)
+
+private fun diagonal(colors: List<Color>) = Brush.linearGradient(
+    colors = colors,
+    start = Offset.Zero,
+    end = Offset(900f, 900f)
+)
+
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White,
     unfocusedTextColor = Color.White,
-    focusedBorderColor = Violet,
-    unfocusedBorderColor = Color.White.copy(alpha = 0.18f),
-    focusedLabelColor = Color(0xFFC9B5FF),
+    focusedBorderColor = Magenta,
+    unfocusedBorderColor = Color(0xFF8A5AA8).copy(alpha = 0.48f),
+    focusedLabelColor = Color(0xFFE8B7FF),
     unfocusedLabelColor = Muted,
-    cursorColor = Violet
+    cursorColor = Magenta
 )
 
 @Composable
-fun YMusenceApp(
-    listenerAccess: Boolean,
-    onOpenNotificationSettings: () -> Unit
-) {
+fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit) {
     var page by remember { mutableStateOf("home") }
+    var menuExpanded by remember { mutableStateOf(false) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
@@ -64,93 +77,153 @@ fun YMusenceApp(
     var profilesExpanded by remember { mutableStateOf(false) }
 
     Surface(Modifier.fillMaxSize(), color = Night) {
-        Column(
-            Modifier.fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF171027), Night, Color(0xFF0D0A18))))
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 22.dp, vertical = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
-                    Text("Y.musence", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                    Text("Your presence. Your atmosphere.", color = Muted, fontSize = 12.sp)
-                }
-                Box(Modifier.background(Violet.copy(alpha = 0.16f), CircleShape)
-                    .border(1.dp, Violet.copy(alpha = 0.45f), CircleShape)
-                    .padding(horizontal = 13.dp, vertical = 8.dp)) {
-                    Text("BETA", color = Color(0xFFC9B5FF), fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-
-            Row(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(15.dp)).padding(4.dp)) {
-                PageButton(stringResource(R.string.home_tab), page == "home", Modifier.weight(1f)) { page = "home" }
-                PageButton(stringResource(R.string.editor_tab), page == "editor", Modifier.weight(1f)) { page = "editor" }
-            }
-
-            if (page == "home") {
-                Column(Modifier.fillMaxWidth()
-                    .background(Brush.linearGradient(listOf(Color(0xFF30204E), Color(0xFF191329), Color(0xFF21152D))), RoundedCornerShape(26.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(26.dp))
-                    .padding(20.dp)) {
-                    Text(stringResource(R.string.music_access_title).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
-                        color = if (listenerAccess) Color(0xFFB8F2D0) else Color(0xFFFFC58C), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(6.dp))
-                    Text(stringResource(R.string.music_access_description), color = Color(0xFFC8C0D7), fontSize = 11.sp, lineHeight = 16.sp)
-                    Spacer(Modifier.height(14.dp))
-                    Button(onClick = onOpenNotificationSettings, colors = ButtonDefaults.buttonColors(containerColor = Violet),
-                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.grant_access), color = Color.White)
+        Box(Modifier.fillMaxSize().background(
+            Brush.linearGradient(
+                colors = listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510)),
+                start = Offset.Zero, end = Offset(1100f, 1800f)
+            )
+        )) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 9.dp)) {
+                // Persistent Quello-inspired glass header.
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(diagonal(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
+                        .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(24.dp))
+                        .padding(horizontal = 11.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box {
+                        Box(Modifier.size(39.dp).clip(CircleShape)
+                            .background(Color(0xFF32144F)).clickable { menuExpanded = true },
+                            contentAlignment = Alignment.Center) {
+                            Text("☰", color = Color.White, fontSize = 21.sp)
+                        }
+                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.home_tab)) }, onClick = { page = "home"; menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_tab)) }, onClick = { page = "editor"; menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.profiles_tab)) }, onClick = { page = "profiles"; menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.statistics_tab)) }, onClick = { page = "stats"; menuExpanded = false })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.about_tab)) }, onClick = { page = "about"; menuExpanded = false })
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    // Branded compact app mark; launcher artwork is supplied as a separate resource.
+                    Box(Modifier.size(39.dp).background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(12.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Text("✦", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Y.musence", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
+                    }
+                    Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
+                        .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
+                        Text("BETA", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
                 }
 
-                Panel(stringResource(R.string.now_playing).uppercase()) {
-                    if (!listenerAccess || track == null) {
-                        Text(stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    } else {
-                        Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                        Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
-                        if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
-                        Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused),
-                            color = Color(0xFFC9B5FF), fontSize = 11.sp)
-                    }
-                }
-
-                Text(stringResource(R.string.workspace).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA")
-                FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR")
-                FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES")
-            } else {
-                Text(stringResource(R.string.editor_title), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.editor_description), color = Muted, fontSize = 12.sp)
-                Panel(stringResource(R.string.presence_preview).uppercase()) {
-                    Text(appName.ifBlank { "Application name" }, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.playing_status), color = Color(0xFFBDA4F8), fontSize = 10.sp)
-                    Spacer(Modifier.height(7.dp))
-                    Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Color.White, fontSize = 13.sp)
-                    Text(state.ifBlank { stringResource(R.string.state_placeholder) }, color = Muted, fontSize = 12.sp)
-                    Spacer(Modifier.height(9.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ImageKeyPreview(largeImage.ifBlank { "LARGE" })
-                        if (smallImage.isNotBlank()) ImageKeyPreview(smallImage)
-                    }
-                }
-
-                EditorField(stringResource(R.string.profile_name_field), profileName, { profileName = it; saved = false })
-                Box {
-                    Button(onClick = { profilesExpanded = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF30204E)),
-                        shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.load_profile), color = Color.White)
-                    }
-                    DropdownMenu(expanded = profilesExpanded, onDismissRequest = { profilesExpanded = false }) {
-                        if (profileNames.isEmpty()) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.no_profiles)) }, onClick = { profilesExpanded = false })
-                        } else {
-                            profileNames.forEach { name ->
-                                DropdownMenuItem(text = { Text(name) }, onClick = {
+                Spacer(Modifier.height(15.dp))
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                    when (page) {
+                        "home" -> {
+                            PageHeading(stringResource(R.string.home_tab), "Your presence. Your atmosphere.")
+                            Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
+                                .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
+                                PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { page = "home" }
+                                PageButton(stringResource(R.string.editor_tab), false, Modifier.weight(1f)) { page = "editor" }
+                            }
+                            Panel(stringResource(R.string.music_access_title).uppercase(), accent = true) {
+                                Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
+                                    color = if (listenerAccess) Color(0xFF9AF0D1) else Color(0xFFFFC58C), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(6.dp))
+                                Text(stringResource(R.string.music_access_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                                Spacer(Modifier.height(14.dp))
+                                GradientButton(stringResource(R.string.grant_access), onOpenNotificationSettings)
+                            }
+                            Panel(stringResource(R.string.now_playing).uppercase()) {
+                                if (!listenerAccess || track == null) {
+                                    Text(stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                } else {
+                                    Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
+                                    if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
+                                    Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = Color(0xFFE88BFF), fontSize = 11.sp)
+                                }
+                            }
+                            Text(stringResource(R.string.workspace).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                            FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA") { page = "home" }
+                            FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { page = "editor" }
+                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { page = "stats" }
+                        }
+                        "editor" -> {
+                            PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
+                            Panel(stringResource(R.string.presence_preview).uppercase()) {
+                                Text(appName.ifBlank { "Application name" }, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.playing_status), color = Color(0xFFE18AFF), fontSize = 10.sp)
+                                Spacer(Modifier.height(7.dp))
+                                Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Color.White, fontSize = 13.sp)
+                                Text(state.ifBlank { stringResource(R.string.state_placeholder) }, color = Muted, fontSize = 12.sp)
+                                Spacer(Modifier.height(9.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    ImageKeyPreview(largeImage.ifBlank { "LARGE" })
+                                    if (smallImage.isNotBlank()) ImageKeyPreview(smallImage)
+                                }
+                            }
+                            EditorField(stringResource(R.string.profile_name_field), profileName, { profileName = it; saved = false })
+                            Box {
+                                GradientButton(stringResource(R.string.load_profile)) { profilesExpanded = true }
+                                DropdownMenu(expanded = profilesExpanded, onDismissRequest = { profilesExpanded = false }) {
+                                    if (profileNames.isEmpty()) DropdownMenuItem(text = { Text(stringResource(R.string.no_profiles)) }, onClick = { profilesExpanded = false })
+                                    else profileNames.forEach { name ->
+                                        DropdownMenuItem(text = { Text(name) }, onClick = {
+                                            val json = prefs.getString("profile:" + name, null)
+                                            if (json != null) {
+                                                val data = org.json.JSONObject(json)
+                                                profileName = name
+                                                appName = data.optString("appName", "Y.musence")
+                                                details = data.optString("details", "")
+                                                state = data.optString("state", "")
+                                                largeImage = data.optString("largeImage", "")
+                                                smallImage = data.optString("smallImage", "")
+                                                saved = true
+                                            }
+                                            profilesExpanded = false
+                                        })
+                                    }
+                                }
+                            }
+                            EditorField(stringResource(R.string.app_name_field), appName, { appName = it; saved = false })
+                            EditorField(stringResource(R.string.details_field), details, { details = it; saved = false })
+                            EditorField(stringResource(R.string.state_field), state, { state = it; saved = false })
+                            EditorField(stringResource(R.string.large_image_field), largeImage, { largeImage = it; saved = false })
+                            EditorField(stringResource(R.string.small_image_field), smallImage, { smallImage = it; saved = false })
+                            GradientButton(stringResource(if (saved) R.string.draft_saved else R.string.save_draft)) {
+                                prefs.edit().putString("appName", appName).putString("details", details).putString("state", state)
+                                    .putString("largeImage", largeImage).putString("smallImage", smallImage).apply()
+                                saved = true
+                            }
+                            GradientButton(stringResource(R.string.save_profile)) {
+                                val safeName = profileName.trim().ifBlank { "My presence" }
+                                val data = org.json.JSONObject().put("appName", appName).put("details", details)
+                                    .put("state", state).put("largeImage", largeImage).put("smallImage", smallImage)
+                                val updated = (profileNames + safeName).distinct().sorted()
+                                prefs.edit().putString("profile:" + safeName, data.toString()).putStringSet("profiles", updated.toSet()).apply()
+                                profileName = safeName
+                                profileNames = updated
+                                saved = true
+                            }
+                            Text(stringResource(R.string.editor_local_note), color = Muted, fontSize = 10.sp)
+                        }
+                        "profiles" -> {
+                            PageHeading(stringResource(R.string.profiles_tab), stringResource(R.string.profiles_description))
+                            if (profileNames.isEmpty()) Panel(stringResource(R.string.profiles_tab).uppercase()) {
+                                Text(stringResource(R.string.no_profiles), color = Muted, fontSize = 13.sp)
+                                GradientButton(stringResource(R.string.editor_tab)) { page = "editor" }
+                            } else profileNames.forEach { name ->
+                                FeatureCard(name, stringResource(R.string.saved_profile_local), "✦", "OPEN") {
                                     val json = prefs.getString("profile:" + name, null)
                                     if (json != null) {
                                         val data = org.json.JSONObject(json)
@@ -161,69 +234,90 @@ fun YMusenceApp(
                                         largeImage = data.optString("largeImage", "")
                                         smallImage = data.optString("smallImage", "")
                                         saved = true
+                                        page = "editor"
                                     }
-                                    profilesExpanded = false
-                                })
+                                }
+                            }
+                        }
+                        "stats" -> {
+                            PageHeading(stringResource(R.string.statistics_tab), stringResource(R.string.statistics_description))
+                            Panel(stringResource(R.string.now_playing).uppercase()) {
+                                Text(track?.title ?: stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text(track?.artist.orEmpty(), color = Muted, fontSize = 12.sp)
+                            }
+                            Panel(stringResource(R.string.music_access_title).uppercase()) {
+                                Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
+                                    color = if (listenerAccess) Color(0xFF9AF0D1) else Color(0xFFFFC58C), fontSize = 14.sp)
+                                Text(stringResource(R.string.statistics_not_collected), color = Muted, fontSize = 12.sp)
+                            }
+                        }
+                        else -> {
+                            PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
+                            Panel(stringResource(R.string.about_tab).uppercase()) {
+                                Text("Y.musence", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+                                Text("v0.1.0 • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                            }
+                            Panel("DISCORD") {
+                                Text(stringResource(R.string.discord_not_connected), color = Muted, fontSize = 12.sp)
                             }
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
                 }
-                EditorField(stringResource(R.string.app_name_field), appName, { appName = it; saved = false })
-                EditorField(stringResource(R.string.details_field), details, { details = it; saved = false })
-                EditorField(stringResource(R.string.state_field), state, { state = it; saved = false })
-                EditorField(stringResource(R.string.large_image_field), largeImage, { largeImage = it; saved = false })
-                EditorField(stringResource(R.string.small_image_field), smallImage, { smallImage = it; saved = false })
-
-                Button(
-                    onClick = {
-                        prefs.edit().putString("appName", appName).putString("details", details)
-                            .putString("state", state).putString("largeImage", largeImage)
-                            .putString("smallImage", smallImage).apply()
-                        saved = true
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Violet),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(if (saved) R.string.draft_saved else R.string.save_draft), color = Color.White) }
-                Button(
-                    onClick = {
-                        val safeName = profileName.trim().ifBlank { "My presence" }
-                        val data = org.json.JSONObject().put("appName", appName).put("details", details)
-                            .put("state", state).put("largeImage", largeImage).put("smallImage", smallImage)
-                        val updated = (profileNames + safeName).distinct().sorted()
-                        prefs.edit().putString("profile:" + safeName, data.toString())
-                            .putStringSet("profiles", updated.toSet()).apply()
-                        profileName = safeName
-                        profileNames = updated
-                        saved = true
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF49316F)),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.save_profile), color = Color.White) }
-                Text(stringResource(R.string.editor_local_note), color = Muted, fontSize = 10.sp)
+                BottomNavigation(page = page, onSelect = { page = it })
             }
-
-            Text("Discord publishing is not connected yet.", Modifier.align(Alignment.CenterHorizontally),
-                color = Color(0xFF8C849B), fontSize = 10.sp)
-            Text("Y.musence  •  v0.1.0  •  Android 14+", Modifier.align(Alignment.CenterHorizontally),
-                color = Color(0xFF716A80), fontSize = 10.sp)
         }
     }
 }
 
 @Composable
+private fun PageHeading(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(subtitle, color = Muted, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth()
+        .background(diagonal(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
+        .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(22.dp))
+        .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
+        BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
+        BottomItem("▥", stringResource(R.string.statistics_tab), "stats", page, Modifier.weight(1f), onSelect)
+        BottomItem("ⓘ", stringResource(R.string.about_tab), "about", page, Modifier.weight(1f), onSelect)
+    }
+}
+
+@Composable
+private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(16.dp))
+        .background(if (page == target) diagonal(listOf(Violet, Magenta, Red)) else Color.Transparent)
+        .clickable { onSelect(target) }.padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(icon, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (page == target) Color.White else Muted, fontSize = 9.sp)
+    }
+}
+
+@Composable
 private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Violet else Color.Transparent)) {
+    Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Violet else Color.Transparent),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 4.dp else 0.dp)) {
         Text(label, color = Color.White, fontSize = 12.sp)
     }
 }
 
 @Composable
-private fun Panel(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.045f), RoundedCornerShape(22.dp))
-        .border(1.dp, Color.White.copy(alpha = 0.075f), RoundedCornerShape(22.dp)).padding(18.dp)) {
+private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth()
+        .background(if (accent) diagonal(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else diagonal(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
+        .border(1.dp, diagonal(listOf(Violet.copy(alpha = .62f), Magenta.copy(alpha = .38f), Red.copy(alpha = .52f))), RoundedCornerShape(24.dp))
+        .padding(18.dp)) {
         Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(12.dp))
         content()
@@ -231,32 +325,41 @@ private fun Panel(title: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun EditorField(label: String, value: String, onValueChange: (String) -> Unit) {
-    OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) },
-        modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors())
-}
-
-@Composable
-private fun ImageKeyPreview(value: String) {
-    Box(Modifier.size(58.dp).background(Violet.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-        .border(1.dp, Violet.copy(alpha = 0.35f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-        Text(value.take(7), color = Color(0xFFD5C2FF), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+private fun GradientButton(label: String, onClick: () -> Unit) {
+    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+        shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()
+            .background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp))) {
+        Text(label, color = Color.White, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
-private fun FeatureCard(title: String, description: String, symbol: String, tag: String) {
-    Row(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.045f), RoundedCornerShape(20.dp))
-        .border(1.dp, Color.White.copy(alpha = 0.075f), RoundedCornerShape(20.dp)).padding(17.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.background(Violet.copy(alpha = 0.17f), RoundedCornerShape(15.dp)).padding(13.dp)) {
-            Text(symbol, color = Color(0xFFD5C2FF), fontSize = 22.sp)
+private fun EditorField(label: String, value: String, onValueChange: (String) -> Unit) {
+    OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) },
+        modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors())
+}
+
+@Composable
+private fun ImageKeyPreview(value: String) {
+    Box(Modifier.size(58.dp).background(diagonal(listOf(Violet.copy(alpha = .45f), Magenta.copy(alpha = .3f), Red.copy(alpha = .3f))), RoundedCornerShape(13.dp))
+        .border(1.dp, Magenta.copy(alpha = .48f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+        Text(value.take(7), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(diagonal(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
+        .border(1.dp, diagonal(listOf(Violet.copy(alpha = .55f), Magenta.copy(alpha = .35f), Red.copy(alpha = .45f))), RoundedCornerShape(21.dp))
+        .clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
+            Text(symbol, color = Color.White, fontSize = 22.sp)
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(3.dp))
             Text(description, color = Muted, fontSize = 11.sp)
         }
-        Text(tag, color = Color(0xFFBDA4F8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text("$tag  ›", color = Color(0xFFFF8AE5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }

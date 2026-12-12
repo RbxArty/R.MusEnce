@@ -6,13 +6,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val YMusenceColors = darkColorScheme(
-    primary = Color(0xFFB69AFF),
-    secondary = Color(0xFFD16BE8),
-    background = Color(0xFF090711),
-    surface = Color(0xFF171321),
-    onPrimary = Color(0xFF21143D),
-    onBackground = Color(0xFFF7F2FF),
-    onSurface = Color(0xFFF7F2FF)
+    primary = Color(0xFF9A35FF),
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFF42136F),
+    onPrimaryContainer = Color(0xFFF2DFFF),
+    secondary = Color(0xFFE000B8),
+    onSecondary = Color.White,
+    tertiary = Color(0xFFFF244D),
+    onTertiary = Color.White,
+    background = Color(0xFF07040F),
+    surface = Color(0xFF171024),
+    surfaceVariant = Color(0xFF2A1739),
+    onBackground = Color(0xFFFFF8FF),
+    onSurface = Color(0xFFFFF8FF),
+    onSurfaceVariant = Color(0xFFB9A6D0)
 )
 
 @Composable
