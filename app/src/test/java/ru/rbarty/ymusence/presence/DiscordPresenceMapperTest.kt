@@ -46,7 +46,7 @@ class DiscordPresenceMapperTest {
         )
 
         assertNotNull(payload)
-        assertEquals(1_000L, payload!!.startTimestampSeconds)
+        assertEquals(800L, payload!!.startTimestampSeconds)
         assertEquals(1_000L, payload.endTimestampSeconds)
     }
 }
