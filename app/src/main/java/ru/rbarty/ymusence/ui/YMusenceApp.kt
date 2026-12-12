@@ -97,6 +97,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var discordApplicationId by remember { mutableStateOf(prefs.getString("discordApplicationId", "") ?: "") }
     var discordConfigMessage by remember { mutableStateOf("") }
     var discordConfigValid by remember { mutableStateOf(discordApplicationId.matches(Regex("[0-9]{17,20}"))) }
+    val discordAppIdSavedText = stringResource(R.string.discord_app_id_saved)
+    val discordAppIdInvalidText = stringResource(R.string.discord_app_id_invalid)
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
     val backupExportedText = stringResource(R.string.backup_exported)
@@ -515,9 +517,9 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     discordConfigValid = valid
                                     if (valid) {
                                         prefs.edit().putString("discordApplicationId", discordApplicationId).apply()
-                                        discordConfigMessage = stringResource(R.string.discord_app_id_saved)
+                                        discordConfigMessage = discordAppIdSavedText
                                     } else {
-                                        discordConfigMessage = stringResource(R.string.discord_app_id_invalid)
+                                        discordConfigMessage = discordAppIdInvalidText
                                     }
                                 }
                                 if (discordConfigMessage.isNotBlank()) {
