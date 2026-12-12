@@ -34,6 +34,7 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
+    private var sessionsListenerRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val progressTicker = object : Runnable {
         override fun run() {
@@ -54,19 +55,30 @@ class MusicSessionListener : NotificationListenerService() {
             sessionsChanged,
             ComponentName(this, MusicSessionListener::class.java)
         )
+        sessionsListenerRegistered = true
         refresh()
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.postDelayed(progressTicker, 1000L)
     }
 
     override fun onListenerDisconnected() {
+        stopTracking()
+        super.onListenerDisconnected()
+    }
+
+    override fun onDestroy() {
+        stopTracking()
+        super.onDestroy()
+    }
+
+    private fun stopTracking() {
         mainHandler.removeCallbacks(progressTicker)
-        if (::sessionManager.isInitialized) {
+        if (::sessionManager.isInitialized && sessionsListenerRegistered) {
             sessionManager.removeOnActiveSessionsChangedListener(sessionsChanged)
+            sessionsListenerRegistered = false
         }
         clearControllers()
         MusicSessionState.publish(null)
-        super.onListenerDisconnected()
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) = refresh()
