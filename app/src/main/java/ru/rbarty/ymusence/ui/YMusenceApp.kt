@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.rbarty.ymusence.R
 import ru.rbarty.ymusence.media.MusicSessionState
+import java.util.UUID
 
 private val Night = Color(0xFF07040F)
 private val Deep = Color(0xFF10091F)
@@ -71,6 +72,11 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
+    val syncDeviceId = remember(prefs) {
+        prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
+            prefs.edit().putString("syncDeviceId", it).apply()
+        }
+    }
 
     var appName by remember { mutableStateOf(prefs.getString("appName", "Y.MusEnce") ?: "Y.MusEnce") }
     var details by remember { mutableStateOf(prefs.getString("details", "Listening to music") ?: "") }
@@ -206,7 +212,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         DropdownMenuItem(text = { Text(name) }, onClick = {
                                             val json = prefs.getString("profile:" + name, null)
                                             if (json != null) {
-                                                val data = org.json.JSONObject(json)
+                                                val data = ensureProfileMetadata(prefs, name, json, syncDeviceId)
                                                 profileName = name
                                                 activeProfile = name
                                                 prefs.edit().putString("activeProfile", name).apply()
@@ -234,8 +240,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             }
                             GradientButton(stringResource(R.string.save_profile)) {
                                 val safeName = profileName.trim().ifBlank { "My presence" }
+                                val previous = prefs.getString("profile:" + safeName, null)?.let { org.json.JSONObject(it) }
                                 val data = org.json.JSONObject().put("appName", appName).put("details", details)
                                     .put("state", state).put("largeImage", largeImage).put("smallImage", smallImage)
+                                    .put("profileId", previous?.optString("profileId")?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString())
+                                    .put("schemaVersion", 1)
+                                    .put("revision", (previous?.optLong("revision", 0L) ?: 0L) + 1L)
+                                    .put("updatedAtEpochMs", System.currentTimeMillis())
+                                    .put("modifiedByDeviceId", syncDeviceId)
                                 val updated = (profileNames + safeName).distinct().sorted()
                                 prefs.edit().putString("profile:" + safeName, data.toString()).putStringSet("profiles", updated.toSet())
                                     .putString("activeProfile", safeName).apply()
@@ -263,7 +275,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         TextButton(onClick = {
                                             val json = prefs.getString("profile:" + name, null)
                                             if (json != null) {
-                                                val data = org.json.JSONObject(json)
+                                                val data = ensureProfileMetadata(prefs, name, json, syncDeviceId)
                                                 profileName = name
                                                 activeProfile = name
                                                 prefs.edit().putString("activeProfile", name).apply()
@@ -279,6 +291,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         TextButton(onClick = {
                                             val source = prefs.getString("profile:" + name, null)
                                             if (source != null) {
+                                                val original = ensureProfileMetadata(prefs, name, source, syncDeviceId)
                                                 var copyName = name + " (copy)"
                                                 var index = 2
                                                 while (copyName in profileNames) {
@@ -286,7 +299,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                     index++
                                                 }
                                                 val updated = (profileNames + copyName).sorted()
-                                                prefs.edit().putString("profile:" + copyName, source).putStringSet("profiles", updated.toSet()).apply()
+                                                val duplicate = org.json.JSONObject(original.toString())
+                                                duplicate.put("profileId", UUID.randomUUID().toString())
+                                                    .put("revision", 1L)
+                                                    .put("updatedAtEpochMs", System.currentTimeMillis())
+                                                    .put("modifiedByDeviceId", syncDeviceId)
+                                                prefs.edit().putString("profile:" + copyName, duplicate.toString())
+                                                    .putStringSet("profiles", updated.toSet()).apply()
                                                 profileNames = updated
                                             }
                                         }) { Text(stringResource(R.string.duplicate_profile), color = Color(0xFFE8B7FF)) }
@@ -422,6 +441,39 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             textContentColor = Muted
         )
     }
+}
+
+
+private fun ensureProfileMetadata(
+    prefs: android.content.SharedPreferences,
+    name: String,
+    rawJson: String,
+    deviceId: String
+): org.json.JSONObject {
+    val data = org.json.JSONObject(rawJson)
+    var changed = false
+    if (data.optString("profileId").isBlank()) {
+        data.put("profileId", UUID.randomUUID().toString())
+        changed = true
+    }
+    if (!data.has("schemaVersion")) {
+        data.put("schemaVersion", 1)
+        changed = true
+    }
+    if (!data.has("revision")) {
+        data.put("revision", 1L)
+        changed = true
+    }
+    if (!data.has("updatedAtEpochMs")) {
+        data.put("updatedAtEpochMs", System.currentTimeMillis())
+        changed = true
+    }
+    if (data.optString("modifiedByDeviceId").isBlank()) {
+        data.put("modifiedByDeviceId", deviceId)
+        changed = true
+    }
+    if (changed) prefs.edit().putString("profile:" + name, data.toString()).apply()
+    return data
 }
 
 @Composable
