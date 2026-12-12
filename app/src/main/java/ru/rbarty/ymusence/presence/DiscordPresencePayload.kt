@@ -27,8 +27,8 @@ object DiscordPresenceMapper {
         val timestamps = if (track.isPlaying && duration > 0L) {
             val elapsedSeconds = position / 1_000L
             val remainingSeconds = ((duration - position).coerceAtLeast(0L)) / 1_000L
-            (nowEpochSeconds - elapsedSeconds).coerceAtLeast(0L) to
-                (nowEpochSeconds + remainingSeconds).coerceAtLeast(0L)
+            saturatingSubtract(nowEpochSeconds, elapsedSeconds).coerceAtLeast(0L) to
+                saturatingAdd(nowEpochSeconds, remainingSeconds).coerceAtLeast(0L)
         } else {
             null
         }
@@ -40,4 +40,10 @@ object DiscordPresenceMapper {
             endTimestampSeconds = timestamps?.second
         )
     }
+
+    private fun saturatingAdd(left: Long, right: Long): Long =
+        if (right > 0L && left > Long.MAX_VALUE - right) Long.MAX_VALUE else left + right
+
+    private fun saturatingSubtract(left: Long, right: Long): Long =
+        if (right > 0L && left < Long.MIN_VALUE + right) Long.MIN_VALUE else left - right
 }

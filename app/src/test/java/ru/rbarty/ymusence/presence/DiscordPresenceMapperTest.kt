@@ -49,4 +49,28 @@ class DiscordPresenceMapperTest {
         assertEquals(800L, payload!!.startTimestampSeconds)
         assertEquals(1_000L, payload.endTimestampSeconds)
     }
+    @Test
+    fun unknownDurationOmitsPlaybackTimestamps() {
+        val payload = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", isPlaying = true, positionMs = 12_000L, durationMs = 0L),
+            nowEpochSeconds = 1_000L
+        )
+
+        assertNotNull(payload)
+        assertNull(payload!!.startTimestampSeconds)
+        assertNull(payload.endTimestampSeconds)
+    }
+
+    @Test
+    fun timestampArithmeticSaturatesInsteadOfOverflowing() {
+        val payload = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", isPlaying = true, durationMs = Long.MAX_VALUE),
+            nowEpochSeconds = Long.MAX_VALUE
+        )
+
+        assertNotNull(payload)
+        assertEquals(Long.MAX_VALUE, payload!!.startTimestampSeconds)
+        assertEquals(Long.MAX_VALUE, payload.endTimestampSeconds)
+    }
+
 }
