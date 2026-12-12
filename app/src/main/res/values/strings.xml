@@ -60,4 +60,10 @@
     <string name="automation_enabled">Track sync is enabled</string>
     <string name="automation_disabled">Track sync is disabled</string>
     <string name="automation_local_note">Your choice is saved on this device. Discord publishing is a separate integration and is not connected yet.</string>
+    <string name="active_profile">ACTIVE</string>
+    <string name="open_profile">Open</string>
+    <string name="duplicate_profile">Duplicate</string>
+    <string name="rename_profile">Rename</string>
+    <string name="delete_profile">Delete</string>
+    <string name="cancel">Cancel</string>
 </resources>

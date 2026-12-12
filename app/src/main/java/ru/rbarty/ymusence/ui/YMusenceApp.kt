@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
@@ -77,6 +79,9 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var smallImage by remember { mutableStateOf(prefs.getString("smallImage", "") ?: "") }
     var saved by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("My presence") }
+    var activeProfile by remember { mutableStateOf(prefs.getString("activeProfile", "") ?: "") }
+    var renameTarget by remember { mutableStateOf<String?>(null) }
+    var renameValue by remember { mutableStateOf("") }
     var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
@@ -203,6 +208,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             if (json != null) {
                                                 val data = org.json.JSONObject(json)
                                                 profileName = name
+                                                activeProfile = name
+                                                prefs.edit().putString("activeProfile", name).apply()
                                                 appName = data.optString("appName", "Y.MusEnce")
                                                 details = data.optString("details", "")
                                                 state = data.optString("state", "")
@@ -230,8 +237,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 val data = org.json.JSONObject().put("appName", appName).put("details", details)
                                     .put("state", state).put("largeImage", largeImage).put("smallImage", smallImage)
                                 val updated = (profileNames + safeName).distinct().sorted()
-                                prefs.edit().putString("profile:" + safeName, data.toString()).putStringSet("profiles", updated.toSet()).apply()
+                                prefs.edit().putString("profile:" + safeName, data.toString()).putStringSet("profiles", updated.toSet())
+                                    .putString("activeProfile", safeName).apply()
                                 profileName = safeName
+                                activeProfile = safeName
                                 profileNames = updated
                                 saved = true
                             }
@@ -243,21 +252,65 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 Text(stringResource(R.string.no_profiles), color = Muted, fontSize = 13.sp)
                                 GradientButton(stringResource(R.string.editor_tab)) { page = "editor" }
                             } else profileNames.forEach { name ->
-                                FeatureCard(name, stringResource(R.string.saved_profile_local), "✦", "OPEN") {
-                                    val json = prefs.getString("profile:" + name, null)
-                                    if (json != null) {
-                                        val data = org.json.JSONObject(json)
-                                        profileName = name
-                                        appName = data.optString("appName", "Y.MusEnce")
-                                        details = data.optString("details", "")
-                                        state = data.optString("state", "")
-                                        largeImage = data.optString("largeImage", "")
-                                        smallImage = data.optString("smallImage", "")
-                                        saved = true
-                                        page = "editor"
+                                val isActive = name == activeProfile
+                                Panel(name, accent = isActive) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(stringResource(R.string.saved_profile_local), color = Muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                                        if (isActive) Text(stringResource(R.string.active_profile), color = Color(0xFF9AF0D1), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        TextButton(onClick = {
+                                            val json = prefs.getString("profile:" + name, null)
+                                            if (json != null) {
+                                                val data = org.json.JSONObject(json)
+                                                profileName = name
+                                                activeProfile = name
+                                                prefs.edit().putString("activeProfile", name).apply()
+                                                appName = data.optString("appName", "Y.MusEnce")
+                                                details = data.optString("details", "")
+                                                state = data.optString("state", "")
+                                                largeImage = data.optString("largeImage", "")
+                                                smallImage = data.optString("smallImage", "")
+                                                saved = true
+                                                page = "editor"
+                                            }
+                                        }) { Text(stringResource(R.string.open_profile), color = Color.White) }
+                                        TextButton(onClick = {
+                                            val source = prefs.getString("profile:" + name, null)
+                                            if (source != null) {
+                                                var copyName = name + " (copy)"
+                                                var index = 2
+                                                while (copyName in profileNames) {
+                                                    copyName = name + " (copy " + index + ")"
+                                                    index++
+                                                }
+                                                val updated = (profileNames + copyName).sorted()
+                                                prefs.edit().putString("profile:" + copyName, source).putStringSet("profiles", updated.toSet()).apply()
+                                                profileNames = updated
+                                            }
+                                        }) { Text(stringResource(R.string.duplicate_profile), color = Color(0xFFE8B7FF)) }
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        TextButton(onClick = { renameTarget = name; renameValue = name }) {
+                                            Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF))
+                                        }
+                                        TextButton(onClick = {
+                                            val updated = profileNames - name
+                                            val editor = prefs.edit().remove("profile:" + name).putStringSet("profiles", updated.toSet())
+                                            val nextActive = if (activeProfile == name) updated.firstOrNull().orEmpty() else activeProfile
+                                            editor.putString("activeProfile", nextActive).apply()
+                                            profileNames = updated
+                                            activeProfile = nextActive
+                                            if (profileName == name) {
+                                                profileName = nextActive
+                                                saved = false
+                                            }
+                                        }) { Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A)) }
                                     }
                                 }
                             }
+                            GradientButton(stringResource(R.string.editor_tab)) { page = "editor" }
                         }
                         "automation" -> {
                             PageHeading(stringResource(R.string.automation), stringResource(R.string.automation_screen_description))
@@ -325,6 +378,49 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 BottomNavigation(page = page, onSelect = { page = it })
             }
         }
+    }
+    if (renameTarget != null) {
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            title = { Text(stringResource(R.string.rename_profile), color = Color.White) },
+            text = {
+                OutlinedTextField(
+                    value = renameValue,
+                    onValueChange = { renameValue = it },
+                    label = { Text(stringResource(R.string.profile_name_field)) },
+                    singleLine = true,
+                    colors = fieldColors()
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val oldName = renameTarget!!
+                    val newName = renameValue.trim()
+                    if (newName.isNotBlank() && (newName == oldName || newName !in profileNames)) {
+                        val json = prefs.getString("profile:" + oldName, null)
+                        if (json != null) {
+                            val updated = (profileNames - oldName + newName).sorted()
+                            val editor = prefs.edit().remove("profile:" + oldName).putString("profile:" + newName, json)
+                                .putStringSet("profiles", updated.toSet())
+                            if (activeProfile == oldName) {
+                                editor.putString("activeProfile", newName)
+                                activeProfile = newName
+                            }
+                            editor.apply()
+                            if (profileName == oldName) profileName = newName
+                            profileNames = updated
+                        }
+                    }
+                    renameTarget = null
+                }) { Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.cancel), color = Muted) }
+            },
+            containerColor = Deep,
+            titleContentColor = Color.White,
+            textContentColor = Muted
+        )
     }
 }
 

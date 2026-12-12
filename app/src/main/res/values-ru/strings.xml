@@ -60,4 +60,10 @@
     <string name="automation_enabled">Синхронизация трека включена</string>
     <string name="automation_disabled">Синхронизация трека выключена</string>
     <string name="automation_local_note">Настройка сохраняется на этом устройстве. Публикация в Discord — отдельная интеграция, которая пока не подключена.</string>
+    <string name="active_profile">АКТИВЕН</string>
+    <string name="open_profile">Открыть</string>
+    <string name="duplicate_profile">Дублировать</string>
+    <string name="rename_profile">Переименовать</string>
+    <string name="delete_profile">Удалить</string>
+    <string name="cancel">Отмена</string>
 </resources>
