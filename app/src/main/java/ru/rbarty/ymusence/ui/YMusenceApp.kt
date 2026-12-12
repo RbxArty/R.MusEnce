@@ -94,11 +94,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
-    var discordApplicationId by remember { mutableStateOf(prefs.getString("discordApplicationId", "") ?: "") }
-    var discordConfigMessage by remember { mutableStateOf("") }
-    var discordConfigValid by remember { mutableStateOf(discordApplicationId.matches(Regex("[0-9]{17,20}"))) }
-    val discordAppIdSavedText = stringResource(R.string.discord_app_id_saved)
-    val discordAppIdInvalidText = stringResource(R.string.discord_app_id_invalid)
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
     val backupExportedText = stringResource(R.string.backup_exported)
@@ -499,33 +494,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                                 Text("v0.1.0 • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                             }
-                            Panel("DISCORD RICH PRESENCE", accent = true) {
-                                Text(stringResource(R.string.discord_app_id_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                            Panel(stringResource(R.string.discord_presence_setup_title), accent = true) {
+                                Text(stringResource(R.string.discord_presence_setup_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 Spacer(Modifier.height(8.dp))
-                                EditorField(
-                                    stringResource(R.string.discord_application_id),
-                                    discordApplicationId,
-                                    {
-                                        discordApplicationId = it.filter { char -> char.isDigit() }.take(20)
-                                        discordConfigMessage = ""
-                                        discordConfigValid = discordApplicationId.matches(Regex("[0-9]{17,20}"))
-                                    }
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                GradientButton(stringResource(R.string.save_discord_app_id)) {
-                                    val valid = discordApplicationId.matches(Regex("[0-9]{17,20}"))
-                                    discordConfigValid = valid
-                                    if (valid) {
-                                        prefs.edit().putString("discordApplicationId", discordApplicationId).apply()
-                                        discordConfigMessage = discordAppIdSavedText
-                                    } else {
-                                        discordConfigMessage = discordAppIdInvalidText
-                                    }
-                                }
-                                if (discordConfigMessage.isNotBlank()) {
-                                    Text(discordConfigMessage, color = if (discordConfigValid) Color(0xFF9AF0D1) else Color(0xFFFFA0AC), fontSize = 11.sp)
-                                }
-                                Text(stringResource(R.string.discord_rpc_next_step), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Text(stringResource(R.string.discord_presence_setup_status), color = Color(0xFFFFC58C), fontSize = 11.sp, lineHeight = 16.sp)
                             }
                         }
                     }
@@ -704,7 +676,7 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
 @Composable
 private fun GradientButton(label: String, onClick: () -> Unit) {
     Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-        shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth()
+        shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             .background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp))) {
         Text(label, color = Color.White, fontWeight = FontWeight.SemiBold)
     }
