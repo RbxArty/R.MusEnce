@@ -121,11 +121,13 @@ class MusicSessionListener : NotificationListenerService() {
                 packageName = selected.packageName,
                 isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING,
                 positionMs = selected.playbackState?.let { playback ->
-                    val basePosition = playback.position.coerceAtLeast(0L)
-                    if (playback.state == PlaybackState.STATE_PLAYING && playback.lastPositionUpdateTime > 0L) {
-                        val elapsed = (SystemClock.elapsedRealtime() - playback.lastPositionUpdateTime).coerceAtLeast(0L)
-                        (basePosition + (elapsed * playback.playbackSpeed).toLong()).coerceAtLeast(0L)
-                    } else basePosition
+                    estimatePlaybackPositionMs(
+                        basePositionMs = playback.position,
+                        lastUpdateElapsedRealtimeMs = playback.lastPositionUpdateTime,
+                        nowElapsedRealtimeMs = SystemClock.elapsedRealtime(),
+                        playbackSpeed = playback.playbackSpeed,
+                        isPlaying = playback.state == PlaybackState.STATE_PLAYING
+                    )
                 } ?: 0L,
                 durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
                 artwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
