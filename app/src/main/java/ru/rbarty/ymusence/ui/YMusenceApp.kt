@@ -69,7 +69,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
 
-    var appName by remember { mutableStateOf(prefs.getString("appName", "Y.musence") ?: "Y.musence") }
+    var appName by remember { mutableStateOf(prefs.getString("appName", "Y.MusEnce") ?: "Y.MusEnce") }
     var details by remember { mutableStateOf(prefs.getString("details", "Listening to music") ?: "") }
     var state by remember { mutableStateOf(prefs.getString("state", "On repeat") ?: "") }
     var largeImage by remember { mutableStateOf(prefs.getString("largeImage", "ymusence") ?: "") }
@@ -86,7 +86,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 start = Offset.Zero, end = Offset(1100f, 1800f)
             )
         )) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 9.dp)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 9.dp)) {
                 // Persistent Quello-inspired glass header.
                 Row(
                     Modifier.fillMaxWidth()
@@ -110,15 +110,22 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                     }
                     Spacer(Modifier.width(10.dp))
-                    Image(
-                        painter = painterResource(R.drawable.ymusence_icon),
-                        contentDescription = "Y.musence",
-                        modifier = Modifier.size(39.dp).clip(RoundedCornerShape(12.dp)),
-                        contentScale = ContentScale.Crop
-                    )
+                    Box(
+                        Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
+                            .background(diagonal(listOf(Violet, Magenta, Red)))
+                            .border(1.dp, Color.White.copy(alpha = .25f), RoundedCornerShape(13.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ymusence_icon),
+                            contentDescription = "Y.MusEnce",
+                            modifier = Modifier.fillMaxSize().padding(3.dp).clip(RoundedCornerShape(10.dp)),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Y.musence", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text("Y.MusEnce", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
                     }
                     Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
@@ -186,7 +193,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             if (json != null) {
                                                 val data = org.json.JSONObject(json)
                                                 profileName = name
-                                                appName = data.optString("appName", "Y.musence")
+                                                appName = data.optString("appName", "Y.MusEnce")
                                                 details = data.optString("details", "")
                                                 state = data.optString("state", "")
                                                 largeImage = data.optString("largeImage", "")
@@ -231,7 +238,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     if (json != null) {
                                         val data = org.json.JSONObject(json)
                                         profileName = name
-                                        appName = data.optString("appName", "Y.musence")
+                                        appName = data.optString("appName", "Y.MusEnce")
                                         details = data.optString("details", "")
                                         state = data.optString("state", "")
                                         largeImage = data.optString("largeImage", "")
@@ -257,7 +264,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         else -> {
                             PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
                             Panel(stringResource(R.string.about_tab).uppercase()) {
-                                Text("Y.musence", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text("Y.MusEnce", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                                 Text("v0.1.0 • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                             }

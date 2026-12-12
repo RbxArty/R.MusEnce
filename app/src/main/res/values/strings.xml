@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">Y.musence</string>
+    <string name="app_name">Y.MusEnce</string>
     <string name="music_access_title">Android music access</string>
     <string name="music_access_enabled">System access enabled</string>
     <string name="music_access_disabled">Permission required</string>
-    <string name="music_access_description">Allow Y.musence to read active media sessions. Android will ask you to enable notification access in system settings.</string>
+    <string name="music_access_description">Allow Y.MusEnce to read active media sessions. Android will ask you to enable notification access in system settings.</string>
     <string name="grant_access">Open settings</string>
     <string name="now_playing">Now playing</string>
     <string name="nothing_playing">No active media session</string>

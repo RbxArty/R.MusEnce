@@ -15,7 +15,7 @@
         </activity>
         <service
             android:name=".media.MusicSessionListener"
-            android:label="Y.musence music access"
+            android:label="Y.MusEnce music access"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>

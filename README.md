@@ -1,6 +1,6 @@
-# Y.musence
+# Y.MusEnce
 
-**Y.musence** is a free, open-source Android app for building custom Discord Rich Presence experiences.
+**Y.MusEnce** is a free, open-source Android app for building custom Discord Rich Presence experiences.
 
 ## Core directions
 
@@ -35,7 +35,7 @@ Still in development:
 
 ## Media access and privacy
 
-To read active media sessions, the user must explicitly enable Y.musence in Android's **Notification access** settings. The app does not silently grant itself this access. Media metadata is currently kept in process memory and is not uploaded by this feature.
+To read active media sessions, the user must explicitly enable Y.MusEnce in Android's **Notification access** settings. The app does not silently grant itself this access. Media metadata is currently kept in process memory and is not uploaded by this feature.
 
 The project will not extract or store Discord user tokens. Discord connectivity must use a supported, documented integration route. Until that route is confirmed, local functionality is developed independently.
 
