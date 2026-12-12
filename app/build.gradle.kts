@@ -12,8 +12,13 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        // Public Discord application identifier; not a user credential.
+        buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1581426478522966089\"")
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
