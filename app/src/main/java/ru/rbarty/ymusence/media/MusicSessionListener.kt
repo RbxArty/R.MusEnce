@@ -5,6 +5,9 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +32,14 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val progressTicker = object : Runnable {
+        override fun run() {
+            if (!::sessionManager.isInitialized) return
+            refresh()
+            mainHandler.postDelayed(this, 1000L)
+        }
+    }
 
     private val sessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener { sessions ->
         updateSessions(sessions.orEmpty())
@@ -42,9 +53,12 @@ class MusicSessionListener : NotificationListenerService() {
             ComponentName(this, MusicSessionListener::class.java)
         )
         refresh()
+        mainHandler.removeCallbacks(progressTicker)
+        mainHandler.postDelayed(progressTicker, 1000L)
     }
 
     override fun onListenerDisconnected() {
+        mainHandler.removeCallbacks(progressTicker)
         if (::sessionManager.isInitialized) {
             sessionManager.removeOnActiveSessionsChangedListener(sessionsChanged)
         }
@@ -98,7 +112,13 @@ class MusicSessionListener : NotificationListenerService() {
                 album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
                 packageName = selected.packageName,
                 isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING,
-                positionMs = (selected.playbackState?.position ?: 0L).coerceAtLeast(0L),
+                positionMs = selected.playbackState?.let { playback ->
+                    val basePosition = playback.position.coerceAtLeast(0L)
+                    if (playback.state == PlaybackState.STATE_PLAYING && playback.lastPositionUpdateTime > 0L) {
+                        val elapsed = (SystemClock.elapsedRealtime() - playback.lastPositionUpdateTime).coerceAtLeast(0L)
+                        (basePosition + (elapsed * playback.playbackSpeed).toLong()).coerceAtLeast(0L)
+                    } else basePosition
+                } ?: 0L,
                 durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
             )
         )
