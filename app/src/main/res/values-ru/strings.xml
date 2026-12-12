@@ -1,1 +1,13 @@
-<resources><string name="app_name">Y.musence</string></resources>
+<resources>
+    <string name="app_name">Y.musence</string>
+    <string name="music_access_title">Доступ к музыке Android</string>
+    <string name="music_access_enabled">Системный доступ включён</string>
+    <string name="music_access_disabled">Требуется разрешение</string>
+    <string name="music_access_description">Разреши Y.musence получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
+    <string name="grant_access">Открыть настройки</string>
+    <string name="now_playing">Сейчас играет</string>
+    <string name="nothing_playing">Нет активной медиасессии</string>
+    <string name="paused">На паузе</string>
+    <string name="playing">Воспроизводится</string>
+    <string name="media_source">Источник</string>
+</resources>
