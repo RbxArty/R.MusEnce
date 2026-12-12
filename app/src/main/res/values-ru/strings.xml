@@ -79,4 +79,5 @@
     <string name="discord_presence_setup_title">DISCORD RICH PRESENCE</string>
     <string name="discord_presence_setup_description">Application ID идентифицирует Y.MusEnce для Discord. Это не ID твоего личного аккаунта. Идентификатор будет настроен разработчиком приложения — вводить его самостоятельно и входить в Discord не потребуется.</string>
     <string name="discord_presence_setup_status">Публикация активности в Discord пока не подключена в этой сборке.</string>
+    <string name="track_progress">Прогресс трека</string>
 </resources>

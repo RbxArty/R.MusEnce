@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
@@ -266,6 +267,21 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
                                     if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
                                     Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = Color(0xFFE88BFF), fontSize = 11.sp)
+                                    val durationMs = track?.durationMs ?: 0L
+                                    val positionMs = track?.positionMs ?: 0L
+                                    if (durationMs > 0L) {
+                                        Spacer(Modifier.height(5.dp))
+                                        LinearProgressIndicator(
+                                            progress = { (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            color = Magenta,
+                                            trackColor = Color.White.copy(alpha = .14f)
+                                        )
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(formatTrackTime(positionMs), color = Muted, fontSize = 10.sp)
+                                            Text(formatTrackTime(durationMs), color = Muted, fontSize = 10.sp)
+                                        }
+                                    }
                                 }
                             }
                             Text(stringResource(R.string.workspace).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
@@ -650,6 +666,11 @@ private fun BottomItem(icon: String, label: String, target: String, page: String
         Text(icon, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(label, color = if (page == target) Color.White else Muted, fontSize = 9.sp)
     }
+}
+
+private fun formatTrackTime(milliseconds: Long): String {
+    val totalSeconds = milliseconds.coerceAtLeast(0L) / 1000L
+    return "%d:%02d".format(totalSeconds / 60L, totalSeconds % 60L)
 }
 
 @Composable

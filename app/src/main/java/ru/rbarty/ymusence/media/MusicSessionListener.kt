@@ -15,7 +15,9 @@ data class MusicTrack(
     val artist: String = "",
     val album: String = "",
     val packageName: String = "",
-    val isPlaying: Boolean = false
+    val isPlaying: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L
 )
 
 object MusicSessionState {
@@ -95,7 +97,9 @@ class MusicSessionListener : NotificationListenerService() {
                     ?: metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty(),
                 album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
                 packageName = selected.packageName,
-                isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING
+                isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING,
+                positionMs = (selected.playbackState?.position ?: 0L).coerceAtLeast(0L),
+                durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
             )
         )
     }
