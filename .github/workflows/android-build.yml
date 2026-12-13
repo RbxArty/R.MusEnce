@@ -29,6 +29,7 @@ jobs:
           if [[ -z "$DISCORD_SDK_REPO" && -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
             echo "Discord SDK secrets are not configured; building UI/test APK without native Rich Presence."
             echo "DISCORD_SDK_MODE=unavailable" >> "$GITHUB_ENV"
+            echo "DISCORD_SDK_RELEASE=none" >> "$GITHUB_ENV"
             exit 0
           fi
 
@@ -38,12 +39,13 @@ jobs:
           fi
 
           API_HEADERS=(-H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
-          RELEASE_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/tags/sdk-1.11.25595"
+          RELEASE_TAG="sdk-1.11.25595"
+          RELEASE_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/tags/$RELEASE_TAG"
           curl -fsSL "${API_HEADERS[@]}" "$RELEASE_URL" -o discord-sdk-release.json
 
           ASSET_ID="$(jq -r '.assets[] | select(.name == "discord_partner_sdk.aar") | .id' discord-sdk-release.json)"
           if [[ -z "$ASSET_ID" || "$ASSET_ID" == "null" ]]; then
-            echo "::error::Release sdk-1.11.25595 does not contain discord_partner_sdk.aar."
+            echo "::error::Release $RELEASE_TAG does not contain discord_partner_sdk.aar."
             exit 1
           fi
 
@@ -52,6 +54,7 @@ jobs:
           curl -fL -H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/octet-stream" "$ASSET_URL" -o source/app/libs/discord_partner_sdk.aar
           unzip -t source/app/libs/discord_partner_sdk.aar >/dev/null
           echo "DISCORD_SDK_MODE=available" >> "$GITHUB_ENV"
+          echo "DISCORD_SDK_RELEASE=$RELEASE_TAG" >> "$GITHUB_ENV"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -83,7 +86,7 @@ jobs:
       - name: Record SDK build mode
         run: |
           mkdir -p source/build-info
-          printf 'Discord Social SDK: %s\n' "$DISCORD_SDK_MODE" > source/build-info/discord-sdk-mode.txt
+          printf 'Discord Social SDK: %s\nRelease: %s\n' "$DISCORD_SDK_MODE" "$DISCORD_SDK_RELEASE" > source/build-info/discord-sdk-mode.txt
 
       - name: Upload debug APK and build info
         uses: actions/upload-artifact@v4
