@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.ui.YMusenceApp
 import ru.rbarty.ymusence.ui.theme.YMusenceTheme
 
@@ -16,6 +17,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initializeDiscordSocialSdk()
         refreshListenerAccess()
         setContent {
             YMusenceTheme {
@@ -26,6 +28,20 @@ class MainActivity : ComponentActivity() {
                     }
                 )
             }
+        }
+    }
+
+
+    /**
+     * Discord's Android SDK requires the host Activity to be registered during
+     * Activity creation, before native client calls are made.
+     */
+    private fun initializeDiscordSocialSdk() {
+        if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) return
+        runCatching {
+            val initializer = Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
+            initializer.getMethod("setEngineActivity", ComponentActivity::class.java)
+                .invoke(null, this)
         }
     }
 
