@@ -101,6 +101,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
     var discordPresenceEnabled by remember { mutableStateOf(prefs.getBoolean("discordPresenceEnabled", false)) }
+    var videoPresenceEnabled by remember { mutableStateOf(prefs.getBoolean("videoPresenceEnabled", false)) }
     var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
@@ -185,7 +186,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     }
 
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
-        if (autoTrackDraft && track?.isPlaying == true) {
+        if (autoTrackDraft && track?.isPlaying == true && track?.isVideo != true) {
             details = track?.title?.takeIf { it.isNotBlank() } ?: details
             state = track?.artist?.takeIf { it.isNotBlank() } ?: state
         }
@@ -194,6 +195,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     LaunchedEffect(
         activity,
         discordPresenceEnabled,
+        videoPresenceEnabled,
+        track?.isVideo,
         track?.title,
         track?.artist,
         track?.isPlaying,
@@ -213,7 +216,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             discordPresenceStatus = context.getString(R.string.discord_presence_disabled)
             return@LaunchedEffect
         }
-        DiscordPresenceRuntime.setEnabled(true, prefs)
+        DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
+        DiscordPresenceRuntime.setVideoEnabled(videoPresenceEnabled, prefs)
         val currentTrack = track
         if (currentTrack == null) {
             DiscordPresenceRuntime.onTrackChanged(null)
@@ -593,7 +597,22 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         }
                                     )
                                 }
-                                Text(discordPresenceStatus, color = if (discordPresenceEnabled) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Text(discordPresenceStatus, color = if (discordPresenceEnabled || videoPresenceEnabled) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Spacer(Modifier.height(14.dp))
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(stringResource(R.string.video_presence_enable), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(stringResource(R.string.video_presence_enable_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                    }
+                                    Switch(
+                                        checked = videoPresenceEnabled,
+                                        onCheckedChange = { enabled ->
+                                            videoPresenceEnabled = enabled
+                                            DiscordPresenceRuntime.setVideoEnabled(enabled, prefs)
+                                        }
+                                    )
+                                }
                             }
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
