@@ -67,6 +67,7 @@ object DiscordPresenceRuntime {
             payload.startTimestampSeconds,
             payload.endTimestampSeconds,
             payload.artworkUrl,
+            payload.album,
             payload.buttonUrl
         )
     }
