@@ -88,6 +88,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var menuExpanded by remember { mutableStateOf(false) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
+    val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     val syncDeviceId = remember(prefs) {
@@ -109,7 +110,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    var appName by remember { mutableStateOf(prefs.getString("appName", "Y.MusEnce") ?: "Y.MusEnce") }
+    var appName by remember { mutableStateOf(prefs.getString("appName", appBrandName) ?: appBrandName) }
     var details by remember { mutableStateOf(prefs.getString("details", "Listening to music") ?: "") }
     var state by remember { mutableStateOf(prefs.getString("state", "On repeat") ?: "") }
     var largeImage by remember { mutableStateOf(prefs.getString("largeImage", "ymusence") ?: "") }
@@ -353,14 +354,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ymusence_icon),
-                            contentDescription = "Y.MusEnce",
+                            contentDescription = appBrandName,
                             modifier = Modifier.fillMaxSize().padding(3.dp).clip(RoundedCornerShape(10.dp)),
                             contentScale = ContentScale.Fit
                         )
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Y.MusEnce", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
                     }
                     Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
@@ -526,7 +527,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             .put("activeProfile", activeProfile)
                                             .put("profiles", exported)
                                             .toString(2)
-                                        createBackupLauncher.launch("Y.MusEnce-backup.json")
+                                        createBackupLauncher.launch("$appBrandName-backup.json")
                                     } catch (_: Exception) {
                                         transferMessage = backupExportFailedText
                                     }
@@ -669,7 +670,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         else -> {
                             PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
                             Panel(stringResource(R.string.about_tab).uppercase()) {
-                                Text("Y.MusEnce", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text(appBrandName, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                                 Text("${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
