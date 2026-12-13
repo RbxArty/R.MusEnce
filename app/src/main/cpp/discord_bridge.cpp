@@ -61,13 +61,13 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     discordpp::Client* client = GetClient(handle);
     if (client == nullptr) return;
 
-    discordpp::Activity activity{};
-    activity.SetType(discordpp::ActivityTypes::Listening);
-    activity.SetName(sourceAppNameText.empty() ? "Y.MusEnce" : sourceAppNameText);
-
     const std::string detailsText = ToUtf8(env, details);
     const std::string stateText = ToUtf8(env, state);
     const std::string sourceAppNameText = ToUtf8(env, sourceAppName);
+
+    discordpp::Activity activity{};
+    activity.SetType(discordpp::ActivityTypes::Listening);
+    activity.SetName(sourceAppNameText.empty() ? "Y.MusEnce" : sourceAppNameText);
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
@@ -134,7 +134,10 @@ extern "C" JNIEXPORT void JNICALL
 Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeDestroy(
     JNIEnv*, jobject, jlong handle) {
     std::lock_guard<std::mutex> lock(gClientMutex);
-    if (GetClient(handle) != nullptr) {
+    if (discordpp::Client* client = GetClient(handle)) {
+        // Explicitly clear before releasing the RPC client. This is best-effort:
+        // Android force-stop/uninstall can terminate the process before JNI runs.
+        client->ClearRichPresence();
         discordpp::RunCallbacks();
         gClient.reset();
     }
