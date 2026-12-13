@@ -23,7 +23,9 @@ data class MusicTrack(
     val isPlaying: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
-    val artwork: Bitmap? = null
+    val artwork: Bitmap? = null,
+    val artworkUrl: String? = null,
+    val mediaUrl: String? = null
 )
 
 object MusicSessionState {
@@ -139,7 +141,12 @@ class MusicSessionListener : NotificationListenerService() {
                     )
                 } ?: 0L,
                 durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
-                artwork = metadata.firstArtwork()
+                artwork = metadata.firstArtwork(),
+                artworkUrl = metadata.firstExternalUri(
+                    MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
+                    MediaMetadata.METADATA_KEY_ART_URI
+                ),
+                mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
             )
         )
         updateProgressTicker(isPlaying)
@@ -182,6 +189,11 @@ class MusicSessionListener : NotificationListenerService() {
 
     private fun MediaMetadata.firstNonBlankText(vararg keys: String): String =
         keys.firstNotNullOfOrNull { key -> getString(key)?.takeIf(String::isNotBlank) }.orEmpty()
+
+    private fun MediaMetadata.firstExternalUri(vararg keys: String): String? =
+        keys.firstNotNullOfOrNull { key ->
+            getString(key)?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) }
+        }
 
     private fun MediaMetadata.firstArtwork(): Bitmap? {
         val source = getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
