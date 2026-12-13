@@ -62,7 +62,8 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         startTimestampSeconds: Long?,
         endTimestampSeconds: Long?,
         artworkUrl: String? = null,
-        buttonUrl: String? = null
+        buttonUrl: String? = null,
+        isWatching: Boolean = false
     ): Boolean {
         val handle = nativeHandle
         if (handle == 0L) {
@@ -75,6 +76,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
                 details.take(MAX_TEXT_LENGTH),
                 state.take(MAX_TEXT_LENGTH),
                 sourceAppName.take(MAX_TEXT_LENGTH),
+                isWatching,
                 startTimestampSeconds ?: 0L,
                 endTimestampSeconds ?: 0L,
                 artworkUrl.orEmpty(),
@@ -109,6 +111,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         details: String,
         state: String,
         sourceAppName: String,
+        isWatching: Boolean,
         startTimestampSeconds: Long,
         endTimestampSeconds: Long,
         artworkUrl: String,
