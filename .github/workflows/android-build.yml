@@ -97,13 +97,13 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: source
-        run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v0.1.${{ github.run_number }}
+        run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.1.${{ github.run_number }}
 
       - name: Assemble signed release APK
         if: github.event_name != 'pull_request'
         working-directory: source
         run: |
-          gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v0.2.${{ github.run_number }}
+          gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.2.${{ github.run_number }}
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/R.MusEnce.apk
 
       - name: Record SDK build mode
