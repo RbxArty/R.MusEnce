@@ -62,6 +62,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         startTimestampSeconds: Long?,
         endTimestampSeconds: Long?,
         artworkUrl: String? = null,
+        album: String = "",
         buttonUrl: String? = null
     ): Boolean {
         val handle = nativeHandle
@@ -78,6 +79,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
                 startTimestampSeconds ?: 0L,
                 endTimestampSeconds ?: 0L,
                 artworkUrl.orEmpty(),
+                album.take(MAX_TEXT_LENGTH),
                 buttonUrl.orEmpty()
             )
             lastError = null
@@ -112,6 +114,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         startTimestampSeconds: Long,
         endTimestampSeconds: Long,
         artworkUrl: String,
+        album: String,
         buttonUrl: String
     )
     private external fun nativeRunCallbacks(handle: Long)
