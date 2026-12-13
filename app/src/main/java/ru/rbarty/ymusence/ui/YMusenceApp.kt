@@ -647,14 +647,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text("Y.MusEnce", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("v${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Text("${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
-                                Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
+                                Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
                                 Text(
                                     text = when {
-                                        installCountLoading -> stringResource(R.string.unique_users_loading)
+                                        installCountLoading -> stringResource(R.string.installations_loading)
                                         installCount != null -> installCount!!.toString()
-                                        else -> stringResource(R.string.unique_users_unavailable)
+                                        else -> stringResource(R.string.installations_unavailable)
                                     },
                                     color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
