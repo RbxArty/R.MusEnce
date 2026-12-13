@@ -3,6 +3,7 @@ package ru.rbarty.ymusence.media
 import android.content.ComponentName
 import android.content.pm.ApplicationInfo
 import android.media.MediaMetadata
+import android.app.Notification
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
@@ -88,15 +89,23 @@ class MusicSessionListener : NotificationListenerService() {
         MusicSessionState.publish(null)
     }
 
+    private fun isMediaNotification(sbn: StatusBarNotification): Boolean =
+        sbn.notification.category == Notification.CATEGORY_TRANSPORT ||
+            sbn.notification.extras.containsKey("android.mediaSession")
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        sbn?.packageName?.let(dismissedPackages::remove)
+        if (sbn != null && isMediaNotification(sbn)) {
+            dismissedPackages.remove(sbn.packageName)
+        }
         refresh()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
         // A dismissed media notification means the user closed that player,
         // not merely paused it. Android may keep its MediaSession alive.
-        sbn?.packageName?.let(dismissedPackages::add)
+        if (sbn != null && isMediaNotification(sbn)) {
+            dismissedPackages.add(sbn.packageName)
+        }
         refresh()
     }
 
@@ -125,7 +134,7 @@ class MusicSessionListener : NotificationListenerService() {
             }
         }
 
-        val selected = selectPreferredSession(sessions)
+        val selected = selectPreferredSession(visibleSessions)
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
             MusicSessionState.publish(null)
