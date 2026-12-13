@@ -13,8 +13,8 @@ android {
         applicationId = "ru.rbarty.ymusence"
         minSdk = 34
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = providers.gradleProperty("appVersionCode").orElse("1").get().toInt()
+        versionName = providers.gradleProperty("appVersionName").orElse("1").get()
         // Public Discord application identifier; not a user credential.
         buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1581426478522966089\"")
         buildConfigField("boolean", "DISCORD_SOCIAL_SDK_AVAILABLE", hasDiscordSocialSdk.toString())
