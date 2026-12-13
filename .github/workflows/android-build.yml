@@ -14,8 +14,12 @@ jobs:
   assemble:
     runs-on: ubuntu-24.04
     env:
-      DISCORD_SDK_REPO: ${{ secrets.DISCORD_SDK_REPO }}
-      DISCORD_SDK_REPO_TOKEN: ${{ secrets.DISCORD_SDK_REPO_TOKEN }}
+      DISCORD_SDK_REPO: \${{ secrets.DISCORD_SDK_REPO }}
+      DISCORD_SDK_REPO_TOKEN: \${{ secrets.DISCORD_SDK_REPO_TOKEN }}
+      RELEASE_KEYSTORE_BASE64: \${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+      RELEASE_KEYSTORE_PASSWORD: \${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: \${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: \${{ secrets.RELEASE_KEY_PASSWORD }}
     steps:
       - name: Download source archive
         run: |
@@ -41,7 +45,7 @@ jobs:
           API_HEADERS=(-H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
           RELEASE_TAG="sdk-1.11.25595"
           RELEASE_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/tags/$RELEASE_TAG"
-          curl -fsSL "${API_HEADERS[@]}" "$RELEASE_URL" -o discord-sdk-release.json
+          curl -fsSL "\${API_HEADERS[@]}" "$RELEASE_URL" -o discord-sdk-release.json
 
           ASSET_ID="$(jq -r '.assets[] | select(.name == "discord_partner_sdk.aar") | .id' discord-sdk-release.json)"
           if [[ -z "$ASSET_ID" || "$ASSET_ID" == "null" ]]; then
@@ -55,6 +59,18 @@ jobs:
           unzip -t source/app/libs/discord_partner_sdk.aar >/dev/null
           echo "DISCORD_SDK_MODE=available" >> "$GITHUB_ENV"
           echo "DISCORD_SDK_RELEASE=$RELEASE_TAG" >> "$GITHUB_ENV"
+
+      - name: Prepare release signing key
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          if [[ -z "$RELEASE_KEYSTORE_BASE64" || -z "$RELEASE_KEYSTORE_PASSWORD" || -z "$RELEASE_KEY_ALIAS" || -z "$RELEASE_KEY_PASSWORD" ]]; then
+            echo "::error::Release signing secrets are incomplete."
+            exit 1
+          fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/rmusence-release.jks"
+          test -s "$RUNNER_TEMP/rmusence-release.jks"
+          echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/rmusence-release.jks" >> "$GITHUB_ENV"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -81,7 +97,14 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: source
-        run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v0.1.${{ github.run_number }}
+        run: gradle assembleDebug -PappVersionCode=\${{ github.run_number }} -PappVersionName=v0.1.\${{ github.run_number }}
+
+      - name: Assemble signed release APK
+        if: github.event_name != 'pull_request'
+        working-directory: source
+        run: |
+          gradle assembleRelease -PappVersionCode=\${{ github.run_number }} -PappVersionName=v0.1.\${{ github.run_number }}
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/R.MusEnce.apk
 
       - name: Record SDK build mode
         run: |
@@ -97,3 +120,12 @@ jobs:
             source/build-info/discord-sdk-mode.txt
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload R.MusEnce release APK
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: R.MusEnce-release
+          path: source/app/build/outputs/apk/release/R.MusEnce.apk
+          if-no-files-found: error
+          retention-days: 30
