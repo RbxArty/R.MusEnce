@@ -2,6 +2,7 @@ package ru.rbarty.ymusence.ui
 
 import android.app.Activity
 import android.content.Context
+import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -47,6 +48,7 @@ import ru.rbarty.ymusence.media.MusicSessionState
 import ru.rbarty.ymusence.presence.DiscordPresenceMapper
 import ru.rbarty.ymusence.presence.DiscordPresenceRuntime
 import java.util.UUID
+import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -80,7 +82,9 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit) {
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
+    var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
     var installCountLoading by remember { mutableStateOf(true) }
+    var uniqueDeviceCountLoading by remember { mutableStateOf(true) }
     var menuExpanded by remember { mutableStateOf(false) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
@@ -89,6 +93,19 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val syncDeviceId = remember(prefs) {
         prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
             prefs.edit().putString("syncDeviceId", it).apply()
+        }
+    }
+    val installRegistrationId = remember(prefs) {
+        prefs.getString("installRegistrationId", null) ?: UUID.randomUUID().toString().also {
+            prefs.edit().putString("installRegistrationId", it).apply()
+        }
+    }
+    val deviceIdHash = remember(context) {
+        val androidId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+        androidId?.takeIf { it.isNotBlank() }?.let {
+            val bytes = MessageDigest.getInstance("SHA-256")
+                .digest(("ymusence:unique-device:v1:" + it).toByteArray(Charsets.UTF_8))
+            bytes.joinToString("") { byte -> "%02x".format(byte) }
         }
     }
 
@@ -190,13 +207,20 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    LaunchedEffect(syncDeviceId) {
+    LaunchedEffect(installRegistrationId, deviceIdHash) {
         installCountLoading = true
-        val result = withContext(Dispatchers.IO) {
-            runCatching { InstallCounter.registerAndGet(syncDeviceId) }.getOrNull()
+        uniqueDeviceCountLoading = true
+        val results = withContext(Dispatchers.IO) {
+            val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
+            val devices = deviceIdHash?.let { hash ->
+                runCatching { InstallCounter.registerDeviceAndGet(hash) }.getOrNull()
+            }
+            installs to devices
         }
-        installCount = result
+        installCount = results.first
+        uniqueDeviceCount = results.second
         installCountLoading = false
+        uniqueDeviceCountLoading = false
     }
 
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
@@ -654,6 +678,16 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     text = when {
                                         installCountLoading -> stringResource(R.string.installations_loading)
                                         installCount != null -> installCount!!.toString()
+                                        else -> stringResource(R.string.installations_unavailable)
+                                    },
+                                    color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
+                                Text(
+                                    text = when {
+                                        uniqueDeviceCountLoading -> stringResource(R.string.installations_loading)
+                                        uniqueDeviceCount != null -> uniqueDeviceCount!!.toString()
                                         else -> stringResource(R.string.installations_unavailable)
                                     },
                                     color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
