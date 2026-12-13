@@ -1,8 +1,23 @@
 # Discord Social SDK integration
 
-The official Discord Social SDK binaries are not vendored in this repository.
+The official Discord Social SDK binaries are not vendored in this public repository.
 
-## Android
+## Android cloud build (GitHub Actions)
+
+The Android workflow can retrieve the AAR from a separate private GitHub repository. The private repository must contain this file at its root:
+
+`discord_partner_sdk.aar`
+
+Configure these two Actions repository secrets in the public `RbxArty/Y.musence` repository:
+
+- `DISCORD_SDK_REPO`: private repository name in `OWNER/REPOSITORY` format.
+- `DISCORD_SDK_REPO_TOKEN`: a fine-grained personal access token that has read-only Contents access to that private repository.
+
+Do not put the token in source code, workflow YAML, commit messages, or chat. Do not grant the token access to unrelated repositories. The workflow clones the private repository only during the build, copies the AAR to `app/libs/discord_partner_sdk.aar`, and does not upload the SDK itself as an artifact.
+
+If these secrets are not configured, the workflow deliberately falls back to a UI/test APK without native Discord Rich Presence. That APK must not be described as a working Rich Presence build. If only one of the two secrets is configured, the workflow fails rather than silently using an incomplete configuration.
+
+## Local Android build
 
 1. Obtain the official SDK package from the Discord Developer Portal.
 2. Copy `discord_partner_sdk.aar` to `app/libs/discord_partner_sdk.aar`.
