@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.media
 
 import android.content.ComponentName
+import android.content.pm.ApplicationInfo
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -26,7 +27,8 @@ data class MusicTrack(
     val durationMs: Long = 0L,
     val artwork: Bitmap? = null,
     val artworkUrl: String? = null,
-    val mediaUrl: String? = null
+    val mediaUrl: String? = null,
+    val isVideo: Boolean = false
 )
 
 object MusicSessionState {
@@ -41,6 +43,7 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
+    private val dismissedPackages = mutableSetOf<String>()
     private var sessionsListenerRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val progressTicker = object : Runnable {
@@ -85,8 +88,17 @@ class MusicSessionListener : NotificationListenerService() {
         MusicSessionState.publish(null)
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification?) = refresh()
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) = refresh()
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        sbn?.packageName?.let(dismissedPackages::remove)
+        refresh()
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        // A dismissed media notification means the user closed that player,
+        // not merely paused it. Android may keep its MediaSession alive.
+        sbn?.packageName?.let(dismissedPackages::add)
+        refresh()
+    }
 
     private fun refresh() {
         if (!::sessionManager.isInitialized) return
@@ -96,12 +108,13 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateSessions(sessions: List<MediaController>) {
-        val current = sessions.toSet()
+        val visibleSessions = sessions.filterNot { it.packageName in dismissedPackages }
+        val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
             controllers.remove(controller)?.let(controller::unregisterCallback)
         }
 
-        sessions.forEach { controller ->
+        visibleSessions.forEach { controller ->
             if (controller !in controllers) {
                 val callback = object : MediaController.Callback() {
                     override fun onMetadataChanged(metadata: MediaMetadata?) = refresh()
@@ -155,10 +168,27 @@ class MusicSessionListener : NotificationListenerService() {
                     MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
                     MediaMetadata.METADATA_KEY_ART_URI
                 ),
-                mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
+                mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI),
+                isVideo = isVideoApplication(selected.packageName)
             )
         )
         updateProgressTicker(isPlaying)
+    }
+
+    private fun isVideoApplication(packageName: String): Boolean {
+        val knownVideoPackages = setOf(
+            "com.google.android.youtube",
+            "com.google.android.youtube.tv",
+            "org.videolan.vlc",
+            "com.mxtech.videoplayer.ad",
+            "com.mxtech.videoplayer.pro",
+            "com.brouken.player"
+        )
+        if (packageName in knownVideoPackages) return true
+        val category = runCatching {
+            packageManager.getApplicationInfo(packageName, 0).category
+        }.getOrDefault(ApplicationInfo.CATEGORY_UNDEFINED)
+        return category == ApplicationInfo.CATEGORY_VIDEO
     }
 
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
