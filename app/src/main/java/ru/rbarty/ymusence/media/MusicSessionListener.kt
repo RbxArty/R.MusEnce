@@ -106,10 +106,7 @@ class MusicSessionListener : NotificationListenerService() {
             }
         }
 
-        val selected = sessions.firstOrNull {
-            it.playbackState?.state == PlaybackState.STATE_PLAYING
-        } ?: sessions.firstOrNull { it.metadata != null }
-
+        val selected = selectPreferredSession(sessions)
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
             MusicSessionState.publish(null)
@@ -146,6 +143,25 @@ class MusicSessionListener : NotificationListenerService() {
             )
         )
         updateProgressTicker(isPlaying)
+    }
+
+    private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
+        val candidates = sessions.filter { controller ->
+            val metadata = controller.metadata ?: return@filter false
+            metadata.firstNonBlankText(
+                MediaMetadata.METADATA_KEY_TITLE,
+                MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+            ).isNotBlank()
+        }
+
+        // If several players are active, prefer the session with the freshest
+        // playback update instead of relying on the system's list ordering.
+        return candidates
+            .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            .maxByOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }
+            ?: candidates.maxByOrNull {
+                it.playbackState?.lastPositionUpdateTime ?: 0L
+            }
     }
 
     private fun updateProgressTicker(isPlaying: Boolean) {
