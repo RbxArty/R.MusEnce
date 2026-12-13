@@ -20,6 +20,7 @@ data class MusicTrack(
     val artist: String = "",
     val album: String = "",
     val packageName: String = "",
+    val sourceAppName: String = "",
     val isPlaying: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
@@ -133,6 +134,11 @@ class MusicSessionListener : NotificationListenerService() {
                 ),
                 album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
                 packageName = selected.packageName,
+                sourceAppName = runCatching {
+                    packageManager.getApplicationLabel(
+                        packageManager.getApplicationInfo(selected.packageName, 0)
+                    ).toString()
+                }.getOrDefault(selected.packageName),
                 isPlaying = isPlaying,
                 positionMs = selected.playbackState?.let { playback ->
                     estimatePlaybackPositionMs(
