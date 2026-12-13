@@ -53,28 +53,47 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jstring details,
     jstring state,
     jlong startTimestampSeconds,
-    jlong endTimestampSeconds) {
+    jlong endTimestampSeconds,
+    jstring artworkUrl,
+    jstring buttonUrl) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
     if (client == nullptr) return;
 
     discordpp::Activity activity{};
     activity.SetType(discordpp::ActivityTypes::Listening);
+    activity.SetName("Y.MusEnce");
 
     const std::string detailsText = ToUtf8(env, details);
     const std::string stateText = ToUtf8(env, state);
+    const std::string artworkUrlText = ToUtf8(env, artworkUrl);
+    const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
     if (!stateText.empty()) activity.SetState(stateText);
 
     if (startTimestampSeconds > 0 || endTimestampSeconds > 0) {
         discordpp::ActivityTimestamps timestamps{};
         if (startTimestampSeconds > 0) {
-            timestamps.SetStart(static_cast<std::uint64_t>(startTimestampSeconds) * 1000ULL);
+            timestamps.SetStart(static_cast<std::uint64_t>(startTimestampSeconds));
         }
         if (endTimestampSeconds > 0) {
-            timestamps.SetEnd(static_cast<std::uint64_t>(endTimestampSeconds) * 1000ULL);
+            timestamps.SetEnd(static_cast<std::uint64_t>(endTimestampSeconds));
         }
         activity.SetTimestamps(std::move(timestamps));
+    }
+
+    if (artworkUrlText.rfind("https://", 0) == 0) {
+        discordpp::ActivityAssets assets{};
+        assets.SetLargeImage(artworkUrlText);
+        assets.SetLargeText(detailsText);
+        activity.SetAssets(std::move(assets));
+    }
+
+    if (buttonUrlText.rfind("https://", 0) == 0) {
+        discordpp::ActivityButton button{};
+        button.SetLabel("Open in Yandex Music");
+        button.SetUrl(buttonUrlText);
+        activity.AddButton(std::move(button));
     }
 
     client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult result) {
