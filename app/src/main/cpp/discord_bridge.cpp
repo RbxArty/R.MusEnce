@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 
+#define DISCORDPP_IMPLEMENTATION
 #include <discordpp.h>
 
 namespace {
@@ -57,7 +58,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     if (client == nullptr) return;
 
     discordpp::Activity activity{};
-    activity.SetType(discordpp::ActivityTypes::Playing);
+    activity.SetType(discordpp::ActivityTypes::Listening);
 
     const std::string detailsText = ToUtf8(env, details);
     const std::string stateText = ToUtf8(env, state);
