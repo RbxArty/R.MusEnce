@@ -13,12 +13,39 @@ permissions:
 jobs:
   assemble:
     runs-on: ubuntu-24.04
+    env:
+      DISCORD_SDK_REPO: ${{ secrets.DISCORD_SDK_REPO }}
+      DISCORD_SDK_REPO_TOKEN: ${{ secrets.DISCORD_SDK_REPO_TOKEN }}
     steps:
       - name: Download source archive
         run: |
           curl -fL "https://codeload.github.com/RbxArty/Y.musence/zip/refs/heads/main" -o source.zip
           unzip -q source.zip
           mv Y.musence-main source
+
+      - name: Retrieve private Discord SDK AAR
+        shell: bash
+        run: |
+          if [[ -z "$DISCORD_SDK_REPO" && -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
+            echo "Discord SDK secrets are not configured; building UI/test APK without native Rich Presence."
+            echo "DISCORD_SDK_MODE=unavailable" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          if [[ -z "$DISCORD_SDK_REPO" || -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
+            echo "::error::Both DISCORD_SDK_REPO and DISCORD_SDK_REPO_TOKEN must be configured."
+            exit 1
+          fi
+
+          git clone --depth 1 "https://x-access-token:${DISCORD_SDK_REPO_TOKEN}@github.com/${DISCORD_SDK_REPO}.git" private-discord-sdk
+          if [[ ! -s private-discord-sdk/discord_partner_sdk.aar ]]; then
+            echo "::error::Private SDK repository must contain discord_partner_sdk.aar at its root."
+            exit 1
+          fi
+
+          mkdir -p source/app/libs
+          cp private-discord-sdk/discord_partner_sdk.aar source/app/libs/discord_partner_sdk.aar
+          echo "DISCORD_SDK_MODE=available" >> "$GITHUB_ENV"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -37,7 +64,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
 
       - name: Run unit tests
         working-directory: source
@@ -47,10 +74,17 @@ jobs:
         working-directory: source
         run: gradle assembleDebug
 
-      - name: Upload debug APK
+      - name: Record SDK build mode
+        run: |
+          mkdir -p source/build-info
+          printf 'Discord Social SDK: %s\n' "$DISCORD_SDK_MODE" > source/build-info/discord-sdk-mode.txt
+
+      - name: Upload debug APK and build info
         uses: actions/upload-artifact@v4
         with:
           name: Y-musence-debug
-          path: source/app/build/outputs/apk/debug/*.apk
+          path: |
+            source/app/build/outputs/apk/debug/*.apk
+            source/build-info/discord-sdk-mode.txt
           if-no-files-found: error
           retention-days: 14
