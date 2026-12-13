@@ -2,6 +2,7 @@ package ru.rbarty.ymusence.ui
 
 import android.app.Activity
 import android.content.Context
+import ru.rbarty.ymusence.InstallCounter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
