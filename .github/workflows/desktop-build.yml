@@ -16,9 +16,9 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/Y.musence/zip/refs/heads/main" -o source.zip
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
           unzip -q source.zip
-          mv Y.musence-main source
+          mv R.MusEnce-main source
 
       - uses: actions/setup-java@v4
         with:
