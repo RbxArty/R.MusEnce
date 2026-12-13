@@ -40,7 +40,6 @@ class MusicSessionListener : NotificationListenerService() {
         override fun run() {
             if (!::sessionManager.isInitialized) return
             refresh()
-            mainHandler.postDelayed(this, 1000L)
         }
     }
 
