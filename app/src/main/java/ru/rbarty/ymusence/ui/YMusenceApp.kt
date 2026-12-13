@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 import ru.rbarty.ymusence.R
 import ru.rbarty.ymusence.media.MusicSessionState
 import ru.rbarty.ymusence.presence.DiscordPresenceMapper
-import ru.rbarty.ymusence.presence.DiscordSocialSdkBridge
+import ru.rbarty.ymusence.presence.DiscordPresenceRuntime
 import java.util.UUID
 
 private val Night = Color(0xFF07040F)
@@ -79,7 +79,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
     val activity = context as? Activity
-    val discordBridge = remember(activity) { activity?.let(::DiscordSocialSdkBridge) }
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     val syncDeviceId = remember(prefs) {
         prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
@@ -185,10 +184,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    DisposableEffect(discordBridge) {
-        onDispose { discordBridge?.close() }
-    }
-
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
         if (autoTrackDraft && track?.isPlaying == true) {
             details = track?.title?.takeIf { it.isNotBlank() } ?: details
@@ -197,60 +192,39 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     }
 
     LaunchedEffect(
+        activity,
         discordPresenceEnabled,
         track?.title,
         track?.artist,
         track?.isPlaying,
         track?.durationMs
     ) {
-        val bridge = discordBridge
+        if (activity == null || !DiscordPresenceRuntime.initialize(activity, prefs)) {
+            if (discordPresenceEnabled) {
+                discordPresenceStatus = DiscordPresenceRuntime.lastError()
+                    ?: context.getString(R.string.discord_presence_unavailable)
+            } else {
+                discordPresenceStatus = context.getString(R.string.discord_presence_disabled)
+            }
+            return@LaunchedEffect
+        }
         if (!discordPresenceEnabled) {
-            bridge?.clear()
+            DiscordPresenceRuntime.setEnabled(false, prefs)
             discordPresenceStatus = context.getString(R.string.discord_presence_disabled)
             return@LaunchedEffect
         }
-        if (bridge == null) {
-            discordPresenceStatus = context.getString(R.string.discord_presence_unavailable)
-            discordPresenceEnabled = false
-            prefs.edit().putBoolean("discordPresenceEnabled", false).apply()
-            return@LaunchedEffect
-        }
-        if (!bridge.initialize()) {
-            discordPresenceStatus = bridge.lastError ?: context.getString(R.string.discord_presence_unavailable)
-            discordPresenceEnabled = false
-            prefs.edit().putBoolean("discordPresenceEnabled", false).apply()
-            return@LaunchedEffect
-        }
+        DiscordPresenceRuntime.setEnabled(true, prefs)
         val currentTrack = track
         if (currentTrack == null) {
-            bridge.clear()
+            DiscordPresenceRuntime.onTrackChanged(null)
             discordPresenceStatus = context.getString(R.string.discord_presence_no_track)
             return@LaunchedEffect
         }
-        val payload = DiscordPresenceMapper.fromTrack(
-            currentTrack,
-            System.currentTimeMillis() / 1_000L
+        DiscordPresenceRuntime.onTrackChanged(currentTrack)
+        discordPresenceStatus = context.getString(
+            if (currentTrack.isPlaying) R.string.discord_presence_publishing
+            else R.string.discord_presence_paused
         )
-        if (payload == null) {
-            bridge.clear()
-            discordPresenceStatus = context.getString(R.string.discord_presence_no_track)
-            return@LaunchedEffect
-        }
-        if (bridge.publish(
-                payload.details,
-                payload.state,
-                payload.startTimestampSeconds,
-                payload.endTimestampSeconds,
-                payload.artworkUrl,
-                payload.buttonUrl
-            )) {
-            discordPresenceStatus = context.getString(
-                if (currentTrack.isPlaying) R.string.discord_presence_publishing
-                else R.string.discord_presence_paused
-            )
-        } else {
-            discordPresenceStatus = bridge.lastError ?: context.getString(R.string.discord_presence_unavailable)
-        }
     }
 
     Surface(Modifier.fillMaxSize(), color = Night) {
@@ -565,7 +539,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         checked = discordPresenceEnabled,
                                         onCheckedChange = { enabled ->
                                             discordPresenceEnabled = enabled
-                                            prefs.edit().putBoolean("discordPresenceEnabled", enabled).apply()
+                                            DiscordPresenceRuntime.setEnabled(enabled, prefs)
                                         }
                                     )
                                 }
