@@ -81,12 +81,15 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         if (result.Successful()) {
             __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
         } else {
+            const std::string errorText = result.ToString();
             __android_log_print(
                 ANDROID_LOG_ERROR,
                 "YMusenceDiscord",
-                "Rich Presence update failed: type=%d, code=%d",
+                "Rich Presence update failed: type=%d, code=%d, retryable=%s, message=%s",
                 static_cast<int>(result.Type()),
-                result.ErrorCode()
+                result.ErrorCode(),
+                result.Retryable() ? "true" : "false",
+                errorText.c_str()
             );
         }
     });
