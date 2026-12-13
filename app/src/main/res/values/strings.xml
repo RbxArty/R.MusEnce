@@ -19,7 +19,7 @@
     <string name="saved_profile_local">Saved on this device</string>
     <string name="statistics_description">A quick overview of the active media session.</string>
     <string name="statistics_not_collected">Detailed listening statistics are not collected yet.</string>
-    <string name="about_description">A music and presence companion with a cosmic glass interface.</string>\n    <string name="unique_users">Unique users</string>\n    <string name="unique_users_loading">Loading…</string>\n    <string name="unique_users_unavailable">Statistics unavailable</string>
+    <string name="about_description">A music and presence companion with a cosmic glass interface.</string>\n    <string name="installations">Installations</string>\n    <string name="installations_loading">Loading…</string>\n    <string name="installations_unavailable">Statistics unavailable</string>
     <string name="discord_not_connected">Discord publishing is not connected yet.</string>
     <string name="workspace">Workspace</string>
     <string name="music_presence">Music presence</string>
