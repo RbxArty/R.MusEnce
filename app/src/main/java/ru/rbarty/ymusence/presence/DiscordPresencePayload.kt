@@ -38,7 +38,7 @@ object DiscordPresenceMapper {
 
         return DiscordPresencePayload(
             details = title.take(128),
-            state = artist.take(128),
+            state = (if (track.isPlaying) artist else listOf("Paused", artist).filter { it.isNotBlank() }.joinToString(" • ")).take(128),
             sourceAppName = track.sourceAppName.trim().ifBlank { track.packageName }.take(128),
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
