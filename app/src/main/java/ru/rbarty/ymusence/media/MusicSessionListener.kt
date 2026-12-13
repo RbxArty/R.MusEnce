@@ -113,6 +113,14 @@ class MusicSessionListener : NotificationListenerService() {
                     .maxOfOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }
             }.getOrNull() ?: 0L
             dismissedPlaybackUpdates[sbn.packageName] = lastUpdate
+
+            // Clear the exact track immediately when its media notification is dismissed.
+            // Do not wait for getActiveSessions(): Android may keep the dismissed
+            // MediaSession in that list for a while, which can otherwise leave the
+            // previous track published in Discord.
+            if (MusicSessionState.track.value?.packageName == sbn.packageName) {
+                MusicSessionState.publish(null)
+            }
         }
         refresh()
     }
