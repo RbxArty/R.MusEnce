@@ -96,7 +96,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
     val installRegistrationId = remember(prefs) {
-        prefs.getString("installRegistrationId", null) ?: UUID.randomUUID().toString().also {
+        prefs.getString("installRegistrationId", null) ?: syncDeviceId.also {
             prefs.edit().putString("installRegistrationId", it).apply()
         }
     }
