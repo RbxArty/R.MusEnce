@@ -13,13 +13,11 @@ data class DiscordPresencePayload(
     val startTimestampSeconds: Long?,
     val endTimestampSeconds: Long?,
     val artworkUrl: String?,
-    val buttonUrl: String?,
-    val isWatching: Boolean = false
+    val buttonUrl: String?
 )
 
 object DiscordPresenceMapper {
     fun fromTrack(track: MusicTrack, nowEpochSeconds: Long): DiscordPresencePayload? {
-        if (track.isVideo) return null
         val title = track.title.trim()
         if (title.isEmpty()) return null
 
