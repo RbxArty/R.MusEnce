@@ -56,6 +56,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jlong startTimestampSeconds,
     jlong endTimestampSeconds,
     jstring artworkUrl,
+    jstring album,
     jstring buttonUrl) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
@@ -69,6 +70,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     activity.SetType(discordpp::ActivityTypes::Listening);
     activity.SetName("Y.MusEnce");
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
+    const std::string albumText = ToUtf8(env, album);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
     if (!stateText.empty()) activity.SetState(stateText);
@@ -87,7 +89,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     if (artworkUrlText.rfind("https://", 0) == 0) {
         discordpp::ActivityAssets assets{};
         assets.SetLargeImage(artworkUrlText);
-        assets.SetLargeText(detailsText);
+        if (!albumText.empty()) assets.SetLargeText(albumText);
         activity.SetAssets(std::move(assets));
     }
 
