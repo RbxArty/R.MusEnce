@@ -1,0 +1,103 @@
+#include <jni.h>
+
+#include <cstdint>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <utility>
+
+#include <discordpp.h>
+
+namespace {
+
+std::mutex gClientMutex;
+std::unique_ptr<discordpp::Client> gClient;
+
+std::string ToUtf8(JNIEnv* env, jstring value) {
+    if (value == nullptr) return {};
+    const char* chars = env->GetStringUTFChars(value, nullptr);
+    if (chars == nullptr) return {};
+    std::string result(chars);
+    env->ReleaseStringUTFChars(value, chars);
+    return result;
+}
+
+discordpp::Client* GetClient(jlong handle) {
+    auto* candidate = reinterpret_cast<discordpp::Client*>(handle);
+    if (candidate == nullptr || gClient.get() != candidate) return nullptr;
+    return candidate;
+}
+
+}  // namespace
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeCreate(
+    JNIEnv*, jobject, jlong applicationId) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    if (gClient) return reinterpret_cast<jlong>(gClient.get());
+
+    auto client = std::make_unique<discordpp::Client>();
+    client->SetApplicationId(static_cast<std::uint64_t>(applicationId));
+    gClient = std::move(client);
+    return reinterpret_cast<jlong>(gClient.get());
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
+    JNIEnv* env,
+    jobject,
+    jlong handle,
+    jstring details,
+    jstring state,
+    jlong startTimestampSeconds,
+    jlong endTimestampSeconds) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    discordpp::Client* client = GetClient(handle);
+    if (client == nullptr) return;
+
+    discordpp::Activity activity{};
+    activity.SetType(discordpp::ActivityTypes::Playing);
+
+    const std::string detailsText = ToUtf8(env, details);
+    const std::string stateText = ToUtf8(env, state);
+    if (!detailsText.empty()) activity.SetDetails(detailsText);
+    if (!stateText.empty()) activity.SetState(stateText);
+
+    if (startTimestampSeconds > 0 || endTimestampSeconds > 0) {
+        discordpp::ActivityTimestamps timestamps{};
+        if (startTimestampSeconds > 0) {
+            timestamps.SetStart(static_cast<std::uint64_t>(startTimestampSeconds) * 1000ULL);
+        }
+        if (endTimestampSeconds > 0) {
+            timestamps.SetEnd(static_cast<std::uint64_t>(endTimestampSeconds) * 1000ULL);
+        }
+        activity.SetTimestamps(std::move(timestamps));
+    }
+
+    client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult) {});
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeRunCallbacks(
+    JNIEnv*, jobject, jlong handle) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    if (GetClient(handle) != nullptr) discordpp::RunCallbacks();
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeClearPresence(
+    JNIEnv*, jobject, jlong handle) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    if (discordpp::Client* client = GetClient(handle)) client->ClearRichPresence();
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeDestroy(
+    JNIEnv*, jobject, jlong handle) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    if (GetClient(handle) != nullptr) {
+        discordpp::RunCallbacks();
+        gClient.reset();
+    }
+}
