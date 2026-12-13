@@ -1,11 +1,11 @@
-val discordSocialSdkAar = file("libs/discord_partner_sdk.aar")
-val hasDiscordSocialSdk = discordSocialSdkAar.isFile
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
+
+val discordSocialSdkAar = file("libs/discord_partner_sdk.aar")
+val hasDiscordSocialSdk = discordSocialSdkAar.isFile
 android {
     namespace = "ru.rbarty.ymusence"
     compileSdk = 36
