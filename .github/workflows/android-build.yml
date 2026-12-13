@@ -14,8 +14,11 @@ jobs:
   assemble:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-
+      - name: Download source archive
+        run: |
+          curl -fL "https://codeload.github.com/RbxArty/Y.musence/zip/refs/heads/main" -o source.zip
+          unzip -q source.zip
+          mv Y.musence-main source
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -31,13 +34,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # The legacy "tools" SDK package no longer exists.
           packages: platform-tools
 
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Run unit tests
+        working-directory: source
         run: gradle testDebugUnitTest
 
       - name: Assemble debug APK
@@ -48,6 +51,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Y-musence-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: source/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
