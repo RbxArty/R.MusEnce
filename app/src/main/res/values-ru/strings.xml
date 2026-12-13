@@ -45,13 +45,13 @@
     <string name="small_image_field">Ключ маленького изображения</string>
     <string name="save_draft">Сохранить черновик</string>
     <string name="draft_saved">Черновик сохранён</string>
-    <string name="editor_local_note">Черновик хранится только на этом устройстве. Публикация в Discord пока не подключена.</string>
+    <string name="editor_local_note">Редактор собственной активности сохраняет черновики локально. Музыкальный Rich Presence настраивается отдельно в разделе автоматизации.</string>
     <string name="automation_screen_description">Создавай локальные правила, которые меняют черновик активности в зависимости от музыки.</string>
     <string name="track_automation_title">Правило на основе трека</string>
     <string name="auto_track_draft">Синхронизировать редактор с текущим треком</string>
     <string name="auto_track_draft_description">Во время воспроизведения название трека подставляется в Details, а исполнитель — в State.</string>
     <string name="rule_behavior_title">Как работает правило</string>
-    <string name="rule_behavior_description">Правило обновляет локальный черновик редактора при изменении активной медиасессии Android. Ничего не публикуется в Discord.</string>
+    <string name="rule_behavior_description">Правило обновляет локальный черновик редактора при изменении медиасессии Android. Музыкальный Rich Presence управляется отдельно ниже.</string>
     <string name="rule_trigger_label">УСЛОВИЕ</string>
     <string name="rule_trigger_value">Медиасессия воспроизводится и содержит данные о треке.</string>
     <string name="rule_action_label">ДЕЙСТВИЕ</string>
@@ -59,7 +59,7 @@
     <string name="automation_status_title">Состояние автоматизации</string>
     <string name="automation_enabled">Синхронизация трека включена</string>
     <string name="automation_disabled">Синхронизация трека выключена</string>
-    <string name="automation_local_note">Настройка сохраняется на этом устройстве. Публикация в Discord — отдельная интеграция, которая пока не подключена.</string>
+    <string name="automation_local_note">Настройка сохраняется на этом устройстве. Музыкальный Rich Presence можно включить в блоке публикации Discord выше.</string>
     <string name="active_profile">АКТИВЕН</string>
     <string name="open_profile">Открыть</string>
     <string name="duplicate_profile">Дублировать</string>
