@@ -1,0 +1,4 @@
+<resources>
+    <string name="music_access_description">Allow R.MusEnce to read active media sessions. Android will ask you to enable notification access in system settings.</string>
+    <string name="discord_presence_enable_description">R.MusEnce sends the current track and artist to your signed-in Discord app. Audio only; video players are not published. No OAuth or user token is used.</string>
+</resources>
