@@ -9,6 +9,7 @@ import ru.rbarty.ymusence.media.MusicTrack
 data class DiscordPresencePayload(
     val details: String,
     val state: String,
+    val sourceAppName: String,
     val startTimestampSeconds: Long?,
     val endTimestampSeconds: Long?,
     val artworkUrl: String?,
@@ -38,6 +39,7 @@ object DiscordPresenceMapper {
         return DiscordPresencePayload(
             details = title.take(128),
             state = artist.take(128),
+            sourceAppName = track.sourceAppName.trim().ifBlank { track.packageName }.take(128),
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
             artworkUrl = track.artworkUrl?.takeIf { it.startsWith("https://", ignoreCase = true) },
