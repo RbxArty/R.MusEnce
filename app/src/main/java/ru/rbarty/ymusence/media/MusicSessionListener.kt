@@ -28,8 +28,7 @@ data class MusicTrack(
     val durationMs: Long = 0L,
     val artwork: Bitmap? = null,
     val artworkUrl: String? = null,
-    val mediaUrl: String? = null,
-    val isVideo: Boolean = false
+    val mediaUrl: String? = null
 )
 
 object MusicSessionState {
@@ -138,7 +137,7 @@ class MusicSessionListener : NotificationListenerService() {
                 dismissedPlaybackUpdates.remove(packageName)
             }
         }
-        val visibleSessions = sessions.filterNot { it.packageName in dismissedPackages }
+        val visibleSessions = sessions.filterNot { it.packageName in dismissedPackages || isVideoSession(it) }
         val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
             controllers.remove(controller)?.let(controller::unregisterCallback)
@@ -198,14 +197,13 @@ class MusicSessionListener : NotificationListenerService() {
                     MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
                     MediaMetadata.METADATA_KEY_ART_URI
                 ),
-                mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI),
-                isVideo = isVideoApplication(selected.packageName)
+                mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
             )
         )
         updateProgressTicker(isPlaying)
     }
 
-    private fun isVideoApplication(packageName: String): Boolean {
+    private fun isVideoSession(controller: MediaController): Boolean {
         val knownVideoPackages = setOf(
             "com.google.android.youtube",
             "com.google.android.youtube.tv",
@@ -214,11 +212,22 @@ class MusicSessionListener : NotificationListenerService() {
             "com.mxtech.videoplayer.pro",
             "com.brouken.player"
         )
-        if (packageName in knownVideoPackages) return true
-        val category = runCatching {
-            packageManager.getApplicationInfo(packageName, 0).category
-        }.getOrDefault(ApplicationInfo.CATEGORY_UNDEFINED)
-        return category == ApplicationInfo.CATEGORY_VIDEO
+        if (controller.packageName in knownVideoPackages) return true
+
+        val appInfo = runCatching {
+            packageManager.getApplicationInfo(controller.packageName, 0)
+        }.getOrNull()
+        if (appInfo?.category == ApplicationInfo.CATEGORY_VIDEO) return true
+
+        val appLabel = appInfo?.let {
+            runCatching { packageManager.getApplicationLabel(it).toString() }.getOrDefault("")
+        }.orEmpty().lowercase()
+        if (listOf("video", "movie", "cinema", "theater", "theatre", "кино", "фильм", "видео")
+                .any(appLabel::contains)) return true
+
+        val mediaType = controller.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_TYPE)
+            ?.lowercase().orEmpty()
+        return mediaType in setOf("video", "movie", "tv_show", "tv_episode")
     }
 
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
