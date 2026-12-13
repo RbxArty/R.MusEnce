@@ -387,7 +387,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 }
                             }
                             Text(stringResource(R.string.workspace).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                            FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA") { page = "home" }
+                            FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA") {\n                                discordPresenceEnabled = true\n                                DiscordPresenceRuntime.setEnabled(true, prefs)\n                                page = "automation"\n                            }
                             FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { page = "editor" }
                             FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { page = "automation" }
                         }
