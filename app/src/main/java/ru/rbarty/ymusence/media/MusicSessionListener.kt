@@ -57,8 +57,6 @@ class MusicSessionListener : NotificationListenerService() {
         )
         sessionsListenerRegistered = true
         refresh()
-        mainHandler.removeCallbacks(progressTicker)
-        mainHandler.postDelayed(progressTicker, 1000L)
     }
 
     override fun onListenerDisconnected() {
@@ -115,9 +113,11 @@ class MusicSessionListener : NotificationListenerService() {
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
             MusicSessionState.publish(null)
+            updateProgressTicker(isPlaying = false)
             return
         }
 
+        val isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING
         MusicSessionState.publish(
             MusicTrack(
                 title = metadata.firstNonBlankText(
@@ -131,7 +131,7 @@ class MusicSessionListener : NotificationListenerService() {
                 ),
                 album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
                 packageName = selected.packageName,
-                isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING,
+                isPlaying = isPlaying,
                 positionMs = selected.playbackState?.let { playback ->
                     estimatePlaybackPositionMs(
                         basePositionMs = playback.position,
@@ -147,6 +147,14 @@ class MusicSessionListener : NotificationListenerService() {
                     ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
             )
         )
+        updateProgressTicker(isPlaying)
+    }
+
+    private fun updateProgressTicker(isPlaying: Boolean) {
+        mainHandler.removeCallbacks(progressTicker)
+        if (isPlaying) {
+            mainHandler.postDelayed(progressTicker, 1000L)
+        }
     }
 
     private fun MediaMetadata.firstNonBlankText(vararg keys: String): String =
