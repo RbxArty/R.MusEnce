@@ -13,6 +13,7 @@ data class DiscordPresencePayload(
     val startTimestampSeconds: Long?,
     val endTimestampSeconds: Long?,
     val artworkUrl: String?,
+    val album: String,
     val buttonUrl: String?
 )
 
@@ -43,6 +44,7 @@ object DiscordPresenceMapper {
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
             artworkUrl = track.artworkUrl?.takeIf { it.startsWith("https://", ignoreCase = true) },
+            album = track.album.trim().take(128),
             buttonUrl = track.mediaUrl?.takeIf { it.startsWith("https://", ignoreCase = true) }
                 ?: if (track.packageName == "ru.yandex.music") "https://music.yandex.ru/" else null
         )
