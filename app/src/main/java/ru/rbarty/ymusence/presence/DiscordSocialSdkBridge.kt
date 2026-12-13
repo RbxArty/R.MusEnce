@@ -58,6 +58,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     fun publish(
         details: String,
         state: String,
+        sourceAppName: String,
         startTimestampSeconds: Long?,
         endTimestampSeconds: Long?,
         artworkUrl: String? = null,
@@ -73,6 +74,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
                 handle,
                 details.take(MAX_TEXT_LENGTH),
                 state.take(MAX_TEXT_LENGTH),
+                sourceAppName.take(MAX_TEXT_LENGTH),
                 startTimestampSeconds ?: 0L,
                 endTimestampSeconds ?: 0L,
                 artworkUrl.orEmpty(),
@@ -106,6 +108,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         handle: Long,
         details: String,
         state: String,
+        sourceAppName: String,
         startTimestampSeconds: Long,
         endTimestampSeconds: Long,
         artworkUrl: String,
