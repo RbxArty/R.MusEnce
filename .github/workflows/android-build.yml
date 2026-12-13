@@ -23,7 +23,7 @@ jobs:
           unzip -q source.zip
           mv Y.musence-main source
 
-      - name: Retrieve private Discord SDK AAR
+      - name: Retrieve private Discord SDK AAR from Release
         shell: bash
         run: |
           if [[ -z "$DISCORD_SDK_REPO" && -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
@@ -37,14 +37,20 @@ jobs:
             exit 1
           fi
 
-          git clone --depth 1 "https://x-access-token:${DISCORD_SDK_REPO_TOKEN}@github.com/${DISCORD_SDK_REPO}.git" private-discord-sdk
-          if [[ ! -s private-discord-sdk/discord_partner_sdk.aar ]]; then
-            echo "::error::Private SDK repository must contain discord_partner_sdk.aar at its root."
+          API_HEADERS=(-H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+          RELEASE_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/tags/sdk-1.11.25595"
+          curl -fsSL "${API_HEADERS[@]}" "$RELEASE_URL" -o discord-sdk-release.json
+
+          ASSET_ID="$(jq -r '.assets[] | select(.name == "discord_partner_sdk.aar") | .id' discord-sdk-release.json)"
+          if [[ -z "$ASSET_ID" || "$ASSET_ID" == "null" ]]; then
+            echo "::error::Release sdk-1.11.25595 does not contain discord_partner_sdk.aar."
             exit 1
           fi
 
           mkdir -p source/app/libs
-          cp private-discord-sdk/discord_partner_sdk.aar source/app/libs/discord_partner_sdk.aar
+          ASSET_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/assets/$ASSET_ID"
+          curl -fL -H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/octet-stream" "$ASSET_URL" -o source/app/libs/discord_partner_sdk.aar
+          unzip -t source/app/libs/discord_partner_sdk.aar >/dev/null
           echo "DISCORD_SDK_MODE=available" >> "$GITHUB_ENV"
 
       - name: Set up Java
