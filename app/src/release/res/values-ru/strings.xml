@@ -1,0 +1,4 @@
+<resources>
+    <string name="music_access_description">Разреши R.MusEnce получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
+    <string name="discord_presence_enable_description">R.MusEnce передаёт название трека и исполнителя в открытое приложение Discord. Поддерживается только аудио; видеоплееры не публикуются. OAuth и пользовательский токен не используются.</string>
+</resources>
