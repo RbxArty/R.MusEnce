@@ -52,6 +52,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jlong handle,
     jstring details,
     jstring state,
+    jstring sourceAppName,
     jlong startTimestampSeconds,
     jlong endTimestampSeconds,
     jstring artworkUrl,
@@ -62,10 +63,11 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     discordpp::Activity activity{};
     activity.SetType(discordpp::ActivityTypes::Listening);
-    activity.SetName("Y.MusEnce");
+    activity.SetName(sourceAppNameText.empty() ? "Y.MusEnce" : sourceAppNameText);
 
     const std::string detailsText = ToUtf8(env, details);
     const std::string stateText = ToUtf8(env, state);
+    const std::string sourceAppNameText = ToUtf8(env, sourceAppName);
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
