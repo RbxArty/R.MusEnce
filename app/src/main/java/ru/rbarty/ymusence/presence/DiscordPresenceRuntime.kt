@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.SharedPreferences
 import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.media.MusicTrack
+import ru.rbarty.ymusence.media.MusicSessionState
 
 /**
  * Process-wide Rich Presence owner. The notification-listener service can update
@@ -30,10 +31,19 @@ object DiscordPresenceRuntime {
         return true
     }
 
+    @Synchronized
     fun setEnabled(value: Boolean, prefs: SharedPreferences) {
         enabled = value
         prefs.edit().putBoolean("discordPresenceEnabled", value).apply()
-        if (!value) bridge?.clear()
+        if (!value) {
+            bridge?.clear()
+            return
+        }
+
+        // The media listener can already have a current session before the
+        // user enables publishing. Replay it immediately instead of waiting
+        // for the next metadata/playback callback.
+        onTrackChanged(MusicSessionState.track.value)
     }
 
     fun onTrackChanged(track: MusicTrack?) {
