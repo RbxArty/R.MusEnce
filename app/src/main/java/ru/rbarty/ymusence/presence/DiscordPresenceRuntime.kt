@@ -47,6 +47,7 @@ object DiscordPresenceRuntime {
         current.publish(
             payload.details,
             payload.state,
+            payload.sourceAppName,
             payload.startTimestampSeconds,
             payload.endTimestampSeconds,
             payload.artworkUrl,
