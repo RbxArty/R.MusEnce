@@ -1,5 +1,6 @@
 package ru.rbarty.ymusence
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) return
         runCatching {
             val initializer = Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
-            initializer.getMethod("setEngineActivity", ComponentActivity::class.java)
+            initializer.getMethod("setEngineActivity", Activity::class.java)
                 .invoke(null, this)
         }
     }
