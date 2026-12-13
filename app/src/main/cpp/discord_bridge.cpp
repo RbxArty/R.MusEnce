@@ -1,4 +1,5 @@
 #include <jni.h>
+#include <android/log.h>
 
 #include <cstdint>
 #include <memory>
@@ -76,7 +77,19 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetTimestamps(std::move(timestamps));
     }
 
-    client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult) {});
+    client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult result) {
+        if (result.Successful()) {
+            __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
+        } else {
+            __android_log_print(
+                ANDROID_LOG_ERROR,
+                "YMusenceDiscord",
+                "Rich Presence update failed: type=%d, code=%d",
+                static_cast<int>(result.Type()),
+                result.ErrorCode()
+            );
+        }
+    });
 }
 
 extern "C" JNIEXPORT void JNICALL
