@@ -31,7 +31,10 @@ data class MusicTrack(
 object MusicSessionState {
     private val mutableTrack = MutableStateFlow<MusicTrack?>(null)
     val track = mutableTrack.asStateFlow()
-    internal fun publish(value: MusicTrack?) { mutableTrack.value = value }
+    internal fun publish(value: MusicTrack?) {
+        mutableTrack.value = value
+        ru.rbarty.ymusence.presence.DiscordPresenceRuntime.onTrackChanged(value)
+    }
 }
 
 class MusicSessionListener : NotificationListenerService() {
