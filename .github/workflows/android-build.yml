@@ -81,7 +81,7 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: source
-        run: gradle assembleDebug
+        run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=${{ github.run_number }}
 
       - name: Record SDK build mode
         run: |
