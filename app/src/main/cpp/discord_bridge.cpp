@@ -67,7 +67,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     discordpp::Activity activity{};
     activity.SetType(discordpp::ActivityTypes::Listening);
-    activity.SetName(sourceAppNameText.empty() ? "Y.MusEnce" : sourceAppNameText);
+    activity.SetName("Y.MusEnce");
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
