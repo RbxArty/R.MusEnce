@@ -6,9 +6,11 @@ plugins {
 
 val discordSocialSdkAar = file("libs/discord_partner_sdk.aar")
 val hasDiscordSocialSdk = discordSocialSdkAar.isFile
+
 android {
     namespace = "ru.rbarty.ymusence"
     compileSdk = 36
+
     defaultConfig {
         applicationId = "ru.rbarty.ymusence"
         minSdk = 34
@@ -24,6 +26,29 @@ android {
             }
         }
     }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("RELEASE_KEYSTORE_PATH") ?: "release-keystore.jks")
+            storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: "rmusence"
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: ""
+        }
+    }
+
+    buildTypes {
+        debug {
+            resValue("string", "app_name", "Y.MusEnce")
+        }
+        release {
+            // Keep the debug app installed separately for testing.
+            applicationIdSuffix = ".release"
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+            resValue("string", "app_name", "R.MusEnce")
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -43,6 +68,7 @@ android {
         }
     }
 }
+
 dependencies {
     if (hasDiscordSocialSdk) implementation(files(discordSocialSdkAar))
     implementation(libs.androidx.core.ktx)
