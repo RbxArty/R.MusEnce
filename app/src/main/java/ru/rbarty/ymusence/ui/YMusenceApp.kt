@@ -249,13 +249,59 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             contentAlignment = Alignment.Center) {
                             Text("☰", color = Color.White, fontSize = 21.sp)
                         }
-                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.home_tab)) }, onClick = { page = "home"; menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.editor_tab)) }, onClick = { page = "editor"; menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.profiles_tab)) }, onClick = { page = "profiles"; menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.statistics_tab)) }, onClick = { page = "stats"; menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.automation)) }, onClick = { page = "automation"; menuExpanded = false })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.about_tab)) }, onClick = { page = "about"; menuExpanded = false })
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false },
+                            modifier = Modifier
+                                .width(232.dp)
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(Color(0xF51D102D), Color(0xF5120B20), Color(0xF5260D2A)),
+                                        start = Offset.Zero,
+                                        end = Offset(420f, 900f)
+                                    ),
+                                    RoundedCornerShape(22.dp)
+                                )
+                                .border(
+                                    1.dp,
+                                    Brush.linearGradient(listOf(Violet, Magenta, Red)),
+                                    RoundedCornerShape(22.dp)
+                                ),
+                            shape = RoundedCornerShape(22.dp),
+                            containerColor = Color.Transparent,
+                            tonalElevation = 0.dp,
+                            shadowElevation = 18.dp
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.home_tab), color = Color.White, fontWeight = FontWeight.SemiBold) },
+                                onClick = { page = "home"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.editor_tab), color = Color.White) },
+                                onClick = { page = "editor"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.profiles_tab), color = Color.White) },
+                                onClick = { page = "profiles"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.statistics_tab), color = Color.White) },
+                                onClick = { page = "stats"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.automation), color = Color.White) },
+                                onClick = { page = "automation"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.about_tab), color = Color.White) },
+                                onClick = { page = "about"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
                         }
                     }
                     Spacer(Modifier.width(10.dp))
