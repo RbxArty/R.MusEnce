@@ -211,23 +211,25 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }
             return@LaunchedEffect
         }
-        if (!discordPresenceEnabled) {
-            DiscordPresenceRuntime.setEnabled(false, prefs)
-            discordPresenceStatus = context.getString(R.string.discord_presence_disabled)
-            return@LaunchedEffect
-        }
         DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
         DiscordPresenceRuntime.setVideoEnabled(videoPresenceEnabled, prefs)
         val currentTrack = track
         if (currentTrack == null) {
             DiscordPresenceRuntime.onTrackChanged(null)
-            discordPresenceStatus = context.getString(R.string.discord_presence_no_track)
+            discordPresenceStatus = context.getString(
+                if (discordPresenceEnabled || videoPresenceEnabled) R.string.discord_presence_no_track
+                else R.string.discord_presence_disabled
+            )
             return@LaunchedEffect
         }
         DiscordPresenceRuntime.onTrackChanged(currentTrack)
+        val publishingThisSession = if (currentTrack.isVideo) videoPresenceEnabled else discordPresenceEnabled
         discordPresenceStatus = context.getString(
-            if (currentTrack.isPlaying) R.string.discord_presence_publishing
-            else R.string.discord_presence_paused
+            when {
+                !publishingThisSession -> R.string.discord_presence_disabled
+                currentTrack.isPlaying -> R.string.discord_presence_publishing
+                else -> R.string.discord_presence_paused
+            }
         )
     }
 
