@@ -44,7 +44,7 @@ object DiscordPresenceMapper {
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
             artworkUrl = track.artworkUrl?.takeIf { it.startsWith("https://", ignoreCase = true) },
-            album = track.album.trim().take(128),
+            album = track.album.trim().takeIf { it.isNotBlank() && !it.equals(title, ignoreCase = true) && !it.equals(artist, ignoreCase = true) }?.take(128).orEmpty(),
             buttonUrl = track.mediaUrl?.takeIf { it.startsWith("https://", ignoreCase = true) }
                 ?: if (track.packageName == "ru.yandex.music") "https://music.yandex.ru/" else null
         )
