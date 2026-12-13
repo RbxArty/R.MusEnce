@@ -240,7 +240,9 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 payload.details,
                 payload.state,
                 payload.startTimestampSeconds,
-                payload.endTimestampSeconds
+                payload.endTimestampSeconds,
+                payload.artworkUrl,
+                payload.buttonUrl
             )) {
             discordPresenceStatus = context.getString(
                 if (currentTrack.isPlaying) R.string.discord_presence_publishing
