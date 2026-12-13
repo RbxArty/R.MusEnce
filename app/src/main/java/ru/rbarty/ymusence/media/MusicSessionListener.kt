@@ -229,6 +229,39 @@ class MusicSessionListener : NotificationListenerService() {
         return false
     }
 
+    /**
+     * Messaging apps expose voice notes through MediaSession just like songs.
+     * Android does not provide a universal "voice message" flag, so only
+     * explicit voice-message labels are rejected; app/package-wide blocking
+     * and duration heuristics would incorrectly hide music from those apps.
+     */
+    private fun isVoiceMessageSession(metadata: MediaMetadata): Boolean {
+        val searchableMetadata = listOf(
+            MediaMetadata.METADATA_KEY_TITLE,
+            MediaMetadata.METADATA_KEY_DISPLAY_TITLE,
+            MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE,
+            MediaMetadata.METADATA_KEY_DISPLAY_DESCRIPTION,
+            MediaMetadata.METADATA_KEY_ARTIST,
+            MediaMetadata.METADATA_KEY_AUTHOR,
+            MediaMetadata.METADATA_KEY_ALBUM
+        ).mapNotNull { key ->
+            metadata.getString(key)?.lowercase()?.replace(Regex("[\\u2019’]"), "'")
+        }
+
+        val voiceMessageMarkers = listOf(
+            "voice message", "voice note", "audio message", "audio note",
+            "voice recording", "recorded voice",
+            "голосовое сообщение", "голосовое", "аудиосообщение",
+            "аудио сообщение", "голосовая запись", "запись голоса",
+            "mensaje de voz", "nota de voz", "messaggio vocale",
+            "message vocal", "note vocale", "sprachmitteilung",
+            "sprachnachricht", "음성 메시지", "音声メッセージ"
+        )
+        return searchableMetadata.any { value ->
+            voiceMessageMarkers.any(value::contains)
+        }
+    }
+
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
         val candidates = sessions.filter { controller ->
             val metadata = controller.metadata ?: return@filter false
@@ -238,13 +271,14 @@ class MusicSessionListener : NotificationListenerService() {
             )
             val playbackState = controller.playbackState?.state
 
-            // A stopped, empty, or failed session must not keep an old track
-            // visible after its player has finished or been dismissed.
-            title.isNotBlank() && playbackState !in setOf(
-                PlaybackState.STATE_NONE,
-                PlaybackState.STATE_STOPPED,
-                PlaybackState.STATE_ERROR
-            )
+            // Ignore explicitly identified voice notes without blocking music
+            // from Telegram, WhatsApp, Discord, Instagram, or their clients.
+            title.isNotBlank() && !isVoiceMessageSession(metadata) &&
+                playbackState !in setOf(
+                    PlaybackState.STATE_NONE,
+                    PlaybackState.STATE_STOPPED,
+                    PlaybackState.STATE_ERROR
+                )
         }
 
         // If several players are active, prefer the session with the freshest
