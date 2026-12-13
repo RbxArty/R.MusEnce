@@ -13,6 +13,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.roundToInt
 
 data class MusicTrack(
     val title: String = "",
@@ -141,9 +142,7 @@ class MusicSessionListener : NotificationListenerService() {
                     )
                 } ?: 0L,
                 durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
-                artwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                artwork = metadata.firstArtwork()
             )
         )
         updateProgressTicker(isPlaying)
@@ -159,8 +158,26 @@ class MusicSessionListener : NotificationListenerService() {
     private fun MediaMetadata.firstNonBlankText(vararg keys: String): String =
         keys.firstNotNullOfOrNull { key -> getString(key)?.takeIf(String::isNotBlank) }.orEmpty()
 
+    private fun MediaMetadata.firstArtwork(): Bitmap? {
+        val source = getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+            ?: getBitmap(MediaMetadata.METADATA_KEY_ART)
+            ?: getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            ?: return null
+        return source.downscaledForPreview(maxDimension = 512)
+    }
+
     private fun clearControllers() {
         controllers.forEach { (controller, callback) -> controller.unregisterCallback(callback) }
         controllers.clear()
     }
+}
+
+private fun Bitmap.downscaledForPreview(maxDimension: Int): Bitmap {
+    val largestSide = maxOf(width, height)
+    if (largestSide <= maxDimension || largestSide <= 0) return this
+
+    val scale = maxDimension.toFloat() / largestSide.toFloat()
+    val targetWidth = (width * scale).roundToInt().coerceAtLeast(1)
+    val targetHeight = (height * scale).roundToInt().coerceAtLeast(1)
+    return Bitmap.createScaledBitmap(this, targetWidth, targetHeight, true)
 }
