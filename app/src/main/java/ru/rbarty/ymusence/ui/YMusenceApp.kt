@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.R
 import ru.rbarty.ymusence.media.MusicSessionState
 import ru.rbarty.ymusence.presence.DiscordPresenceMapper
@@ -632,7 +633,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text("Y.MusEnce", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("v0.1.0 • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Text("v${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                             }
                         }
                     }
