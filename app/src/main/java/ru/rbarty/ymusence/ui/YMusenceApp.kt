@@ -1,5 +1,6 @@
 package ru.rbarty.ymusence.ui
 
+import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.rbarty.ymusence.R
 import ru.rbarty.ymusence.media.MusicSessionState
+import ru.rbarty.ymusence.presence.DiscordPresenceMapper
+import ru.rbarty.ymusence.presence.DiscordSocialSdkBridge
 import java.util.UUID
 
 private val Night = Color(0xFF07040F)
@@ -75,6 +78,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var menuExpanded by remember { mutableStateOf(false) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
+    val activity = context as? Activity
+    val discordBridge = remember(activity) { activity?.let(::DiscordSocialSdkBridge) }
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     val syncDeviceId = remember(prefs) {
         prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
@@ -96,6 +101,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profileNames by remember { mutableStateOf<List<String>>(prefs.getStringSet("profiles", emptySet<String>())?.toList()?.sorted() ?: emptyList()) }
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
+    var discordPresenceEnabled by remember { mutableStateOf(prefs.getBoolean("discordPresenceEnabled", false)) }
+    var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
     val backupExportedText = stringResource(R.string.backup_exported)
@@ -178,10 +185,70 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
+    DisposableEffect(discordBridge) {
+        onDispose { discordBridge?.close() }
+    }
+
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
         if (autoTrackDraft && track?.isPlaying == true) {
             details = track?.title?.takeIf { it.isNotBlank() } ?: details
             state = track?.artist?.takeIf { it.isNotBlank() } ?: state
+        }
+    }
+
+    LaunchedEffect(
+        discordPresenceEnabled,
+        track?.title,
+        track?.artist,
+        track?.isPlaying,
+        track?.durationMs,
+        track?.positionMs
+    ) {
+        val bridge = discordBridge
+        if (!discordPresenceEnabled) {
+            bridge?.clear()
+            discordPresenceStatus = context.getString(R.string.discord_presence_disabled)
+            return@LaunchedEffect
+        }
+        if (bridge == null) {
+            discordPresenceStatus = context.getString(R.string.discord_presence_unavailable)
+            discordPresenceEnabled = false
+            prefs.edit().putBoolean("discordPresenceEnabled", false).apply()
+            return@LaunchedEffect
+        }
+        if (!bridge.initialize()) {
+            discordPresenceStatus = bridge.lastError ?: context.getString(R.string.discord_presence_unavailable)
+            discordPresenceEnabled = false
+            prefs.edit().putBoolean("discordPresenceEnabled", false).apply()
+            return@LaunchedEffect
+        }
+        val currentTrack = track
+        if (currentTrack == null) {
+            bridge.clear()
+            discordPresenceStatus = context.getString(R.string.discord_presence_no_track)
+            return@LaunchedEffect
+        }
+        val payload = DiscordPresenceMapper.fromTrack(
+            currentTrack,
+            System.currentTimeMillis() / 1_000L
+        )
+        if (payload == null) {
+            bridge.clear()
+            discordPresenceStatus = context.getString(R.string.discord_presence_no_track)
+            return@LaunchedEffect
+        }
+        if (bridge.publish(
+                payload.details,
+                payload.state,
+                payload.startTimestampSeconds,
+                payload.endTimestampSeconds
+            )) {
+            discordPresenceStatus = context.getString(
+                if (currentTrack.isPlaying) R.string.discord_presence_publishing
+                else R.string.discord_presence_paused
+            )
+        } else {
+            discordPresenceStatus = bridge.lastError ?: context.getString(R.string.discord_presence_unavailable)
         }
     }
 
@@ -485,6 +552,23 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         }
                                     )
                                 }
+                            }
+                            Panel(stringResource(R.string.discord_presence_title).uppercase(), accent = true) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(stringResource(R.string.discord_presence_enable), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(stringResource(R.string.discord_presence_enable_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                    }
+                                    Switch(
+                                        checked = discordPresenceEnabled,
+                                        onCheckedChange = { enabled ->
+                                            discordPresenceEnabled = enabled
+                                            prefs.edit().putBoolean("discordPresenceEnabled", enabled).apply()
+                                        }
+                                    )
+                                }
+                                Text(discordPresenceStatus, color = if (discordPresenceEnabled) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp, lineHeight = 16.sp)
                             }
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
