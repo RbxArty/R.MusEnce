@@ -207,6 +207,7 @@ class MusicSessionListener : NotificationListenerService() {
         val knownVideoPackages = setOf(
             "com.google.android.youtube",
             "com.google.android.youtube.tv",
+            "ru.rutube.app",
             "org.videolan.vlc",
             "com.mxtech.videoplayer.ad",
             "com.mxtech.videoplayer.pro",
