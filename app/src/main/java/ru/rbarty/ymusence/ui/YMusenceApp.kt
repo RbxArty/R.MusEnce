@@ -46,6 +46,8 @@ import ru.rbarty.ymusence.media.MusicSessionState
 import ru.rbarty.ymusence.presence.DiscordPresenceMapper
 import ru.rbarty.ymusence.presence.DiscordPresenceRuntime
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val Night = Color(0xFF07040F)
 private val Deep = Color(0xFF10091F)
@@ -76,6 +78,8 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 @Composable
 fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit) {
     var page by remember { mutableStateOf("home") }
+    var installCount by remember { mutableStateOf<Long?>(null) }
+    var installCountLoading by remember { mutableStateOf(true) }
     var menuExpanded by remember { mutableStateOf(false) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
@@ -183,6 +187,15 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 backupImportFailedText + " " + backupInvalidText
             }
         }
+    }
+
+    LaunchedEffect(syncDeviceId) {
+        installCountLoading = true
+        val result = withContext(Dispatchers.IO) {
+            runCatching { InstallCounter.registerAndGet(syncDeviceId) }.getOrNull()
+        }
+        installCount = result
+        installCountLoading = false
     }
 
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
@@ -634,6 +647,16 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 Text("Y.MusEnce", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                                 Text("v${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Spacer(Modifier.height(10.dp))
+                                Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
+                                Text(
+                                    text = when {
+                                        installCountLoading -> stringResource(R.string.unique_users_loading)
+                                        installCount != null -> installCount!!.toString()
+                                        else -> stringResource(R.string.unique_users_unavailable)
+                                    },
+                                    color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
