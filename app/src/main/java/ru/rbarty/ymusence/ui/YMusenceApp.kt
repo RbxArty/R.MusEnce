@@ -634,11 +634,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                                 Text("v0.1.0 • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                             }
-                            Panel(stringResource(R.string.discord_presence_setup_title), accent = true) {
-                                Text(stringResource(R.string.discord_presence_setup_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
-                                Spacer(Modifier.height(8.dp))
-                                Text(stringResource(R.string.discord_presence_setup_status), color = Color(0xFFFFC58C), fontSize = 11.sp, lineHeight = 16.sp)
-                            }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
