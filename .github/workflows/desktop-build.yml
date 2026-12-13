@@ -14,8 +14,11 @@ jobs:
   desktop:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-
+      - name: Download source archive
+        run: |
+          curl -fL "https://codeload.github.com/RbxArty/Y.musence/zip/refs/heads/main" -o source.zip
+          unzip -q source.zip
+          mv Y.musence-main source
 
       - uses: actions/setup-java@v4
         with:
@@ -27,4 +30,5 @@ jobs:
           gradle-version: '8.13'
 
       - name: Compile desktop application
+        working-directory: source
         run: gradle :desktop:compileKotlin
