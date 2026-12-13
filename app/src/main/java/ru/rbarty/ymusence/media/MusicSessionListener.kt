@@ -44,7 +44,10 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
+    // Keep a dismissed player suppressed even if Android reposts its media notification.
+    // Re-enable it only after the same app reports a genuinely newer PLAYING state.
     private val dismissedPackages = mutableSetOf<String>()
+    private val dismissedPlaybackUpdates = mutableMapOf<String, Long>()
     private var sessionsListenerRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val progressTicker = object : Runnable {
@@ -94,9 +97,8 @@ class MusicSessionListener : NotificationListenerService() {
             sbn.notification.extras.containsKey("android.mediaSession")
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        if (sbn != null && isMediaNotification(sbn)) {
-            dismissedPackages.remove(sbn.packageName)
-        }
+        // Do not clear dismissal here: media apps may repost a notification
+        // while their old MediaSession is still alive after the user swiped it away.
         refresh()
     }
 
@@ -105,6 +107,13 @@ class MusicSessionListener : NotificationListenerService() {
         // not merely paused it. Android may keep its MediaSession alive.
         if (sbn != null && isMediaNotification(sbn)) {
             dismissedPackages.add(sbn.packageName)
+            val lastUpdate = runCatching {
+                sessionManager.getActiveSessions(
+                    ComponentName(this, MusicSessionListener::class.java)
+                ).filter { it.packageName == sbn.packageName }
+                    .maxOfOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }
+            }.getOrNull() ?: 0L
+            dismissedPlaybackUpdates[sbn.packageName] = lastUpdate
         }
         refresh()
     }
@@ -117,6 +126,18 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateSessions(sessions: List<MediaController>) {
+        // A later PLAYING update means the user started playback again after
+        // dismissing the notification; only then may that app publish again.
+        sessions.forEach { controller ->
+            val packageName = controller.packageName
+            val dismissedAt = dismissedPlaybackUpdates[packageName] ?: return@forEach
+            val playback = controller.playbackState
+            if (playback?.state == PlaybackState.STATE_PLAYING &&
+                playback.lastPositionUpdateTime > dismissedAt) {
+                dismissedPackages.remove(packageName)
+                dismissedPlaybackUpdates.remove(packageName)
+            }
+        }
         val visibleSessions = sessions.filterNot { it.packageName in dismissedPackages }
         val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
