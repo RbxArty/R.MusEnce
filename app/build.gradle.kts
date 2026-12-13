@@ -38,7 +38,7 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "APP_DISPLAY_NAME", "\\\"Y.MusEnce\\\"")
+            buildConfigField("String", "APP_DISPLAY_NAME", "\"Y.MusEnce\"")
             resValue("string", "app_name", "Y.MusEnce")
         }
         release {
@@ -46,7 +46,7 @@ android {
             applicationIdSuffix = ".release"
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
-            buildConfigField("String", "APP_DISPLAY_NAME", "\\\"R.MusEnce\\\"")
+            buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
             resValue("string", "app_name", "R.MusEnce")
         }
     }
