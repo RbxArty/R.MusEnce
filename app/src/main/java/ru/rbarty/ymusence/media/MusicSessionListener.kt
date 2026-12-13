@@ -225,9 +225,7 @@ class MusicSessionListener : NotificationListenerService() {
         if (listOf("video", "movie", "cinema", "theater", "theatre", "кино", "фильм", "видео")
                 .any(appLabel::contains)) return true
 
-        val mediaType = controller.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_TYPE)
-            ?.lowercase().orEmpty()
-        return mediaType in setOf("video", "movie", "tv_show", "tv_episode")
+        return false
     }
 
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
