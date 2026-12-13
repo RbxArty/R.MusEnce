@@ -45,13 +45,13 @@
     <string name="small_image_field">Small image key</string>
     <string name="save_draft">Save draft</string>
     <string name="draft_saved">Draft saved</string>
-    <string name="editor_local_note">The draft is stored on this device only. Discord publishing is not connected yet.</string>
+    <string name="editor_local_note">The custom activity editor stores drafts locally. Music Rich Presence is available separately in Automation.</string>
     <string name="automation_screen_description">Create local rules for how your activity draft responds to music.</string>
     <string name="track_automation_title">Track-based rule</string>
     <string name="auto_track_draft">Sync the editor with the current track</string>
     <string name="auto_track_draft_description">When music is playing, use the track title as Details and the artist as State.</string>
     <string name="rule_behavior_title">Rule behavior</string>
-    <string name="rule_behavior_description">This rule updates the local editor draft when an active Android media session changes. It does not publish anything to Discord.</string>
+    <string name="rule_behavior_description">This rule updates the local editor draft when an active Android media session changes. Music Rich Presence is controlled separately below.</string>
     <string name="rule_trigger_label">TRIGGER</string>
     <string name="rule_trigger_value">A media session is playing and provides track metadata.</string>
     <string name="rule_action_label">ACTION</string>
@@ -59,7 +59,7 @@
     <string name="automation_status_title">Automation status</string>
     <string name="automation_enabled">Track sync is enabled</string>
     <string name="automation_disabled">Track sync is disabled</string>
-    <string name="automation_local_note">Your choice is saved on this device. Discord publishing is a separate integration and is not connected yet.</string>
+    <string name="automation_local_note">Your choice is saved on this device. Music Rich Presence can be enabled in the Discord publishing panel above.</string>
     <string name="active_profile">ACTIVE</string>
     <string name="open_profile">Open</string>
     <string name="duplicate_profile">Duplicate</string>
