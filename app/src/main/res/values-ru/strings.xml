@@ -76,19 +76,16 @@
     <string name="backup_imported">Импортировано профилей:</string>
     <string name="backup_import_failed">Не удалось импортировать резервную копию.</string>
     <string name="backup_invalid">Возможно, файл повреждён или имеет неподдерживаемый формат.</string>
-    <string name="discord_presence_setup_title">DISCORD RICH PRESENCE</string>
-    <string name="discord_presence_setup_description">Application ID идентифицирует Y.MusEnce для Discord. Это не ID твоего личного аккаунта. Идентификатор будет настроен разработчиком приложения — вводить его самостоятельно и входить в Discord не потребуется.</string>
-    <string name="discord_presence_setup_status">Публикация активности в Discord пока не подключена в этой сборке.</string>
     <string name="track_progress">Прогресс трека</string>
     <string name="album_artwork">Обложка альбома</string>
 
     <string name="discord_presence_title">Публикация в Discord</string>
     <string name="discord_presence_enable">Показывать текущую музыку в Discord</string>
-    <string name="discord_presence_enable_description">Y.MusEnce будет передавать название трека и исполнителя в открытое приложение Discord. Вход через OAuth и пользовательский токен не используются.</string>
-    <string name="discord_presence_disabled">Публикация активности в Discord выключена.</string>
-    <string name="discord_presence_unavailable">Discord Social SDK отсутствует в этой сборке.</string>
+    <string name="discord_presence_enable_description">Y.MusEnce передаёт название трека и исполнителя в открытое приложение Discord. Поддерживается только аудио; видеоплееры не публикуются. OAuth и пользовательский токен не используются.</string>
+    <string name="discord_presence_disabled">Музыкальная активность в Discord выключена.</string>
+    <string name="discord_presence_unavailable">Не удалось запустить Discord Social SDK. Проверь, что приложение Discord установлено и запущено.</string>
     <string name="discord_presence_no_track">Ожидание текущего музыкального трека.</string>
-    <string name="discord_presence_publishing">Отправка текущего трека в Discord.</string>
-    <string name="discord_presence_paused">Трек на паузе; активность остаётся без таймера.</string>
+    <string name="discord_presence_publishing">Музыкальная активность передаётся в Discord.</string>
+    <string name="discord_presence_paused">Воспроизведение на паузе; музыкальная активность остаётся видимой без таймера.</string>
 
 </resources>
