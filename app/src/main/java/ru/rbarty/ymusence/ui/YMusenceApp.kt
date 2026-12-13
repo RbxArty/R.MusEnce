@@ -463,7 +463,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                 profileName = name
                                                 activeProfile = name
                                                 prefs.edit().putString("activeProfile", name).apply()
-                                                appName = data.optString("appName", "Y.MusEnce")
+                                                appName = data.optString("appName", appBrandName)
                                                 details = data.optString("details", "")
                                                 state = data.optString("state", "")
                                                 largeImage = data.optString("largeImage", "")
@@ -558,7 +558,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                 profileName = name
                                                 activeProfile = name
                                                 prefs.edit().putString("activeProfile", name).apply()
-                                                appName = data.optString("appName", "Y.MusEnce")
+                                                appName = data.optString("appName", appBrandName)
                                                 details = data.optString("details", "")
                                                 state = data.optString("state", "")
                                                 largeImage = data.optString("largeImage", "")
