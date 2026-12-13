@@ -11,20 +11,26 @@ import ru.rbarty.ymusence.media.MusicTrack
  */
 object DiscordPresenceRuntime {
     private var bridge: DiscordSocialSdkBridge? = null
-    private var preferences: SharedPreferences? = null
     @Volatile private var enabled: Boolean = false
+    // A previous app process may have died without sending ClearRichPresence.
+    // Clear that stale session once after this process reconnects to Discord.
+    private var stalePresenceClearedForProcess = false
 
     @Synchronized
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
-        preferences = prefs
         enabled = prefs.getBoolean("discordPresenceEnabled", false)
         if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) return false
         val current = bridge ?: DiscordSocialSdkBridge(activity).also { bridge = it }
-        return current.initialize()
+        if (!current.initialize()) return false
+
+        if (!stalePresenceClearedForProcess) {
+            current.clear()
+            stalePresenceClearedForProcess = true
+        }
+        return true
     }
 
     fun setEnabled(value: Boolean, prefs: SharedPreferences) {
-        preferences = prefs
         enabled = value
         prefs.edit().putBoolean("discordPresenceEnabled", value).apply()
         if (!value) bridge?.clear()
