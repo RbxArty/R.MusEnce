@@ -148,10 +148,19 @@ class MusicSessionListener : NotificationListenerService() {
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
         val candidates = sessions.filter { controller ->
             val metadata = controller.metadata ?: return@filter false
-            metadata.firstNonBlankText(
+            val title = metadata.firstNonBlankText(
                 MediaMetadata.METADATA_KEY_TITLE,
                 MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-            ).isNotBlank()
+            )
+            val playbackState = controller.playbackState?.state
+
+            // A stopped, empty, or failed session must not keep an old track
+            // visible after its player has finished or been dismissed.
+            title.isNotBlank() && playbackState !in setOf(
+                PlaybackState.STATE_NONE,
+                PlaybackState.STATE_STOPPED,
+                PlaybackState.STATE_ERROR
+            )
         }
 
         // If several players are active, prefer the session with the freshest
