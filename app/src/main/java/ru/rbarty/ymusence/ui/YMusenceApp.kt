@@ -201,8 +201,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         track?.title,
         track?.artist,
         track?.isPlaying,
-        track?.durationMs,
-        track?.positionMs
+        track?.durationMs
     ) {
         val bridge = discordBridge
         if (!discordPresenceEnabled) {
