@@ -26,7 +26,8 @@ object PresenceDiagnostics {
         hasTrack: Boolean,
         isPlaying: Boolean,
         sourcePackage: String,
-        lastError: String
+        lastError: String,
+        nativeSdkResult: String
     ): String {
         val header = listOf(
             "R.MusEnce Rich Presence diagnostics",
@@ -39,6 +40,7 @@ object PresenceDiagnostics {
             "Media playing: ${isPlaying}",
             "Source package: ${sourcePackage.ifBlank { "unknown" }}",
             "Last bridge error: ${lastError.ifBlank { "none" }}",
+            "Last native SDK result: ${nativeSdkResult.ifBlank { "unavailable" }}",
             "",
             "Recent diagnostic events:"
         )
