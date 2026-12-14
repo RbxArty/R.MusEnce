@@ -31,6 +31,16 @@ discordpp::Client* GetClient(jlong handle) {
     return candidate;
 }
 
+std::string TruncateUtf8(std::string value, std::size_t maxBytes) {
+    if (value.size() <= maxBytes) return value;
+    std::size_t end = maxBytes;
+    while (end > 0 && (static_cast<unsigned char>(value[end]) & 0xC0) == 0x80) {
+        --end;
+    }
+    value.resize(end);
+    return value;
+}
+
 }  // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
@@ -95,8 +105,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     if (buttonUrlText.rfind("https://", 0) == 0) {
         discordpp::ActivityButton button{};
-        std::string buttonLabel = "Open in " + sourceAppNameText;
-        if (buttonLabel.size() > 32) buttonLabel.resize(32);
+        const std::string buttonLabel = TruncateUtf8("Open in " + sourceAppNameText, 32);
         button.SetLabel(buttonLabel);
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
