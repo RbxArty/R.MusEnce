@@ -802,6 +802,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
 
 private data class AvailableRelease(
     val version: String,
+    val versionCode: Int,
     val pageUrl: String
 )
 
@@ -813,7 +814,7 @@ private fun ReleaseUpdatePrompt() {
     LaunchedEffect(Unit) {
         if (BuildConfig.BUILD_TYPE == "release") {
             val latest = withContext(Dispatchers.IO) { fetchLatestStableRelease() }
-            if (latest != null && isRemoteVersionNewer(latest.version, BuildConfig.VERSION_NAME)) {
+            if (latest != null && latest.versionCode > BuildConfig.VERSION_CODE) {
                 availableRelease = latest
             }
         }
@@ -860,6 +861,9 @@ private suspend fun fetchLatestStableRelease(): AvailableRelease? = withContext(
         connection.requestMethod = "GET"
         connection.connectTimeout = 7000
         connection.readTimeout = 7000
+        connection.useCaches = false
+        connection.setRequestProperty("Cache-Control", "no-cache")
+        connection.setRequestProperty("Pragma", "no-cache")
         connection.setRequestProperty("Accept", "application/vnd.github+json")
         connection.setRequestProperty("User-Agent", "R.MusEnce-Android")
         if (connection.responseCode != java.net.HttpURLConnection.HTTP_OK) return@withContext null
@@ -867,6 +871,10 @@ private suspend fun fetchLatestStableRelease(): AvailableRelease? = withContext(
         val json = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
         if (json.optBoolean("draft", true) || json.optBoolean("prerelease", true)) return@withContext null
         val version = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return@withContext null
+        val versionCode = Regex("\\d+").findAll(version).lastOrNull()
+            ?.value?.toIntOrNull() ?: return@withContext null
+        val pageUrl = json.optString("html_url").takeIf { it.startsWith("https://github.com/") }
+            ?: return@withContext null
         val assets = json.optJSONArray("assets") ?: return@withContext null
         val apkUrl = (0 until assets.length())
             .mapNotNull { assets.optJSONObject(it) }
@@ -875,28 +883,12 @@ private suspend fun fetchLatestStableRelease(): AvailableRelease? = withContext(
             ?.takeIf { it.startsWith("https://") }
             ?: return@withContext null
 
-        AvailableRelease(version, apkUrl)
+        AvailableRelease(version, versionCode, pageUrl)
     } catch (_: Exception) {
         null
     } finally {
         connection.disconnect()
     }
-}
-
-private fun isRemoteVersionNewer(remote: String, current: String): Boolean {
-    fun parts(value: String) = Regex("\\d+").findAll(value).mapNotNull {
-        it.value.toLongOrNull()
-    }.toList()
-
-    val remoteParts = parts(remote)
-    val currentParts = parts(current)
-    if (remoteParts.isEmpty() || currentParts.isEmpty()) return false
-    for (index in 0 until maxOf(remoteParts.size, currentParts.size)) {
-        val remotePart = remoteParts.getOrElse(index) { 0L }
-        val currentPart = currentParts.getOrElse(index) { 0L }
-        if (remotePart != currentPart) return remotePart > currentPart
-    }
-    return false
 }
 
 private fun ensureProfileMetadata(
