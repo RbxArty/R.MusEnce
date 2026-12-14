@@ -47,6 +47,20 @@ class MusicSessionListener : NotificationListenerService() {
     // Re-enable it only after the same app reports a genuinely newer PLAYING state.
     private val dismissedPackages = mutableSetOf<String>()
     private val dismissedPlaybackUpdates = mutableMapOf<String, Long>()
+    // A paused player remains visible for five minutes, then its presence is suppressed
+    // until Android reports that playback has genuinely resumed.
+    private val expiredPausedPackages = mutableSetOf<String>()
+    private var pendingPausedPackage: String? = null
+    private val pausedPresenceTimeout = Runnable {
+        val packageName = pendingPausedPackage ?: return@Runnable
+        val currentTrack = MusicSessionState.track.value
+        if (currentTrack?.packageName == packageName && !currentTrack.isPlaying) {
+            expiredPausedPackages.add(packageName)
+            pendingPausedPackage = null
+            MusicSessionState.publish(null)
+            refresh()
+        }
+    }
     private var sessionsListenerRegistered = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val progressTicker = object : Runnable {
@@ -83,6 +97,8 @@ class MusicSessionListener : NotificationListenerService() {
 
     private fun stopTracking() {
         mainHandler.removeCallbacks(progressTicker)
+        mainHandler.removeCallbacks(pausedPresenceTimeout)
+        pendingPausedPackage = null
         if (::sessionManager.isInitialized && sessionsListenerRegistered) {
             sessionManager.removeOnActiveSessionsChangedListener(sessionsChanged)
             sessionsListenerRegistered = false
@@ -151,8 +167,15 @@ class MusicSessionListener : NotificationListenerService() {
                 dismissedPackages.remove(packageName)
                 dismissedPlaybackUpdates.remove(packageName)
             }
+            if (playback?.state == PlaybackState.STATE_PLAYING) {
+                expiredPausedPackages.remove(packageName)
+            }
         }
-        val visibleSessions = sessions.filterNot { it.packageName in dismissedPackages || isVideoSession(it) }
+        val visibleSessions = sessions.filterNot {
+            it.packageName in dismissedPackages ||
+                it.packageName in expiredPausedPackages ||
+                isVideoSession(it)
+        }
         val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
             controllers.remove(controller)?.let(controller::unregisterCallback)
@@ -174,6 +197,7 @@ class MusicSessionListener : NotificationListenerService() {
         if (selected == null || metadata == null) {
             MusicSessionState.publish(null)
             updateProgressTicker(isPlaying = false)
+            updatePausedPresenceTimeout(packageName = null, isPlaying = false)
             return
         }
 
@@ -216,6 +240,20 @@ class MusicSessionListener : NotificationListenerService() {
             )
         )
         updateProgressTicker(isPlaying)
+        updatePausedPresenceTimeout(selected.packageName, isPlaying)
+    }
+
+    private fun updatePausedPresenceTimeout(packageName: String?, isPlaying: Boolean) {
+        if (packageName == null || isPlaying) {
+            mainHandler.removeCallbacks(pausedPresenceTimeout)
+            pendingPausedPackage = null
+            return
+        }
+        if (pendingPausedPackage == packageName) return
+
+        mainHandler.removeCallbacks(pausedPresenceTimeout)
+        pendingPausedPackage = packageName
+        mainHandler.postDelayed(pausedPresenceTimeout, PAUSED_PRESENCE_TIMEOUT_MS)
     }
 
     private fun isVideoSession(controller: MediaController): Boolean {
@@ -332,6 +370,10 @@ class MusicSessionListener : NotificationListenerService() {
             ?: getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
             ?: return null
         return source.downscaledForPreview(maxDimension = 512)
+    }
+
+    private companion object {
+        const val PAUSED_PRESENCE_TIMEOUT_MS = 5 * 60 * 1000L
     }
 
     private fun clearControllers() {
