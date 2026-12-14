@@ -2,6 +2,7 @@ package ru.rbarty.ymusence.presence
 
 import android.app.Activity
 import android.content.SharedPreferences
+import android.util.Log
 import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.media.MusicTrack
 import ru.rbarty.ymusence.media.MusicSessionState
@@ -60,6 +61,7 @@ object DiscordPresenceRuntime {
             current.clear()
             return
         }
+        Log.i("YMusenceDiscord", "Publishing track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
         current.publish(
             payload.details,
             payload.state,
