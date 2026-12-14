@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -87,6 +88,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
     var installCountLoading by remember { mutableStateOf(true) }
     var uniqueDeviceCountLoading by remember { mutableStateOf(true) }
+    var statsRefreshing by remember { mutableStateOf(true) }
+    var statsRefreshKey by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
@@ -210,7 +213,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    LaunchedEffect(installRegistrationId, deviceIdHash) {
+    LaunchedEffect(installRegistrationId, deviceIdHash, statsRefreshKey) {
+        statsRefreshing = true
         installCountLoading = true
         uniqueDeviceCountLoading = true
         val results = withContext(Dispatchers.IO) {
@@ -224,6 +228,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         uniqueDeviceCount = results.second
         installCountLoading = false
         uniqueDeviceCountLoading = false
+        statsRefreshing = false
     }
 
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
@@ -373,8 +378,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 }
 
                 Spacer(Modifier.height(15.dp))
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                PullToRefreshBox(
+                    isRefreshing = statsRefreshing,
+                    onRefresh = { if (!statsRefreshing) statsRefreshKey++ },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                ) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(15.dp)) {
                     when (page) {
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), "Your presence. Your atmosphere.")
@@ -711,6 +721,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
+                    }
                 }
                 BottomNavigation(page = page, onSelect = { page = it })
             }
