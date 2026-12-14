@@ -90,6 +90,11 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         }
     }
 
+    fun lastNativePresenceResult(): String? {
+        if (nativeHandle == 0L) return null
+        return runCatching { nativeGetLastPresenceResult() }.getOrNull()
+    }
+
     fun clear() {
         val handle = nativeHandle
         if (handle != 0L) runCatching { nativeClearPresence(handle) }
@@ -117,6 +122,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         album: String,
         buttonUrl: String
     )
+    private external fun nativeGetLastPresenceResult(): String
     private external fun nativeRunCallbacks(handle: Long)
     private external fun nativeClearPresence(handle: Long)
     private external fun nativeDestroy(handle: Long)
