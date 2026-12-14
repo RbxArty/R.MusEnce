@@ -797,6 +797,106 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
 }
 
 
+
+private data class AvailableRelease(
+    val version: String,
+    val downloadUrl: String
+)
+
+@Composable
+private fun ReleaseUpdatePrompt() {
+    val context = LocalContext.current
+    var availableRelease by remember { mutableStateOf<AvailableRelease?>(null) }
+
+    LaunchedEffect(Unit) {
+        if (BuildConfig.BUILD_TYPE == "release") {
+            val latest = withContext(Dispatchers.IO) { fetchLatestStableRelease() }
+            if (latest != null && isRemoteVersionNewer(latest.version, BuildConfig.VERSION_NAME)) {
+                availableRelease = latest
+            }
+        }
+    }
+
+    availableRelease?.let { release ->
+        AlertDialog(
+            onDismissRequest = { availableRelease = null },
+            title = { Text(stringResource(R.string.update_available_title), color = Color.White) },
+            text = {
+                Text(
+                    stringResource(R.string.update_available_message, release.version),
+                    color = Muted
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    availableRelease = null
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl))
+                        )
+                    }
+                }) {
+                    Text(stringResource(R.string.update_now), color = Color(0xFFE8B7FF))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { availableRelease = null }) {
+                    Text(stringResource(R.string.update_later), color = Muted)
+                }
+            },
+            containerColor = Deep,
+            titleContentColor = Color.White,
+            textContentColor = Muted
+        )
+    }
+}
+
+private suspend fun fetchLatestStableRelease(): AvailableRelease? = withContext(Dispatchers.IO) {
+    val connection = (java.net.URL("https://api.github.com/repos/RbxArty/R.MusEnce/releases/latest")
+        .openConnection() as java.net.HttpURLConnection)
+    try {
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 7000
+        connection.readTimeout = 7000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "R.MusEnce-Android")
+        if (connection.responseCode != java.net.HttpURLConnection.HTTP_OK) return@withContext null
+
+        val json = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        if (json.optBoolean("draft", true) || json.optBoolean("prerelease", true)) return@withContext null
+        val version = json.optString("tag_name").takeIf { it.isNotBlank() } ?: return@withContext null
+        val assets = json.optJSONArray("assets") ?: return@withContext null
+        val apkUrl = (0 until assets.length())
+            .mapNotNull { assets.optJSONObject(it) }
+            .firstOrNull { it.optString("name") == "R.MusEnce.apk" }
+            ?.optString("browser_download_url")
+            ?.takeIf { it.startsWith("https://") }
+            ?: return@withContext null
+
+        AvailableRelease(version, apkUrl)
+    } catch (_: Exception) {
+        null
+    } finally {
+        connection.disconnect()
+    }
+}
+
+private fun isRemoteVersionNewer(remote: String, current: String): Boolean {
+    fun parts(value: String) = Regex("\\d+").findAll(value).mapNotNull {
+        it.value.toLongOrNull()
+    }.toList()
+
+    val remoteParts = parts(remote)
+    val currentParts = parts(current)
+    if (remoteParts.isEmpty() || currentParts.isEmpty()) return false
+    for (index in 0 until maxOf(remoteParts.size, currentParts.size)) {
+        val remotePart = remoteParts.getOrElse(index) { 0L }
+        val currentPart = currentParts.getOrElse(index) { 0L }
+        if (remotePart != currentPart) return remotePart > currentPart
+    }
+    return false
+}
+
 private fun ensureProfileMetadata(
     prefs: android.content.SharedPreferences,
     name: String,
