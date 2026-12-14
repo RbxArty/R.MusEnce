@@ -27,7 +27,7 @@ object PresenceDiagnostics {
         isPlaying: Boolean,
         sourcePackage: String,
         lastError: String,
-        nativeSdkResult: String
+        nativeSdkResult: String = ""
     ): String {
         val header = listOf(
             "R.MusEnce Rich Presence diagnostics",
