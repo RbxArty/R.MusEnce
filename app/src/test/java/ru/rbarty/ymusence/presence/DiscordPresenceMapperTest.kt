@@ -62,6 +62,25 @@ class DiscordPresenceMapperTest {
     }
 
     @Test
+    fun trackButtonUsesOnlyTheActualTrackUrl() {
+        val withUrl = DiscordPresenceMapper.fromTrack(
+            MusicTrack(
+                title = "Track",
+                packageName = "ru.yandex.music",
+                mediaUrl = "https://music.yandex.ru/album/123/track/456"
+            ),
+            1_000L
+        )
+        assertEquals("https://music.yandex.ru/album/123/track/456", withUrl!!.buttonUrl)
+
+        val withoutUrl = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", packageName = "ru.yandex.music"),
+            1_000L
+        )
+        assertNull(withoutUrl!!.buttonUrl)
+    }
+
+    @Test
     fun timestampArithmeticSaturatesInsteadOfOverflowing() {
         val payload = DiscordPresenceMapper.fromTrack(
             MusicTrack(title = "Track", isPlaying = true, durationMs = Long.MAX_VALUE),
