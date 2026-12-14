@@ -96,9 +96,16 @@ jobs:
               -d "$PAYLOAD" \
               "${DISCORD_WEBHOOK_URL}/messages/${MESSAGE_ID}"
           else
-            echo "Publishing new Discord announcement for $RELEASE_TAG"
+            echo "Publishing release announcement for $RELEASE_TAG"
             curl --fail-with-body --silent --show-error \
               -H "Content-Type: application/json" \
               -d "$PAYLOAD" \
               "${DISCORD_WEBHOOK_URL}?wait=true"
           fi
+
+          LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content: $url}')"
+          echo "Publishing release link as a separate Discord message"
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "$LINK_PAYLOAD" \
+            "${DISCORD_WEBHOOK_URL}?wait=true"
