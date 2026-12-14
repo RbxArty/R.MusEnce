@@ -45,8 +45,11 @@ object DiscordPresenceMapper {
             endTimestampSeconds = timestamps?.second,
             artworkUrl = track.artworkUrl?.takeIf { it.startsWith("https://", ignoreCase = true) },
             album = track.album.trim().takeIf { it.isNotBlank() && !it.equals(title, ignoreCase = true) && !it.equals(artist, ignoreCase = true) }?.take(128).orEmpty(),
-            buttonUrl = track.mediaUrl?.takeIf { it.startsWith("https://", ignoreCase = true) }
-                ?: if (track.packageName == "ru.yandex.music") "https://music.yandex.ru/" else null
+            // Only expose a button when the player supplies a real HTTPS URL for this track.
+            // Never substitute a service homepage: that would open the app, not this song.
+            buttonUrl = track.mediaUrl?.trim()?.takeIf {
+                it.startsWith("https://", ignoreCase = true) && it.length > "https://".length
+            }
         )
     }
 
