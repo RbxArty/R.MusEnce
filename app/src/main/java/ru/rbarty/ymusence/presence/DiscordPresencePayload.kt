@@ -45,12 +45,26 @@ object DiscordPresenceMapper {
             endTimestampSeconds = timestamps?.second,
             artworkUrl = track.artworkUrl?.takeIf { it.startsWith("https://", ignoreCase = true) },
             album = track.album.trim().takeIf { it.isNotBlank() && !it.equals(title, ignoreCase = true) && !it.equals(artist, ignoreCase = true) }?.take(128).orEmpty(),
-            // Only expose a button when the player supplies a real HTTPS URL for this track.
-            // Never substitute a service homepage: that would open the app, not this song.
+            // Prefer a real track URL. If the player does not expose one, use the
+            // official web landing page for recognized music services so the
+            // Spotify-style button is still available.
             buttonUrl = track.mediaUrl?.trim()?.takeIf {
                 it.startsWith("https://", ignoreCase = true) && it.length > "https://".length
-            }
+            } ?: serviceLandingPage(track.packageName)
         )
+    }
+
+    private fun serviceLandingPage(packageName: String): String? = when (packageName.lowercase()) {
+        "com.spotify.music" -> "https://open.spotify.com/"
+        "ru.yandex.music", "ru.yandex.music.debug" -> "https://music.yandex.ru/"
+        "com.google.android.apps.youtube.music" -> "https://music.youtube.com/"
+        "com.apple.android.music" -> "https://music.apple.com/"
+        "com.soundcloud.android" -> "https://soundcloud.com/"
+        "deezer.android.app" -> "https://www.deezer.com/"
+        "com.vkontakte.android" -> "https://vk.com/music"
+        "com.bandcamp.android" -> "https://bandcamp.com/"
+        "com.amazon.mp3" -> "https://music.amazon.com/"
+        else -> null
     }
 
     private fun saturatingAdd(left: Long, right: Long): Long =
