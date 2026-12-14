@@ -93,4 +93,8 @@
     <string name="connect_with_us_description">Есть вопросы или предложения? Напиши мне или присоединяйся к нашему сообществу в Discord.</string>
     <string name="contact_me_telegram">Связаться со мной в Telegram</string>
     <string name="join_community_discord">Присоединиться к сообществу Discord</string>
+    <string name="update_available_title">Доступно обновление</string>
+    <string name="update_available_message">Доступна новая версия R.MusEnce %1$s. Хочешь скачать обновление?</string>
+    <string name="update_now">Скачать обновление</string>
+    <string name="update_later">Позже</string>
 </resources>
