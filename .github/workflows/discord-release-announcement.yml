@@ -2,23 +2,29 @@ name: Publish Release Notes to Discord
 
 on:
   release:
-    types: [published]
+    types: [published, edited]
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: discord-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   announce:
-    name: Announce release
+    name: Publish or update release notes
     runs-on: ubuntu-latest
     steps:
-      - name: Send release notes to Discord
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish or update Discord message
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
-          RELEASE_NAME: ${{ github.event.release.name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          RELEASE_BODY: ${{ github.event.release.body }}
-          RELEASE_URL: ${{ github.event.release.html_url }}
+          EVENT_PATH: ${{ github.event_path }}
         run: |
           set -euo pipefail
 
@@ -27,19 +33,31 @@ jobs:
             exit 1
           fi
 
+          RELEASE_NAME="$(jq -r '.release.name // empty' "$EVENT_PATH")"
+          RELEASE_TAG="$(jq -r '.release.tag_name' "$EVENT_PATH")"
+          RELEASE_BODY="$(jq -r '.release.body // empty' "$EVENT_PATH")"
+          RELEASE_URL="$(jq -r '.release.html_url' "$EVENT_PATH")"
           TITLE="${RELEASE_NAME:-R.MusEnce ${RELEASE_TAG}}"
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
+
+          mkdir -p .github
+          STATE_FILE=".github/discord-release-messages.json"
+          if [ ! -f "$STATE_FILE" ]; then
+            printf '{}\n' > "$STATE_FILE"
+          fi
 
           PAYLOAD="$(jq -n \
             --arg title "$TITLE" \
             --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" \
+            --arg url "$RELEASE_URL" \
             '{
               content: "<@&1550651529093062757>",
               allowed_mentions: {parse: [], roles: ["1550651529093062757"]},
               embeds: [{
                 title: $title,
+                url: $url,
                 description: $description,
                 color: 14742015,
                 footer: {text: ("R.MusEnce • " + $tag)}
@@ -47,14 +65,36 @@ jobs:
             }'
           )"
 
-          curl --fail-with-body --silent --show-error \
-            -H "Content-Type: application/json" \
-            -d "$PAYLOAD" \
-            "$DISCORD_WEBHOOK_URL"
+          MESSAGE_ID="$(jq -r --arg tag "$RELEASE_TAG" '.[$tag] // empty' "$STATE_FILE")"
 
-          LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content: $url}')"
+          if [ -n "$MESSAGE_ID" ]; then
+            echo "Updating existing Discord release message $MESSAGE_ID"
+            curl --fail-with-body --silent --show-error \
+              -X PATCH \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}/messages/${MESSAGE_ID}"
+          else
+            echo "No saved Discord message ID for $RELEASE_TAG; creating the initial announcement."
+            RESPONSE="$(curl --fail-with-body --silent --show-error \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}?wait=true")"
+            MESSAGE_ID="$(printf '%s' "$RESPONSE" | jq -r '.id // empty')"
 
-          curl --fail-with-body --silent --show-error \
-            -H "Content-Type: application/json" \
-            -d "$LINK_PAYLOAD" \
-            "$DISCORD_WEBHOOK_URL"
+            if [ -z "$MESSAGE_ID" ]; then
+              echo "::error::Discord did not return a message ID."
+              exit 1
+            fi
+
+            TMP_FILE="$(mktemp)"
+            jq --arg tag "$RELEASE_TAG" --arg id "$MESSAGE_ID" \
+              '.[$tag] = $id' "$STATE_FILE" > "$TMP_FILE"
+            mv "$TMP_FILE" "$STATE_FILE"
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$STATE_FILE"
+            git commit -m "Save Discord release message ID for $RELEASE_TAG"
+            git push
+          fi
