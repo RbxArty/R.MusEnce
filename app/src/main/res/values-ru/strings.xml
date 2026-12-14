@@ -89,4 +89,8 @@
     <string name="discord_presence_publishing">Музыкальная активность передаётся в Discord.</string>
     <string name="discord_presence_paused">Воспроизведение на паузе; музыкальная активность остаётся видимой без таймера.</string>
 
+    <string name="connect_with_us">Связаться с нами</string>
+    <string name="connect_with_us_description">Есть вопросы или предложения? Напиши мне или присоединяйся к нашему сообществу в Discord.</string>
+    <string name="contact_me_telegram">Связаться со мной в Telegram</string>
+    <string name="join_community_discord">Присоединиться к сообществу Discord</string>
 </resources>
