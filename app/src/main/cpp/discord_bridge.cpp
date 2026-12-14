@@ -74,7 +74,8 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jlong endTimestampSeconds,
     jstring artworkUrl,
     jstring album,
-    jstring buttonUrl) {
+    jstring buttonUrl,
+    jboolean forcePlayingActivity) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
     if (client == nullptr) return;
@@ -84,7 +85,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     const std::string sourceAppNameText = ToUtf8(env, sourceAppName);
 
     discordpp::Activity activity{};
-    activity.SetType(discordpp::ActivityTypes::Listening);
+    activity.SetType(forcePlayingActivity == JNI_TRUE
+        ? discordpp::ActivityTypes::Playing
+        : discordpp::ActivityTypes::Listening);
     activity.SetName(sourceAppNameText.empty() ? "Music" : sourceAppNameText);
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string albumText = ToUtf8(env, album);
@@ -110,6 +113,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetAssets(std::move(assets));
     }
 
+    int localButtonCount = 0;
     if (buttonUrlText.rfind("https://", 0) == 0) {
         const std::string buttonLabel = TruncateUtf8("Listen on " + sourceAppNameText, 32);
         __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Adding Rich Presence button: label=%s, URL accepted=true", buttonLabel.c_str());
@@ -117,12 +121,13 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         button.SetLabel(buttonLabel);
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
+        localButtonCount = 1;
     }
 
-    SetLastPresenceResult("PENDING: waiting for Discord Social SDK callback.");
-    client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult result) {
+    SetLastPresenceResult("PENDING: waiting for Discord Social SDK callback; localButtonCount=" + std::to_string(localButtonCount));
+    client->UpdateRichPresence(std::move(activity), [localButtonCount](discordpp::ClientResult result) {
         if (result.Successful()) {
-            SetLastPresenceResult("SUCCESS: Discord Social SDK accepted the Rich Presence update.");
+            SetLastPresenceResult("SUCCESS: Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
             __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
         } else {
             const std::string errorText = result.ToString();
