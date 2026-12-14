@@ -50,6 +50,7 @@ import ru.rbarty.ymusence.R
 import ru.rbarty.ymusence.media.MusicSessionState
 import ru.rbarty.ymusence.presence.DiscordPresenceMapper
 import ru.rbarty.ymusence.presence.DiscordPresenceRuntime
+import ru.rbarty.ymusence.presence.PresenceDiagnostics
 import java.util.UUID
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
@@ -133,6 +134,22 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
+    var pendingDiagnosticsText by remember { mutableStateOf("") }
+    var diagnosticsExportMessage by remember { mutableStateOf("") }
+    val createDiagnosticsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        diagnosticsExportMessage = if (uri == null) {
+            "Export cancelled."
+        } else {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use {
+                    it.write(pendingDiagnosticsText)
+                } ?: throw IllegalStateException("Unable to open destination")
+                "Diagnostics file exported. Attach it to your message here."
+            }.getOrElse { "Could not export diagnostics: ${it.javaClass.simpleName}" }
+        }
+    }
     val backupExportedText = stringResource(R.string.backup_exported)
     val backupExportFailedText = stringResource(R.string.backup_export_failed)
     val backupImportedText = stringResource(R.string.backup_imported)
@@ -705,6 +722,29 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     },
                                     color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
+                            }
+                            Panel("RICH PRESENCE DIAGNOSTICS", accent = true) {
+                                Text(
+                                    "Export a small report about Discord connection and button submission. Track titles and artist names are not included.",
+                                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp
+                                )
+                                Spacer(Modifier.height(9.dp))
+                                GradientButton("Export diagnostics") {
+                                    pendingDiagnosticsText = PresenceDiagnostics.createReport(
+                                        appVersion = BuildConfig.VERSION_NAME,
+                                        versionCode = BuildConfig.VERSION_CODE,
+                                        packageName = context.packageName,
+                                        sdkAvailable = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE,
+                                        presenceEnabled = discordPresenceEnabled,
+                                        hasTrack = track != null,
+                                        isPlaying = track?.isPlaying == true,
+                                        sourcePackage = track?.packageName.orEmpty()
+                                    )
+                                    createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
+                                }
+                                if (diagnosticsExportMessage.isNotBlank()) {
+                                    Text(diagnosticsExportMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                }
                             }
                             Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
                                 Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
