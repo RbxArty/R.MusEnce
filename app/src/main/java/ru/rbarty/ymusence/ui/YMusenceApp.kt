@@ -802,7 +802,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
 
 private data class AvailableRelease(
     val version: String,
-    val downloadUrl: String
+    val pageUrl: String
 )
 
 @Composable
@@ -834,7 +834,7 @@ private fun ReleaseUpdatePrompt() {
                     availableRelease = null
                     runCatching {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl))
+                            Intent(Intent.ACTION_VIEW, Uri.parse(release.pageUrl))
                         )
                     }
                 }) {
