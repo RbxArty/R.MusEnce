@@ -34,14 +34,13 @@ jobs:
           PAYLOAD="$(jq -n \
             --arg title "$TITLE" \
             --arg description "$DESCRIPTION" \
-            --arg url "$RELEASE_URL" \
             --arg tag "$RELEASE_TAG" \
             '{
-              username: "R.MusEnce Releases",
+              content: "<@&1550651529093062757>",
+              allowed_mentions: {parse: [], roles: ["1550651529093062757"]},
               embeds: [{
                 title: $title,
                 description: $description,
-                url: $url,
                 color: 14742015,
                 footer: {text: ("R.MusEnce • " + $tag)}
               }]
@@ -51,4 +50,11 @@ jobs:
           curl --fail-with-body --silent --show-error \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD" \
+            "$DISCORD_WEBHOOK_URL"
+
+          LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content: $url}')"
+
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "$LINK_PAYLOAD" \
             "$DISCORD_WEBHOOK_URL"
