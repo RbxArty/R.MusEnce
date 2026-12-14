@@ -1,0 +1,54 @@
+name: Publish Release Notes to Discord
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    name: Announce release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send release notes to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${DISCORD_WEBHOOK_URL}" ]; then
+            echo "::error::DISCORD_RELEASES_WEBHOOK secret is not configured."
+            exit 1
+          fi
+
+          TITLE="${RELEASE_NAME:-R.MusEnce ${RELEASE_TAG}}"
+          DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
+          DESCRIPTION="${DESCRIPTION:0:4000}"
+
+          PAYLOAD="$(jq -n \
+            --arg title "$TITLE" \
+            --arg description "$DESCRIPTION" \
+            --arg url "$RELEASE_URL" \
+            --arg tag "$RELEASE_TAG" \
+            '{
+              username: "R.MusEnce Releases",
+              embeds: [{
+                title: $title,
+                description: $description,
+                url: $url,
+                color: 14742015,
+                footer: {text: ("R.MusEnce • " + $tag)}
+              }]
+            }'
+          )"
+
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
+            "$DISCORD_WEBHOOK_URL"
