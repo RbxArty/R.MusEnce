@@ -29,7 +29,6 @@ jobs:
       - name: Publish or update Discord message
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
-          EVENT_PATH: ${{ github.event_path }}
           EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
           MESSAGE_ID: ${{ inputs.message_id }}
@@ -52,7 +51,7 @@ jobs:
               -H "Authorization: Bearer ${GH_TOKEN}" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}")"
           else
-            RELEASE_JSON="$(jq -c '.release' "$EVENT_PATH")"
+            RELEASE_JSON="$(jq -c '.release' "$GITHUB_EVENT_PATH")"
             RELEASE_TAG="$(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
           fi
 
