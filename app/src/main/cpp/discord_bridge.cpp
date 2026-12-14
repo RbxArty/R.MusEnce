@@ -104,8 +104,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     }
 
     if (buttonUrlText.rfind("https://", 0) == 0) {
-        discordpp::ActivityButton button{};
         const std::string buttonLabel = TruncateUtf8("Listen on " + sourceAppNameText, 32);
+        __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Adding Rich Presence button: label=%s, URL accepted=true", buttonLabel.c_str());
+        discordpp::ActivityButton button{};
         button.SetLabel(buttonLabel);
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
