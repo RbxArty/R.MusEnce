@@ -38,7 +38,10 @@ jobs:
           fi
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            RELEASE_TAG="$RELEASE_TAG_INPUT"
+            RELEASE_TAG="$(printf '%s' "$RELEASE_TAG_INPUT" | xargs)"
+            while [[ "$RELEASE_TAG" == *. ]]; do
+              RELEASE_TAG="${RELEASE_TAG%.}"
+            done
             RELEASE_JSON="$(curl --fail-with-body --silent --show-error \
               -H "Accept: application/vnd.github+json" \
               -H "Authorization: Bearer ${GH_TOKEN}" \
