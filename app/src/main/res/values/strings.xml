@@ -89,4 +89,8 @@
     <string name="discord_presence_publishing">Music activity is being sent to Discord.</string>
     <string name="discord_presence_paused">Playback is paused; music activity remains visible without a timer.</string>
 
+    <string name="connect_with_us">Connect with us</string>
+    <string name="connect_with_us_description">Questions, feedback, or want to meet the community? Reach out or join us on Discord.</string>
+    <string name="contact_me_telegram">Contact me on Telegram</string>
+    <string name="join_community_discord">Join the Discord community</string>
 </resources>
