@@ -58,7 +58,18 @@ object DiscordPresenceRuntime {
     }
 
     @Synchronized
-    private fun publishTrack(track: MusicTrack?) {
+    fun testPlayingCompatibility(): Boolean {
+        val track = MusicSessionState.track.value
+        if (!musicEnabled || track == null || bridge == null) {
+            PresenceDiagnostics.record("Playing compatibility test unavailable: presence disabled, no active track, or SDK not initialized")
+            return false
+        }
+        publishTrack(track, forcePlayingActivity = true)
+        return true
+    }
+
+    @Synchronized
+    private fun publishTrack(track: MusicTrack?, forcePlayingActivity: Boolean = false) {
         val current = bridge ?: return
         if (track == null || !musicEnabled) {
             PresenceDiagnostics.record(if (track == null) "Presence cleared: no active media session" else "Presence cleared: feature disabled")
@@ -73,7 +84,8 @@ object DiscordPresenceRuntime {
         }
         Log.i("YMusenceDiscord", "Publishing track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
         val buttonHost = payload.buttonUrl?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() } ?: "none"
-        PresenceDiagnostics.record("Publishing presence: source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
+        val activityType = if (forcePlayingActivity) "Playing (compatibility test)" else "Listening"
+        PresenceDiagnostics.record("Publishing presence: type=$activityType; source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
         val queued = current.publish(
             payload.details,
             payload.state,
@@ -82,7 +94,8 @@ object DiscordPresenceRuntime {
             payload.endTimestampSeconds,
             payload.artworkUrl,
             payload.album,
-            payload.buttonUrl
+            payload.buttonUrl,
+            forcePlayingActivity
         )
         PresenceDiagnostics.record(if (queued) "Presence update handed to native Discord SDK bridge" else "Presence update failed before SDK handoff: ${current.lastError ?: "unknown error"}")
     }
