@@ -74,7 +74,7 @@ object DiscordPresenceRuntime {
         Log.i("YMusenceDiscord", "Publishing track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
         val buttonHost = payload.buttonUrl?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() } ?: "none"
         PresenceDiagnostics.record("Publishing presence: source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
-        current.publish(
+        val queued = current.publish(
             payload.details,
             payload.state,
             payload.sourceAppName,
@@ -84,6 +84,7 @@ object DiscordPresenceRuntime {
             payload.album,
             payload.buttonUrl
         )
+        PresenceDiagnostics.record(if (queued) "Presence update handed to native Discord SDK bridge" else "Presence update failed before SDK handoff: ${current.lastError ?: "unknown error"}")
     }
 
     fun lastError(): String? = bridge?.lastError
