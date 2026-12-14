@@ -95,7 +95,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     if (buttonUrlText.rfind("https://", 0) == 0) {
         discordpp::ActivityButton button{};
-        button.SetLabel("Open in Yandex Music");
+        std::string buttonLabel = "Open in " + sourceAppNameText;
+        if (buttonLabel.size() > 32) buttonLabel.resize(32);
+        button.SetLabel(buttonLabel);
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
     }
