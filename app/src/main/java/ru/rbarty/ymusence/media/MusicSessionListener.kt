@@ -43,10 +43,6 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
-    // Keep a dismissed player suppressed even if Android reposts its media notification.
-    // Re-enable it only after the same app reports a genuinely newer PLAYING state.
-    private val dismissedPackages = mutableSetOf<String>()
-    private val dismissedPlaybackUpdates = mutableMapOf<String, Long>()
     // A paused player remains visible for five minutes, then its presence is suppressed
     // until Android reports that playback has genuinely resumed.
     private val expiredPausedPackages = mutableSetOf<String>()
@@ -125,26 +121,10 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        // A dismissed media notification means the user closed that player,
-        // not merely paused it. Android may keep its MediaSession alive.
-        if (sbn != null && isMediaNotification(sbn)) {
-            dismissedPackages.add(sbn.packageName)
-            val lastUpdate = runCatching {
-                sessionManager.getActiveSessions(
-                    ComponentName(this, MusicSessionListener::class.java)
-                ).filter { it.packageName == sbn.packageName }
-                    .maxOfOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }
-            }.getOrNull() ?: 0L
-            dismissedPlaybackUpdates[sbn.packageName] = lastUpdate
-
-            // Clear the exact track immediately when its media notification is dismissed.
-            // Do not wait for getActiveSessions(): Android may keep the dismissed
-            // MediaSession in that list for a while, which can otherwise leave the
-            // previous track published in Discord.
-            if (MusicSessionState.track.value?.packageName == sbn.packageName) {
-                MusicSessionState.publish(null)
-            }
-        }
+        // Notification removal is not proof that the user closed the player:
+        // Android may remove/recreate media notifications during audio-focus
+        // changes when a video player temporarily takes over playback.
+        // Let MediaSession playback state decide whether the player is active.
         refresh()
     }
 
@@ -156,25 +136,13 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateSessions(sessions: List<MediaController>) {
-        // A later PLAYING update means the user started playback again after
-        // dismissing the notification; only then may that app publish again.
         sessions.forEach { controller ->
-            val packageName = controller.packageName
-            val dismissedAt = dismissedPlaybackUpdates[packageName] ?: return@forEach
-            val playback = controller.playbackState
-            if (playback?.state == PlaybackState.STATE_PLAYING &&
-                playback.lastPositionUpdateTime > dismissedAt) {
-                dismissedPackages.remove(packageName)
-                dismissedPlaybackUpdates.remove(packageName)
-            }
-            if (playback?.state == PlaybackState.STATE_PLAYING) {
-                expiredPausedPackages.remove(packageName)
+            if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
+                expiredPausedPackages.remove(controller.packageName)
             }
         }
         val visibleSessions = sessions.filterNot {
-            it.packageName in dismissedPackages ||
-                it.packageName in expiredPausedPackages ||
-                isVideoSession(it)
+            it.packageName in expiredPausedPackages || isVideoSession(it)
         }
         val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
