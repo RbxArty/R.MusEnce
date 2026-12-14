@@ -73,11 +73,17 @@ class DiscordPresenceMapperTest {
         )
         assertEquals("https://music.yandex.ru/album/123/track/456", withUrl!!.buttonUrl)
 
-        val withoutUrl = DiscordPresenceMapper.fromTrack(
+        val withoutTrackUrl = DiscordPresenceMapper.fromTrack(
             MusicTrack(title = "Track", packageName = "ru.yandex.music"),
             1_000L
         )
-        assertNull(withoutUrl!!.buttonUrl)
+        assertEquals("https://music.yandex.ru/", withoutTrackUrl!!.buttonUrl)
+
+        val unknownService = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", packageName = "com.example.unknownplayer"),
+            1_000L
+        )
+        assertNull(unknownService!!.buttonUrl)
     }
 
     @Test
