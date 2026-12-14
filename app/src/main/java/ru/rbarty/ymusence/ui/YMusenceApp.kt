@@ -2,6 +2,8 @@ package ru.rbarty.ymusence.ui
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
 import androidx.compose.foundation.Image
@@ -693,6 +695,18 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     },
                                     color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
+                            }
+                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
+                                Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Spacer(Modifier.height(8.dp))
+                                GradientButton(stringResource(R.string.contact_me_telegram)) {
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335"))
+                                    context.startActivity(intent)
+                                }
+                                GradientButton(stringResource(R.string.join_community_discord)) {
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ"))
+                                    context.startActivity(intent)
+                                }
                             }
                         }
                     }
