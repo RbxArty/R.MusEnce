@@ -350,10 +350,14 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateProgressTicker(isPlaying: Boolean) {
+        // Some media apps resume after audio focus is returned without reliably
+        // notifying MediaController callbacks. Keep polling while idle/paused too,
+        // so automatic resume is detected even if Android drops that callback.
         mainHandler.removeCallbacks(progressTicker)
-        if (isPlaying) {
-            mainHandler.postDelayed(progressTicker, 1000L)
-        }
+        mainHandler.postDelayed(
+            progressTicker,
+            if (isPlaying) PLAYING_REFRESH_INTERVAL_MS else IDLE_REFRESH_INTERVAL_MS
+        )
     }
 
     private fun MediaMetadata.firstNonBlankText(vararg keys: String): String =
@@ -373,6 +377,8 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private companion object {
+        const val PLAYING_REFRESH_INTERVAL_MS = 1000L
+        const val IDLE_REFRESH_INTERVAL_MS = 2000L
         const val PAUSED_PRESENCE_TIMEOUT_MS = 5 * 60 * 1000L
     }
 
