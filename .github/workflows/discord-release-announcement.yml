@@ -3,6 +3,12 @@ name: Publish Release Notes to Discord
 on:
   release:
     types: [published, edited]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -26,6 +32,9 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           EVENT_PATH: ${{ github.event_path }}
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
@@ -34,10 +43,20 @@ jobs:
             exit 1
           fi
 
-          RELEASE_NAME="$(jq -r '.release.name // empty' "$EVENT_PATH")"
-          RELEASE_TAG="$(jq -r '.release.tag_name' "$EVENT_PATH")"
-          RELEASE_BODY="$(jq -r '.release.body // empty' "$EVENT_PATH")"
-          RELEASE_URL="$(jq -r '.release.html_url' "$EVENT_PATH")"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            RELEASE_TAG="$RELEASE_TAG_INPUT"
+            RELEASE_JSON="$(curl --fail-with-body --silent --show-error \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}")"
+          else
+            RELEASE_JSON="$(jq -c '.release' "$EVENT_PATH")"
+            RELEASE_TAG="$(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
+          fi
+
+          RELEASE_NAME="$(printf '%s' "$RELEASE_JSON" | jq -r '.name // empty')"
+          RELEASE_BODY="$(printf '%s' "$RELEASE_JSON" | jq -r '.body // empty')"
+          RELEASE_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '.html_url')"
           TITLE="${RELEASE_NAME:-R.MusEnce ${RELEASE_TAG}}"
           IS_PRERELEASE="$(jq -r '.release.prerelease // false' "$EVENT_PATH")"
           RELEASE_KIND="STABLE RELEASE"
