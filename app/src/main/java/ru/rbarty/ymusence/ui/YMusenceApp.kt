@@ -56,14 +56,14 @@ import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val Night = Color(0xFF07040F)
-private val Deep = Color(0xFF10091F)
-private val Violet = Color(0xFF842BFF)
-private val Purple = Color(0xFF6415D9)
-private val Magenta = Color(0xFFE000B8)
-private val Red = Color(0xFFFF244D)
-private val Muted = Color(0xFFB9A6D0)
-private val Glass = Color(0xCC171024)
+private val Night = Color(0xFF0B0A0F)
+private val Deep = Color(0xFF15131A)
+private val Violet = Color(0xFF9878E8)
+private val Purple = Color(0xFF765BC4)
+private val Magenta = Color(0xFFD16AAE)
+private val Red = Color(0xFFE07883)
+private val Muted = Color(0xFFA9A4B2)
+private val Glass = Color(0xFF19171F)
 
 private fun diagonal(colors: List<Color>) = Brush.linearGradient(
     colors = colors,
@@ -295,7 +295,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     Surface(Modifier.fillMaxSize(), color = Night) {
         Box(Modifier.fillMaxSize().background(
             Brush.linearGradient(
-                colors = listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510)),
+                colors = listOf(Night, Night),
                 start = Offset.Zero, end = Offset(1100f, 1800f)
             )
         )) {
@@ -303,14 +303,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 // Persistent Quello-inspired glass header.
                 Row(
                     Modifier.fillMaxWidth()
-                        .background(diagonal(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
-                        .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(24.dp))
+                        .background(Color(0xFF17151D), RoundedCornerShape(18.dp))
+                        .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(18.dp))
                         .padding(horizontal = 11.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {
                         Box(Modifier.size(39.dp).clip(CircleShape)
-                            .background(Color(0xFF32144F)).clickable { menuExpanded = true },
+                            .background(Color(0xFF282431)).clickable { menuExpanded = true },
                             contentAlignment = Alignment.Center) {
                             Text("☰", color = Color.White, fontSize = 21.sp)
                         }
@@ -372,8 +372,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     Spacer(Modifier.width(10.dp))
                     Box(
                         Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
-                            .background(diagonal(listOf(Violet, Magenta, Red)))
-                            .border(1.dp, Color.White.copy(alpha = .25f), RoundedCornerShape(13.dp)),
+                            .background(Color(0xFF292431))
+                            .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
@@ -388,8 +388,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
                     }
-                    Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
-                        .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
+                    Box(Modifier.background(Color(0xFF292431), CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = .08f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
                         Text("BETA", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
                 }
@@ -405,8 +405,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     when (page) {
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), "Your presence. Your atmosphere.")
-                            Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
-                                .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
+                            Row(Modifier.fillMaxWidth().background(Color(0xFF15141A), RoundedCornerShape(14.dp))
+                                .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(14.dp)).padding(4.dp)) {
                                 PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { page = "home" }
                                 PageButton(stringResource(R.string.editor_tab), false, Modifier.weight(1f)) { page = "editor" }
                             }
@@ -996,8 +996,8 @@ private fun PageHeading(title: String, subtitle: String) {
 @Composable
 private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     Row(Modifier.fillMaxWidth()
-        .background(diagonal(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
-        .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(22.dp))
+        .background(Color(0xFF15141A), RoundedCornerShape(16.dp))
+        .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(16.dp))
         .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
         BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
@@ -1009,7 +1009,7 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
 @Composable
 private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
     Column(modifier.clip(RoundedCornerShape(16.dp))
-        .background(if (page == target) diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+        .background(if (page == target) Color(0xFF765BC4) else Color.Transparent)
         .clickable { onSelect(target) }.padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(icon, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
@@ -1034,9 +1034,9 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
 @Composable
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()
-        .background(if (accent) diagonal(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else diagonal(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
-        .border(1.dp, diagonal(listOf(Violet.copy(alpha = .62f), Magenta.copy(alpha = .38f), Red.copy(alpha = .52f))), RoundedCornerShape(24.dp))
-        .padding(18.dp)) {
+        .background(if (accent) Color(0xFF191620) else Color(0xFF15141A), RoundedCornerShape(18.dp))
+        .border(1.dp, if (accent) Violet.copy(alpha = .38f) else Color.White.copy(alpha = .07f), RoundedCornerShape(18.dp))
+        .padding(16.dp)) {
         Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(12.dp))
         content()
@@ -1045,9 +1045,8 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
 
 @Composable
 private fun GradientButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-        shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp))) {
+    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Violet),
+        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(label, color = Color.White, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -1060,18 +1059,18 @@ private fun EditorField(label: String, value: String, onValueChange: (String) ->
 
 @Composable
 private fun ImageKeyPreview(value: String) {
-    Box(Modifier.size(58.dp).background(diagonal(listOf(Violet.copy(alpha = .45f), Magenta.copy(alpha = .3f), Red.copy(alpha = .3f))), RoundedCornerShape(13.dp))
-        .border(1.dp, Magenta.copy(alpha = .48f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(58.dp).background(Color(0xFF292431), RoundedCornerShape(12.dp))
+        .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         Text(value.take(7), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(diagonal(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
-        .border(1.dp, diagonal(listOf(Violet.copy(alpha = .55f), Magenta.copy(alpha = .35f), Red.copy(alpha = .45f))), RoundedCornerShape(21.dp))
-        .clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
+    Row(Modifier.fillMaxWidth().background(Color(0xFF17161D), RoundedCornerShape(16.dp))
+        .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(16.dp))
+        .clickable(onClick = onClick).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.background(Color(0xFF30283D), RoundedCornerShape(12.dp)).padding(13.dp)) {
             Text(symbol, color = Color.White, fontSize = 22.sp)
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
