@@ -1012,7 +1012,7 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .background(Color(0xFF101511))
-            .border(BorderStroke(1.dp, Color(0xFF303A30)))
+            .border(1.dp, Color(0xFF303A30))
             .padding(horizontal = 5.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1073,9 +1073,7 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
         Modifier.fillMaxWidth()
             .background(Color(0xFF111713), RoundedCornerShape(7.dp))
             .border(1.dp, Color(0xFF303A30), RoundedCornerShape(7.dp))
-            .then(if (accent) Modifier.border(
-                BorderStroke(1.dp, Violet.copy(alpha = .8f)), RoundedCornerShape(7.dp)
-            ) else Modifier)
+            .then(if (accent) Modifier.border(1.dp, Violet.copy(alpha = .8f), RoundedCornerShape(7.dp)) else Modifier)
             .padding(horizontal = 14.dp, vertical = 13.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1137,15 +1135,5 @@ private fun FeatureCard(title: String, description: String, symbol: String, tag:
             Text("OPEN", color = Violet, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             Text(tag, color = Muted, fontSize = 8.sp)
         }
-    }
-}
-
-}
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(3.dp))
-            Text(description, color = Muted, fontSize = 11.sp)
-        }
-        Text("$tag  ›", color = Color(0xFFFF8AE5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
