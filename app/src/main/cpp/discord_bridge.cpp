@@ -15,6 +15,13 @@ namespace {
 
 std::mutex gClientMutex;
 std::unique_ptr<discordpp::Client> gClient;
+std::mutex gResultMutex;
+std::string gLastPresenceResult = "No native Discord SDK response yet.";
+
+void SetLastPresenceResult(const std::string& value) {
+    std::lock_guard<std::mutex> lock(gResultMutex);
+    gLastPresenceResult = value;
+}
 
 std::string ToUtf8(JNIEnv* env, jstring value) {
     if (value == nullptr) return {};
@@ -112,11 +119,19 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.AddButton(std::move(button));
     }
 
+    SetLastPresenceResult("PENDING: waiting for Discord Social SDK callback.");
     client->UpdateRichPresence(std::move(activity), [](discordpp::ClientResult result) {
         if (result.Successful()) {
+            SetLastPresenceResult("SUCCESS: Discord Social SDK accepted the Rich Presence update.");
             __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
         } else {
             const std::string errorText = result.ToString();
+            SetLastPresenceResult(
+                "FAILED: type=" + std::to_string(static_cast<int>(result.Type())) +
+                "; code=" + std::to_string(result.ErrorCode()) +
+                "; retryable=" + (result.Retryable() ? "true" : "false") +
+                "; message=" + errorText
+            );
             __android_log_print(
                 ANDROID_LOG_ERROR,
                 "YMusenceDiscord",
@@ -128,6 +143,13 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
             );
         }
     });
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetLastPresenceResult(
+    JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(gResultMutex);
+    return env->NewStringUTF(gLastPresenceResult.c_str());
 }
 
 extern "C" JNIEXPORT void JNICALL
