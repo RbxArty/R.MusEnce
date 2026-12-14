@@ -88,4 +88,6 @@ object DiscordPresenceRuntime {
     }
 
     fun lastError(): String? = bridge?.lastError
+
+    fun lastNativeResult(): String? = bridge?.lastNativePresenceResult()
 }
