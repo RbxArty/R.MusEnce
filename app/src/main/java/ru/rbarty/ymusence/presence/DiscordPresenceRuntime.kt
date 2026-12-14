@@ -22,9 +22,16 @@ object DiscordPresenceRuntime {
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
         musicEnabled = prefs.getBoolean("discordPresenceEnabled", false)
         prefs.edit().remove("videoPresenceEnabled").apply()
-        if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) return false
+        if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) {
+            PresenceDiagnostics.record("Discord Social SDK is not packaged in this build")
+            return false
+        }
         val current = bridge ?: DiscordSocialSdkBridge(activity).also { bridge = it }
-        if (!current.initialize()) return false
+        if (!current.initialize()) {
+            PresenceDiagnostics.record("Discord Social SDK initialization failed")
+            return false
+        }
+        PresenceDiagnostics.record("Discord Social SDK initialized")
 
         if (!stalePresenceClearedForProcess) {
             current.clear()
@@ -36,6 +43,7 @@ object DiscordPresenceRuntime {
     @Synchronized
     fun setEnabled(value: Boolean, prefs: SharedPreferences) {
         musicEnabled = value
+        PresenceDiagnostics.record(if (value) "Rich Presence enabled by user" else "Rich Presence disabled by user")
         prefs.edit().putBoolean("discordPresenceEnabled", value).apply()
         publishCurrentSession()
     }
@@ -53,15 +61,19 @@ object DiscordPresenceRuntime {
     private fun publishTrack(track: MusicTrack?) {
         val current = bridge ?: return
         if (track == null || !musicEnabled) {
+            PresenceDiagnostics.record(if (track == null) "Presence cleared: no active media session" else "Presence cleared: feature disabled")
             current.clear()
             return
         }
         val now = System.currentTimeMillis() / 1_000L
         val payload = DiscordPresenceMapper.fromTrack(track, now) ?: run {
+            PresenceDiagnostics.record("Presence mapper returned no payload for source package=${track.packageName}")
             current.clear()
             return
         }
         Log.i("YMusenceDiscord", "Publishing track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
+        val buttonHost = payload.buttonUrl?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() } ?: "none"
+        PresenceDiagnostics.record("Publishing presence: source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
         current.publish(
             payload.details,
             payload.state,
