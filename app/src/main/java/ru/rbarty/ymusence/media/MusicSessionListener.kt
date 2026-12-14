@@ -53,10 +53,10 @@ class MusicSessionListener : NotificationListenerService() {
     private var pendingPausedPackage: String? = null
     private val pausedPresenceTimeout = Runnable {
         val packageName = pendingPausedPackage ?: return@Runnable
+        pendingPausedPackage = null
         val currentTrack = MusicSessionState.track.value
         if (currentTrack?.packageName == packageName && !currentTrack.isPlaying) {
             expiredPausedPackages.add(packageName)
-            pendingPausedPackage = null
             MusicSessionState.publish(null)
             refresh()
         }
