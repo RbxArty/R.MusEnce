@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'ui/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -23,9 +23,10 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
+          SOURCE_BRANCH="${GITHUB_REF_NAME}"
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/${SOURCE_BRANCH}" -o source.zip
           unzip -q source.zip
-          mv R.MusEnce-main source
+          mv "R.MusEnce-${SOURCE_BRANCH}" source
 
       - name: Retrieve private Discord SDK AAR from Release
         shell: bash
