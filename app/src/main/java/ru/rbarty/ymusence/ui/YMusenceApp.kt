@@ -56,14 +56,14 @@ import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val Night = Color(0xFF0A0D0B)
-private val Deep = Color(0xFF121713)
-private val Violet = Color(0xFFD8FF55)
-private val Purple = Color(0xFF8DAA3B)
-private val Magenta = Color(0xFFB8D94A)
+private val Night = Color(0xFF090910)
+private val Deep = Color(0xFF12111A)
+private val Violet = Color(0xFFC6A7FF)
+private val Purple = Color(0xFF7960B5)
+private val Magenta = Color(0xFFF05A9D)
 private val Red = Color(0xFFFF765E)
-private val Muted = Color(0xFFA3ADA4)
-private val Glass = Color(0xFF151C17)
+private val Muted = Color(0xFFA6A0B2)
+private val Glass = Color(0xFF191622)
 
 private fun diagonal(colors: List<Color>) = Brush.linearGradient(
     colors = colors,
@@ -76,8 +76,8 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.White,
     unfocusedTextColor = Color.White,
     focusedBorderColor = Magenta,
-    unfocusedBorderColor = Color(0xFF8A5AA8).copy(alpha = 0.48f),
-    focusedLabelColor = Color(0xFFE8B7FF),
+    unfocusedBorderColor = Color(0xFF7960B5).copy(alpha = 0.48f),
+    focusedLabelColor = Color(0xFFD7BFFF),
     unfocusedLabelColor = Muted,
     cursorColor = Magenta
 )
@@ -300,17 +300,17 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             )
         )) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 9.dp)) {
-                // Persistent Quello-inspired glass header.
+                // Persistent header: restrained structure, sharp violet identity.
                 Row(
                     Modifier.fillMaxWidth()
-                        .background(Color(0xFF17151D), RoundedCornerShape(18.dp))
+                        .background(Color(0xFF17131F), RoundedCornerShape(18.dp))
                         .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(18.dp))
                         .padding(horizontal = 11.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {
                         Box(Modifier.size(39.dp).clip(CircleShape)
-                            .background(Color(0xFF282431)).clickable { menuExpanded = true },
+                            .background(Color(0xFF241D30)).clickable { menuExpanded = true },
                             contentAlignment = Alignment.Center) {
                             Text("☰", color = Color.White, fontSize = 21.sp)
                         }
@@ -372,7 +372,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     Spacer(Modifier.width(10.dp))
                     Box(
                         Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
-                            .background(Color(0xFF292431))
+                            .background(Color(0xFF241D30))
                             .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(13.dp)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -388,7 +388,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Text("AUDIO CONTROL / DISCORD PRESENCE", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
                     }
-                    Box(Modifier.background(Color(0xFF292431), CircleShape)
+                    Box(Modifier.background(Color(0xFF241D30), CircleShape)
                         .border(1.dp, Color.White.copy(alpha = .08f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
                         Text("BETA", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
@@ -469,7 +469,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
                             Panel(stringResource(R.string.presence_preview).uppercase()) {
                                 Text(appName.ifBlank { "Application name" }, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.playing_status), color = Color(0xFFE18AFF), fontSize = 10.sp)
+                                Text(stringResource(R.string.playing_status), color = Color(0xFFF05A9D), fontSize = 10.sp)
                                 Spacer(Modifier.height(7.dp))
                                 Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Color.White, fontSize = 13.sp)
                                 Text(state.ifBlank { stringResource(R.string.state_placeholder) }, color = Muted, fontSize = 12.sp)
@@ -616,11 +616,11 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                     .putStringSet("profiles", updated.toSet()).apply()
                                                 profileNames = updated
                                             }
-                                        }) { Text(stringResource(R.string.duplicate_profile), color = Color(0xFFE8B7FF)) }
+                                        }) { Text(stringResource(R.string.duplicate_profile), color = Color(0xFFD7BFFF)) }
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                         TextButton(onClick = { renameTarget = name; renameValue = name }) {
-                                            Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF))
+                                            Text(stringResource(R.string.rename_profile), color = Color(0xFFD7BFFF))
                                         }
                                         TextButton(onClick = { deleteTarget = name }) {
                                             Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A))
@@ -668,10 +668,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 Spacer(Modifier.height(10.dp))
-                                Text(stringResource(R.string.rule_trigger_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.rule_trigger_label), color = Color(0xFFF05A9D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.rule_trigger_value), color = Color.White, fontSize = 13.sp)
                                 Spacer(Modifier.height(8.dp))
-                                Text(stringResource(R.string.rule_action_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.rule_action_label), color = Color(0xFFF05A9D), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.rule_action_value), color = Color.White, fontSize = 13.sp)
                             }
                             Panel(stringResource(R.string.automation_status_title).uppercase()) {
@@ -701,7 +701,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Text("${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFF05A9D), fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
                                 Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
                                 Text(
@@ -710,7 +710,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         installCount != null -> installCount!!.toString()
                                         else -> stringResource(R.string.installations_unavailable)
                                     },
-                                    color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
+                                    color = Color(0xFFF05A9D), fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
@@ -720,7 +720,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         uniqueDeviceCount != null -> uniqueDeviceCount!!.toString()
                                         else -> stringResource(R.string.installations_unavailable)
                                     },
-                                    color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
+                                    color = Color(0xFFF05A9D), fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
                             }
                             Panel("RICH PRESENCE DIAGNOSTICS", accent = true) {
@@ -848,7 +848,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                     }
                     renameTarget = null
-                }) { Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF)) }
+                }) { Text(stringResource(R.string.rename_profile), color = Color(0xFFD7BFFF)) }
             },
             dismissButton = {
                 TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.cancel), color = Muted) }
@@ -901,7 +901,7 @@ private fun ReleaseUpdatePrompt() {
                         )
                     }
                 }) {
-                    Text(stringResource(R.string.update_now), color = Color(0xFFE8B7FF))
+                    Text(stringResource(R.string.update_now), color = Color(0xFFD7BFFF))
                 }
             },
             dismissButton = {
@@ -998,7 +998,7 @@ private fun PageHeading(title: String, subtitle: String) {
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.2.sp
         )
-        Text(title, color = Color(0xFFF0F4E9), fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.1).sp)
+        Text(title, color = Color(0xFFF3EDF8), fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.1).sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(22.dp).height(2.dp).background(Violet))
             Spacer(Modifier.width(8.dp))
@@ -1012,7 +1012,7 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .background(Color(0xFF101511))
-            .border(1.dp, Color(0xFF303A30))
+            .border(1.dp, Color(0xFF393244))
             .padding(horizontal = 5.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1036,13 +1036,13 @@ private fun BottomItem(icon: String, label: String, target: String, page: String
         Text(icon, color = if (selected) Violet else Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Text(
             label.uppercase(),
-            color = if (selected) Color(0xFFF0F4E9) else Muted,
+            color = if (selected) Color(0xFFF3EDF8) else Muted,
             fontSize = 8.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             letterSpacing = .8.sp
         )
         Box(Modifier.padding(top = 2.dp).width(if (selected) 24.dp else 5.dp).height(2.dp)
-            .background(if (selected) Violet else Color(0xFF384238)))
+            .background(if (selected) Violet else Color(0xFF51445F)))
     }
 }
 
@@ -1058,8 +1058,8 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
         modifier = modifier,
         shape = RoundedCornerShape(5.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (selected) Violet else Color(0xFF171F18),
-            contentColor = if (selected) Color(0xFF11170E) else Muted
+            containerColor = if (selected) Violet else Color(0xFF211B2B),
+            contentColor = if (selected) Color(0xFF100D17) else Muted
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
     ) {
@@ -1071,13 +1071,13 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth()
-            .background(Color(0xFF111713), RoundedCornerShape(7.dp))
-            .border(1.dp, Color(0xFF303A30), RoundedCornerShape(7.dp))
+            .background(Color(0xFF15131D), RoundedCornerShape(7.dp))
+            .border(1.dp, Color(0xFF393244), RoundedCornerShape(7.dp))
             .then(if (accent) Modifier.border(1.dp, Violet.copy(alpha = .8f), RoundedCornerShape(7.dp)) else Modifier)
             .padding(horizontal = 14.dp, vertical = 13.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(3.dp).height(12.dp).background(if (accent) Violet else Color(0xFF657260)))
+            Box(Modifier.width(3.dp).height(12.dp).background(if (accent) Violet else Color(0xFF756A87)))
             Spacer(Modifier.width(9.dp))
             Text(title, color = if (accent) Violet else Muted, fontSize = 9.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
@@ -1091,12 +1091,12 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
 private fun GradientButton(label: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = Violet, contentColor = Color(0xFF11170E)),
+        colors = ButtonDefaults.buttonColors(containerColor = Violet, contentColor = Color(0xFF100D17)),
         shape = RoundedCornerShape(5.dp),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
     ) {
-        Text(label.uppercase(), color = Color(0xFF11170E), fontWeight = FontWeight.Black,
+        Text(label.uppercase(), color = Color(0xFF100D17), fontWeight = FontWeight.Black,
             fontSize = 11.sp, letterSpacing = .65.sp)
     }
 }
@@ -1109,7 +1109,7 @@ private fun EditorField(label: String, value: String, onValueChange: (String) ->
 
 @Composable
 private fun ImageKeyPreview(value: String) {
-    Box(Modifier.size(58.dp).background(Color(0xFF292431), RoundedCornerShape(12.dp))
+    Box(Modifier.size(58.dp).background(Color(0xFF241D30), RoundedCornerShape(12.dp))
         .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         Text(value.take(7), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
@@ -1119,15 +1119,15 @@ private fun ImageKeyPreview(value: String) {
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth()
-            .background(Color(0xFF111713), RoundedCornerShape(5.dp))
-            .border(1.dp, Color(0xFF303A30), RoundedCornerShape(5.dp))
+            .background(Color(0xFF15131D), RoundedCornerShape(5.dp))
+            .border(1.dp, Color(0xFF393244), RoundedCornerShape(5.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 13.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(symbol, color = Violet, fontSize = 21.sp, fontWeight = FontWeight.Black)
         Column(Modifier.weight(1f).padding(start = 13.dp)) {
-            Text(title, color = Color(0xFFF0F4E9), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Color(0xFFF3EDF8), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(description, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
         }
