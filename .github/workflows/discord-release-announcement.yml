@@ -76,7 +76,7 @@ jobs:
             --arg url "$RELEASE_URL" \
             --arg kind "$RELEASE_KIND" \
             '{
-              content: ("<@&1550651529093062757>\\n**Release:** " + $url),
+              content: ("<@&1550651529093062757>\n**Release:** " + $url),
               allowed_mentions: {parse: [], roles: ["1550651529093062757"]},
               embeds: [{
                 title: $title,
