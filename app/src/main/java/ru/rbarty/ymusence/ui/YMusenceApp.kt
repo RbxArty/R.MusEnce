@@ -56,14 +56,14 @@ import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val Night = Color(0xFF0B0A0F)
-private val Deep = Color(0xFF15131A)
-private val Violet = Color(0xFF9878E8)
-private val Purple = Color(0xFF765BC4)
-private val Magenta = Color(0xFFD16AAE)
-private val Red = Color(0xFFE07883)
-private val Muted = Color(0xFFA9A4B2)
-private val Glass = Color(0xFF19171F)
+private val Night = Color(0xFF0A0D0B)
+private val Deep = Color(0xFF121713)
+private val Violet = Color(0xFFD8FF55)
+private val Purple = Color(0xFF8DAA3B)
+private val Magenta = Color(0xFFB8D94A)
+private val Red = Color(0xFFFF765E)
+private val Muted = Color(0xFFA3ADA4)
+private val Glass = Color(0xFF151C17)
 
 private fun diagonal(colors: List<Color>) = Brush.linearGradient(
     colors = colors,
@@ -386,7 +386,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
+                        Text("AUDIO CONTROL / DISCORD PRESENCE", color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
                     }
                     Box(Modifier.background(Color(0xFF292431), CircleShape)
                         .border(1.dp, Color.White.copy(alpha = .08f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
@@ -987,18 +987,35 @@ private fun ensureProfileMetadata(
 
 @Composable
 private fun PageHeading(title: String, subtitle: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text(subtitle, color = Muted, fontSize = 12.sp)
+    Column(
+        Modifier.fillMaxWidth().padding(top = 5.dp, bottom = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Text(
+            "R.MUSENCE  /  CONTROL ROOM",
+            color = Violet,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.2.sp
+        )
+        Text(title, color = Color(0xFFF0F4E9), fontSize = 31.sp, fontWeight = FontWeight.Black, letterSpacing = (-1.1).sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(22.dp).height(2.dp).background(Violet))
+            Spacer(Modifier.width(8.dp))
+            Text(subtitle, color = Muted, fontSize = 11.sp, letterSpacing = .25.sp)
+        }
     }
 }
 
 @Composable
 private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth()
-        .background(Color(0xFF15141A), RoundedCornerShape(16.dp))
-        .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(16.dp))
-        .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth()
+            .background(Color(0xFF101511))
+            .border(BorderStroke(1.dp, Color(0xFF303A30)))
+            .padding(horizontal = 5.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
         BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
         BottomItem("▥", stringResource(R.string.statistics_tab), "stats", page, Modifier.weight(1f), onSelect)
@@ -1008,12 +1025,24 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
 
 @Composable
 private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(16.dp))
-        .background(if (page == target) Color(0xFF765BC4) else Color.Transparent)
-        .clickable { onSelect(target) }.padding(vertical = 7.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(icon, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = if (page == target) Color.White else Muted, fontSize = 9.sp)
+    val selected = page == target
+    Column(
+        modifier.clip(RoundedCornerShape(4.dp))
+            .clickable { onSelect(target) }
+            .padding(vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(icon, color = if (selected) Violet else Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(
+            label.uppercase(),
+            color = if (selected) Color(0xFFF0F4E9) else Muted,
+            fontSize = 8.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            letterSpacing = .8.sp
+        )
+        Box(Modifier.padding(top = 2.dp).width(if (selected) 24.dp else 5.dp).height(2.dp)
+            .background(if (selected) Violet else Color(0xFF384238)))
     }
 }
 
@@ -1024,30 +1053,53 @@ private fun formatTrackTime(milliseconds: Long): String {
 
 @Composable
 private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Violet else Color.Transparent),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 4.dp else 0.dp)) {
-        Text(label, color = Color.White, fontSize = 12.sp)
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(5.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) Violet else Color(0xFF171F18),
+            contentColor = if (selected) Color(0xFF11170E) else Muted
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+    ) {
+        Text(label.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .8.sp)
     }
 }
 
 @Composable
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth()
-        .background(if (accent) Color(0xFF191620) else Color(0xFF15141A), RoundedCornerShape(18.dp))
-        .border(1.dp, if (accent) Violet.copy(alpha = .38f) else Color.White.copy(alpha = .07f), RoundedCornerShape(18.dp))
-        .padding(16.dp)) {
-        Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
-        Spacer(Modifier.height(12.dp))
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Color(0xFF111713), RoundedCornerShape(7.dp))
+            .border(1.dp, Color(0xFF303A30), RoundedCornerShape(7.dp))
+            .then(if (accent) Modifier.border(
+                BorderStroke(1.dp, Violet.copy(alpha = .8f)), RoundedCornerShape(7.dp)
+            ) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 13.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(3.dp).height(12.dp).background(if (accent) Violet else Color(0xFF657260)))
+            Spacer(Modifier.width(9.dp))
+            Text(title, color = if (accent) Violet else Muted, fontSize = 9.sp,
+                fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+        }
+        Spacer(Modifier.height(13.dp))
         content()
     }
 }
 
 @Composable
 private fun GradientButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Violet),
-        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(label, color = Color.White, fontWeight = FontWeight.SemiBold)
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(containerColor = Violet, contentColor = Color(0xFF11170E)),
+        shape = RoundedCornerShape(5.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+    ) {
+        Text(label.uppercase(), color = Color(0xFF11170E), fontWeight = FontWeight.Black,
+            fontSize = 11.sp, letterSpacing = .65.sp)
     }
 }
 
@@ -1067,12 +1119,28 @@ private fun ImageKeyPreview(value: String) {
 
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Color(0xFF17161D), RoundedCornerShape(16.dp))
-        .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(16.dp))
-        .clickable(onClick = onClick).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.background(Color(0xFF30283D), RoundedCornerShape(12.dp)).padding(13.dp)) {
-            Text(symbol, color = Color.White, fontSize = 22.sp)
+    Row(
+        Modifier.fillMaxWidth()
+            .background(Color(0xFF111713), RoundedCornerShape(5.dp))
+            .border(1.dp, Color(0xFF303A30), RoundedCornerShape(5.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 13.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(symbol, color = Violet, fontSize = 21.sp, fontWeight = FontWeight.Black)
+        Column(Modifier.weight(1f).padding(start = 13.dp)) {
+            Text(title, color = Color(0xFFF0F4E9), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(4.dp))
+            Text(description, color = Muted, fontSize = 10.sp, lineHeight = 14.sp)
         }
+        Column(horizontalAlignment = Alignment.End) {
+            Text("OPEN", color = Violet, fontSize = 8.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+            Text(tag, color = Muted, fontSize = 8.sp)
+        }
+    }
+}
+
+}
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
             Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(3.dp))
