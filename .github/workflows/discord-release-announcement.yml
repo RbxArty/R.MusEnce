@@ -9,6 +9,10 @@ on:
         description: 'Release tag to publish'
         required: true
         type: string
+      message_id:
+        description: 'Existing Discord message ID to update (optional)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -28,6 +32,7 @@ jobs:
           EVENT_PATH: ${{ github.event_path }}
           EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+          MESSAGE_ID: ${{ inputs.message_id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -71,7 +76,7 @@ jobs:
             --arg url "$RELEASE_URL" \
             --arg kind "$RELEASE_KIND" \
             '{
-              content: "<@&1550651529093062757>",
+              content: ("<@&1550651529093062757>\\n**Release:** " + $url),
               allowed_mentions: {parse: [], roles: ["1550651529093062757"]},
               embeds: [{
                 title: $title,
@@ -84,7 +89,17 @@ jobs:
           )"
 
           echo "Publishing Discord announcement for $RELEASE_TAG"
-          curl --fail-with-body --silent --show-error \
-            -H "Content-Type: application/json" \
-            -d "$PAYLOAD" \
-            "${DISCORD_WEBHOOK_URL}?wait=true"
+          if [ -n "${MESSAGE_ID:-}" ]; then
+            echo "Updating existing Discord announcement $MESSAGE_ID"
+            curl --fail-with-body --silent --show-error \
+              -X PATCH \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}/messages/${MESSAGE_ID}"
+          else
+            echo "Publishing new Discord announcement for $RELEASE_TAG"
+            curl --fail-with-body --silent --show-error \
+              -H "Content-Type: application/json" \
+              -d "$PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}?wait=true"
+          fi
