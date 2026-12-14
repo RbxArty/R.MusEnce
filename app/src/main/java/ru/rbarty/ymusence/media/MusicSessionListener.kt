@@ -95,6 +95,13 @@ class MusicSessionListener : NotificationListenerService() {
         sbn.notification.category == Notification.CATEGORY_TRANSPORT ||
             sbn.notification.extras.containsKey("android.mediaSession")
 
+    private fun hasActiveMediaNotification(packageName: String): Boolean =
+        runCatching {
+            activeNotifications.orEmpty().any { notification ->
+                notification.packageName == packageName && isMediaNotification(notification)
+            }
+        }.getOrDefault(false)
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         // Do not clear dismissal here: media apps may repost a notification
         // while their old MediaSession is still alive after the user swiped it away.
@@ -278,6 +285,10 @@ class MusicSessionListener : NotificationListenerService() {
                 MediaMetadata.METADATA_KEY_DISPLAY_TITLE
             )
             val playbackState = controller.playbackState?.state
+            // A paused MediaSession can outlive its player notification after
+            // Bluetooth output disconnects. Keep normal paused players, but
+            // reject orphaned paused sessions whose media notification is gone.
+            val hasPlayerNotification = hasActiveMediaNotification(controller.packageName)
 
             // Ignore explicitly identified voice notes without blocking music
             // from Telegram, WhatsApp, Discord, Instagram, or their clients.
@@ -286,7 +297,8 @@ class MusicSessionListener : NotificationListenerService() {
                     PlaybackState.STATE_NONE,
                     PlaybackState.STATE_STOPPED,
                     PlaybackState.STATE_ERROR
-                )
+                ) &&
+                (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification)
         }
 
         // If several players are active, prefer the session with the freshest
