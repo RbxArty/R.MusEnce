@@ -93,4 +93,4 @@
     <string name="connect_with_us_description">Questions, feedback, or want to meet the community? Reach out or join us on Discord.</string>
     <string name="contact_me_telegram">Contact me on Telegram</string>
     <string name="join_community_discord">Join the Discord community</string>
-</resources>
+    <string name="update_available_title">Update available</string>\n    <string name="update_available_message">R.MusEnce %1$s is available. Would you like to download the new version?</string>\n    <string name="update_now">Download update</string>\n    <string name="update_later">Later</string>\n</resources>
