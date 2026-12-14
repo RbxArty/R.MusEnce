@@ -716,7 +716,9 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }
         }
     }
-    ReleaseUpdatePrompt()\n\n    if (deleteTarget != null) {
+    ReleaseUpdatePrompt()
+
+    if (deleteTarget != null) {
         val target = deleteTarget!!
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
