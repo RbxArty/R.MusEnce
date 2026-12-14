@@ -115,17 +115,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     int localButtonCount = 0;
     if (buttonUrlText.rfind("https://", 0) == 0) {
-        const std::string fullButtonLabel = "Listen on " + sourceAppNameText;
-        // Discord limits button labels to 32 UTF-8 bytes. Prefer the complete
-        // source app name over cutting a localized name in the middle.
-        const std::string buttonLabel = fullButtonLabel.size() <= 32
-            ? fullButtonLabel
-            : (sourceAppNameText.size() <= 32
-                ? sourceAppNameText
-                : TruncateUtf8(sourceAppNameText, 32));
-        __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Adding Rich Presence button: label=%s, URL accepted=true", buttonLabel.c_str());
+        // Match the known-good v0.2.166 button label.
         discordpp::ActivityButton button{};
-        button.SetLabel(buttonLabel);
+        button.SetLabel("Open in Yandex Music");
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
         localButtonCount = 1;
