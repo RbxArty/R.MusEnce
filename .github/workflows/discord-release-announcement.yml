@@ -81,7 +81,7 @@ jobs:
           )"
 
           echo "Publishing Discord announcement for $RELEASE_TAG"
-          curl --fail-with-body --silent --show-error \\
-            -H "Content-Type: application/json" \\
-            -d "$PAYLOAD" \\
+          curl --fail-with-body --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD" \
             "${DISCORD_WEBHOOK_URL}?wait=true"
