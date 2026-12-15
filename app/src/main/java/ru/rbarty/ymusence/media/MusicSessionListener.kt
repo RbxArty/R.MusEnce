@@ -59,6 +59,10 @@ class MusicSessionListener : NotificationListenerService() {
     // MediaSession Binder calls can briefly fail while a player or audio route
     // is being recreated (for example, during Bluetooth disconnect/reconnect).
     private val sessionRefreshRetry = Runnable { refresh() }
+    // Retry the complete listener setup, not just a media snapshot. A Binder
+    // failure while registering the active-sessions listener must not leave
+    // tracking half-initialized until the user reopens the app.
+    private val listenerSetupRetry = Runnable { setupTracking() }
     private val transientSessionGracePeriod = 2_000L
     private val pausedPresenceTimeout = Runnable {
         val packageName = pendingPausedPackage ?: return@Runnable
@@ -102,31 +106,35 @@ class MusicSessionListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        mainHandler.post {
-            runCatching {
-                if (!::sessionManager.isInitialized) {
-                    sessionManager = getSystemService(MediaSessionManager::class.java)
-                }
-                trackingActive = true
-                if (!sessionsListenerRegistered) {
-                    sessionManager.addOnActiveSessionsChangedListener(
-                        sessionsChanged,
-                        ComponentName(this, MusicSessionListener::class.java)
-                    )
-                    sessionsListenerRegistered = true
-                }
-                registerScreenStateReceiver()
-                mainHandler.removeCallbacks(sessionRefreshRetry)
-                refresh()
-                ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                    "Notification Listener connected; media tracking active"
-                )
-            }.onFailure { error ->
-                ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                    "Notification Listener setup failed: ${error.javaClass.simpleName}"
-                )
-                scheduleSessionRefreshRetry()
+        mainHandler.post { setupTracking() }
+    }
+
+    private fun setupTracking() {
+        runCatching {
+            if (!::sessionManager.isInitialized) {
+                sessionManager = getSystemService(MediaSessionManager::class.java)
             }
+            trackingActive = true
+            if (!sessionsListenerRegistered) {
+                sessionManager.addOnActiveSessionsChangedListener(
+                    sessionsChanged,
+                    ComponentName(this, MusicSessionListener::class.java)
+                )
+                sessionsListenerRegistered = true
+            }
+            registerScreenStateReceiver()
+            mainHandler.removeCallbacks(listenerSetupRetry)
+            mainHandler.removeCallbacks(sessionRefreshRetry)
+            refresh()
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Notification Listener connected; media tracking active"
+            )
+        }.onFailure { error ->
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Notification Listener setup failed: ${error.javaClass.simpleName}"
+            )
+            mainHandler.removeCallbacks(listenerSetupRetry)
+            mainHandler.postDelayed(listenerSetupRetry, SESSION_REFRESH_RETRY_MS)
         }
     }
 
@@ -157,6 +165,7 @@ class MusicSessionListener : NotificationListenerService() {
         trackingActive = false
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.removeCallbacks(sessionRefreshRetry)
+        mainHandler.removeCallbacks(listenerSetupRetry)
         mainHandler.removeCallbacks(pausedPresenceTimeout)
         pendingSessionClear?.let(mainHandler::removeCallbacks)
         pendingSessionClear = null
