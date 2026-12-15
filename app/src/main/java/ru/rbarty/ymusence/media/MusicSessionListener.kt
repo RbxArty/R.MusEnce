@@ -384,14 +384,13 @@ class MusicSessionListener : NotificationListenerService() {
                 (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification)
         }
 
-        // If several players are active, prefer the session with the freshest
-        // playback update instead of relying on the system's list ordering.
-        return candidates
-            .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            .maxByOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }
-            ?: candidates.maxByOrNull {
-                it.playbackState?.lastPositionUpdateTime ?: 0L
-            }
+        // MediaSessionManager already returns sessions in Android's priority
+        // order (most important first). lastPositionUpdateTime is not a reliable
+        // "most recently active" signal: it can remain old while playback continues.
+        // Preserve system priority and prefer the first actively playing candidate.
+        return candidates.firstOrNull {
+            it.playbackState?.state == PlaybackState.STATE_PLAYING
+        } ?: candidates.firstOrNull()
     }
 
     private fun updateProgressTicker(isPlaying: Boolean) {
