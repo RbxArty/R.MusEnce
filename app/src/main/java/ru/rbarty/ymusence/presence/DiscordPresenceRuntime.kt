@@ -81,6 +81,7 @@ object DiscordPresenceRuntime {
                 val firstObservation = !hasObservedNetwork
                 hasObservedNetwork = true
                 activeNetwork = network
+                PresenceDiagnostics.record("Network available")
                 if (firstObservation && desiredPayload == null) return
                 if (!firstObservation && previous == network) return
                 retryHandler.post {
@@ -104,7 +105,10 @@ object DiscordPresenceRuntime {
             }
 
             override fun onLost(network: Network) {
-                if (activeNetwork == network) activeNetwork = null
+                if (activeNetwork == network) {
+                    activeNetwork = null
+                    PresenceDiagnostics.record("Active network lost")
+                }
             }
         }
         runCatching {
@@ -333,6 +337,25 @@ object DiscordPresenceRuntime {
     fun lastError(): String? = bridge?.lastError
 
     fun lastNativeResult(): String? = bridge?.lastNativePresenceResult()
+
+    @Synchronized
+    fun diagnosticsState(): String {
+        val requestAge = if (inFlightPayload != null && inFlightStartedAtMs > 0L) {
+            (android.os.SystemClock.elapsedRealtime() - inFlightStartedAtMs).coerceAtLeast(0L)
+        } else 0L
+        return listOf(
+            "SDK initialized: ${bridge?.isInitialized == true}",
+            "Network callback registered: ${networkCallback != null}",
+            "Network available: ${activeNetwork != null}",
+            "Music enabled: $musicEnabled",
+            "Desired update pending: ${desiredPayload != null}",
+            "SDK request in flight: ${inFlightPayload != null}",
+            "Current request ID: $inFlightRequestId",
+            "Current request age ms: $requestAge",
+            "Retry attempt: $retryAttempt",
+            "Last successful payload available: ${lastSuccessfulPayload != null}"
+        ).joinToString("\n")
+    }
 
     private const val RESULT_CHECK_INTERVAL_MS = 1_500L
     private const val REQUEST_TIMEOUT_MS = 15_000L
