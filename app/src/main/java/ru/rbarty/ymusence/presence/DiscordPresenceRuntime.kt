@@ -31,7 +31,7 @@ object DiscordPresenceRuntime {
             PresenceDiagnostics.record("Discord Social SDK initialization failed")
             return false
         }
-        PresenceDiagnostics.record("Discord Social SDK initialized")
+        PresenceDiagnostics.record("Discord Social SDK initialized; Discord Android package visible=${current.discordAppInstalled}")
 
         if (!stalePresenceClearedForProcess) {
             current.clear()
@@ -107,6 +107,7 @@ object DiscordPresenceRuntime {
         append("Baseline runtime v0.2.236")
         append("\\nSDK bridge initialized: ${bridge != null}")
         append("\\nRich Presence enabled: ${musicEnabled}")
+        append("\\nDiscord Android package visible: ${bridge?.discordAppInstalled ?: false}")
         append("\\nStale presence cleared this process: ${stalePresenceClearedForProcess}")
     }
 
