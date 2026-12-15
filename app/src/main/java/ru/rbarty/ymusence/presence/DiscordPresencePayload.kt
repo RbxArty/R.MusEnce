@@ -1,6 +1,6 @@
 package ru.rbarty.ymusence.presence
 
-import android.net.Uri
+import java.net.URI
 import ru.rbarty.ymusence.media.MusicTrack
 
 /**
@@ -56,7 +56,7 @@ object DiscordPresenceMapper {
 
     private fun validatedHttpsUrl(value: String): String? = runCatching {
         val candidate = value.trim()
-        val uri = Uri.parse(candidate)
+        val uri = URI(candidate)
         candidate.takeIf {
             uri.scheme.equals("https", ignoreCase = true) &&
                 !uri.host.isNullOrBlank() &&
