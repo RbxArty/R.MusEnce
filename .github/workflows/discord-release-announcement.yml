@@ -18,7 +18,6 @@ permissions:
   actions: read
   contents: write
 
-# Serialize all release events so each release keeps stable Discord message IDs.
 concurrency:
   group: discord-release-announcements
   cancel-in-progress: false
@@ -75,15 +74,15 @@ jobs:
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          # Message 1: role ping + changelog embed. No release URL in message content.
+          # Message 1: role ping and changelog embed only.
           CREATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
-            --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
-            '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+            --arg tag "$RELEASE_TAG" --arg kind "$RELEASE_KIND" \
+            '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
           UPDATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
-            --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
-            '{embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+            --arg tag "$RELEASE_TAG" --arg kind "$RELEASE_KIND" \
+            '{embeds:[{title:$title,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
 
-          # Message 2: the plain release URL, posted separately.
+          # Message 2: standalone release URL.
           RELEASE_LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content:$url}')"
 
           STATE_PATH=".github/discord-release-messages.json"
@@ -101,7 +100,7 @@ jobs:
           fi
 
           if [ -n "$ANNOUNCEMENT_ID" ]; then
-            echo "Updating the existing changelog embed for $RELEASE_TAG ($ANNOUNCEMENT_ID); no new ping."
+            echo "Updating the existing changelog embed for $RELEASE_TAG; no new ping."
             curl --fail-with-body --silent --show-error -X PATCH \
               -H "Content-Type: application/json" -d "$UPDATE_ANNOUNCEMENT_PAYLOAD" \
               "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
@@ -129,7 +128,6 @@ jobs:
             LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -er '.id')"
           fi
 
-          # Persist both IDs so future release edits update the two messages without pinging again.
           NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" \
             --arg announcement "$ANNOUNCEMENT_ID" --arg link "$LINK_ID" \
             '. // {} | .[$tag] = ((.[$tag] // {}) + {announcement_id:$announcement,link_id:$link})')"
