@@ -96,6 +96,7 @@
     <string name="update_available_title">Доступно обновление</string>
     <string name="update_available_message">Доступна новая версия R.MusEnce %1$s. Хочешь скачать обновление?</string>
     <string name="update_now">Скачать обновление</string>
+    <string name="update_do_not_remind">Больше не напоминать (уведомление появится при выходе новой версии)</string>
     <string name="update_later">Позже</string>
     <string name="background_activity_title">Фоновая работа</string>
     <string name="background_activity_description">Оптимизация батареи может задерживать отслеживание музыки и обновление Discord Rich Presence при выключенном экране. Разреши не ограничивать фоновую работу приложения для более стабильного обновления.</string>
