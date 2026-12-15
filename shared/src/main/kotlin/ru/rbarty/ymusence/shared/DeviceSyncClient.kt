@@ -93,7 +93,7 @@ class DeviceSyncClient(
                 addProperty("p_target_device_id", targetDeviceId)
             }
         )
-        return response.asBoolean
+        return response.get("revoked")?.asBoolean ?: false
     }
 
     private fun rpc(function: String, body: JsonObject): JsonObject {
