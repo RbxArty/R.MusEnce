@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.gson)
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
 }
