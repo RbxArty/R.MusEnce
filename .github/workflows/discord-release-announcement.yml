@@ -2,7 +2,7 @@ name: Publish Release Notes to Discord
 
 on:
   release:
-    types: [published, edited]
+    types: [published]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -53,6 +53,20 @@ jobs:
           else
             RELEASE_JSON="$(jq -c '.release' "$GITHUB_EVENT_PATH")"
             RELEASE_TAG="$(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
+          fi
+
+          # Ignore duplicate GitHub release notifications for an already announced tag.
+          if [ "$EVENT_NAME" = "release" ]; then
+            PREVIOUS_SUCCESS="$(curl --fail-with-body --silent --show-error \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?event=release&per_page=100" \
+              | jq -r --arg tag "$RELEASE_TAG" --argjson current "$GITHUB_RUN_ID" \
+                '[.workflow_runs[] | select(.id != $current and .head_branch == $tag and .conclusion == "success")] | length')"
+            if [ "$PREVIOUS_SUCCESS" -gt 0 ]; then
+              echo "Release $RELEASE_TAG was already announced successfully; skipping duplicate event."
+              exit 0
+            fi
           fi
 
           RELEASE_NAME="$(printf '%s' "$RELEASE_JSON" | jq -r '.name // empty')"
