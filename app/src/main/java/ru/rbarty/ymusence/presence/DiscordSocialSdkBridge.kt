@@ -30,6 +30,9 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     val isAvailable: Boolean
         get() = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE
 
+    val isInitialized: Boolean
+        get() = nativeHandle != 0L
+
     fun initialize(): Boolean {
         if (!isAvailable) {
             lastError = "Discord Social SDK AAR is not installed."
