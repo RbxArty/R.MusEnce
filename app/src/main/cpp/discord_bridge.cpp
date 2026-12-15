@@ -99,6 +99,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         ? discordpp::ActivityTypes::Playing
         : discordpp::ActivityTypes::Listening);
     activity.SetName(sourceAppNameText.empty() ? "Music" : sourceAppNameText);
+    // This client runs on Android. Discord requires supported-platform metadata
+    // for mobile Rich Presence to be surfaced by the signed-in Android client.
+    activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string albumText = ToUtf8(env, album);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
