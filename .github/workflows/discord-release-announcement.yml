@@ -2,7 +2,10 @@ name: Publish Release Notes to Discord
 
 on:
   release:
-    types: [published, edited]
+    # Only announce when a release is first published.
+    # Editing the release (for example, attaching build assets) must not ping the role again.
+    # Use workflow_dispatch when an intentional Discord update is needed.
+    types: [published]
   workflow_dispatch:
     inputs:
       release_tag:
