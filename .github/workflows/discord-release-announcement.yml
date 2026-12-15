@@ -2,10 +2,7 @@ name: Publish Release Notes to Discord
 
 on:
   release:
-    # Only announce when a release is first published.
-    # Editing the release (for example, attaching build assets) must not ping the role again.
-    # Use workflow_dispatch when an intentional Discord update is needed.
-    types: [published]
+    types: [published, edited]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -21,7 +18,7 @@ permissions:
   actions: read
   contents: write
 
-# Serialize all release announcements so the shared message-ID map cannot race.
+# Serialize all release events so they share one stable Discord message ID.
 concurrency:
   group: discord-release-announcements
   cancel-in-progress: false
@@ -31,7 +28,7 @@ jobs:
     name: Publish or update release notes
     runs-on: ubuntu-latest
     steps:
-      - name: Publish or update Discord messages
+      - name: Publish or update the single Discord changelog message
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           EVENT_NAME: ${{ github.event_name }}
@@ -71,44 +68,49 @@ jobs:
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+          # The role mention is included only when creating the first message.
+          CREATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
             '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
-          LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content:$url}')"
+          UPDATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+            --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
+            '{embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
 
           STATE_PATH=".github/discord-release-messages.json"
           STATE_API="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${STATE_PATH}"
-          STATE_RESPONSE="$(curl --silent --show-error -H "Accept: application/vnd.github+json" \
+          STATE_RESPONSE="$(curl --fail-with-body --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${GH_TOKEN}" "$STATE_API")"
           STATE_SHA="$(printf '%s' "$STATE_RESPONSE" | jq -r '.sha // empty')"
           STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
           ANNOUNCEMENT_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].announcement_id // empty' 2>/dev/null || true)"
-          LINK_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].link_id // empty' 2>/dev/null || true)"
 
           if [ -n "${MESSAGE_ID_OVERRIDE:-}" ]; then
             ANNOUNCEMENT_ID="$MESSAGE_ID_OVERRIDE"
           fi
 
           if [ -n "$ANNOUNCEMENT_ID" ]; then
-            echo "Updating only the existing Discord changelog announcement for $RELEASE_TAG ($ANNOUNCEMENT_ID)"
-            curl --fail-with-body --silent --show-error -X PATCH -H "Content-Type: application/json" \
-              -d "$PAYLOAD" "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
+            echo "Updating the existing Discord changelog message for $RELEASE_TAG ($ANNOUNCEMENT_ID); no role ping."
+            curl --fail-with-body --silent --show-error -X PATCH \
+              -H "Content-Type: application/json" -d "$UPDATE_PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
+          elif [ "$EVENT_NAME" = "release" ] && [ "$RELEASE_ACTION" = "edited" ]; then
+            echo "::warning::No saved Discord message ID for edited release $RELEASE_TAG. Skipping to avoid creating a duplicate post or ping."
+            exit 0
           else
-            echo "Creating the first Discord announcement for $RELEASE_TAG"
+            echo "Creating the single first Discord changelog message for $RELEASE_TAG."
             ANNOUNCEMENT_RESPONSE="$(curl --fail-with-body --silent --show-error \
-              -H "Content-Type: application/json" -d "$PAYLOAD" "${DISCORD_WEBHOOK_URL}?wait=true")"
-            ANNOUNCEMENT_ID="$(printf '%s' "$ANNOUNCEMENT_RESPONSE" | jq -r '.id')"
-            LINK_RESPONSE="$(curl --fail-with-body --silent --show-error \
-              -H "Content-Type: application/json" -d "$LINK_PAYLOAD" "${DISCORD_WEBHOOK_URL}?wait=true")"
-            LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -r '.id')"
+              -H "Content-Type: application/json" -d "$CREATE_PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}?wait=true")"
+            ANNOUNCEMENT_ID="$(printf '%s' "$ANNOUNCEMENT_RESPONSE" | jq -er '.id')"
           fi
 
-          # Keep both IDs: the link message is created once and never edited.
+          # Persist one message ID per release. Legacy link_id fields, if present, are left untouched.
           NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" \
-            --arg announcement "$ANNOUNCEMENT_ID" --arg link "$LINK_ID" \
-            '. // {} | .[$tag] = {announcement_id:$announcement,link_id:$link}')"
+            --arg announcement "$ANNOUNCEMENT_ID" \
+            '. // {} | .[$tag] = ((.[$tag] // {}) + {announcement_id:$announcement})')"
           CONTENT_B64="$(printf '%s' "$NEW_STATE" | base64 -w 0)"
-          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord message IDs for $RELEASE_TAG" \
+          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord changelog message ID for $RELEASE_TAG" \
             --arg content "$CONTENT_B64" --arg sha "$STATE_SHA" \
             '{message:$message,content:$content,branch:"main"} + (if $sha == "" then {} else {sha:$sha} end)')"
           curl --fail-with-body --silent --show-error -X PUT \
