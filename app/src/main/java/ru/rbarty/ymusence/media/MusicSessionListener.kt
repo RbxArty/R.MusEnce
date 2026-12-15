@@ -337,12 +337,15 @@ class MusicSessionListener : NotificationListenerService() {
             )
         } ?: 0L
 
-        // Some players leave their MediaSession in STATE_PLAYING after the
-        // final frame. In that case Android never sends STOPPED and Discord
-        // keeps the last track alive at 100%. Treat reaching the known duration
-        // as completion; a subsequent track with a reset position is accepted
-        // normally on the next refresh.
-        if (isPlaying && durationMs > 0L && positionMs >= durationMs) {
+        // Some players stop advancing their reported position just before
+        // the exact duration (often one or two seconds early) while leaving the
+        // MediaSession in STATE_PLAYING. Use a small end-of-track tolerance so
+        // the final Discord activity cannot remain frozen at 99%.
+        // Keep the tolerance proportional for very short clips.
+        val completionToleranceMs = minOf(1_500L, durationMs / 100L)
+        val trackReachedEnd = durationMs > 0L &&
+            positionMs >= (durationMs - completionToleranceMs).coerceAtLeast(0L)
+        if (isPlaying && trackReachedEnd) {
             updateProgressTicker(isPlaying = false)
             updatePausedPresenceTimeout(packageName = null, isPaused = false)
             MusicSessionState.publish(null)
