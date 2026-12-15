@@ -61,7 +61,10 @@ class MusicSessionListener : NotificationListenerService() {
         val packageName = pendingPausedPackage ?: return@Runnable
         pendingPausedPackage = null
         val currentTrack = MusicSessionState.track.value
-        if (currentTrack?.packageName == packageName && !currentTrack.isPlaying) {
+        if (currentTrack?.packageName == packageName &&
+            !currentTrack.isPlaying &&
+            !currentTrack.isBuffering
+        ) {
             expiredPausedPackages.add(packageName)
             MusicSessionState.publish(null)
             refresh()
