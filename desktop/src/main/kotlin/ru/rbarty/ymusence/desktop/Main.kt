@@ -16,6 +16,11 @@ import kotlinx.coroutines.withContext
 import ru.rbarty.ymusence.shared.PresenceMapper
 import ru.rbarty.ymusence.shared.PresenceTrack
 import ru.rbarty.ymusence.shared.DeviceSyncClient
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import java.util.UUID
+import java.util.prefs.Preferences
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -44,10 +49,21 @@ fun main() = application {
 
 @Composable
 private fun DesktopApp() {
+    val editorPrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("presence-editor") }
     var page by remember { mutableStateOf("Home") }
-    var activity by remember { mutableStateOf("Desktop player") }
-    var details by remember { mutableStateOf("Track title") }
-    var state by remember { mutableStateOf("Artist name") }
+    var activity by remember { mutableStateOf(editorPrefs.get("sourceApp", "Desktop player")) }
+    var details by remember { mutableStateOf(editorPrefs.get("details", "Track title")) }
+    var state by remember { mutableStateOf(editorPrefs.get("state", "Artist name")) }
+    var desktopProfileId by remember {
+        mutableStateOf(editorPrefs.get("profileId", UUID.randomUUID().toString()).also { editorPrefs.put("profileId", it) })
+    }
+    var desktopProfileRevision by remember { mutableLongStateOf(editorPrefs.getLong("profileRevision", 0L)) }
+    var syncPayload by remember {
+        mutableStateOf(runCatching {
+            JsonParser.parseString(editorPrefs.get("syncPayload", """{"profiles":[],"settings":{}}""")).asJsonObject
+        }.getOrDefault(JsonObject()))
+    }
+    var syncedProfileCount by remember { mutableIntStateOf(syncPayload.getAsJsonArray("profiles")?.size() ?: 0) }
     var applicationId by remember { mutableStateOf("") }
     var connectionStatus by remember { mutableStateOf("Not connected") }
     var currentActivity by remember { mutableStateOf("Waiting for a music player") }
@@ -62,12 +78,23 @@ private fun DesktopApp() {
     var syncStatus by remember { mutableStateOf("Cloud sync is not connected.") }
     var pairingCode by remember { mutableStateOf("") }
     var pairingInput by remember { mutableStateOf("") }
-    var syncRevision by remember { mutableStateOf(0L) }
+    var syncRevision by remember { mutableLongStateOf(editorPrefs.getLong("syncRevision", 0L)) }
     var syncBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     DisposableEffect(client) { onDispose { client.close() } }
     LaunchedEffect(Unit) {
         syncToken = withContext(Dispatchers.IO) { runCatching { DesktopDeviceTokenStore.load() }.getOrNull() }
+    }
+    LaunchedEffect(syncToken) {
+        val token = syncToken ?: return@LaunchedEffect
+        runCatching {
+            val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
+            syncPayload = snapshot.payload
+            syncRevision = snapshot.revision
+            syncedProfileCount = snapshot.payload.getAsJsonArray("profiles")?.size() ?: 0
+            editorPrefs.put("syncPayload", snapshot.payload.toString())
+            editorPrefs.putLong("syncRevision", snapshot.revision)
+        }.onFailure { syncStatus = it.message ?: "Could not load cloud data." }
     }
     LaunchedEffect(connectionStatus) {
         if (!connectionStatus.startsWith("Connected")) return@LaunchedEffect
@@ -134,6 +161,52 @@ private fun DesktopApp() {
             finally { syncBusy = false }
         }
     }
+
+    fun buildDesktopSyncPayload(base: JsonObject): JsonObject {
+        val profiles = base.getAsJsonArray("profiles")?.deepCopy() ?: JsonArray()
+        val data = JsonObject().apply {
+            addProperty("profileId", desktopProfileId)
+            addProperty("schemaVersion", 1)
+            addProperty("revision", desktopProfileRevision + 1L)
+            addProperty("updatedAtEpochMs", System.currentTimeMillis())
+            addProperty("modifiedByDeviceId", "desktop")
+            addProperty("appName", activity)
+            addProperty("details", details)
+            addProperty("state", state)
+            addProperty("largeImage", "")
+            addProperty("smallImage", "")
+        }
+        val desktopProfile = JsonObject().apply {
+            addProperty("name", "Desktop presence")
+            add("data", data)
+        }
+        val merged = JsonArray()
+        var replaced = false
+        for (index in 0 until profiles.size()) {
+            val existing = profiles[index].takeIf { it.isJsonObject }?.asJsonObject ?: continue
+            val existingData = existing.getAsJsonObject("data")
+            if (existingData?.get("profileId")?.asString == desktopProfileId) {
+                if (!replaced) merged.add(desktopProfile)
+                replaced = true
+            } else {
+                merged.add(existing.deepCopy())
+            }
+        }
+        if (!replaced) merged.add(desktopProfile)
+        return JsonObject().apply {
+            add("profiles", merged)
+            add("settings", base.getAsJsonObject("settings")?.deepCopy() ?: JsonObject())
+            addProperty("activeProfile", "Desktop presence")
+        }
+    }
+
+    fun applyDesktopSyncSnapshot(snapshot: ru.rbarty.ymusence.shared.SyncSnapshot) {
+        syncPayload = snapshot.payload
+        syncRevision = snapshot.revision
+        syncedProfileCount = snapshot.payload.getAsJsonArray("profiles")?.size() ?: 0
+        editorPrefs.put("syncPayload", snapshot.payload.toString())
+        editorPrefs.putLong("syncRevision", snapshot.revision)
+    }
     Row(Modifier.fillMaxSize().background(Background)) {
         Column(
             Modifier.width(238.dp).fillMaxHeight().background(Color(0xFF100B19)).padding(20.dp),
@@ -181,9 +254,9 @@ private fun DesktopApp() {
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             GlassPanel("ACTIVITY DETAILS") {
-                                LabeledField("Source app", activity) { activity = it }
-                                LabeledField("Details", details) { details = it }
-                                LabeledField("State", state) { state = it }
+                                LabeledField("Source app", activity) { activity = it; editorPrefs.put("sourceApp", it) }
+                                LabeledField("Details", details) { details = it; editorPrefs.put("details", it) }
+                                LabeledField("State", state) { state = it; editorPrefs.put("state", it) }
                                 GradientButton("Publish to Discord") {
                                     runDiscordAction {
                                         val payload = PresenceMapper.fromTrack(
@@ -233,23 +306,29 @@ private fun DesktopApp() {
                     }
                     GlassPanel("DEVICE SYNC") {
                         Text("Pair Android, Windows and Linux with a one-time code. Discord account data is not used.", color = Muted)
+                        Text("Cloud profiles available: $syncedProfileCount", color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
                         Text(if (syncToken == null) "This device is not paired yet." else "This device is linked to a sync group. Revision: $syncRevision", color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
                         if (syncToken == null) {
                             GradientButton(if (syncBusy) "Please wait…" else "Create sync group") {
+                                val initialPayload = buildDesktopSyncPayload(syncPayload)
                                 runSyncAction {
                                     val token = syncClient.createDeviceToken()
-                                    withContext(Dispatchers.IO) { DesktopDeviceTokenStore.save(token) }
+                                    DesktopDeviceTokenStore.save(token)
                                     try {
-                                        val snapshot = syncClient.registerDevice(token, syncPlatform)
+                                        val registered = syncClient.registerDevice(token, syncPlatform)
+                                        val written = syncClient.pushState(token, initialPayload, registered.revision)
+                                        check(!written.conflict) { "Initial cloud sync conflicted. Try again." }
                                         withContext(Dispatchers.Main) {
                                             syncToken = token
-                                            syncRevision = snapshot.revision
+                                            applyDesktopSyncSnapshot(written.snapshot)
+                                            desktopProfileRevision++
+                                            editorPrefs.putLong("profileRevision", desktopProfileRevision)
                                         }
                                     } catch (error: Exception) {
-                                        withContext(Dispatchers.IO) { DesktopDeviceTokenStore.clear() }
+                                        DesktopDeviceTokenStore.clear()
                                         throw error
                                     }
-                                    "Cloud sync group created on this device. Generate a code to pair another device."
+                                    "Sync group created and desktop profile uploaded."
                                 }
                             }
                             OutlinedTextField(
@@ -264,22 +343,53 @@ private fun DesktopApp() {
                                 runSyncAction {
                                     require(pairingInput.length == 12) { "Enter the 12-character code." }
                                     val token = syncClient.createDeviceToken()
-                                    withContext(Dispatchers.IO) { DesktopDeviceTokenStore.save(token) }
+                                    DesktopDeviceTokenStore.save(token)
                                     try {
                                         val snapshot = syncClient.redeemPairCode(pairingInput, token, syncPlatform)
                                         withContext(Dispatchers.Main) {
                                             syncToken = token
-                                            syncRevision = snapshot.revision
+                                            applyDesktopSyncSnapshot(snapshot)
                                             pairingInput = ""
                                         }
+                                        val mergedPayload = withContext(Dispatchers.Main) {
+                                            buildDesktopSyncPayload(syncPayload)
+                                        }
+                                        val merged = syncClient.pushState(token, mergedPayload, snapshot.revision)
+                                        check(!merged.conflict) { "Cloud data changed during pairing. Sync again to merge." }
+                                        withContext(Dispatchers.Main) {
+                                            applyDesktopSyncSnapshot(merged.snapshot)
+                                            desktopProfileRevision++
+                                            editorPrefs.putLong("profileRevision", desktopProfileRevision)
+                                        }
                                     } catch (error: Exception) {
-                                        withContext(Dispatchers.IO) { DesktopDeviceTokenStore.clear() }
+                                        DesktopDeviceTokenStore.clear()
                                         throw error
                                     }
-                                    "Device paired successfully. Cloud transfer will be enabled after settings integration."
+                                    "Device paired and cloud profiles imported."
                                 }
                             }
                         } else {
+                            GradientButton(if (syncBusy) "Please wait…" else "Sync profiles now") {
+                                val token = syncToken ?: return@GradientButton
+                                val localPayload = buildDesktopSyncPayload(syncPayload)
+                                val expectedRevision = syncRevision
+                                runSyncAction {
+                                    val first = syncClient.pushState(token, localPayload, expectedRevision)
+                                    val finalSnapshot = if (first.conflict) {
+                                        withContext(Dispatchers.Main) { applyDesktopSyncSnapshot(first.snapshot) }
+                                        val mergedPayload = withContext(Dispatchers.Main) { buildDesktopSyncPayload(syncPayload) }
+                                        val retry = syncClient.pushState(token, mergedPayload, first.snapshot.revision)
+                                        check(!retry.conflict) { "Another device changed the cloud data. Try syncing again." }
+                                        retry.snapshot
+                                    } else first.snapshot
+                                    withContext(Dispatchers.Main) {
+                                        applyDesktopSyncSnapshot(finalSnapshot)
+                                        desktopProfileRevision++
+                                        editorPrefs.putLong("profileRevision", desktopProfileRevision)
+                                    }
+                                    "Desktop profile and cloud profiles synchronized."
+                                }
+                            }
                             GradientButton(if (syncBusy) "Please wait…" else "Generate pairing code") {
                                 runSyncAction {
                                     val code = syncClient.createPairCode(syncToken!!, syncPlatform)
