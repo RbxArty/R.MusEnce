@@ -93,6 +93,12 @@ class DeviceSyncClient(
         return response.get("disconnected")?.asBoolean ?: false
     }
 
+    fun pushState(deviceToken: String, payloadJson: String, expectedRevision: Long): SyncWriteResult {
+        val payload = runCatching { gson.fromJson(payloadJson, JsonObject::class.java) }
+            .getOrNull() ?: throw DeviceSyncException("Invalid local sync payload.")
+        return pushState(deviceToken, payload, expectedRevision)
+    }
+
     fun revokeDevice(deviceToken: String, targetDeviceId: String): Boolean {
         val response = rpc(
             "ym_sync_revoke_device",
