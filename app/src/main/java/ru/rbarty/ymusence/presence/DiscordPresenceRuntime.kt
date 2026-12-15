@@ -94,8 +94,7 @@ object DiscordPresenceRuntime {
             payload.endTimestampSeconds,
             payload.artworkUrl,
             payload.album,
-            payload.buttonUrl,
-            false
+            payload.buttonUrl
         )
         PresenceDiagnostics.record(if (queued) "Presence update handed to native Discord SDK bridge" else "Presence update failed before SDK handoff: ${current.lastError ?: "unknown error"}")
     }
