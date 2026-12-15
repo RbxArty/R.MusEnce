@@ -12,9 +12,23 @@ permissions:
 
 jobs:
   desktop:
-    runs-on: ubuntu-24.04
+    name: Build ${{ matrix.platform }} package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+            package_dir: msi
+            package_ext: msi
+          - platform: Linux
+            runner: ubuntu-24.04
+            package_dir: deb
+            package_ext: deb
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Download source archive
+        shell: bash
         run: |
           curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
           unzip -q source.zip
@@ -29,6 +43,14 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Compile desktop application
+      - name: Build native desktop package
         working-directory: source
-        run: gradle :desktop:compileKotlin
+        run: gradle :desktop:packageDistributionForCurrentOS
+
+      - name: Upload desktop installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: R.MusEnce-${{ matrix.platform }}-installer
+          path: source/desktop/build/compose/binaries/main/${{ matrix.package_dir }}/*.${{ matrix.package_ext }}
+          if-no-files-found: error
+          retention-days: 30
