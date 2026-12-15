@@ -53,6 +53,10 @@ class MusicSessionListener : NotificationListenerService() {
     // until Android reports that playback has genuinely resumed.
     private val expiredPausedPackages = mutableSetOf<String>()
     private var pendingPausedPackage: String? = null
+    // MediaSession can briefly disappear or publish null metadata during a track
+    // transition. Avoid clearing Discord immediately for a transient gap.
+    private var pendingSessionClear: Runnable? = null
+    private val transientSessionGracePeriod = 2_000L
     private val pausedPresenceTimeout = Runnable {
         val packageName = pendingPausedPackage ?: return@Runnable
         pendingPausedPackage = null
@@ -112,6 +116,8 @@ class MusicSessionListener : NotificationListenerService() {
     private fun stopTracking() {
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.removeCallbacks(pausedPresenceTimeout)
+        pendingSessionClear?.let(mainHandler::removeCallbacks)
+        pendingSessionClear = null
         unregisterScreenStateReceiver()
         pendingPausedPackage = null
         if (::sessionManager.isInitialized && sessionsListenerRegistered) {
@@ -205,12 +211,37 @@ class MusicSessionListener : NotificationListenerService() {
         val selected = selectPreferredSession(visibleSessions)
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
-            MusicSessionState.publish(null)
             updateProgressTicker(isPlaying = false)
             updatePausedPresenceTimeout(packageName = null, isPaused = false)
+
+            val currentPackage = MusicSessionState.track.value?.packageName
+            val explicitlyStopped = currentPackage != null && sessions.any { controller ->
+                controller.packageName == currentPackage &&
+                    controller.playbackState?.state in setOf(
+                        PlaybackState.STATE_NONE,
+                        PlaybackState.STATE_STOPPED,
+                        PlaybackState.STATE_ERROR
+                    )
+            }
+            if (MusicSessionState.track.value != null && !explicitlyStopped) {
+                if (pendingSessionClear == null) {
+                    val clearTask = Runnable {
+                        pendingSessionClear = null
+                        MusicSessionState.publish(null)
+                    }
+                    pendingSessionClear = clearTask
+                    mainHandler.postDelayed(clearTask, transientSessionGracePeriod)
+                }
+            } else {
+                pendingSessionClear?.let(mainHandler::removeCallbacks)
+                pendingSessionClear = null
+                MusicSessionState.publish(null)
+            }
             return
         }
 
+        pendingSessionClear?.let(mainHandler::removeCallbacks)
+        pendingSessionClear = null
         val playbackState = selected.playbackState?.state
         val isPlaying = playbackState == PlaybackState.STATE_PLAYING
         val isBuffering = playbackState == PlaybackState.STATE_BUFFERING ||
