@@ -67,6 +67,7 @@ private fun DesktopApp() {
     var syncedProfileCount by remember { mutableIntStateOf(syncPayload.getAsJsonArray("profiles")?.size() ?: 0) }
     var applicationId by remember { mutableStateOf("") }
     var connectionStatus by remember { mutableStateOf("Not connected") }
+    var discordPresenceEnabled by remember { mutableStateOf(editorPrefs.getBoolean("discordPresenceEnabled", true)) }
     var currentActivity by remember { mutableStateOf("Waiting for a music player") }
     var busy by remember { mutableStateOf(false) }
     val client = remember { DiscordIpcClient() }
@@ -88,8 +89,13 @@ private fun DesktopApp() {
         syncToken = withContext(Dispatchers.IO) { runCatching { DesktopDeviceTokenStore.load() }.getOrNull() }
         syncTokenLoadFinished = true
     }
-    LaunchedEffect(connectionStatus) {
+    LaunchedEffect(connectionStatus, discordPresenceEnabled) {
         if (!connectionStatus.startsWith("Connected")) return@LaunchedEffect
+        if (!discordPresenceEnabled) {
+            withContext(Dispatchers.IO) { client.clearActivity() }
+            currentActivity = "Automatic Rich Presence is disabled"
+            return@LaunchedEffect
+        }
         var lastKey: String? = null
         var lastPublishAt = 0L
         var pausedSince: Long? = null
@@ -195,7 +201,9 @@ private fun DesktopApp() {
         if (!replaced) merged.add(desktopProfile)
         return JsonObject().apply {
             add("profiles", merged)
-            add("settings", base.getAsJsonObject("settings")?.deepCopy() ?: JsonObject())
+            add("settings", (base.getAsJsonObject("settings")?.deepCopy() ?: JsonObject()).apply {
+                addProperty("discordPresenceEnabled", discordPresenceEnabled)
+            })
             addProperty("activeProfile", desktopProfileName)
         }
     }
@@ -208,6 +216,11 @@ private fun DesktopApp() {
         syncRevision = snapshot.revision
         val profiles = snapshot.payload.getAsJsonArray("profiles")
         syncedProfileCount = profiles?.size() ?: 0
+        val sharedSettings = snapshot.payload.getAsJsonObject("settings")
+        if (sharedSettings?.has("discordPresenceEnabled") == true) {
+            discordPresenceEnabled = sharedSettings.get("discordPresenceEnabled").asBoolean
+            editorPrefs.putBoolean("discordPresenceEnabled", discordPresenceEnabled)
+        }
         if (loadActiveProfile && profiles != null) {
             val activeName = snapshot.payload.get("activeProfile")?.asString.orEmpty()
             val activeItem = profiles.mapNotNull { element ->
@@ -336,6 +349,21 @@ private fun DesktopApp() {
                         }
                         Text(connectionStatus, color = if (connectionStatus.startsWith("Connected") || connectionStatus.contains("published")) Color(0xFF8FE3B0) else Muted)
                         Text("Discord must be running on this computer. Uses local IPC; no Discord password, OAuth login or user token is requested.", color = Muted, fontSize = 11.sp)
+                    }
+                    GlassPanel("PRESENCE SETTINGS") {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Automatic music Rich Presence", fontWeight = FontWeight.SemiBold)
+                                Text("Publish detected music while Discord is connected.", color = Muted, fontSize = 11.sp)
+                            }
+                            Switch(
+                                checked = discordPresenceEnabled,
+                                onCheckedChange = {
+                                    discordPresenceEnabled = it
+                                    editorPrefs.putBoolean("discordPresenceEnabled", it)
+                                }
+                            )
+                        }
                     }
                     GlassPanel("DEVICE SYNC") {
                         Text("Pair Android, Windows and Linux with a one-time code. Discord account data is not used.", color = Muted)
