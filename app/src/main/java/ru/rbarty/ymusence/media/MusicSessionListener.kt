@@ -94,19 +94,38 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private val sessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener { sessions ->
-        updateSessions(sessions.orEmpty())
+        // Binder callbacks are not assumed to arrive on the main thread. All
+        // controller bookkeeping and Handler scheduling stay serialized here.
+        mainHandler.post { updateSessions(sessions.orEmpty()) }
     }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        sessionManager = getSystemService(MediaSessionManager::class.java)
-        sessionManager.addOnActiveSessionsChangedListener(
-            sessionsChanged,
-            ComponentName(this, MusicSessionListener::class.java)
-        )
-        sessionsListenerRegistered = true
-        registerScreenStateReceiver()
-        refresh()
+        mainHandler.post {
+            runCatching {
+                if (!::sessionManager.isInitialized) {
+                    sessionManager = getSystemService(MediaSessionManager::class.java)
+                }
+                if (!sessionsListenerRegistered) {
+                    sessionManager.addOnActiveSessionsChangedListener(
+                        sessionsChanged,
+                        ComponentName(this, MusicSessionListener::class.java)
+                    )
+                    sessionsListenerRegistered = true
+                }
+                registerScreenStateReceiver()
+                mainHandler.removeCallbacks(sessionRefreshRetry)
+                refresh()
+                ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                    "Notification Listener connected; media tracking active"
+                )
+            }.onFailure { error ->
+                ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                    "Notification Listener setup failed: ${error.javaClass.simpleName}"
+                )
+                scheduleSessionRefreshRetry()
+            }
+        }
     }
 
     override fun onListenerDisconnected() {
@@ -238,8 +257,8 @@ class MusicSessionListener : NotificationListenerService() {
                     override fun onMetadataChanged(metadata: MediaMetadata?) = refresh()
                     override fun onPlaybackStateChanged(state: PlaybackState?) = refresh()
                 }
-                controllers[controller] = callback
                 controller.registerCallback(callback)
+                controllers[controller] = callback
             }
         }
 
@@ -457,7 +476,9 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun clearControllers() {
-        controllers.forEach { (controller, callback) -> controller.unregisterCallback(callback) }
+        controllers.forEach { (controller, callback) ->
+            runCatching { controller.unregisterCallback(callback) }
+        }
         controllers.clear()
     }
 }
