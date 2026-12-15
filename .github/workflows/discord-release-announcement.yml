@@ -47,9 +47,11 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             RELEASE_TAG="$(printf '%s' "$RELEASE_TAG_INPUT" | xargs)"
             while [[ "$RELEASE_TAG" == *. ]]; do RELEASE_TAG="${RELEASE_TAG%.}"; done
+            # GitHub release tags may contain spaces or other URL-reserved characters.
+            RELEASE_TAG_ENCODED="$(jq -rn --arg tag "$RELEASE_TAG" '$tag | @uri')"
             RELEASE_JSON="$(curl --fail-with-body --silent --show-error \
               -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
-              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}")"
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG_ENCODED}")"
           else
             RELEASE_JSON="$(jq -c '.release' "$GITHUB_EVENT_PATH")"
             RELEASE_TAG="$(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
