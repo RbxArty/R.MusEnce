@@ -17,9 +17,18 @@ std::mutex gClientMutex;
 std::unique_ptr<discordpp::Client> gClient;
 std::mutex gResultMutex;
 std::string gLastPresenceResult = "No native Discord SDK response yet.";
+std::uint64_t gLatestPresenceRequestId = 0;
 
 void SetLastPresenceResult(const std::string& value) {
     std::lock_guard<std::mutex> lock(gResultMutex);
+    gLastPresenceResult = value;
+}
+
+void SetPresenceCallbackResult(std::uint64_t requestId, const std::string& value) {
+    std::lock_guard<std::mutex> lock(gResultMutex);
+    // A callback from a request superseded by a reconnect/restart must never
+    // overwrite the result currently awaited by the Kotlin runtime.
+    if (requestId != gLatestPresenceRequestId) return;
     gLastPresenceResult = value;
 }
 
@@ -129,14 +138,19 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         localButtonCount = 1;
     }
 
-    SetLastPresenceResult("PENDING:" + std::to_string(requestId) + ":waiting for Discord Social SDK callback");
+    {
+        std::lock_guard<std::mutex> resultLock(gResultMutex);
+        gLatestPresenceRequestId = static_cast<std::uint64_t>(requestId);
+        gLastPresenceResult = "PENDING:" + std::to_string(requestId) + ":waiting for Discord Social SDK callback";
+    }
     client->UpdateRichPresence(std::move(activity), [localButtonCount, requestId](discordpp::ClientResult result) {
         if (result.Successful()) {
-            SetLastPresenceResult("SUCCESS:" + std::to_string(requestId) + ":Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
+            SetPresenceCallbackResult(static_cast<std::uint64_t>(requestId), "SUCCESS:" + std::to_string(requestId) + ":Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
             __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
         } else {
             const std::string errorText = result.ToString();
-            SetLastPresenceResult(
+            SetPresenceCallbackResult(
+                static_cast<std::uint64_t>(requestId),
                 "FAILED:" + std::to_string(requestId) + ":type=" + std::to_string(static_cast<int>(result.Type())) +
                 "; code=" + std::to_string(result.ErrorCode()) +
                 "; retryable=" + (result.Retryable() ? "true" : "false") +
