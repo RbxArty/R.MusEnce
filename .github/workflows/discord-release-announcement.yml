@@ -18,17 +18,17 @@ permissions:
   actions: read
   contents: write
 
-# Serialize all release events so they share one stable Discord message ID.
+# Serialize all release events so each release keeps stable Discord message IDs.
 concurrency:
   group: discord-release-announcements
   cancel-in-progress: false
 
 jobs:
   announce:
-    name: Publish or update release notes
+    name: Publish or update release announcement
     runs-on: ubuntu-latest
     steps:
-      - name: Publish or update the single Discord changelog message
+      - name: Publish or update the announcement and separate release link
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           EVENT_NAME: ${{ github.event_name }}
@@ -47,7 +47,6 @@ jobs:
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             RELEASE_TAG="$(printf '%s' "$RELEASE_TAG_INPUT" | xargs)"
             while [[ "$RELEASE_TAG" == *. ]]; do RELEASE_TAG="${RELEASE_TAG%.}"; done
-            # Accept either the actual Git tag or the human-readable release title.
             RELEASES_JSON="$(curl --fail-with-body --silent --show-error \
               -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases?per_page=100")"
@@ -76,14 +75,16 @@ jobs:
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          # The role mention and release link are included only when creating the first message.
-          CREATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+          # Message 1: role ping + changelog embed. No release URL in message content.
+          CREATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
-            '{content:("<@&1550651529093062757>\n"+$url),allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
-          # Editing must change embeds only; preserve message content (role ping and standalone URL).
-          UPDATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+            '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+          UPDATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
             '{embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+
+          # Message 2: the plain release URL, posted separately.
+          RELEASE_LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content:$url}')"
 
           STATE_PATH=".github/discord-release-messages.json"
           STATE_API="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${STATE_PATH}"
@@ -93,33 +94,47 @@ jobs:
           STATE_SHA="$(printf '%s' "$STATE_RESPONSE" | jq -r '.sha // empty')"
           STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
           ANNOUNCEMENT_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].announcement_id // empty' 2>/dev/null || true)"
+          LINK_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].link_id // empty' 2>/dev/null || true)"
 
           if [ -n "${MESSAGE_ID_OVERRIDE:-}" ]; then
             ANNOUNCEMENT_ID="$MESSAGE_ID_OVERRIDE"
           fi
 
           if [ -n "$ANNOUNCEMENT_ID" ]; then
-            echo "Updating only the embed in the existing Discord changelog message for $RELEASE_TAG ($ANNOUNCEMENT_ID); content and role ping remain untouched."
+            echo "Updating the existing changelog embed for $RELEASE_TAG ($ANNOUNCEMENT_ID); no new ping."
             curl --fail-with-body --silent --show-error -X PATCH \
-              -H "Content-Type: application/json" -d "$UPDATE_PAYLOAD" \
+              -H "Content-Type: application/json" -d "$UPDATE_ANNOUNCEMENT_PAYLOAD" \
               "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
           elif [ "$EVENT_NAME" = "release" ] && [ "$RELEASE_ACTION" = "edited" ]; then
-            echo "::warning::No saved Discord message ID for edited release $RELEASE_TAG. Skipping to avoid creating a duplicate post or ping."
+            echo "::warning::No saved Discord announcement ID for edited release $RELEASE_TAG. Skipping to avoid a duplicate ping."
             exit 0
           else
-            echo "Creating the single first Discord changelog message for $RELEASE_TAG."
+            echo "Creating message 1: role ping and changelog embed."
             ANNOUNCEMENT_RESPONSE="$(curl --fail-with-body --silent --show-error \
-              -H "Content-Type: application/json" -d "$CREATE_PAYLOAD" \
+              -H "Content-Type: application/json" -d "$CREATE_ANNOUNCEMENT_PAYLOAD" \
               "${DISCORD_WEBHOOK_URL}?wait=true")"
             ANNOUNCEMENT_ID="$(printf '%s' "$ANNOUNCEMENT_RESPONSE" | jq -er '.id')"
           fi
 
-          # Persist one message ID per release. Legacy link_id fields, if present, are left untouched.
+          if [ -n "$LINK_ID" ]; then
+            echo "Updating the separate release-link message ($LINK_ID)."
+            curl --fail-with-body --silent --show-error -X PATCH \
+              -H "Content-Type: application/json" -d "$RELEASE_LINK_PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}/messages/${LINK_ID}"
+          else
+            echo "Creating message 2: standalone release URL."
+            LINK_RESPONSE="$(curl --fail-with-body --silent --show-error \
+              -H "Content-Type: application/json" -d "$RELEASE_LINK_PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}?wait=true")"
+            LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -er '.id')"
+          fi
+
+          # Persist both IDs so future release edits update the two messages without pinging again.
           NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" \
-            --arg announcement "$ANNOUNCEMENT_ID" \
-            '. // {} | .[$tag] = ((.[$tag] // {}) + {announcement_id:$announcement})')"
+            --arg announcement "$ANNOUNCEMENT_ID" --arg link "$LINK_ID" \
+            '. // {} | .[$tag] = ((.[$tag] // {}) + {announcement_id:$announcement,link_id:$link})')"
           CONTENT_B64="$(printf '%s' "$NEW_STATE" | base64 -w 0)"
-          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord changelog message ID for $RELEASE_TAG" \
+          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord release message IDs for $RELEASE_TAG" \
             --arg content "$CONTENT_B64" --arg sha "$STATE_SHA" \
             '{message:$message,content:$content,branch:"main"} + (if $sha == "" then {} else {sha:$sha} end)')"
           curl --fail-with-body --silent --show-error -X PUT \
