@@ -115,7 +115,7 @@ jobs:
       - name: Upload debug APK and build info
         uses: actions/upload-artifact@v4
         with:
-          name: Y-musence-debug
+          name: R.MusEnce-debug
           path: |
             source/app/build/outputs/apk/debug/*.apk
             source/build-info/discord-sdk-mode.txt
