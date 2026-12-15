@@ -12,7 +12,7 @@ import ru.rbarty.ymusence.BuildConfig
  * app/libs/discord_partner_sdk.aar
  */
 class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
-    private var nativeHandle: Long = 0L
+    @Volatile private var nativeHandle: Long = 0L
     var lastError: String? = null
         private set
 
