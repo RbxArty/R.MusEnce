@@ -2,7 +2,7 @@ package ru.rbarty.ymusence.presence
 
 import android.app.Activity
 import android.os.Handler
-import android.os.HandlerThread
+import android.os.Looper
 import ru.rbarty.ymusence.BuildConfig
 
 /**
@@ -17,10 +17,10 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         private set
     private var callbackPumpFailureReported = false
 
-    // Keep native SDK callback pumping off the UI thread so a busy Compose frame
-    // cannot delay Discord acknowledgements and progress updates.
-    private val callbackThread = HandlerThread("RMusEnce-DiscordSDK").apply { start() }
-    private val callbackHandler = Handler(callbackThread.looper)
+    // Keep the SDK callback pump on Android's main looper, matching the
+    // already-tested integration thread until the private SDK's threading
+    // guarantees can be verified against its complete package.
+    private val callbackHandler = Handler(Looper.getMainLooper())
     private val callbackPump = object : Runnable {
         override fun run() {
             val handle = nativeHandle
@@ -116,8 +116,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     }
 
     fun restart(): Boolean {
-        stopCallbackPump()
-        destroyNativeClient()
+        close()
         return initialize()
     }
 
@@ -127,16 +126,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     }
 
     override fun close() {
-        stopCallbackPump()
-        destroyNativeClient()
-        callbackThread.quitSafely()
-    }
-
-    private fun stopCallbackPump() {
         callbackHandler.removeCallbacks(callbackPump)
-    }
-
-    private fun destroyNativeClient() {
         val handle = nativeHandle
         nativeHandle = 0L
         if (handle != 0L) {
