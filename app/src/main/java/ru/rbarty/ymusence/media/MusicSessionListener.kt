@@ -53,6 +53,10 @@ class MusicSessionListener : NotificationListenerService() {
     // until Android reports that playback has genuinely resumed.
     private val expiredPausedPackages = mutableSetOf<String>()
     private var pendingPausedPackage: String? = null
+    // Prevent a completed MediaSession that keeps reporting PLAYING at its final
+    // position from being republished on the next callback/refresh.
+    private var completedTrackKey: String? = null
+    private var lastProgressDiagnosticAtMs = 0L
     // MediaSession can briefly disappear or publish null metadata during a track
     // transition. Avoid clearing Discord immediately for a transient gap.
     private var pendingSessionClear: Runnable? = null
@@ -327,6 +331,22 @@ class MusicSessionListener : NotificationListenerService() {
         val isBuffering = playbackState == PlaybackState.STATE_BUFFERING ||
             playbackState == PlaybackState.STATE_CONNECTING
         val durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
+        val mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID).orEmpty()
+        val trackKey = buildString {
+            append(selected.packageName)
+            append('|')
+            append(if (mediaId.isNotBlank()) mediaId else metadata.firstNonBlankText(
+                MediaMetadata.METADATA_KEY_TITLE,
+                MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+            ))
+            append('|')
+            append(metadata.firstNonBlankText(
+                MediaMetadata.METADATA_KEY_ARTIST,
+                MediaMetadata.METADATA_KEY_ALBUM_ARTIST
+            ))
+            append('|')
+            append(durationMs)
+        }
         val positionMs = selected.playbackState?.let { playback ->
             estimatePlaybackPositionMs(
                 basePositionMs = playback.position,
@@ -337,20 +357,47 @@ class MusicSessionListener : NotificationListenerService() {
             )
         } ?: 0L
 
-        // Some players stop advancing their reported position just before
-        // the exact duration (often one or two seconds early) while leaving the
-        // MediaSession in STATE_PLAYING. Use a small end-of-track tolerance so
-        // the final Discord activity cannot remain frozen at 99%.
-        // Keep the tolerance proportional for very short clips.
+        // A new media identity (or a real position reset for a repeated track)
+        // releases the completion latch and is allowed to publish normally.
+        if (completedTrackKey != null && completedTrackKey != trackKey) {
+            completedTrackKey = null
+        }
+        if (completedTrackKey == trackKey && positionMs <= 3_000L) {
+            completedTrackKey = null
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Completed media identity restarted from the beginning"
+            )
+        }
+
+        // Log real media timing periodically. This distinguishes a player that
+        // reports no duration/position from one frozen at the final timestamp.
+        val nowElapsed = SystemClock.elapsedRealtime()
+        if (durationMs > 0L && nowElapsed - lastProgressDiagnosticAtMs >= 10_000L) {
+            lastProgressDiagnosticAtMs = nowElapsed
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Media progress: state=$playbackState; positionMs=$positionMs; durationMs=$durationMs; package=${selected.packageName}"
+            )
+        }
+
+        // Some players remain STATE_PLAYING at the final frame. Once this media
+        // identity is completed, keep it suppressed until a new track appears
+        // or the same track genuinely restarts from the beginning.
         val completionToleranceMs = minOf(1_500L, durationMs / 100L)
         val trackReachedEnd = durationMs > 0L &&
             positionMs >= (durationMs - completionToleranceMs).coerceAtLeast(0L)
+        if (completedTrackKey == trackKey) {
+            updateProgressTicker(isPlaying = false)
+            updatePausedPresenceTimeout(packageName = null, isPaused = false)
+            if (MusicSessionState.track.value != null) MusicSessionState.publish(null)
+            return
+        }
         if (isPlaying && trackReachedEnd) {
+            completedTrackKey = trackKey
             updateProgressTicker(isPlaying = false)
             updatePausedPresenceTimeout(packageName = null, isPaused = false)
             MusicSessionState.publish(null)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Media session reached track duration; clearing completed track presence"
+                "Media session reached track duration; latched completed track and cleared presence"
             )
             return
         }
