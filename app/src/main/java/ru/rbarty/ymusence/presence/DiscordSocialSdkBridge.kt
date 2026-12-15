@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.presence
 
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import ru.rbarty.ymusence.BuildConfig
@@ -15,6 +16,19 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     private var nativeHandle: Long = 0L
     var lastError: String? = null
         private set
+
+    /**
+     * Android 11+ hides packages unless they are declared in <queries>.
+     * This is a diagnostic only: installed does not prove signed-in or connected.
+     */
+    val discordAppInstalled: Boolean
+        get() = runCatching {
+            activity.packageManager.getPackageInfo(
+                "com.discord",
+                PackageManager.PackageInfoFlags.of(0)
+            )
+            true
+        }.getOrDefault(false)
 
     private val callbackHandler = Handler(Looper.getMainLooper())
     private val callbackPump = object : Runnable {
