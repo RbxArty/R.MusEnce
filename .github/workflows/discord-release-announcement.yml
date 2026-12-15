@@ -87,13 +87,9 @@ jobs:
           fi
 
           if [ -n "$ANNOUNCEMENT_ID" ]; then
-            echo "Updating existing Discord announcement for $RELEASE_TAG ($ANNOUNCEMENT_ID)"
+            echo "Updating only the existing Discord changelog announcement for $RELEASE_TAG ($ANNOUNCEMENT_ID)"
             curl --fail-with-body --silent --show-error -X PATCH -H "Content-Type: application/json" \
               -d "$PAYLOAD" "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
-            if [ -n "$LINK_ID" ]; then
-              curl --fail-with-body --silent --show-error -X PATCH -H "Content-Type: application/json" \
-                -d "$LINK_PAYLOAD" "${DISCORD_WEBHOOK_URL}/messages/${LINK_ID}"
-            fi
           else
             echo "Creating the first Discord announcement for $RELEASE_TAG"
             ANNOUNCEMENT_RESPONSE="$(curl --fail-with-body --silent --show-error \
@@ -104,7 +100,7 @@ jobs:
             LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -r '.id')"
           fi
 
-          # Persist both Discord message IDs per release tag for future edited events.
+          # Keep both IDs: the link message is created once and never edited.
           NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" \
             --arg announcement "$ANNOUNCEMENT_ID" --arg link "$LINK_ID" \
             '. // {} | .[$tag] = {announcement_id:$announcement,link_id:$link}')"
