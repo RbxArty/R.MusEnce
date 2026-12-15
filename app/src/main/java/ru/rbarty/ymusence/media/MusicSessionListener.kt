@@ -41,6 +41,7 @@ object MusicSessionState {
     private val mutableTrack = MutableStateFlow<MusicTrack?>(null)
     val track = mutableTrack.asStateFlow()
     internal fun publish(value: MusicTrack?) {
+        ListeningStatsStore.record(value)
         mutableTrack.value = value
         ru.rbarty.ymusence.presence.DiscordPresenceRuntime.onTrackChanged(value)
     }
@@ -110,6 +111,7 @@ class MusicSessionListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        ListeningStatsStore.initialize(applicationContext)
         mainHandler.post { setupTracking() }
     }
 

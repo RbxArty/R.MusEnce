@@ -17,7 +17,7 @@
     <string name="about_tab">О приложении</string>
     <string name="profiles_description">Твои сохранённые профили активности.</string>
     <string name="saved_profile_local">Сохранено на этом устройстве</string>
-    <string name="statistics_description">Краткая информация об активной медиасессии.</string>
+    <string name="statistics_description">История прослушивания из поддерживаемых музыкальных приложений.</string>
     <string name="statistics_not_collected">Подробная статистика прослушивания пока не собирается.</string>
     <string name="about_description">Приложение для музыки и Rich Presence в космическом стеклянном оформлении.</string>\n    <string name="installations">Установки</string>\n    <string name="installations_loading">Загрузка…</string>\n    <string name="installations_unavailable">Статистика недоступна</string>
     <string name="unique_users">Уникальные пользователи</string>

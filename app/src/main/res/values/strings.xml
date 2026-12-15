@@ -17,7 +17,7 @@
     <string name="about_tab">About</string>
     <string name="profiles_description">Your locally saved activity presets.</string>
     <string name="saved_profile_local">Saved on this device</string>
-    <string name="statistics_description">A quick overview of the active media session.</string>
+    <string name="statistics_description">Your listening history across supported music apps.</string>
     <string name="statistics_not_collected">Detailed listening statistics are not collected yet.</string>
     <string name="about_description">A music and presence companion with a cosmic glass interface.</string>
     <string name="installations">Installations</string>

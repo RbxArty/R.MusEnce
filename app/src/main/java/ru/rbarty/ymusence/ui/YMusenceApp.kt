@@ -813,15 +813,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                         "stats" -> {
                             PageHeading(stringResource(R.string.statistics_tab), stringResource(R.string.statistics_description))
-                            Panel(stringResource(R.string.now_playing).uppercase()) {
-                                Text(track?.title ?: stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text(track?.artist.orEmpty(), color = Muted, fontSize = 12.sp)
-                            }
-                            Panel(stringResource(R.string.music_access_title).uppercase()) {
-                                Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
-                                    color = if (listenerAccess) Color(0xFF9AF0D1) else Color(0xFFFFC58C), fontSize = 14.sp)
-                                Text(stringResource(R.string.statistics_not_collected), color = Muted, fontSize = 12.sp)
-                            }
+                            ListeningStatisticsScreen()
                         }
                         else -> {
                             PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
