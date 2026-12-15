@@ -33,7 +33,7 @@ class DesktopMediaMonitor {
             val title = fields[1].trim()
             if (title.isBlank()) return@mapNotNull null
             val durationMs = fields[4].toLongOrNull()?.div(1_000L) ?: 0L
-            val positionMs = fields[5].toLongOrNull()?.div(1_000L) ?: 0L
+            val positionMs = fields[5].toDoubleOrNull()?.let { (it * 1_000.0).toLong() } ?: 0L
             val status = fields[0].trim().equals("Playing", true)
             PresenceTrack(
                 title = title,
