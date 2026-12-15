@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Y.MusEnce"
-include(":app", ":desktop")
+include(":app", ":desktop", ":shared")
