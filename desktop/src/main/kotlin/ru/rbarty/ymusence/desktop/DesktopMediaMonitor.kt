@@ -1,0 +1,132 @@
+package ru.rbarty.ymusence.desktop
+
+import ru.rbarty.ymusence.shared.PresenceTrack
+import java.util.concurrent.TimeUnit
+
+/**
+ * Native desktop media adapters:
+ * - Windows: Global System Media Transport Controls (SMTC), which aggregates
+ *   supported players and exposes the current system media session.
+ * - Linux: MPRIS through playerctl, supporting Spotify, browsers and other
+ *   players that publish a standard media session.
+ */
+class DesktopMediaMonitor {
+    private val windows = System.getProperty("os.name").startsWith("Windows", true)
+
+    fun poll(): PresenceTrack? = if (windows) pollWindows() else pollLinux()
+
+    private fun pollLinux(): PresenceTrack? {
+        val players = runCommand(listOf("playerctl", "-l"), timeoutSeconds = 3)
+            ?.lineSequence()?.map(String::trim)?.filter(String::isNotBlank)?.toList()
+            ?: return null
+
+        val candidates = players.mapNotNull { player ->
+            val output = runCommand(
+                listOf(
+                    "playerctl", "--player", player, "metadata", "--format",
+                    "{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{mpris:length}}\t{{position}}\t{{xesam:url}}\t{{mpris:artUrl}}"
+                ),
+                timeoutSeconds = 2
+            ) ?: return@mapNotNull null
+            val fields = output.trim().split('\t')
+            if (fields.size < 8) return@mapNotNull null
+            val title = fields[1].trim()
+            if (title.isBlank()) return@mapNotNull null
+            val durationMs = fields[4].toLongOrNull()?.div(1_000L) ?: 0L
+            val positionMs = fields[5].toLongOrNull()?.div(1_000L) ?: 0L
+            val status = fields[0].trim().equals("Playing", true)
+            PresenceTrack(
+                title = title,
+                artist = fields[2].trim(),
+                album = fields[3].trim(),
+                packageName = player,
+                sourceAppName = displayName(player),
+                isPlaying = status,
+                positionMs = positionMs,
+                durationMs = durationMs,
+                mediaUrl = fields[6].takeIf { it.startsWith("https://", true) },
+                artworkUrl = fields[7].takeIf { it.startsWith("https://", true) }
+            )
+        }
+        return candidates.firstOrNull { it.isPlaying } ?: candidates.firstOrNull()
+    }
+
+    private fun pollWindows(): PresenceTrack? {
+        val script = """
+            $ErrorActionPreference = 'Stop'
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+            Add-Type -AssemblyName System.Runtime.WindowsRuntime
+            $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $methods = [System.WindowsRuntimeSystemExtensions].GetMethods()
+            $asTask = $methods | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        """.trimIndent()
+        val output = runCommand(listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script), 7)
+            ?: return null
+        val title = jsonString(output, "title").orEmpty().trim()
+        if (title.isBlank()) return null
+        val app = jsonString(output, "app").orEmpty()
+        return PresenceTrack(
+            title = title,
+            artist = jsonString(output, "artist").orEmpty(),
+            album = jsonString(output, "album").orEmpty(),
+            packageName = app,
+            sourceAppName = displayName(app),
+            isPlaying = jsonString(output, "status").equals("Playing", true),
+            positionMs = jsonNumber(output, "position"),
+            durationMs = jsonNumber(output, "duration")
+        )
+    }
+
+    private fun runCommand(command: List<String>, timeoutSeconds: Long): String? = try {
+        val process = ProcessBuilder(command).redirectErrorStream(true).start()
+        val finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
+        if (!finished) {
+            process.destroyForcibly()
+            null
+        } else if (process.exitValue() == 0) {
+            process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } else null
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun jsonString(json: String, key: String): String? {
+        val match = Regex("\"$key\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"").find(json) ?: return null
+        return match.groupValues[1].replace("\\\"", "\"").replace("\\\\", "\\")
+    }
+
+    private fun jsonNumber(json: String, key: String): Long =
+        Regex("\"$key\"\\s*:\\s*(-?\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+
+    private fun displayName(id: String): String {
+        val value = id.substringAfterLast('!').substringAfterLast('.')
+            .replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
+            .replace('-', ' ').replace('_', ' ').trim()
+        return value.ifBlank { "Desktop player" }.take(64)
+    }
+}
