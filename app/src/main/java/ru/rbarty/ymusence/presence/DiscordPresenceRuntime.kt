@@ -2,6 +2,9 @@ package ru.rbarty.ymusence.presence
 
 import android.app.Activity
 import android.content.SharedPreferences
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -20,6 +23,9 @@ object DiscordPresenceRuntime {
     private var bridge: DiscordSocialSdkBridge? = null
     @Volatile private var musicEnabled: Boolean = false
     private var stalePresenceClearedForProcess = false
+    private var connectivityManager: ConnectivityManager? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var activeNetwork: Network? = null
 
     private val retryHandler = Handler(Looper.getMainLooper())
     private var desiredPayload: DiscordPresencePayload? = null
@@ -38,6 +44,7 @@ object DiscordPresenceRuntime {
     @Synchronized
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
         musicEnabled = prefs.getBoolean("discordPresenceEnabled", false)
+        registerNetworkRecovery(activity.applicationContext)
         prefs.edit().remove("videoPresenceEnabled").apply()
         if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) {
             PresenceDiagnostics.record("Discord Social SDK is not packaged in this build")
@@ -57,6 +64,48 @@ object DiscordPresenceRuntime {
         // The media listener may have discovered a track before the SDK became ready.
         publishCurrentSession()
         return true
+    }
+
+    private fun registerNetworkRecovery(context: Context) {
+        if (networkCallback != null) return
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                val previous = activeNetwork
+                activeNetwork = network
+                if (previous == null || previous == network) return
+                retryHandler.post {
+                    synchronized(this@DiscordPresenceRuntime) {
+                        if (desiredPayload == null) return@synchronized
+                        PresenceDiagnostics.record("Network changed; refreshing latest Discord Rich Presence")
+                        resultCheck?.let(retryHandler::removeCallbacks)
+                        resultCheck = null
+                        inFlightPayload = null
+                        inFlightRequestId = 0L
+                        val current = bridge
+                        if (current != null && current.restart()) {
+                            lastSuccessfulPayload = null
+                            sendDesiredPayload()
+                        } else {
+                            PresenceDiagnostics.record("Discord SDK restart after network change failed")
+                            scheduleRetry()
+                        }
+                    }
+                }
+            }
+
+            override fun onLost(network: Network) {
+                if (activeNetwork == network) activeNetwork = null
+            }
+        }
+        runCatching {
+            manager.registerDefaultNetworkCallback(callback)
+            connectivityManager = manager
+            networkCallback = callback
+            PresenceDiagnostics.record("Network recovery listener registered")
+        }.onFailure {
+            PresenceDiagnostics.record("Network recovery listener unavailable: ${it.javaClass.simpleName}")
+        }
     }
 
     @Synchronized
