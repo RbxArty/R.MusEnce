@@ -31,10 +31,11 @@ class DesktopMediaMonitor {
             val fields = output.trim().split('\t')
             if (fields.size < 8) return@mapNotNull null
             val title = fields[1].trim()
-            if (title.isBlank()) return@mapNotNull null
+            val playbackStatus = fields[0].trim()
+            if (title.isBlank() || !(playbackStatus.equals("Playing", true) || playbackStatus.equals("Paused", true))) return@mapNotNull null
             val durationMs = fields[4].toLongOrNull()?.div(1_000L) ?: 0L
             val positionMs = fields[5].toDoubleOrNull()?.let { (it * 1_000.0).toLong() } ?: 0L
-            val status = fields[0].trim().equals("Playing", true)
+            val status = playbackStatus.equals("Playing", true)
             PresenceTrack(
                 title = title,
                 artist = fields[2].trim(),
@@ -90,13 +91,15 @@ class DesktopMediaMonitor {
         val title = jsonString(output, "title").orEmpty().trim()
         if (title.isBlank()) return null
         val app = jsonString(output, "app").orEmpty()
+        val playbackStatus = jsonString(output, "status").orEmpty()
+        if (!(playbackStatus.equals("Playing", true) || playbackStatus.equals("Paused", true))) return null
         return PresenceTrack(
             title = title,
             artist = jsonString(output, "artist").orEmpty(),
             album = jsonString(output, "album").orEmpty(),
             packageName = app,
             sourceAppName = displayName(app),
-            isPlaying = jsonString(output, "status").equals("Playing", true),
+            isPlaying = playbackStatus.equals("Playing", true),
             positionMs = jsonNumber(output, "position"),
             durationMs = jsonNumber(output, "duration")
         )
