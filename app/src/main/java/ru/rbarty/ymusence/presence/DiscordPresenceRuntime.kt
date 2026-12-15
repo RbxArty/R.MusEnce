@@ -92,6 +92,7 @@ object DiscordPresenceRuntime {
                         resultCheck = null
                         inFlightPayload = null
                         inFlightRequestId = 0L
+                        inFlightStartedAtMs = 0L
                         val current = bridge
                         if (current != null && current.restart()) {
                             lastSuccessfulPayload = null
@@ -224,6 +225,8 @@ object DiscordPresenceRuntime {
             scheduleResultCheck()
         } else {
             inFlightPayload = null
+            inFlightRequestId = 0L
+            inFlightStartedAtMs = 0L
             PresenceDiagnostics.record("Presence handoff failed: ${current.lastError ?: "unknown error"}")
             scheduleRetry()
         }
@@ -245,6 +248,8 @@ object DiscordPresenceRuntime {
                             lastSuccessfulPayload = expected
                             lastSuccessfulForcePlaying = inFlightForcePlaying
                             inFlightPayload = null
+                            inFlightRequestId = 0L
+                            inFlightStartedAtMs = 0L
                             retryAttempt = 0
                             PresenceDiagnostics.record("Discord SDK confirmed Rich Presence update")
                             if (desiredPayload != lastSuccessfulPayload ||
@@ -258,6 +263,8 @@ object DiscordPresenceRuntime {
                             val hasNewerDesiredState = desiredPayload != expected ||
                                 desiredForcePlaying != inFlightForcePlaying
                             inFlightPayload = null
+                            inFlightRequestId = 0L
+                            inFlightStartedAtMs = 0L
                             if (hasNewerDesiredState) {
                                 // Never make the newest track wait behind retries for an older one.
                                 PresenceDiagnostics.record("Older Rich Presence request failed; sending latest desired track immediately")
@@ -279,6 +286,7 @@ object DiscordPresenceRuntime {
                                 PresenceDiagnostics.record("Discord SDK request timed out; restarting native client")
                                 inFlightPayload = null
                                 inFlightRequestId = 0L
+                                inFlightStartedAtMs = 0L
                                 resultCheck = null
                                 if (current.restart()) {
                                     lastSuccessfulPayload = null
