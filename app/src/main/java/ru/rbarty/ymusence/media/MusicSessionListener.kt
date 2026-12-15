@@ -56,6 +56,9 @@ class MusicSessionListener : NotificationListenerService() {
     // MediaSession can briefly disappear or publish null metadata during a track
     // transition. Avoid clearing Discord immediately for a transient gap.
     private var pendingSessionClear: Runnable? = null
+    // MediaSession Binder calls can briefly fail while a player or audio route
+    // is being recreated (for example, during Bluetooth disconnect/reconnect).
+    private val sessionRefreshRetry = Runnable { refresh() }
     private val transientSessionGracePeriod = 2_000L
     private val pausedPresenceTimeout = Runnable {
         val packageName = pendingPausedPackage ?: return@Runnable
@@ -118,6 +121,7 @@ class MusicSessionListener : NotificationListenerService() {
 
     private fun stopTracking() {
         mainHandler.removeCallbacks(progressTicker)
+        mainHandler.removeCallbacks(sessionRefreshRetry)
         mainHandler.removeCallbacks(pausedPresenceTimeout)
         pendingSessionClear?.let(mainHandler::removeCallbacks)
         pendingSessionClear = null
@@ -181,12 +185,40 @@ class MusicSessionListener : NotificationListenerService() {
 
     private fun refresh() {
         if (!::sessionManager.isInitialized) return
-        updateSessions(sessionManager.getActiveSessions(
-            ComponentName(this, MusicSessionListener::class.java)
-        ))
+        val sessions = try {
+            sessionManager.getActiveSessions(
+                ComponentName(this, MusicSessionListener::class.java)
+            )
+        } catch (error: Exception) {
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "MediaSession query temporarily failed: ${error.javaClass.simpleName}"
+            )
+            scheduleSessionRefreshRetry()
+            return
+        }
+        mainHandler.removeCallbacks(sessionRefreshRetry)
+        updateSessions(sessions)
+    }
+
+    private fun scheduleSessionRefreshRetry() {
+        mainHandler.removeCallbacks(sessionRefreshRetry)
+        mainHandler.postDelayed(sessionRefreshRetry, SESSION_REFRESH_RETRY_MS)
     }
 
     private fun updateSessions(sessions: List<MediaController>) {
+        try {
+            updateSessionsSafely(sessions)
+        } catch (error: Exception) {
+            // A controller can die between getActiveSessions() and reading its
+            // metadata/state. Keep the last known presence and retry the snapshot.
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "MediaSession snapshot temporarily failed: ${error.javaClass.simpleName}"
+            )
+            scheduleSessionRefreshRetry()
+        }
+    }
+
+    private fun updateSessionsSafely(sessions: List<MediaController>) {
         sessions.forEach { controller ->
             if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
                 expiredPausedPackages.remove(controller.packageName)
@@ -421,6 +453,7 @@ class MusicSessionListener : NotificationListenerService() {
 
     private companion object {
         const val PAUSED_PRESENCE_TIMEOUT_MS = 5 * 60 * 1000L
+        const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
     private fun clearControllers() {
