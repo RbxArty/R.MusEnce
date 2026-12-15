@@ -41,6 +41,7 @@ object DiscordPresenceRuntime {
     private var retryAttempt = 0
     private var resultCheck: Runnable? = null
     private var retryTask: Runnable? = null
+    private var heartbeatTask: Runnable? = null
 
     @Synchronized
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
@@ -66,6 +67,7 @@ object DiscordPresenceRuntime {
         // The media listener may have discovered a track before the SDK became ready.
         // Force reconciliation even when the payload itself has not changed.
         publishCurrentSession()
+        schedulePresenceHeartbeat()
         retryTask?.let(retryHandler::removeCallbacks)
         retryTask = null
         if (desiredPayload != null && inFlightPayload == null) sendDesiredPayload()
@@ -174,6 +176,7 @@ object DiscordPresenceRuntime {
 
         desiredPayload = payload
         desiredForcePlaying = forcePlayingActivity
+        schedulePresenceHeartbeat()
         retryAttempt = 0
         retryTask?.let(retryHandler::removeCallbacks)
         retryTask = null
@@ -329,12 +332,62 @@ object DiscordPresenceRuntime {
         retryHandler.postDelayed(task, delay)
     }
 
+    /**
+     * Discord can accept an update locally and later lose the published activity
+     * without delivering a failure callback. Periodically reconcile the latest
+     * desired payload so a silent RPC disconnect cannot leave presence missing.
+     */
+    @Synchronized
+    private fun schedulePresenceHeartbeat() {
+        heartbeatTask?.let(retryHandler::removeCallbacks)
+        if (!musicEnabled || desiredPayload == null) {
+            heartbeatTask = null
+            return
+        }
+        val task = object : Runnable {
+            override fun run() {
+                synchronized(this@DiscordPresenceRuntime) {
+                    heartbeatTask = null
+                    if (!musicEnabled || desiredPayload == null) return
+                    if (inFlightPayload == null) {
+                        lastSuccessfulPayload = null
+                        PresenceDiagnostics.record("Presence heartbeat: reconciling latest active track")
+                        sendDesiredPayload()
+                    } else {
+                        val age = android.os.SystemClock.elapsedRealtime() - inFlightStartedAtMs
+                        if (age >= REQUEST_TIMEOUT_MS) {
+                            PresenceDiagnostics.record("Presence heartbeat found a stuck SDK request; restarting native client")
+                            resultCheck?.let(retryHandler::removeCallbacks)
+                            resultCheck = null
+                            inFlightPayload = null
+                            inFlightRequestId = 0L
+                            inFlightStartedAtMs = 0L
+                            val current = bridge
+                            if (current != null && current.restart()) {
+                                lastSuccessfulPayload = null
+                                sendDesiredPayload()
+                            } else {
+                                PresenceDiagnostics.record("Presence heartbeat could not restart Discord SDK")
+                                scheduleRetry()
+                            }
+                        }
+                    }
+                    schedulePresenceHeartbeat()
+                }
+            }
+        }
+        heartbeatTask = task
+        retryHandler.postDelayed(task, PRESENCE_HEARTBEAT_INTERVAL_MS)
+    }
+
     @Synchronized
     private fun clearPendingUpdates() {
         resultCheck?.let(retryHandler::removeCallbacks)
         retryTask?.let(retryHandler::removeCallbacks)
+        heartbeatTask?.let(retryHandler::removeCallbacks)
         resultCheck = null
         retryTask = null
+        heartbeatTask = null
         desiredPayload = null
         inFlightPayload = null
         inFlightRequestId = 0L
@@ -371,6 +424,7 @@ object DiscordPresenceRuntime {
 
     private const val RESULT_CHECK_INTERVAL_MS = 1_500L
     private const val REQUEST_TIMEOUT_MS = 15_000L
+    private const val PRESENCE_HEARTBEAT_INTERVAL_MS = 30_000L
     private const val RETRY_BASE_DELAY_MS = 2_000L
     private const val RETRY_MAX_DELAY_MS = 60_000L
 }
