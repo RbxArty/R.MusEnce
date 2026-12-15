@@ -26,7 +26,8 @@ object PresenceDiagnostics {
         isPlaying: Boolean,
         sourcePackage: String,
         lastError: String,
-        nativeSdkResult: String = ""
+        nativeSdkResult: String = "",
+        runtimeState: String = ""
     ): String {
         val recentEntries = synchronized(lock) { entries.toList() }
         val header = listOf(
@@ -41,6 +42,8 @@ object PresenceDiagnostics {
             "Source package: ${sourcePackage.ifBlank { "unknown" }}",
             "Last bridge error: ${lastError.ifBlank { "none" }}",
             "Last native SDK result: ${nativeSdkResult.ifBlank { "unavailable" }}",
+            "Runtime state:",
+            runtimeState.ifBlank { "unavailable" },
             "",
             "Recent diagnostic events:"
         )
