@@ -60,7 +60,7 @@ class DesktopMediaMonitor {
             ${'$'}null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
             ${'$'}methods = [System.WindowsRuntimeSystemExtensions].GetMethods()
             ${'$'}asTask = ${'$'}methods | Where-Object { ${'$'}_.Name -eq 'AsTask' -and ${'$'}_.IsGenericMethod -and ${'$'}_.GetParameters().Count -eq 1 -and ${'$'}_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
-            function Await(${'
+            function Await(${'$'}operation, ${'$'}type) {
                 ${'$'}task = ${'$'}asTask.MakeGenericMethod(${'$'}type).Invoke(${'$'}null, @(${'$'}operation))
                 if (-not ${'$'}task.Wait(5000)) { throw 'Windows media request timed out' }
                 return ${'$'}task.Result
