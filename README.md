@@ -42,6 +42,17 @@ The shared mapper handles track title, artist, album, source application, playba
 - Android SDK 36 for Android builds
 - GitHub Actions workflows build Android APKs and Windows/Linux desktop installers.
 
+
+## Legal documents and licensing
+
+The official English-language legal pages are published from the `docs/` directory:
+
+- [Privacy Policy](https://rbxarty.github.io/R.MusEnce/privacy.html)
+- [Terms of Use](https://rbxarty.github.io/R.MusEnce/terms.html)
+- [License & Copyright](https://rbxarty.github.io/R.MusEnce/license.html)
+
+The Android app requires acceptance of both the Privacy Policy and Terms of Use before the user can continue. Acceptance is stored against a document version so a future material update can request consent again. The repository source code is licensed under the MIT License in `LICENSE`. The R.MusEnce/Y.MusEnce names, official logos, app icons, original brand artwork and visual identity are reserved separately; the MIT License does not grant rights to those brand assets. Third-party components retain their own licenses and notices in `NOTICE`.
+
 ## Privacy
 
 - Android media access requires the user to explicitly enable Notification access.
