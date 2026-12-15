@@ -162,7 +162,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var syncBusy by remember { mutableStateOf(false) }
     var pairingCode by remember { mutableStateOf("") }
     var pairingInput by remember { mutableStateOf("") }
-    var syncRevision by remember { mutableLongStateOf(0L) }
+    var syncRevision by remember { mutableLongStateOf(prefs.getLong("syncRevision", 0L)) }
     var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
@@ -857,6 +857,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             }
                                             syncToken = token
                                             syncRevision = snapshot.revision
+                                            prefs.edit().putLong("syncRevision", syncRevision).apply()
                                             "Sync group created and local profiles/settings uploaded."
                                         }
                                     }
@@ -892,6 +893,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             check(!merged.conflict) { "Cloud data changed during pairing. Use Sync now to merge again." }
                                             syncToken = token
                                             syncRevision = merged.snapshot.revision
+                                            prefs.edit().putLong("syncRevision", syncRevision).apply()
                                             pairingInput = ""
                                             "Device paired. Cloud profiles and settings have been imported."
                                         }
@@ -922,8 +924,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                 }
                                                 check(!retry.conflict) { "Another device changed the cloud data. Try syncing again." }
                                                 syncRevision = retry.snapshot.revision
+                                                prefs.edit().putLong("syncRevision", syncRevision).apply()
                                             } else {
                                                 syncRevision = result.snapshot.revision
+                                                prefs.edit().putLong("syncRevision", syncRevision).apply()
                                             }
                                             "Profiles and settings synchronized."
                                         }
@@ -945,6 +949,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             syncToken = null
                                             pairingCode = ""
                                             syncRevision = 0L
+                                            prefs.edit().remove("syncRevision").apply()
                                             "This device has been disconnected and its server token revoked."
                                         }
                                     }, enabled = !syncBusy) {
