@@ -7,8 +7,6 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
-import ru.rbarty.ymusence.sync.AndroidDeviceTokenStore
-import ru.rbarty.ymusence.shared.DeviceSyncClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -121,13 +119,16 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val syncDeviceId = remember(prefs) {
-        prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
-            prefs.edit().putString("syncDeviceId", it).apply()
-        }
+    // Stable local identifier retained for profile metadata; no cloud sync is used in this Android build.
+    val localDeviceId = remember(prefs) {
+        prefs.getString("localDeviceId", null)
+            ?: prefs.getString("localDeviceId", null)
+            ?: UUID.randomUUID().toString().also {
+                prefs.edit().putString("localDeviceId", it).apply()
+            }
     }
     val installRegistrationId = remember(prefs) {
-        prefs.getString("installRegistrationId", null) ?: syncDeviceId.also {
+        prefs.getString("installRegistrationId", null) ?: localDeviceId.also {
             prefs.edit().putString("installRegistrationId", it).apply()
         }
     }
@@ -182,103 +183,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }.getOrElse { "Could not export diagnostics: ${it.javaClass.simpleName}" }
         }
     }
-    fun runSyncAction(action: suspend () -> String) {
-        if (syncBusy) return
-        syncScope.launch {
-            syncBusy = true
-            try {
-                syncStatus = action()
-            } catch (error: Exception) {
-                syncStatus = error.message ?: "Cloud sync request failed."
-            } finally {
-                syncBusy = false
-            }
-        }
-    }
-
-    fun buildSyncPayload(): String {
-        val profiles = org.json.JSONArray()
-        profileNames.forEach { name ->
-            prefs.getString("profile:" + name, null)?.let { raw ->
-                runCatching {
-                    profiles.put(org.json.JSONObject().put("name", name).put("data", org.json.JSONObject(raw)))
-                }
-            }
-        }
-        val settings = org.json.JSONObject()
-            .put("autoTrackDraft", autoTrackDraft)
-            .put("discordPresenceEnabled", discordPresenceEnabled)
-        return org.json.JSONObject()
-            .put("profiles", profiles)
-            .put("settings", settings)
-            .put("activeProfile", activeProfile)
-            .toString()
-    }
-
-    fun applySyncPayload(payloadJson: String) {
-        val root = org.json.JSONObject(payloadJson)
-        val remoteProfiles = root.optJSONArray("profiles") ?: org.json.JSONArray()
-        val names = profileNames.toMutableSet()
-        val importedNames = linkedMapOf<String, String>()
-        val editor = prefs.edit()
-        for (index in 0 until remoteProfiles.length()) {
-            val item = remoteProfiles.optJSONObject(index) ?: continue
-            val originalName = item.optString("name").trim()
-            val remoteData = item.optJSONObject("data") ?: continue
-            if (originalName.isBlank()) continue
-            val localRaw = prefs.getString("profile:" + originalName, null)
-            val remoteId = remoteData.optString("profileId")
-            val localData = localRaw?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
-            val localId = localData?.optString("profileId").orEmpty()
-            if (localRaw == null) {
-                names.add(originalName)
-                editor.putString("profile:" + originalName, remoteData.toString())
-                importedNames[originalName] = originalName
-            } else if (remoteId.isNotBlank() && remoteId == localId) {
-                if (remoteData.optLong("revision", 0L) > (localData?.optLong("revision", 0L) ?: 0L)) {
-                    editor.putString("profile:" + originalName, remoteData.toString())
-                }
-                importedNames[originalName] = originalName
-            } else {
-                var target = originalName + " (synced)"
-                var suffix = 2
-                while (target in names) {
-                    target = originalName + " (synced " + suffix + ")"
-                    suffix++
-                }
-                names.add(target)
-                editor.putString("profile:" + target, remoteData.toString())
-                importedNames[originalName] = target
-            }
-        }
-        val settings = root.optJSONObject("settings") ?: org.json.JSONObject()
-        autoTrackDraft = settings.optBoolean("autoTrackDraft", autoTrackDraft)
-        discordPresenceEnabled = settings.optBoolean("discordPresenceEnabled", discordPresenceEnabled)
-        val requestedActive = root.optString("activeProfile")
-        val nextActive = importedNames[requestedActive] ?: activeProfile
-        editor.putStringSet("profiles", names.toSet())
-            .putString("activeProfile", nextActive)
-            .putBoolean("autoTrackDraft", autoTrackDraft)
-            .putBoolean("discordPresenceEnabled", discordPresenceEnabled)
-            .apply()
-        profileNames = names.toList().sorted()
-        activeProfile = nextActive
-        DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
-    }
-
-    LaunchedEffect(Unit) {
-        val token = syncToken ?: return@LaunchedEffect
-        runCatching {
-            val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
-            applySyncPayload(snapshot.payload.toString())
-            syncRevision = snapshot.revision
-            prefs.edit().putLong("syncRevision", syncRevision).apply()
-            syncStatus = "Cloud profiles and settings loaded."
-        }.onFailure {
-            syncStatus = it.message ?: "Could not load cloud data."
-        }
-    }
-
     val backupExportedText = stringResource(R.string.backup_exported)
     val backupExportFailedText = stringResource(R.string.backup_export_failed)
     val backupImportedText = stringResource(R.string.backup_imported)
@@ -339,7 +243,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         .put("schemaVersion", 1)
                         .put("revision", 1L)
                         .put("updatedAtEpochMs", System.currentTimeMillis())
-                        .put("modifiedByDeviceId", syncDeviceId)
+                        .put("modifiedByDeviceId", localDeviceId)
                     editor.putString("profile:" + finalName, data.toString())
                     importedNames[originalName] = finalName
                     importedCount++
@@ -664,7 +568,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         DropdownMenuItem(text = { Text(name) }, onClick = {
                                             val json = prefs.getString("profile:" + name, null)
                                             if (json != null) {
-                                                val data = ensureProfileMetadata(prefs, name, json, syncDeviceId)
+                                                val data = ensureProfileMetadata(prefs, name, json, localDeviceId)
                                                 profileName = name
                                                 activeProfile = name
                                                 prefs.edit().putString("activeProfile", name).apply()
@@ -699,7 +603,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     .put("schemaVersion", 1)
                                     .put("revision", (previous?.optLong("revision", 0L) ?: 0L) + 1L)
                                     .put("updatedAtEpochMs", System.currentTimeMillis())
-                                    .put("modifiedByDeviceId", syncDeviceId)
+                                    .put("modifiedByDeviceId", localDeviceId)
                                 val updated = (profileNames + safeName).distinct().sorted()
                                 prefs.edit().putString("profile:" + safeName, data.toString()).putStringSet("profiles", updated.toSet())
                                     .putString("activeProfile", safeName).apply()
@@ -721,7 +625,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         profileNames.forEach { name ->
                                             val raw = prefs.getString("profile:" + name, null)
                                             if (raw != null) {
-                                                val data = ensureProfileMetadata(prefs, name, raw, syncDeviceId)
+                                                val data = ensureProfileMetadata(prefs, name, raw, localDeviceId)
                                                 exported.put(org.json.JSONObject().put("name", name).put("data", data))
                                             }
                                         }
@@ -759,7 +663,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         TextButton(onClick = {
                                             val json = prefs.getString("profile:" + name, null)
                                             if (json != null) {
-                                                val data = ensureProfileMetadata(prefs, name, json, syncDeviceId)
+                                                val data = ensureProfileMetadata(prefs, name, json, localDeviceId)
                                                 profileName = name
                                                 activeProfile = name
                                                 prefs.edit().putString("activeProfile", name).apply()
@@ -775,7 +679,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         TextButton(onClick = {
                                             val source = prefs.getString("profile:" + name, null)
                                             if (source != null) {
-                                                val original = ensureProfileMetadata(prefs, name, source, syncDeviceId)
+                                                val original = ensureProfileMetadata(prefs, name, source, localDeviceId)
                                                 var copyName = name + " (copy)"
                                                 var index = 2
                                                 while (copyName in profileNames) {
@@ -787,7 +691,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                 duplicate.put("profileId", UUID.randomUUID().toString())
                                                     .put("revision", 1L)
                                                     .put("updatedAtEpochMs", System.currentTimeMillis())
-                                                    .put("modifiedByDeviceId", syncDeviceId)
+                                                    .put("modifiedByDeviceId", localDeviceId)
                                                 prefs.edit().putString("profile:" + copyName, duplicate.toString())
                                                     .putStringSet("profiles", updated.toSet()).apply()
                                                 profileNames = updated
@@ -840,138 +744,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     )
                                 }
                                 Text(discordPresenceStatus, color = if (discordPresenceEnabled) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp, lineHeight = 16.sp)
-                            }
-                            Panel("DEVICE SYNC", accent = true) {
-                                Text(
-                                    "Connect Android, Windows and Linux with a one-time code. Discord account data is not used.",
-                                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp
-                                )
-                                Text(
-                                    if (syncToken == null) "This device is not paired yet."
-                                    else "This device is linked to a sync group. Revision: $syncRevision",
-                                    color = Color(0xFFE18AFF), fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                                )
-                                if (syncToken == null) {
-                                    GradientButton(if (syncBusy) "Please wait…" else "Create sync group") {
-                                        runSyncAction {
-                                            val token = syncClient.createDeviceToken()
-                                            val initialPayload = buildSyncPayload()
-                                            val snapshot = withContext(Dispatchers.IO) {
-                                                AndroidDeviceTokenStore.save(context, token)
-                                                try {
-                                                    val registered = syncClient.registerDevice(token, "android")
-                                                    val written = syncClient.pushState(token, initialPayload, registered.revision)
-                                                    check(!written.conflict) { "Initial cloud sync conflicted. Try again." }
-                                                    written.snapshot
-                                                } catch (error: Exception) {
-                                                    AndroidDeviceTokenStore.clear(context)
-                                                    throw error
-                                                }
-                                            }
-                                            syncToken = token
-                                            syncRevision = snapshot.revision
-                                            prefs.edit().putLong("syncRevision", syncRevision).apply()
-                                            "Sync group created and local profiles/settings uploaded."
-                                        }
-                                    }
-                                    OutlinedTextField(
-                                        value = pairingInput,
-                                        onValueChange = { pairingInput = it.filter(Char::isLetterOrDigit).take(12).uppercase() },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        singleLine = true,
-                                        label = { Text("Pairing code", color = Muted) },
-                                        placeholder = { Text("12-character code") },
-                                        colors = fieldColors()
-                                    )
-                                    GradientButton(if (syncBusy) "Please wait…" else "Pair this device") {
-                                        runSyncAction {
-                                            require(pairingInput.length == 12) { "Enter the 12-character pairing code." }
-                                            val token = syncClient.createDeviceToken()
-                                            val snapshot = withContext(Dispatchers.IO) {
-                                                AndroidDeviceTokenStore.save(context, token)
-                                                try {
-                                                    syncClient.redeemPairCode(pairingInput, token, "android")
-                                                } catch (error: Exception) {
-                                                    AndroidDeviceTokenStore.clear(context)
-                                                    throw error
-                                                }
-                                            }
-                                            syncToken = token
-                                            syncRevision = snapshot.revision
-                                            prefs.edit().putLong("syncRevision", syncRevision).apply()
-                                            applySyncPayload(snapshot.payload.toString())
-                                            val mergedPayload = buildSyncPayload()
-                                            val merged = withContext(Dispatchers.IO) {
-                                                syncClient.pushState(token, mergedPayload, snapshot.revision)
-                                            }
-                                            check(!merged.conflict) { "Cloud data changed during pairing. Use Sync now to merge again." }
-                                            syncToken = token
-                                            syncRevision = merged.snapshot.revision
-                                            prefs.edit().putLong("syncRevision", syncRevision).apply()
-                                            pairingInput = ""
-                                            "Device paired. Cloud profiles and settings have been imported."
-                                        }
-                                    }
-                                } else {
-                                    GradientButton(if (syncBusy) "Please wait…" else "Generate pairing code") {
-                                        runSyncAction {
-                                            val result = withContext(Dispatchers.IO) {
-                                                syncClient.createPairCode(syncToken!!, "android")
-                                            }
-                                            pairingCode = result.code
-                                            "Pairing code generated. It expires in five minutes."
-                                        }
-                                    }
-                                    GradientButton(if (syncBusy) "Please wait…" else "Sync profiles and settings now") {
-                                        val token = syncToken ?: return@GradientButton
-                                        val localPayload = buildSyncPayload()
-                                        val expected = syncRevision
-                                        runSyncAction {
-                                            val result = withContext(Dispatchers.IO) {
-                                                syncClient.pushState(token, localPayload, expected)
-                                            }
-                                            if (result.conflict) {
-                                                applySyncPayload(result.snapshot.payload.toString())
-                                                val mergedPayload = buildSyncPayload()
-                                                val retry = withContext(Dispatchers.IO) {
-                                                    syncClient.pushState(token, mergedPayload, result.snapshot.revision)
-                                                }
-                                                check(!retry.conflict) { "Another device changed the cloud data. Try syncing again." }
-                                                syncRevision = retry.snapshot.revision
-                                                prefs.edit().putLong("syncRevision", syncRevision).apply()
-                                            } else {
-                                                syncRevision = result.snapshot.revision
-                                                prefs.edit().putLong("syncRevision", syncRevision).apply()
-                                            }
-                                            "Profiles and settings synchronized."
-                                        }
-                                    }
-                                    if (pairingCode.isNotBlank()) {
-                                        Text("PAIRING CODE", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                        Text(pairingCode.chunked(4).joinToString("-"), color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-                                        Text("Enter this code on the other device within five minutes.", color = Muted, fontSize = 11.sp)
-                                    }
-                                    TextButton(onClick = {
-                                        runSyncAction {
-                                            val token = syncToken ?: error("This device is not paired.")
-                                            val revoked = withContext(Dispatchers.IO) {
-                                                val result = syncClient.disconnectDevice(token)
-                                                if (result) AndroidDeviceTokenStore.clear(context)
-                                                result
-                                            }
-                                            check(revoked) { "The server could not revoke this device." }
-                                            syncToken = null
-                                            pairingCode = ""
-                                            syncRevision = 0L
-                                            prefs.edit().remove("syncRevision").apply()
-                                            "This device has been disconnected and its server token revoked."
-                                        }
-                                    }, enabled = !syncBusy) {
-                                        Text("Disconnect this device", color = Color(0xFFFF8A9A))
-                                    }
-                                }
-                                Text(syncStatus, color = if (syncStatus.contains("created") || syncStatus.contains("paired") || syncStatus.contains("generated")) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp)
-                                Text("The device token is encrypted with Android Keystore. Discord login, tokens and account IDs are not involved.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
