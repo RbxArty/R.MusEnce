@@ -47,7 +47,8 @@ The shared mapper handles track title, artist, album, source application, playba
 - Android media access requires the user to explicitly enable Notification access.
 - Desktop media data is read locally from the operating system's media-session APIs.
 - Discord Desktop connectivity uses local IPC. R.MusEnce does not request a Discord password or user token.
-- Media metadata is not uploaded to a R.MusEnce server by the desktop media monitor.
+- Current playback metadata is not uploaded by the desktop media monitor.
+- Cloud sync transfers only saved Rich Presence profiles and shared preferences after device pairing and when the user requests a sync. It does not transfer Discord credentials, Discord account IDs or live playback data.
 
 ## Device pairing and cloud sync (in progress)
 
