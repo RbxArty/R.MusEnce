@@ -20,6 +20,8 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.util.UUID
+import java.awt.Desktop
+import java.net.URI
 import java.util.prefs.Preferences
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +52,12 @@ fun main() = application {
 @Composable
 private fun DesktopApp() {
     val editorPrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("presence-editor") }
+    var legalConsentAccepted by remember { mutableStateOf(editorPrefs.get("legalConsentVersion", "") == "1.0") }
+    var acceptPrivacyPolicy by remember { mutableStateOf(false) }
+    var acceptTermsOfUse by remember { mutableStateOf(false) }
+    fun openLegalDocument(url: String) {
+        runCatching { if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI(url)) }
+    }
     var page by remember { mutableStateOf("Home") }
     var activity by remember { mutableStateOf(editorPrefs.get("sourceApp", "Desktop player")) }
     var details by remember { mutableStateOf(editorPrefs.get("details", "Track title")) }
@@ -89,8 +97,8 @@ private fun DesktopApp() {
         syncToken = withContext(Dispatchers.IO) { runCatching { DesktopDeviceTokenStore.load() }.getOrNull() }
         syncTokenLoadFinished = true
     }
-    LaunchedEffect(connectionStatus, discordPresenceEnabled) {
-        if (!connectionStatus.startsWith("Connected")) return@LaunchedEffect
+    LaunchedEffect(connectionStatus, discordPresenceEnabled, legalConsentAccepted) {
+        if (!legalConsentAccepted || !connectionStatus.startsWith("Connected")) return@LaunchedEffect
         if (!discordPresenceEnabled) {
             withContext(Dispatchers.IO) { client.clearActivity() }
             currentActivity = "Automatic Rich Presence is disabled"
@@ -245,8 +253,8 @@ private fun DesktopApp() {
         editorPrefs.put("syncPayload", snapshot.payload.toString())
         editorPrefs.putLong("syncRevision", snapshot.revision)
     }
-    LaunchedEffect(syncTokenLoadFinished) {
-        if (!syncTokenLoadFinished) return@LaunchedEffect
+    LaunchedEffect(syncTokenLoadFinished, legalConsentAccepted) {
+        if (!legalConsentAccepted || !syncTokenLoadFinished) return@LaunchedEffect
         val token = syncToken ?: return@LaunchedEffect
         runCatching {
             val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
@@ -268,6 +276,9 @@ private fun DesktopApp() {
             Spacer(Modifier.weight(1f))
             Text("DESKTOP • PREVIEW", color = Color(0xFFD58AFF), fontSize = 10.sp)
             Text("Profiles sync through a one-time device code.", color = Muted, fontSize = 11.sp)
+            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/privacy.html") }) { Text("Privacy Policy", color = Color(0xFFD58AFF)) }
+            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/terms.html") }) { Text("Terms of Use", color = Color(0xFFD58AFF)) }
+            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/license.html") }) { Text("License & Copyright", color = Color(0xFFD58AFF)) }
         }
         Column(
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(34.dp),
@@ -349,6 +360,12 @@ private fun DesktopApp() {
                         }
                         Text(connectionStatus, color = if (connectionStatus.startsWith("Connected") || connectionStatus.contains("published")) Color(0xFF8FE3B0) else Muted)
                         Text("Discord must be running on this computer. Uses local IPC; no Discord password, OAuth login or user token is requested.", color = Muted, fontSize = 11.sp)
+                    }
+                    GlassPanel("LEGAL DOCUMENTS") {
+                        Text("Privacy, terms of use, source-code license and reserved brand rights.", color = Muted, fontSize = 12.sp)
+                        GradientButton("Privacy Policy") { openLegalDocument("https://rbxarty.github.io/R.MusEnce/privacy.html") }
+                        GradientButton("Terms of Use") { openLegalDocument("https://rbxarty.github.io/R.MusEnce/terms.html") }
+                        GradientButton("License & Copyright") { openLegalDocument("https://rbxarty.github.io/R.MusEnce/license.html") }
                     }
                     GlassPanel("PRESENCE SETTINGS") {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -482,6 +499,38 @@ private fun DesktopApp() {
                 }
             }
         }
+    }
+    if (!legalConsentAccepted) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text("Welcome to R.MusEnce", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Review and accept both legal documents before continuing. Opening a document does not count as acceptance.", color = Muted)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = acceptPrivacyPolicy, onCheckedChange = { acceptPrivacyPolicy = it })
+                        Column {
+                            Text("I have read and accept the", color = Color.White, fontSize = 12.sp)
+                            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/privacy.html") }) { Text("Privacy Policy ↗") }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = acceptTermsOfUse, onCheckedChange = { acceptTermsOfUse = it })
+                        Column {
+                            Text("I have read and accept the", color = Color.White, fontSize = 12.sp)
+                            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/terms.html") }) { Text("Terms of Use ↗") }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(enabled = acceptPrivacyPolicy && acceptTermsOfUse, onClick = {
+                    editorPrefs.put("legalConsentVersion", "1.0")
+                    legalConsentAccepted = true
+                }) { Text("Accept and continue") }
+            },
+            containerColor = Panel
+        )
     }
 }
 
