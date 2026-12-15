@@ -85,6 +85,14 @@ class DeviceSyncClient(
         )
     }
 
+    fun disconnectDevice(deviceToken: String): Boolean {
+        val response = rpc(
+            "ym_sync_disconnect_device",
+            JsonObject().apply { addProperty("p_device_token", deviceToken) }
+        )
+        return response.get("disconnected")?.asBoolean ?: false
+    }
+
     fun revokeDevice(deviceToken: String, targetDeviceId: String): Boolean {
         val response = rpc(
             "ym_sync_revoke_device",
