@@ -116,9 +116,14 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     int localButtonCount = 0;
     if (buttonUrlText.rfind("https://", 0) == 0) {
-        // Match the known-good v0.2.166 button label.
+        // Keep the Spotify-style action label aligned with the actual source app.
+        // Discord button labels are limited; truncate on a UTF-8 code-point boundary.
         discordpp::ActivityButton button{};
-        button.SetLabel("Open in Yandex Music");
+        const std::string buttonLabel = TruncateUtf8(
+            "Listen on " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
+            32
+        );
+        button.SetLabel(buttonLabel);
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
         localButtonCount = 1;
