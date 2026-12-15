@@ -48,6 +48,8 @@ class DiscordIpcClient : AutoCloseable {
     @Synchronized
     fun publish(payload: PresencePayload) {
         check(input != null && output != null) { "Connect to Discord first." }
+        val artworkUrl = payload.artworkUrl
+        val buttonUrl = payload.buttonUrl
         val activity = buildString {
             append("{\"type\":2,\"name\":\"")
                 .append(jsonEscape(payload.sourceAppName.take(128))).append("\"")
@@ -64,18 +66,18 @@ class DiscordIpcClient : AutoCloseable {
                 payload.endTimestampSeconds?.let { fields += "\"end\":$it" }
                 append(fields.joinToString(",")).append("}")
             }
-            if (payload.artworkUrl != null) {
+            if (artworkUrl != null) {
                 append(",\"assets\":{\"large_image\":\"")
-                    .append(jsonEscape(payload.artworkUrl)).append("\"")
+                    .append(jsonEscape(artworkUrl)).append("\"")
                 if (payload.album.isNotBlank()) {
                     append(",\"large_text\":\"").append(jsonEscape(payload.album)).append("\"")
                 }
                 append("}")
             }
-            if (payload.buttonUrl != null) {
+            if (buttonUrl != null) {
                 append(",\"buttons\":[{\"label\":\"")
                     .append(jsonEscape(("Listen on " + payload.sourceAppName).take(32)))
-                    .append("\",\"url\":\"").append(jsonEscape(payload.buttonUrl)).append("\"}]")
+                    .append("\",\"url\":\"").append(jsonEscape(buttonUrl)).append("\"}]")
             }
             append("}")
         }
