@@ -817,7 +817,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         isPlaying = track?.isPlaying == true,
                                         sourcePackage = track?.packageName.orEmpty(),
                                         lastError = DiscordPresenceRuntime.lastError().orEmpty(),
-                                        nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty()
+                                        nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
+                                        runtimeState = DiscordPresenceRuntime.diagnosticsState()
                                     )
                                     createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
                                 }
