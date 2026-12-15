@@ -238,11 +238,16 @@ private fun DesktopApp() {
                             GradientButton(if (syncBusy) "Please wait…" else "Create sync group") {
                                 runSyncAction {
                                     val token = syncClient.createDeviceToken()
-                                    val snapshot = syncClient.registerDevice(token, syncPlatform)
-                                    DesktopDeviceTokenStore.save(token)
-                                    withContext(Dispatchers.Main) {
-                                        syncToken = token
-                                        syncRevision = snapshot.revision
+                                    withContext(Dispatchers.IO) { DesktopDeviceTokenStore.save(token) }
+                                    try {
+                                        val snapshot = syncClient.registerDevice(token, syncPlatform)
+                                        withContext(Dispatchers.Main) {
+                                            syncToken = token
+                                            syncRevision = snapshot.revision
+                                        }
+                                    } catch (error: Exception) {
+                                        withContext(Dispatchers.IO) { DesktopDeviceTokenStore.clear() }
+                                        throw error
                                     }
                                     "Cloud sync group created on this device. Generate a code to pair another device."
                                 }
@@ -259,12 +264,17 @@ private fun DesktopApp() {
                                 runSyncAction {
                                     require(pairingInput.length == 12) { "Enter the 12-character code." }
                                     val token = syncClient.createDeviceToken()
-                                    val snapshot = syncClient.redeemPairCode(pairingInput, token, syncPlatform)
-                                    DesktopDeviceTokenStore.save(token)
-                                    withContext(Dispatchers.Main) {
-                                        syncToken = token
-                                        syncRevision = snapshot.revision
-                                        pairingInput = ""
+                                    withContext(Dispatchers.IO) { DesktopDeviceTokenStore.save(token) }
+                                    try {
+                                        val snapshot = syncClient.redeemPairCode(pairingInput, token, syncPlatform)
+                                        withContext(Dispatchers.Main) {
+                                            syncToken = token
+                                            syncRevision = snapshot.revision
+                                            pairingInput = ""
+                                        }
+                                    } catch (error: Exception) {
+                                        withContext(Dispatchers.IO) { DesktopDeviceTokenStore.clear() }
+                                        throw error
                                     }
                                     "Device paired successfully. Cloud transfer will be enabled after settings integration."
                                 }
@@ -284,9 +294,12 @@ private fun DesktopApp() {
                             }
                             OutlinedButton(onClick = {
                                 runSyncAction {
+                                    val token = syncToken ?: error("This device is not paired.")
+                                    val revoked = syncClient.disconnectDevice(token)
+                                    check(revoked) { "The server could not revoke this device." }
                                     withContext(Dispatchers.IO) { DesktopDeviceTokenStore.clear() }
                                     withContext(Dispatchers.Main) { syncToken = null; pairingCode = ""; syncRevision = 0L }
-                                    "This device has been disconnected from cloud sync."
+                                    "This device has been disconnected and its server token revoked."
                                 }
                             }, enabled = !syncBusy) { Text("Disconnect this device") }
                         }
