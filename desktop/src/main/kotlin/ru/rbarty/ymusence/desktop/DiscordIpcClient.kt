@@ -12,6 +12,7 @@ import java.nio.channels.SocketChannel
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import ru.rbarty.ymusence.shared.PresencePayload
 
 /** Discord's documented local IPC transport. No Discord token or OAuth flow is used. */
 class DiscordIpcClient : AutoCloseable {
@@ -42,6 +43,50 @@ class DiscordIpcClient : AutoCloseable {
             }
         }
         throw IllegalStateException(lastError?.message ?: "Discord desktop was not found. Open Discord and try again.")
+    }
+
+    @Synchronized
+    fun publish(payload: PresencePayload) {
+        check(input != null && output != null) { "Connect to Discord first." }
+        val activity = buildString {
+            append("{\"type\":2,\"name\":\"")
+                .append(jsonEscape(payload.sourceAppName.take(128))).append("\"")
+            if (payload.details.isNotBlank()) {
+                append(",\"details\":\"").append(jsonEscape(payload.details.take(128))).append("\"")
+            }
+            if (payload.state.isNotBlank()) {
+                append(",\"state\":\"").append(jsonEscape(payload.state.take(128))).append("\"")
+            }
+            if (payload.startTimestampSeconds != null || payload.endTimestampSeconds != null) {
+                append(",\"timestamps\":{")
+                val fields = mutableListOf<String>()
+                payload.startTimestampSeconds?.let { fields += "\"start\":$it" }
+                payload.endTimestampSeconds?.let { fields += "\"end\":$it" }
+                append(fields.joinToString(",")).append("}")
+            }
+            if (payload.artworkUrl != null) {
+                append(",\"assets\":{\"large_image\":\"")
+                    .append(jsonEscape(payload.artworkUrl)).append("\"")
+                if (payload.album.isNotBlank()) {
+                    append(",\"large_text\":\"").append(jsonEscape(payload.album)).append("\"")
+                }
+                append("}")
+            }
+            if (payload.buttonUrl != null) {
+                append(",\"buttons\":[{\"label\":\"")
+                    .append(jsonEscape(("Listen on " + payload.sourceAppName).take(32)))
+                    .append("\",\"url\":\"").append(jsonEscape(payload.buttonUrl)).append("\"}]")
+            }
+            append("}")
+        }
+        val pid = ProcessHandle.current().pid()
+        val message = "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" + pid +
+            ",\"activity\":" + activity + "},\"nonce\":\"" + System.nanoTime() + "\"}"
+        sendFrame(1, message)
+        val response = readFrame()
+        if (response.first != 1 || response.second.contains("\"evt\":\"ERROR\"")) {
+            throw IllegalStateException("Discord rejected the Rich Presence update: " + response.second.take(240))
+        }
     }
 
     @Synchronized
