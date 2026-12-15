@@ -12,21 +12,23 @@ object DesktopDeviceTokenStore {
     private val preferences = Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java)
     private const val WINDOWS_BLOB_KEY = "windows_dpapi_sync_token"
 
-    fun load(): String? = when (currentPlatform()) {
-        Platform.WINDOWS -> {
-            val encrypted = preferences.get(WINDOWS_BLOB_KEY, null) ?: return null
-            runCommand(
-                listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_DECRYPT),
-                encrypted
-            ).trim().takeIf { it.matches(Regex("^[A-Fa-f0-9]{64}$")) }
+    fun load(): String? {
+        return when (currentPlatform()) {
+            Platform.WINDOWS -> {
+                val encrypted = preferences.get(WINDOWS_BLOB_KEY, null) ?: return null
+                runCommand(
+                    listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", WINDOWS_DECRYPT),
+                    encrypted
+                ).trim().takeIf { it.matches(Regex("^[A-Fa-f0-9]{64}$")) }
+            }
+            Platform.LINUX -> runCatching {
+                runCommand(
+                    listOf("secret-tool", "lookup", "application", "rmusence", "key", "device-token"),
+                    ""
+                ).trim().takeIf { it.matches(Regex("^[A-Fa-f0-9]{64}$")) }
+            }.getOrNull()
+            Platform.OTHER -> null
         }
-        Platform.LINUX -> runCatching {
-            runCommand(
-                listOf("secret-tool", "lookup", "application", "rmusence", "key", "device-token"),
-                ""
-            ).trim().takeIf { it.matches(Regex("^[A-Fa-f0-9]{64}$")) }
-        }.getOrNull()
-        Platform.OTHER -> null
     }
 
     fun save(token: String) {
