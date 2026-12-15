@@ -90,6 +90,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         : discordpp::ActivityTypes::Listening);
     // Discord documents supported-platform flags as required for mobile Rich Presence.
     activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
+    __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence target platform: Android");
     activity.SetName(sourceAppNameText.empty() ? "Music" : sourceAppNameText);
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string albumText = ToUtf8(env, album);
