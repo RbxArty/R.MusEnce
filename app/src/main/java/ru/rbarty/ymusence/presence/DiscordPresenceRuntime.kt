@@ -190,6 +190,10 @@ object DiscordPresenceRuntime {
 
     @Synchronized
     private fun sendDesiredPayload() {
+        if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) {
+            PresenceDiagnostics.record("Rich Presence delivery skipped: Discord Social SDK is not packaged")
+            return
+        }
         val current = bridge ?: run {
             PresenceDiagnostics.record("Presence retained for retry: Discord SDK bridge is not initialized")
             scheduleRetry()
@@ -310,7 +314,7 @@ object DiscordPresenceRuntime {
 
     @Synchronized
     private fun scheduleRetry() {
-        if (desiredPayload == null || retryTask != null) return
+        if (!BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE || desiredPayload == null || retryTask != null) return
         val delay = (RETRY_BASE_DELAY_MS * (1L shl retryAttempt.coerceAtMost(5)))
             .coerceAtMost(RETRY_MAX_DELAY_MS)
         retryAttempt = (retryAttempt + 1).coerceAtMost(6)
