@@ -266,7 +266,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    LaunchedEffect(installRegistrationId, deviceIdHash, statsRefreshKey) {
+    LaunchedEffect(installRegistrationId, deviceIdHash, statsRefreshKey, legalConsentAccepted) {
+        if (!legalConsentAccepted) return@LaunchedEffect
         statsRefreshing = true
         installCountLoading = true
         uniqueDeviceCountLoading = true
@@ -293,12 +294,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
 
     LaunchedEffect(
         activity,
+        legalConsentAccepted,
         discordPresenceEnabled,
         track?.title,
         track?.artist,
         track?.isPlaying,
         track?.durationMs
     ) {
+        if (!legalConsentAccepted) return@LaunchedEffect
         if (activity == null || !DiscordPresenceRuntime.initialize(activity, prefs)) {
             if (discordPresenceEnabled) {
                 discordPresenceStatus = DiscordPresenceRuntime.lastError()
