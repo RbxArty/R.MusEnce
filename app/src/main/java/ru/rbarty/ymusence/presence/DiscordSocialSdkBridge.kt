@@ -80,8 +80,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
                 endTimestampSeconds ?: 0L,
                 artworkUrl.orEmpty(),
                 album.take(MAX_TEXT_LENGTH),
-                buttonUrl.orEmpty(),
-                false
+                buttonUrl.orEmpty()
             )
             lastError = null
             true
@@ -121,8 +120,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         endTimestampSeconds: Long,
         artworkUrl: String,
         album: String,
-        buttonUrl: String,
-        forcePlayingActivity: Boolean
+        buttonUrl: String
     )
     private external fun nativeGetLastPresenceResult(): String
     private external fun nativeRunCallbacks(handle: Long)
