@@ -28,7 +28,8 @@ object DiscordPresenceMapper {
             if (duration > 0L) it.coerceAtMost(duration) else it
         }
 
-        val timestamps = if (track.isPlaying && duration > 0L) {
+        val activelyPlaying = track.isPlaying && !track.isBuffering
+        val timestamps = if (activelyPlaying && duration > 0L) {
             val elapsedSeconds = position / 1_000L
             val remainingSeconds = ((duration - position).coerceAtLeast(0L)) / 1_000L
             saturatingSubtract(nowEpochSeconds, elapsedSeconds).coerceAtLeast(0L) to
@@ -36,10 +37,15 @@ object DiscordPresenceMapper {
         } else {
             null
         }
+        val playbackLabel = when {
+            track.isBuffering -> "Buffering"
+            activelyPlaying -> ""
+            else -> "Paused"
+        }
 
         return DiscordPresencePayload(
             details = title.take(128),
-            state = (if (track.isPlaying) artist else listOf("Paused", artist).filter { it.isNotBlank() }.joinToString(" • ")).take(128),
+            state = listOf(playbackLabel, artist).filter { it.isNotBlank() }.joinToString(" • ").take(128),
             sourceAppName = track.sourceAppName.trim().ifBlank { track.packageName }.take(128),
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
@@ -48,11 +54,17 @@ object DiscordPresenceMapper {
             // Prefer a real track URL. If the player does not expose one, use the
             // official web landing page for recognized music services so the
             // Spotify-style button is still available.
-            buttonUrl = track.mediaUrl?.trim()?.takeIf {
-                it.startsWith("https://", ignoreCase = true) && it.length > "https://".length
-            } ?: serviceLandingPage(track.packageName)
+            buttonUrl = track.mediaUrl?.trim()?.takeIf(::isValidHttpsUrl) ?: serviceLandingPage(track.packageName)
         )
     }
+
+    private fun isValidHttpsUrl(value: String): Boolean = runCatching {
+        val uri = java.net.URI(value)
+        uri.scheme.equals("https", ignoreCase = true) &&
+            !uri.host.isNullOrBlank() &&
+            !uri.host.contains(" ") &&
+            uri.userInfo == null
+    }.getOrDefault(false)
 
     private fun serviceLandingPage(packageName: String): String? = when (packageName.lowercase()) {
         "com.spotify.music" -> "https://open.spotify.com/"
