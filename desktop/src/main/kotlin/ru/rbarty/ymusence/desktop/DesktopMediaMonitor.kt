@@ -94,12 +94,12 @@ class DesktopMediaMonitor {
     } catch (_: Exception) { null }
 
     private fun jsonString(json: String, key: String): String? {
-        val match = Regex("\"${'$'}key\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"").find(json) ?: return null
+        val match = Regex("\"$key\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"").find(json) ?: return null
         return match.groupValues[1].replace("\\\"", "\"").replace("\\\\", "\\")
     }
 
     private fun jsonNumber(json: String, key: String): Long =
-        Regex("\"${'$'}key\"\\s*:\\s*(-?\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        Regex("\"$key\"\\s*:\\s*(-?\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
 
     private fun displayName(id: String): String {
         val normalized = id.lowercase()
