@@ -29,7 +29,6 @@ data class MusicTrack(
     val packageName: String = "",
     val sourceAppName: String = "",
     val isPlaying: Boolean = false,
-    val isBuffering: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val artwork: Bitmap? = null,
@@ -53,36 +52,17 @@ class MusicSessionListener : NotificationListenerService() {
     // until Android reports that playback has genuinely resumed.
     private val expiredPausedPackages = mutableSetOf<String>()
     private var pendingPausedPackage: String? = null
-    // Prevent a completed MediaSession that keeps reporting PLAYING at its final
-    // position from being republished on the next callback/refresh.
-    private var completedTrackKey: String? = null
-    private var lastProgressDiagnosticAtMs = 0L
-    // MediaSession can briefly disappear or publish null metadata during a track
-    // transition. Avoid clearing Discord immediately for a transient gap.
-    private var pendingSessionClear: Runnable? = null
-    // MediaSession Binder calls can briefly fail while a player or audio route
-    // is being recreated (for example, during Bluetooth disconnect/reconnect).
-    private val sessionRefreshRetry = Runnable { refresh() }
-    // Retry the complete listener setup, not just a media snapshot. A Binder
-    // failure while registering the active-sessions listener must not leave
-    // tracking half-initialized until the user reopens the app.
-    private val listenerSetupRetry = Runnable { setupTracking() }
-    private val transientSessionGracePeriod = 2_000L
     private val pausedPresenceTimeout = Runnable {
         val packageName = pendingPausedPackage ?: return@Runnable
         pendingPausedPackage = null
         val currentTrack = MusicSessionState.track.value
-        if (currentTrack?.packageName == packageName &&
-            !currentTrack.isPlaying &&
-            !currentTrack.isBuffering
-        ) {
+        if (currentTrack?.packageName == packageName && !currentTrack.isPlaying) {
             expiredPausedPackages.add(packageName)
             MusicSessionState.publish(null)
             refresh()
         }
     }
     private var sessionsListenerRegistered = false
-    private var trackingActive = false
     private var screenReceiverRegistered = false
     private val screenStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -103,61 +83,24 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private val sessionsChanged = MediaSessionManager.OnActiveSessionsChangedListener { sessions ->
-        // Binder callbacks are not assumed to arrive on the main thread. All
-        // controller bookkeeping and Handler scheduling stay serialized here.
-        mainHandler.post { updateSessions(sessions.orEmpty()) }
+        updateSessions(sessions.orEmpty())
     }
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        mainHandler.post { setupTracking() }
-    }
-
-    private fun setupTracking() {
-        runCatching {
-            if (!::sessionManager.isInitialized) {
-                sessionManager = getSystemService(MediaSessionManager::class.java)
-            }
-            trackingActive = true
-            if (!sessionsListenerRegistered) {
-                sessionManager.addOnActiveSessionsChangedListener(
-                    sessionsChanged,
-                    ComponentName(this, MusicSessionListener::class.java)
-                )
-                sessionsListenerRegistered = true
-            }
-            registerScreenStateReceiver()
-            mainHandler.removeCallbacks(listenerSetupRetry)
-            mainHandler.removeCallbacks(sessionRefreshRetry)
-            refresh()
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Notification Listener connected; media tracking active"
-            )
-        }.onFailure { error ->
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Notification Listener setup failed: ${error.javaClass.simpleName}"
-            )
-            mainHandler.removeCallbacks(listenerSetupRetry)
-            mainHandler.postDelayed(listenerSetupRetry, SESSION_REFRESH_RETRY_MS)
-        }
+        sessionManager = getSystemService(MediaSessionManager::class.java)
+        sessionManager.addOnActiveSessionsChangedListener(
+            sessionsChanged,
+            ComponentName(this, MusicSessionListener::class.java)
+        )
+        sessionsListenerRegistered = true
+        registerScreenStateReceiver()
+        refresh()
     }
 
     override fun onListenerDisconnected() {
         stopTracking()
         super.onListenerDisconnected()
-        // Android may temporarily disconnect notification listeners while
-        // recreating the service. Explicitly request a rebind instead of
-        // waiting indefinitely for the next app launch.
-        runCatching {
-            requestRebind(ComponentName(this, MusicSessionListener::class.java))
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Notification Listener disconnected; rebind requested"
-            )
-        }.onFailure { error ->
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Notification Listener rebind request failed: ${error.javaClass.simpleName}"
-            )
-        }
     }
 
     override fun onDestroy() {
@@ -166,13 +109,8 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun stopTracking() {
-        trackingActive = false
         mainHandler.removeCallbacks(progressTicker)
-        mainHandler.removeCallbacks(sessionRefreshRetry)
-        mainHandler.removeCallbacks(listenerSetupRetry)
         mainHandler.removeCallbacks(pausedPresenceTimeout)
-        pendingSessionClear?.let(mainHandler::removeCallbacks)
-        pendingSessionClear = null
         unregisterScreenStateReceiver()
         pendingPausedPackage = null
         if (::sessionManager.isInitialized && sessionsListenerRegistered) {
@@ -232,42 +170,13 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun refresh() {
-        if (!trackingActive || !::sessionManager.isInitialized) return
-        val sessions = try {
-            sessionManager.getActiveSessions(
-                ComponentName(this, MusicSessionListener::class.java)
-            )
-        } catch (error: Exception) {
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "MediaSession query temporarily failed: ${error.javaClass.simpleName}"
-            )
-            scheduleSessionRefreshRetry()
-            return
-        }
-        mainHandler.removeCallbacks(sessionRefreshRetry)
-        updateSessions(sessions)
-    }
-
-    private fun scheduleSessionRefreshRetry() {
-        mainHandler.removeCallbacks(sessionRefreshRetry)
-        mainHandler.postDelayed(sessionRefreshRetry, SESSION_REFRESH_RETRY_MS)
+        if (!::sessionManager.isInitialized) return
+        updateSessions(sessionManager.getActiveSessions(
+            ComponentName(this, MusicSessionListener::class.java)
+        ))
     }
 
     private fun updateSessions(sessions: List<MediaController>) {
-        if (!trackingActive) return
-        try {
-            updateSessionsSafely(sessions)
-        } catch (error: Exception) {
-            // A controller can die between getActiveSessions() and reading its
-            // metadata/state. Keep the last known presence and retry the snapshot.
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "MediaSession snapshot temporarily failed: ${error.javaClass.simpleName}"
-            )
-            scheduleSessionRefreshRetry()
-        }
-    }
-
-    private fun updateSessionsSafely(sessions: List<MediaController>) {
         sessions.forEach { controller ->
             if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
                 expiredPausedPackages.remove(controller.packageName)
@@ -287,121 +196,21 @@ class MusicSessionListener : NotificationListenerService() {
                     override fun onMetadataChanged(metadata: MediaMetadata?) = refresh()
                     override fun onPlaybackStateChanged(state: PlaybackState?) = refresh()
                 }
-                controller.registerCallback(callback)
                 controllers[controller] = callback
+                controller.registerCallback(callback)
             }
         }
 
         val selected = selectPreferredSession(visibleSessions)
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
-            updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPaused = false)
-
-            val currentPackage = MusicSessionState.track.value?.packageName
-            val explicitlyStopped = currentPackage != null && sessions.any { controller ->
-                controller.packageName == currentPackage &&
-                    controller.playbackState?.state in setOf(
-                        PlaybackState.STATE_NONE,
-                        PlaybackState.STATE_STOPPED,
-                        PlaybackState.STATE_ERROR
-                    )
-            }
-            if (MusicSessionState.track.value != null && !explicitlyStopped) {
-                if (pendingSessionClear == null) {
-                    val clearTask = Runnable {
-                        pendingSessionClear = null
-                        MusicSessionState.publish(null)
-                    }
-                    pendingSessionClear = clearTask
-                    mainHandler.postDelayed(clearTask, transientSessionGracePeriod)
-                }
-            } else {
-                pendingSessionClear?.let(mainHandler::removeCallbacks)
-                pendingSessionClear = null
-                MusicSessionState.publish(null)
-            }
-            return
-        }
-
-        pendingSessionClear?.let(mainHandler::removeCallbacks)
-        pendingSessionClear = null
-        val playbackState = selected.playbackState?.state
-        val isPlaying = playbackState == PlaybackState.STATE_PLAYING
-        val isBuffering = playbackState == PlaybackState.STATE_BUFFERING ||
-            playbackState == PlaybackState.STATE_CONNECTING
-        val durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
-        val mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID).orEmpty()
-        val trackKey = buildString {
-            append(selected.packageName)
-            append('|')
-            append(if (mediaId.isNotBlank()) mediaId else metadata.firstNonBlankText(
-                MediaMetadata.METADATA_KEY_TITLE,
-                MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-            ))
-            append('|')
-            append(metadata.firstNonBlankText(
-                MediaMetadata.METADATA_KEY_ARTIST,
-                MediaMetadata.METADATA_KEY_ALBUM_ARTIST
-            ))
-            append('|')
-            append(durationMs)
-        }
-        val positionMs = selected.playbackState?.let { playback ->
-            estimatePlaybackPositionMs(
-                basePositionMs = playback.position,
-                lastUpdateElapsedRealtimeMs = playback.lastPositionUpdateTime,
-                nowElapsedRealtimeMs = SystemClock.elapsedRealtime(),
-                playbackSpeed = playback.playbackSpeed,
-                isPlaying = playback.state == PlaybackState.STATE_PLAYING
-            )
-        } ?: 0L
-
-        // A new media identity (or a real position reset for a repeated track)
-        // releases the completion latch and is allowed to publish normally.
-        if (completedTrackKey != null && completedTrackKey != trackKey) {
-            completedTrackKey = null
-        }
-        if (completedTrackKey == trackKey && positionMs <= 3_000L) {
-            completedTrackKey = null
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Completed media identity restarted from the beginning"
-            )
-        }
-
-        // Log real media timing periodically. This distinguishes a player that
-        // reports no duration/position from one frozen at the final timestamp.
-        val nowElapsed = SystemClock.elapsedRealtime()
-        if (durationMs > 0L && nowElapsed - lastProgressDiagnosticAtMs >= 10_000L) {
-            lastProgressDiagnosticAtMs = nowElapsed
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Media progress: state=$playbackState; positionMs=$positionMs; durationMs=$durationMs; package=${selected.packageName}"
-            )
-        }
-
-        // Some players remain STATE_PLAYING at the final frame. Once this media
-        // identity is completed, keep it suppressed until a new track appears
-        // or the same track genuinely restarts from the beginning.
-        val completionToleranceMs = minOf(1_500L, durationMs / 100L)
-        val trackReachedEnd = durationMs > 0L &&
-            positionMs >= (durationMs - completionToleranceMs).coerceAtLeast(0L)
-        if (completedTrackKey == trackKey) {
-            updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPaused = false)
-            if (MusicSessionState.track.value != null) MusicSessionState.publish(null)
-            return
-        }
-        if (isPlaying && trackReachedEnd) {
-            completedTrackKey = trackKey
-            updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPaused = false)
             MusicSessionState.publish(null)
-            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                "Media session reached track duration; latched completed track and cleared presence"
-            )
+            updateProgressTicker(isPlaying = false)
+            updatePausedPresenceTimeout(packageName = null, isPlaying = false)
             return
         }
 
+        val isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING
         MusicSessionState.publish(
             MusicTrack(
                 title = metadata.firstNonBlankText(
@@ -421,9 +230,16 @@ class MusicSessionListener : NotificationListenerService() {
                     ).toString()
                 }.getOrDefault(selected.packageName),
                 isPlaying = isPlaying,
-                isBuffering = isBuffering,
-                positionMs = positionMs,
-                durationMs = durationMs,
+                positionMs = selected.playbackState?.let { playback ->
+                    estimatePlaybackPositionMs(
+                        basePositionMs = playback.position,
+                        lastUpdateElapsedRealtimeMs = playback.lastPositionUpdateTime,
+                        nowElapsedRealtimeMs = SystemClock.elapsedRealtime(),
+                        playbackSpeed = playback.playbackSpeed,
+                        isPlaying = playback.state == PlaybackState.STATE_PLAYING
+                    )
+                } ?: 0L,
+                durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
                 artwork = metadata.firstArtwork(),
                 artworkUrl = metadata.firstExternalUri(
                     MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
@@ -433,11 +249,11 @@ class MusicSessionListener : NotificationListenerService() {
             )
         )
         updateProgressTicker(isPlaying)
-        updatePausedPresenceTimeout(selected.packageName, isPaused = playbackState == PlaybackState.STATE_PAUSED)
+        updatePausedPresenceTimeout(selected.packageName, isPlaying)
     }
 
-    private fun updatePausedPresenceTimeout(packageName: String?, isPaused: Boolean) {
-        if (packageName == null || !isPaused) {
+    private fun updatePausedPresenceTimeout(packageName: String?, isPlaying: Boolean) {
+        if (packageName == null || isPlaying) {
             mainHandler.removeCallbacks(pausedPresenceTimeout)
             pendingPausedPackage = null
             return
@@ -532,13 +348,14 @@ class MusicSessionListener : NotificationListenerService() {
                 (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification)
         }
 
-        // MediaSessionManager already returns sessions in Android's priority
-        // order (most important first). lastPositionUpdateTime is not a reliable
-        // "most recently active" signal: it can remain old while playback continues.
-        // Preserve system priority and prefer the first actively playing candidate.
-        return candidates.firstOrNull {
-            it.playbackState?.state == PlaybackState.STATE_PLAYING
-        } ?: candidates.firstOrNull()
+        // If several players are active, prefer the session with the freshest
+        // playback update instead of relying on the system's list ordering.
+        return candidates
+            .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            .maxByOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }
+            ?: candidates.maxByOrNull {
+                it.playbackState?.lastPositionUpdateTime ?: 0L
+            }
     }
 
     private fun updateProgressTicker(isPlaying: Boolean) {
@@ -566,13 +383,10 @@ class MusicSessionListener : NotificationListenerService() {
 
     private companion object {
         const val PAUSED_PRESENCE_TIMEOUT_MS = 5 * 60 * 1000L
-        const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
     private fun clearControllers() {
-        controllers.forEach { (controller, callback) ->
-            runCatching { controller.unregisterCallback(callback) }
-        }
+        controllers.forEach { (controller, callback) -> controller.unregisterCallback(callback) }
         controllers.clear()
     }
 }
