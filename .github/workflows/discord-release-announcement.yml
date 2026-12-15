@@ -79,10 +79,10 @@ jobs:
           # The role mention is included only when creating the first message.
           CREATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
-            '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+            '{content:("<@&1550651529093062757>\\n"+$url),allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
           UPDATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
-            '{embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+            '{content:$url,allowed_mentions:{parse:[]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
 
           STATE_PATH=".github/discord-release-messages.json"
           STATE_API="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${STATE_PATH}"
