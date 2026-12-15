@@ -120,7 +120,7 @@ begin
     insert into public.ym_sync_documents(sync_group_id) values (v_device.sync_group_id) on conflict do nothing;
     select * into v_doc from public.ym_sync_documents where sync_group_id = v_device.sync_group_id;
     update public.ym_sync_devices set last_seen_at = now() where id = v_device.id;
-    return jsonb_build_object('revision', v_doc.revision, 'payload', v_doc.payload, 'updated_at', v_doc.updated_at);
+    return jsonb_build_object('device_id', v_device.id, 'sync_group_id', v_device.sync_group_id, 'revision', v_doc.revision, 'payload', v_doc.payload, 'updated_at', v_doc.updated_at);
 end;
 $$;
 
@@ -145,19 +145,19 @@ begin
         insert into public.ym_sync_documents(sync_group_id) values (v_device.sync_group_id) returning * into v_doc;
     end if;
     if v_doc.revision <> p_expected_revision then
-        return jsonb_build_object('conflict', true, 'revision', v_doc.revision, 'payload', v_doc.payload);
+        return jsonb_build_object('conflict', true, 'device_id', v_device.id, 'sync_group_id', v_device.sync_group_id, 'revision', v_doc.revision, 'payload', v_doc.payload);
     end if;
     update public.ym_sync_documents set payload = p_payload, revision = revision + 1,
         updated_at = now(), updated_by_device_id = v_device.id
     where sync_group_id = v_device.sync_group_id returning * into v_doc;
     update public.ym_sync_devices set last_seen_at = now() where id = v_device.id;
-    return jsonb_build_object('conflict', false, 'revision', v_doc.revision,
-                              'payload', v_doc.payload, 'updated_at', v_doc.updated_at);
+    return jsonb_build_object('conflict', false, 'device_id', v_device.id, 'sync_group_id', v_device.sync_group_id,
+                              'revision', v_doc.revision, 'payload', v_doc.payload, 'updated_at', v_doc.updated_at);
 end;
 $$;
 
 create or replace function public.ym_sync_revoke_device(p_device_token text, p_target_device_id uuid)
-returns boolean language plpgsql security definer
+returns jsonb language plpgsql security definer
 set search_path = pg_catalog, public, extensions
 as $$
 declare v_device public.ym_sync_devices%rowtype;
@@ -168,9 +168,9 @@ begin
     update public.ym_sync_devices set revoked_at = now()
     where id = p_target_device_id and sync_group_id = v_device.sync_group_id
       and id <> v_device.id and revoked_at is null;
-    return found;
+    return jsonb_build_object('revoked', found);
 end;
-$$;
+$;
 
 revoke all on function public.ym_sync_register_device(text, text) from public;
 revoke all on function public.ym_sync_create_pair_code(text, text) from public;
