@@ -15,6 +15,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import ru.rbarty.ymusence.shared.PresenceMapper
 import ru.rbarty.ymusence.shared.PresenceTrack
+import ru.rbarty.ymusence.shared.DeviceSyncClient
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -53,6 +54,16 @@ private fun DesktopApp() {
     var busy by remember { mutableStateOf(false) }
     val client = remember { DiscordIpcClient() }
     val mediaMonitor = remember { DesktopMediaMonitor() }
+    val syncClient = remember { DeviceSyncClient() }
+    val syncPlatform = remember {
+        if (System.getProperty("os.name").lowercase().contains("win")) "windows" else "linux"
+    }
+    var syncToken by remember { mutableStateOf(runCatching { DesktopDeviceTokenStore.load() }.getOrNull()) }
+    var syncStatus by remember { mutableStateOf("Cloud sync is not connected.") }
+    var pairingCode by remember { mutableStateOf("") }
+    var pairingInput by remember { mutableStateOf("") }
+    var syncRevision by remember { mutableStateOf(0L) }
+    var syncBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     DisposableEffect(client) { onDispose { client.close() } }
     LaunchedEffect(connectionStatus) {
@@ -108,6 +119,16 @@ private fun DesktopApp() {
             try { connectionStatus = withContext(Dispatchers.IO) { action() } }
             catch (error: Exception) { connectionStatus = error.message ?: "Discord connection failed." }
             finally { busy = false }
+        }
+    }
+
+    fun runSyncAction(action: suspend () -> String) {
+        if (syncBusy) return
+        scope.launch {
+            syncBusy = true
+            try { syncStatus = withContext(Dispatchers.IO) { action() } }
+            catch (error: Exception) { syncStatus = error.message ?: "Cloud sync request failed." }
+            finally { syncBusy = false }
         }
     }
     Row(Modifier.fillMaxSize().background(Background)) {
@@ -196,15 +217,79 @@ private fun DesktopApp() {
                     Text(currentActivity, color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
                     Text("Track changes are checked every 1.5 seconds. Paused activity clears after five minutes; stopped players clear after a short session-disconnect grace period.", color = Muted, fontSize = 12.sp)
                 }
-                else -> GlassPanel("ACCOUNT & CLOUD") {
-                    Text("Application ID", color = Muted, fontSize = 12.sp)
-                    OutlinedTextField(applicationId, { applicationId = it.filter(Char::isDigit).take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("17–20 digit Application ID") })
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        GradientButton(if (busy) "Please wait…" else "Connect Discord") { runDiscordAction { client.connect(applicationId) } }
-                        OutlinedButton(onClick = { client.close(); connectionStatus = "Disconnected" }, enabled = !busy) { Text("Disconnect") }
+                else -> {
+                    GlassPanel("ACCOUNT & CLOUD") {
+                        Text("Application ID", color = Muted, fontSize = 12.sp)
+                        OutlinedTextField(applicationId, { applicationId = it.filter(Char::isDigit).take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("17–20 digit Application ID") })
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            GradientButton(if (busy) "Please wait…" else "Connect Discord") { runDiscordAction { client.connect(applicationId) } }
+                            OutlinedButton(onClick = { client.close(); connectionStatus = "Disconnected" }, enabled = !busy) { Text("Disconnect") }
+                        }
+                        Text(connectionStatus, color = if (connectionStatus.startsWith("Connected") || connectionStatus.contains("published")) Color(0xFF8FE3B0) else Muted)
+                        Text("Discord must be running on this computer. Uses local IPC; no Discord password, OAuth login or user token is requested.", color = Muted, fontSize = 11.sp)
                     }
-                    Text(connectionStatus, color = if (connectionStatus.startsWith("Connected") || connectionStatus.contains("published")) Color(0xFF8FE3B0) else Muted)
-                    Text("Discord must be running on this computer. Uses local IPC; no Discord password, OAuth login or user token is requested.", color = Muted, fontSize = 11.sp)
+                    GlassPanel("DEVICE SYNC") {
+                        Text("Pair Android, Windows and Linux with a one-time code. Discord account data is not used.", color = Muted)
+                        Text(if (syncToken == null) "This device is not paired yet." else "This device is linked to a sync group. Revision: $syncRevision", color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
+                        if (syncToken == null) {
+                            GradientButton(if (syncBusy) "Please wait…" else "Create sync group") {
+                                runSyncAction {
+                                    val token = syncClient.createDeviceToken()
+                                    val snapshot = syncClient.registerDevice(token, syncPlatform)
+                                    withContext(Dispatchers.Main) {
+                                        DesktopDeviceTokenStore.save(token)
+                                        syncToken = token
+                                        syncRevision = snapshot.revision
+                                    }
+                                    "Cloud sync group created on this device. Generate a code to pair another device."
+                                }
+                            }
+                            OutlinedTextField(
+                                value = pairingInput,
+                                onValueChange = { pairingInput = it.filter(Char::isLetterOrDigit).take(12).uppercase() },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text("Enter a pairing code") },
+                                placeholder = { Text("12-character code") }
+                            )
+                            GradientButton(if (syncBusy) "Please wait…" else "Pair this device") {
+                                runSyncAction {
+                                    require(pairingInput.length == 12) { "Enter the 12-character code." }
+                                    val token = syncClient.createDeviceToken()
+                                    val snapshot = syncClient.redeemPairCode(pairingInput, token, syncPlatform)
+                                    withContext(Dispatchers.Main) {
+                                        DesktopDeviceTokenStore.save(token)
+                                        syncToken = token
+                                        syncRevision = snapshot.revision
+                                        pairingInput = ""
+                                    }
+                                    "Device paired successfully. Cloud transfer will be enabled after settings integration."
+                                }
+                            }
+                        } else {
+                            GradientButton(if (syncBusy) "Please wait…" else "Generate pairing code") {
+                                runSyncAction {
+                                    val code = syncClient.createPairCode(syncToken!!, syncPlatform)
+                                    withContext(Dispatchers.Main) { pairingCode = code.code }
+                                    "Pairing code generated. It expires in five minutes."
+                                }
+                            }
+                            if (pairingCode.isNotBlank()) {
+                                Text("PAIRING CODE", color = Muted, fontSize = 11.sp)
+                                Text(pairingCode.chunked(4).joinToString("-"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Valid for five minutes. Generate a new code if it expires.", color = Muted, fontSize = 11.sp)
+                            }
+                            OutlinedButton(onClick = {
+                                runSyncAction {
+                                    withContext(Dispatchers.IO) { DesktopDeviceTokenStore.clear() }
+                                    withContext(Dispatchers.Main) { syncToken = null; pairingCode = ""; syncRevision = 0L }
+                                    "This device has been disconnected from cloud sync."
+                                }
+                            }, enabled = !syncBusy) { Text("Disconnect this device") }
+                        }
+                        Text(syncStatus, color = if (syncStatus.contains("successfully") || syncStatus.contains("created")) Color(0xFF8FE3B0) else Muted, fontSize = 11.sp)
+                        Text("The device token is kept in Windows user-level DPAPI protection or Linux Secret Service. On Linux, secret-tool (libsecret) is required.", color = Muted, fontSize = 11.sp)
+                    }
                 }
             }
         }
