@@ -26,6 +26,9 @@ object DiscordPresenceRuntime {
     private var desiredForcePlaying = false
     private var inFlightPayload: DiscordPresencePayload? = null
     private var inFlightForcePlaying = false
+    private var inFlightRequestId = 0L
+    private var inFlightStartedAtMs = 0L
+    private var nextRequestId = 1L
     private var lastSuccessfulPayload: DiscordPresencePayload? = null
     private var lastSuccessfulForcePlaying = false
     private var retryAttempt = 0
@@ -135,6 +138,8 @@ object DiscordPresenceRuntime {
 
         inFlightPayload = payload
         inFlightForcePlaying = forcePlaying
+        inFlightRequestId = nextRequestId++
+        inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
         val queued = current.publish(
             payload.details,
             payload.state,
@@ -144,7 +149,8 @@ object DiscordPresenceRuntime {
             payload.artworkUrl,
             payload.album,
             payload.buttonUrl,
-            forcePlaying
+            forcePlaying,
+            inFlightRequestId
         )
         if (queued) {
             PresenceDiagnostics.record("Presence update handed to native Discord SDK; awaiting callback")
@@ -164,8 +170,10 @@ object DiscordPresenceRuntime {
                     val expected = inFlightPayload ?: return
                     val current = bridge ?: return
                     val result = current.lastNativePresenceResult().orEmpty()
+                    val requestId = inFlightRequestId
+                    val requestPrefix = "$requestId:"
                     when {
-                        result.startsWith("SUCCESS:") -> {
+                        result.startsWith("SUCCESS:$requestPrefix") -> {
                             lastSuccessfulPayload = expected
                             lastSuccessfulForcePlaying = inFlightForcePlaying
                             inFlightPayload = null
@@ -177,7 +185,7 @@ object DiscordPresenceRuntime {
                                 sendDesiredPayload()
                             }
                         }
-                        result.startsWith("FAILED:") -> {
+                        result.startsWith("FAILED:$requestPrefix") -> {
                             inFlightPayload = null
                             if (result.contains("retryable=true")) {
                                 PresenceDiagnostics.record("Discord SDK reported a retryable Rich Presence failure")
@@ -188,9 +196,23 @@ object DiscordPresenceRuntime {
                             }
                         }
                         else -> {
-                            // The SDK callback has not arrived yet. Keep pumping callbacks
-                            // and checking instead of treating a queued request as success.
-                            scheduleResultCheck()
+                            val elapsed = android.os.SystemClock.elapsedRealtime() - inFlightStartedAtMs
+                            if (elapsed >= REQUEST_TIMEOUT_MS) {
+                                PresenceDiagnostics.record("Discord SDK request timed out; restarting native client")
+                                inFlightPayload = null
+                                inFlightRequestId = 0L
+                                resultCheck = null
+                                if (current.restart()) {
+                                    lastSuccessfulPayload = null
+                                    PresenceDiagnostics.record("Discord SDK client restarted after timeout")
+                                    sendDesiredPayload()
+                                } else {
+                                    PresenceDiagnostics.record("Discord SDK restart failed: " + (current.lastError ?: "unknown error"))
+                                    scheduleRetry()
+                                }
+                            } else {
+                                scheduleResultCheck()
+                            }
                         }
                     }
                 }
@@ -225,6 +247,8 @@ object DiscordPresenceRuntime {
         retryTask = null
         desiredPayload = null
         inFlightPayload = null
+        inFlightRequestId = 0L
+        inFlightStartedAtMs = 0L
         lastSuccessfulPayload = null
         desiredForcePlaying = false
         inFlightForcePlaying = false
@@ -237,6 +261,7 @@ object DiscordPresenceRuntime {
     fun lastNativeResult(): String? = bridge?.lastNativePresenceResult()
 
     private const val RESULT_CHECK_INTERVAL_MS = 1_500L
+    private const val REQUEST_TIMEOUT_MS = 15_000L
     private const val RETRY_BASE_DELAY_MS = 2_000L
     private const val RETRY_MAX_DELAY_MS = 60_000L
 }
