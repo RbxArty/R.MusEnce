@@ -355,3 +355,36 @@ grant execute on function public.ym_sync_redeem_pair_code(text, text, text) to a
 grant execute on function public.ym_sync_get_state(text) to anon, authenticated;
 grant execute on function public.ym_sync_put_state(text, jsonb, bigint) to anon, authenticated;
 grant execute on function public.ym_sync_revoke_device(text, uuid) to anon, authenticated;
+
+
+create or replace function public.ym_sync_disconnect_device(
+    p_device_token text
+) returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, extensions
+as $fn$
+declare
+    v_device_id uuid;
+begin
+    if p_device_token is null or p_device_token !~ '^[A-Fa-f0-9]{64}$' then
+        raise exception 'invalid_device_token' using errcode = '22023';
+    end if;
+
+    select id into v_device_id
+    from public.ym_sync_devices
+    where token_hash = extensions.digest(convert_to(lower(p_device_token), 'UTF8'), 'sha256')
+      and revoked_at is null
+    for update;
+
+    if not found then
+        raise exception 'device_not_paired' using errcode = '28000';
+    end if;
+
+    update public.ym_sync_devices set revoked_at = now() where id = v_device_id;
+    return jsonb_build_object('disconnected', true);
+end;
+$fn$;
+
+revoke all on function public.ym_sync_disconnect_device(text) from public;
+grant execute on function public.ym_sync_disconnect_device(text) to anon, authenticated;
