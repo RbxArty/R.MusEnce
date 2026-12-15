@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
+import ru.rbarty.ymusence.sync.AndroidDeviceTokenStore
+import ru.rbarty.ymusence.shared.DeviceSyncClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,6 +61,7 @@ import java.util.UUID
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 private val Night = Color(0xFF07040F)
 private val Deep = Color(0xFF10091F)
@@ -152,6 +155,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
     var discordPresenceEnabled by remember { mutableStateOf(prefs.getBoolean("discordPresenceEnabled", false)) }
+    val syncClient = remember { DeviceSyncClient() }
+    val syncScope = rememberCoroutineScope()
+    var syncToken by remember { mutableStateOf(AndroidDeviceTokenStore.load(context)) }
+    var syncStatus by remember { mutableStateOf("Cloud sync is not connected.") }
+    var syncBusy by remember { mutableStateOf(false) }
+    var pairingCode by remember { mutableStateOf("") }
+    var pairingInput by remember { mutableStateOf("") }
+    var syncRevision by remember { mutableLongStateOf(0L) }
     var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
@@ -171,6 +182,20 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }.getOrElse { "Could not export diagnostics: ${it.javaClass.simpleName}" }
         }
     }
+    fun runSyncAction(action: suspend () -> String) {
+        if (syncBusy) return
+        syncScope.launch {
+            syncBusy = true
+            try {
+                syncStatus = action()
+            } catch (error: Exception) {
+                syncStatus = error.message ?: "Cloud sync request failed."
+            } finally {
+                syncBusy = false
+            }
+        }
+    }
+
     val backupExportedText = stringResource(R.string.backup_exported)
     val backupExportFailedText = stringResource(R.string.backup_export_failed)
     val backupImportedText = stringResource(R.string.backup_imported)
@@ -732,6 +757,84 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     )
                                 }
                                 Text(discordPresenceStatus, color = if (discordPresenceEnabled) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                            }
+                            Panel("DEVICE SYNC", accent = true) {
+                                Text(
+                                    "Connect Android, Windows and Linux with a one-time code. Discord account data is not used.",
+                                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp
+                                )
+                                Text(
+                                    if (syncToken == null) "This device is not paired yet."
+                                    else "This device is linked to a sync group. Revision: $syncRevision",
+                                    color = Color(0xFFE18AFF), fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                                )
+                                if (syncToken == null) {
+                                    GradientButton(if (syncBusy) "Please wait…" else "Create sync group") {
+                                        runSyncAction {
+                                            val token = syncClient.createDeviceToken()
+                                            val snapshot = withContext(Dispatchers.IO) {
+                                                val result = syncClient.registerDevice(token, "android")
+                                                AndroidDeviceTokenStore.save(context, token)
+                                                result
+                                            }
+                                            syncToken = token
+                                            syncRevision = snapshot.revision
+                                            "Sync group created. Generate a code to connect another device."
+                                        }
+                                    }
+                                    OutlinedTextField(
+                                        value = pairingInput,
+                                        onValueChange = { pairingInput = it.filter(Char::isLetterOrDigit).take(12).uppercase() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        singleLine = true,
+                                        label = { Text("Pairing code", color = Muted) },
+                                        placeholder = { Text("12-character code") },
+                                        colors = fieldColors()
+                                    )
+                                    GradientButton(if (syncBusy) "Please wait…" else "Pair this device") {
+                                        runSyncAction {
+                                            require(pairingInput.length == 12) { "Enter the 12-character pairing code." }
+                                            val token = syncClient.createDeviceToken()
+                                            val snapshot = withContext(Dispatchers.IO) {
+                                                val result = syncClient.redeemPairCode(pairingInput, token, "android")
+                                                AndroidDeviceTokenStore.save(context, token)
+                                                result
+                                            }
+                                            syncToken = token
+                                            syncRevision = snapshot.revision
+                                            pairingInput = ""
+                                            "Device paired. Settings transfer will be enabled in the next sync stage."
+                                        }
+                                    }
+                                } else {
+                                    GradientButton(if (syncBusy) "Please wait…" else "Generate pairing code") {
+                                        runSyncAction {
+                                            val result = withContext(Dispatchers.IO) {
+                                                syncClient.createPairCode(syncToken!!, "android")
+                                            }
+                                            pairingCode = result.code
+                                            "Pairing code generated. It expires in five minutes."
+                                        }
+                                    }
+                                    if (pairingCode.isNotBlank()) {
+                                        Text("PAIRING CODE", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text(pairingCode.chunked(4).joinToString("-"), color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                                        Text("Enter this code on the other device within five minutes.", color = Muted, fontSize = 11.sp)
+                                    }
+                                    TextButton(onClick = {
+                                        runSyncAction {
+                                            withContext(Dispatchers.IO) { AndroidDeviceTokenStore.clear(context) }
+                                            syncToken = null
+                                            pairingCode = ""
+                                            syncRevision = 0L
+                                            "This device has been disconnected from cloud sync."
+                                        }
+                                    }, enabled = !syncBusy) {
+                                        Text("Disconnect this device", color = Color(0xFFFF8A9A))
+                                    }
+                                }
+                                Text(syncStatus, color = if (syncStatus.contains("created") || syncStatus.contains("paired") || syncStatus.contains("generated")) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp)
+                                Text("The device token is encrypted with Android Keystore. Discord login, tokens and account IDs are not involved.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
                             }
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
