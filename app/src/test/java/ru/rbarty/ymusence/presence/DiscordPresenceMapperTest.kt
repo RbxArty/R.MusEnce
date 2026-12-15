@@ -34,6 +34,18 @@ class DiscordPresenceMapperTest {
     }
 
     @Test
+    fun bufferingTrackIsNotReportedAsPausedOrPlaying() {
+        val payload = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", artist = "Artist", isPlaying = false, isBuffering = true, durationMs = 180_000L),
+            1_000L
+        )
+        assertNotNull(payload)
+        assertEquals("Buffering • Artist", payload!!.state)
+        assertNull(payload.startTimestampSeconds)
+        assertNull(payload.endTimestampSeconds)
+    }
+
+    @Test
     fun blankTitleIsNotPublishable() {
         assertNull(DiscordPresenceMapper.fromTrack(MusicTrack(title = "   "), 1_000L))
     }
