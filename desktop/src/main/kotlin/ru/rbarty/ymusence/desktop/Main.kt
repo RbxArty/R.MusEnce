@@ -75,6 +75,7 @@ private fun DesktopApp() {
         if (System.getProperty("os.name").lowercase().contains("win")) "windows" else "linux"
     }
     var syncToken by remember { mutableStateOf<String?>(null) }
+    var syncTokenLoadFinished by remember { mutableStateOf(false) }
     var syncStatus by remember { mutableStateOf("Cloud sync is not connected.") }
     var pairingCode by remember { mutableStateOf("") }
     var pairingInput by remember { mutableStateOf("") }
@@ -84,8 +85,10 @@ private fun DesktopApp() {
     DisposableEffect(client) { onDispose { client.close() } }
     LaunchedEffect(Unit) {
         syncToken = withContext(Dispatchers.IO) { runCatching { DesktopDeviceTokenStore.load() }.getOrNull() }
+        syncTokenLoadFinished = true
     }
-    LaunchedEffect(syncToken) {
+    LaunchedEffect(syncTokenLoadFinished) {
+        if (!syncTokenLoadFinished) return@LaunchedEffect
         val token = syncToken ?: return@LaunchedEffect
         runCatching {
             val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
@@ -344,8 +347,10 @@ private fun DesktopApp() {
                                     require(pairingInput.length == 12) { "Enter the 12-character code." }
                                     val token = syncClient.createDeviceToken()
                                     DesktopDeviceTokenStore.save(token)
+                                    var redeemed = false
                                     try {
                                         val snapshot = syncClient.redeemPairCode(pairingInput, token, syncPlatform)
+                                        redeemed = true
                                         withContext(Dispatchers.Main) {
                                             syncToken = token
                                             applyDesktopSyncSnapshot(snapshot)
@@ -362,7 +367,7 @@ private fun DesktopApp() {
                                             editorPrefs.putLong("profileRevision", desktopProfileRevision)
                                         }
                                     } catch (error: Exception) {
-                                        DesktopDeviceTokenStore.clear()
+                                        if (!redeemed) DesktopDeviceTokenStore.clear()
                                         throw error
                                     }
                                     "Device paired and cloud profiles imported."
