@@ -19,7 +19,7 @@ jobs:
           github.event.workflow_run.event == 'release' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Republish failed release announcement
+      - name: Update the existing Discord changelog message without pinging
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -32,52 +32,43 @@ jobs:
             exit 1
           fi
 
+          STATE_PATH=".github/discord-release-messages.json"
+          STATE_API="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${STATE_PATH}"
+          STATE_RESPONSE="$(curl --fail-with-body --silent --show-error \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" "$STATE_API")"
+          STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
+          ANNOUNCEMENT_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].announcement_id // empty' 2>/dev/null || true)"
+
+          if [ -z "$ANNOUNCEMENT_ID" ]; then
+            echo "::warning::No saved Discord message ID for $RELEASE_TAG. Recovery will not create a new post, to prevent duplicate pings."
+            exit 0
+          fi
+
           RELEASE_JSON="$(curl --fail-with-body --silent --show-error \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${GH_TOKEN}" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}")"
 
-          RELEASE_NAME="$(printf '%s' "${RELEASE_JSON}" | jq -r '.name // empty')"
-          RELEASE_BODY="$(printf '%s' "${RELEASE_JSON}" | jq -r '.body // empty')"
-          RELEASE_URL="$(printf '%s' "${RELEASE_JSON}" | jq -r '.html_url')"
-          IS_PRERELEASE="$(printf '%s' "${RELEASE_JSON}" | jq -r '.prerelease // false')"
+          RELEASE_NAME="$(printf '%s' "$RELEASE_JSON" | jq -r '.name // empty')"
+          RELEASE_BODY="$(printf '%s' "$RELEASE_JSON" | jq -r '.body // empty')"
+          RELEASE_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '.html_url')"
+          IS_PRERELEASE="$(printf '%s' "$RELEASE_JSON" | jq -r '.prerelease // false')"
           TITLE="${RELEASE_NAME:-R.MusEnce ${RELEASE_TAG}}"
           RELEASE_KIND="STABLE RELEASE"
-          if [ "${IS_PRERELEASE}" = "true" ]; then
+          if [ "$IS_PRERELEASE" = "true" ]; then
             RELEASE_KIND="PRE-RELEASE"
             TITLE="🧪 PRE-RELEASE • ${TITLE}"
           fi
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          PAYLOAD="$(jq -n \
-            --arg title "${TITLE}" \
-            --arg description "${DESCRIPTION}" \
-            --arg tag "${RELEASE_TAG}" \
-            --arg url "${RELEASE_URL}" \
-            --arg kind "${RELEASE_KIND}" \
-            '{
-              content: "<@&1550651529093062757>",
-              allowed_mentions: {parse: [], roles: ["1550651529093062757"]},
-              embeds: [{
-                title: $title,
-                url: $url,
-                description: $description,
-                color: 14742015,
-                footer: {text: ("R.MusEnce • " + $tag + " • " + $kind)}
-              }]
-            }'
-          )"
+          # Edit only the embed. Never include a role mention in a recovery update.
+          UPDATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+            --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
+            '{embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
 
-          echo "Recovering Discord announcement for ${RELEASE_TAG}"
-          curl --fail-with-body --silent --show-error \
-            -H "Content-Type: application/json" \
-            -d "${PAYLOAD}" \
-            "${DISCORD_WEBHOOK_URL}?wait=true"
-
-          LINK_PAYLOAD="$(jq -n --arg url "${RELEASE_URL}" '{content: $url}')"
-          echo "Publishing release URL as a separate Discord message"
-          curl --fail-with-body --silent --show-error \
-            -H "Content-Type: application/json" \
-            -d "${LINK_PAYLOAD}" \
-            "${DISCORD_WEBHOOK_URL}?wait=true"
+          echo "Updating existing Discord changelog message $ANNOUNCEMENT_ID for $RELEASE_TAG; no new post or ping."
+          curl --fail-with-body --silent --show-error -X PATCH \
+            -H "Content-Type: application/json" -d "$UPDATE_PAYLOAD" \
+            "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
