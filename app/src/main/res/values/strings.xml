@@ -107,4 +107,11 @@
     <string name="background_activity_limited">Battery optimization may restrict background updates</string>
     <string name="background_activity_open">Open battery settings</string>
     <string name="later">Later</string>
+
+    <string name="legal_consent_title">Welcome to R.MusEnce</string>
+    <string name="legal_consent_description">Before using the app, review and accept both legal documents. Opening a link does not count as acceptance.</string>
+    <string name="legal_privacy_accept">I have read and accept the Privacy Policy</string>
+    <string name="legal_terms_accept">I have read and accept the Terms of Use</string>
+    <string name="legal_accept_continue">Accept and continue</string>
+    <string name="legal_documents">Legal documents</string>
 </resources>
