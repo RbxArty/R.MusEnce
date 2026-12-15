@@ -266,6 +266,19 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
     }
 
+    LaunchedEffect(Unit) {
+        val token = syncToken ?: return@LaunchedEffect
+        runCatching {
+            val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
+            applySyncPayload(snapshot.payload.toString())
+            syncRevision = snapshot.revision
+            prefs.edit().putLong("syncRevision", syncRevision).apply()
+            syncStatus = "Cloud profiles and settings loaded."
+        }.onFailure {
+            syncStatus = it.message ?: "Could not load cloud data."
+        }
+    }
+
     val backupExportedText = stringResource(R.string.backup_exported)
     val backupExportFailedText = stringResource(R.string.backup_export_failed)
     val backupImportedText = stringResource(R.string.backup_imported)
@@ -885,6 +898,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             }
                                             syncToken = token
                                             syncRevision = snapshot.revision
+                                            prefs.edit().putLong("syncRevision", syncRevision).apply()
                                             applySyncPayload(snapshot.payload.toString())
                                             val mergedPayload = buildSyncPayload()
                                             val merged = withContext(Dispatchers.IO) {
