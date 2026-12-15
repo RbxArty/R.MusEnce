@@ -773,9 +773,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         runSyncAction {
                                             val token = syncClient.createDeviceToken()
                                             val snapshot = withContext(Dispatchers.IO) {
-                                                val result = syncClient.registerDevice(token, "android")
                                                 AndroidDeviceTokenStore.save(context, token)
-                                                result
+                                                try {
+                                                    syncClient.registerDevice(token, "android")
+                                                } catch (error: Exception) {
+                                                    AndroidDeviceTokenStore.clear(context)
+                                                    throw error
+                                                }
                                             }
                                             syncToken = token
                                             syncRevision = snapshot.revision
@@ -796,9 +800,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             require(pairingInput.length == 12) { "Enter the 12-character pairing code." }
                                             val token = syncClient.createDeviceToken()
                                             val snapshot = withContext(Dispatchers.IO) {
-                                                val result = syncClient.redeemPairCode(pairingInput, token, "android")
                                                 AndroidDeviceTokenStore.save(context, token)
-                                                result
+                                                try {
+                                                    syncClient.redeemPairCode(pairingInput, token, "android")
+                                                } catch (error: Exception) {
+                                                    AndroidDeviceTokenStore.clear(context)
+                                                    throw error
+                                                }
                                             }
                                             syncToken = token
                                             syncRevision = snapshot.revision
@@ -823,11 +831,17 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     }
                                     TextButton(onClick = {
                                         runSyncAction {
-                                            withContext(Dispatchers.IO) { AndroidDeviceTokenStore.clear(context) }
+                                            val token = syncToken ?: error("This device is not paired.")
+                                            val revoked = withContext(Dispatchers.IO) {
+                                                val result = syncClient.disconnectDevice(token)
+                                                if (result) AndroidDeviceTokenStore.clear(context)
+                                                result
+                                            }
+                                            check(revoked) { "The server could not revoke this device." }
                                             syncToken = null
                                             pairingCode = ""
                                             syncRevision = 0L
-                                            "This device has been disconnected from cloud sync."
+                                            "This device has been disconnected and its server token revoked."
                                         }
                                     }, enabled = !syncBusy) {
                                         Text("Disconnect this device", color = Color(0xFFFF8A9A))
