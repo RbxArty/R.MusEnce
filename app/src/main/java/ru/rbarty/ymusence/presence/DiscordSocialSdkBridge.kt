@@ -15,6 +15,7 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     @Volatile private var nativeHandle: Long = 0L
     var lastError: String? = null
         private set
+    private var callbackPumpFailureReported = false
 
     // Keep native SDK callback pumping off the UI thread so a busy Compose frame
     // cannot delay Discord acknowledgements and progress updates.
@@ -24,7 +25,16 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         override fun run() {
             val handle = nativeHandle
             if (handle != 0L) {
-                runCatching { nativeRunCallbacks(handle) }
+                val callbackResult = runCatching { nativeRunCallbacks(handle) }
+                callbackResult.onSuccess {
+                    callbackPumpFailureReported = false
+                }.onFailure { error ->
+                    lastError = error.message ?: "Discord SDK callback pump failed."
+                    if (!callbackPumpFailureReported) {
+                        callbackPumpFailureReported = true
+                        PresenceDiagnostics.record("Discord SDK callback pump failed: ${error.javaClass.simpleName}")
+                    }
+                }
                 callbackHandler.postDelayed(this, CALLBACK_INTERVAL_MS)
             }
         }
