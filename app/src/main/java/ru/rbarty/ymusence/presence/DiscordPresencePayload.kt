@@ -1,5 +1,6 @@
 package ru.rbarty.ymusence.presence
 
+import android.net.Uri
 import ru.rbarty.ymusence.media.MusicTrack
 
 /**
@@ -43,16 +44,25 @@ object DiscordPresenceMapper {
             sourceAppName = track.sourceAppName.trim().ifBlank { track.packageName }.take(128),
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
-            artworkUrl = track.artworkUrl?.takeIf { it.startsWith("https://", ignoreCase = true) },
+            artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl),
             album = track.album.trim().takeIf { it.isNotBlank() && !it.equals(title, ignoreCase = true) && !it.equals(artist, ignoreCase = true) }?.take(128).orEmpty(),
             // Prefer a real track URL. If the player does not expose one, use the
             // official web landing page for recognized music services so the
             // Spotify-style button is still available.
-            buttonUrl = track.mediaUrl?.trim()?.takeIf {
-                it.startsWith("https://", ignoreCase = true) && it.length > "https://".length
-            } ?: serviceLandingPage(track.packageName)
+            buttonUrl = track.mediaUrl?.let(::validatedHttpsUrl)
+                ?: serviceLandingPage(track.packageName)
         )
     }
+
+    private fun validatedHttpsUrl(value: String): String? = runCatching {
+        val candidate = value.trim()
+        val uri = Uri.parse(candidate)
+        candidate.takeIf {
+            uri.scheme.equals("https", ignoreCase = true) &&
+                !uri.host.isNullOrBlank() &&
+                candidate.length <= 2048
+        }
+    }.getOrNull()
 
     private fun serviceLandingPage(packageName: String): String? = when (packageName.lowercase()) {
         "com.spotify.music" -> "https://open.spotify.com/"
