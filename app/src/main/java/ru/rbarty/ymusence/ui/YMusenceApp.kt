@@ -882,6 +882,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                     throw error
                                                 }
                                             }
+                                            syncToken = token
+                                            syncRevision = snapshot.revision
                                             applySyncPayload(snapshot.payload.toString())
                                             val mergedPayload = buildSyncPayload()
                                             val merged = withContext(Dispatchers.IO) {
