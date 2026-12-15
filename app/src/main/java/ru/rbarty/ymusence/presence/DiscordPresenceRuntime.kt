@@ -2,6 +2,8 @@ package ru.rbarty.ymusence.presence
 
 import android.app.Activity
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.media.MusicTrack
@@ -10,13 +12,25 @@ import ru.rbarty.ymusence.media.MusicSessionState
 /**
  * Process-wide Rich Presence owner. The notification-listener service can update
  * this runtime while the Compose activity is in the background.
+ *
+ * Discord SDK updates are asynchronous. Keep only the newest desired payload,
+ * inspect the native callback result, and retry transient failures with backoff.
  */
 object DiscordPresenceRuntime {
     private var bridge: DiscordSocialSdkBridge? = null
     @Volatile private var musicEnabled: Boolean = false
-    // A previous app process may have died without sending ClearRichPresence.
-    // Clear that stale session once after this process reconnects to Discord.
     private var stalePresenceClearedForProcess = false
+
+    private val retryHandler = Handler(Looper.getMainLooper())
+    private var desiredPayload: DiscordPresencePayload? = null
+    private var desiredForcePlaying = false
+    private var inFlightPayload: DiscordPresencePayload? = null
+    private var inFlightForcePlaying = false
+    private var lastSuccessfulPayload: DiscordPresencePayload? = null
+    private var lastSuccessfulForcePlaying = false
+    private var retryAttempt = 0
+    private var resultCheck: Runnable? = null
+    private var retryTask: Runnable? = null
 
     @Synchronized
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
@@ -37,6 +51,8 @@ object DiscordPresenceRuntime {
             current.clear()
             stalePresenceClearedForProcess = true
         }
+        // The media listener may have discovered a track before the SDK became ready.
+        publishCurrentSession()
         return true
     }
 
@@ -70,22 +86,55 @@ object DiscordPresenceRuntime {
 
     @Synchronized
     private fun publishTrack(track: MusicTrack?, forcePlayingActivity: Boolean = false) {
-        val current = bridge ?: return
+        val current = bridge
         if (track == null || !musicEnabled) {
             PresenceDiagnostics.record(if (track == null) "Presence cleared: no active media session" else "Presence cleared: feature disabled")
-            current.clear()
+            clearPendingUpdates()
+            current?.clear()
             return
         }
+
         val now = System.currentTimeMillis() / 1_000L
         val payload = DiscordPresenceMapper.fromTrack(track, now) ?: run {
             PresenceDiagnostics.record("Presence mapper returned no payload for source package=${track.packageName}")
-            current.clear()
+            clearPendingUpdates()
+            current?.clear()
             return
         }
-        Log.i("YMusenceDiscord", "Publishing track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
+
+        if (payload == desiredPayload && forcePlayingActivity == desiredForcePlaying) {
+            return
+        }
+
+        desiredPayload = payload
+        desiredForcePlaying = forcePlayingActivity
+        retryAttempt = 0
+        retryTask?.let(retryHandler::removeCallbacks)
+        retryTask = null
+
+        Log.i("YMusenceDiscord", "Queueing latest track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
         val buttonHost = payload.buttonUrl?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() } ?: "none"
         val activityType = if (forcePlayingActivity) "Playing (compatibility test)" else "Listening"
-        PresenceDiagnostics.record("Publishing presence: type=$activityType; source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
+        PresenceDiagnostics.record("Presence requested: type=$activityType; source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
+
+        // Do not issue concurrent SDK updates. If the track changes while one
+        // request is pending, its callback will trigger publication of this latest payload.
+        if (inFlightPayload == null) sendDesiredPayload()
+    }
+
+    @Synchronized
+    private fun sendDesiredPayload() {
+        val current = bridge ?: run {
+            PresenceDiagnostics.record("Presence retained for retry: Discord SDK bridge is not initialized")
+            scheduleRetry()
+            return
+        }
+        val payload = desiredPayload ?: return
+        val forcePlaying = desiredForcePlaying
+        if (payload == lastSuccessfulPayload && forcePlaying == lastSuccessfulForcePlaying) return
+
+        inFlightPayload = payload
+        inFlightForcePlaying = forcePlaying
         val queued = current.publish(
             payload.details,
             payload.state,
@@ -95,12 +144,99 @@ object DiscordPresenceRuntime {
             payload.artworkUrl,
             payload.album,
             payload.buttonUrl,
-            forcePlayingActivity
+            forcePlaying
         )
-        PresenceDiagnostics.record(if (queued) "Presence update handed to native Discord SDK bridge" else "Presence update failed before SDK handoff: ${current.lastError ?: "unknown error"}")
+        if (queued) {
+            PresenceDiagnostics.record("Presence update handed to native Discord SDK; awaiting callback")
+            scheduleResultCheck()
+        } else {
+            inFlightPayload = null
+            PresenceDiagnostics.record("Presence handoff failed: ${current.lastError ?: "unknown error"}")
+            scheduleRetry()
+        }
+    }
+
+    private fun scheduleResultCheck() {
+        resultCheck?.let(retryHandler::removeCallbacks)
+        val check = object : Runnable {
+            override fun run() {
+                synchronized(this@DiscordPresenceRuntime) {
+                    val expected = inFlightPayload ?: return
+                    val current = bridge ?: return
+                    val result = current.lastNativePresenceResult().orEmpty()
+                    when {
+                        result.startsWith("SUCCESS:") -> {
+                            lastSuccessfulPayload = expected
+                            lastSuccessfulForcePlaying = inFlightForcePlaying
+                            inFlightPayload = null
+                            retryAttempt = 0
+                            PresenceDiagnostics.record("Discord SDK confirmed Rich Presence update")
+                            if (desiredPayload != lastSuccessfulPayload ||
+                                desiredForcePlaying != lastSuccessfulForcePlaying
+                            ) {
+                                sendDesiredPayload()
+                            }
+                        }
+                        result.startsWith("FAILED:") -> {
+                            inFlightPayload = null
+                            if (result.contains("retryable=true")) {
+                                PresenceDiagnostics.record("Discord SDK reported a retryable Rich Presence failure")
+                                scheduleRetry()
+                            } else {
+                                PresenceDiagnostics.record("Discord SDK reported a non-retryable Rich Presence failure: $result")
+                                if (desiredPayload != expected) sendDesiredPayload()
+                            }
+                        }
+                        else -> {
+                            // The SDK callback has not arrived yet. Keep pumping callbacks
+                            // and checking instead of treating a queued request as success.
+                            scheduleResultCheck()
+                        }
+                    }
+                }
+            }
+        }
+        resultCheck = check
+        retryHandler.postDelayed(check, RESULT_CHECK_INTERVAL_MS)
+    }
+
+    @Synchronized
+    private fun scheduleRetry() {
+        if (desiredPayload == null || retryTask != null) return
+        val delay = (RETRY_BASE_DELAY_MS * (1L shl retryAttempt.coerceAtMost(5)))
+            .coerceAtMost(RETRY_MAX_DELAY_MS)
+        retryAttempt = (retryAttempt + 1).coerceAtMost(6)
+        PresenceDiagnostics.record("Scheduling Rich Presence retry in ${delay}ms (attempt $retryAttempt)")
+        val task = Runnable {
+            synchronized(this@DiscordPresenceRuntime) {
+                retryTask = null
+                if (inFlightPayload == null && desiredPayload != null) sendDesiredPayload()
+            }
+        }
+        retryTask = task
+        retryHandler.postDelayed(task, delay)
+    }
+
+    @Synchronized
+    private fun clearPendingUpdates() {
+        resultCheck?.let(retryHandler::removeCallbacks)
+        retryTask?.let(retryHandler::removeCallbacks)
+        resultCheck = null
+        retryTask = null
+        desiredPayload = null
+        inFlightPayload = null
+        lastSuccessfulPayload = null
+        desiredForcePlaying = false
+        inFlightForcePlaying = false
+        lastSuccessfulForcePlaying = false
+        retryAttempt = 0
     }
 
     fun lastError(): String? = bridge?.lastError
 
     fun lastNativeResult(): String? = bridge?.lastNativePresenceResult()
+
+    private const val RESULT_CHECK_INTERVAL_MS = 1_500L
+    private const val RETRY_BASE_DELAY_MS = 2_000L
+    private const val RETRY_MAX_DELAY_MS = 60_000L
 }
