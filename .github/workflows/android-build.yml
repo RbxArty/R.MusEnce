@@ -14,7 +14,6 @@ jobs:
   assemble:
     runs-on: ubuntu-24.04
     env:
-      DISCORD_SDK_REPO: ${{ secrets.DISCORD_SDK_REPO }}
       DISCORD_SDK_REPO_TOKEN: ${{ secrets.DISCORD_SDK_REPO_TOKEN }}
       RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
       RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -30,19 +29,15 @@ jobs:
       - name: Retrieve private Discord SDK AAR from Release
         shell: bash
         run: |
-          if [[ -z "$DISCORD_SDK_REPO" || -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
-            echo "::error::Discord SDK secrets are required. Refusing to build an APK without native Rich Presence."
-            exit 1
-          fi
-
-          if [[ -z "$DISCORD_SDK_REPO" || -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
-            echo "::error::Both DISCORD_SDK_REPO and DISCORD_SDK_REPO_TOKEN must be configured."
+          if [[ -z "$DISCORD_SDK_REPO_TOKEN" ]]; then
+            echo "::error::DISCORD_SDK_REPO_TOKEN is required to retrieve the private Discord Social SDK. Refusing to build without native Rich Presence."
             exit 1
           fi
 
           API_HEADERS=(-H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
           RELEASE_TAG="sdk-1.11.25595"
-          RELEASE_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/tags/$RELEASE_TAG"
+          SDK_REPOSITORY="RbxArty/Y.MusEnce-SDK"
+          RELEASE_URL="https://api.github.com/repos/$SDK_REPOSITORY/releases/tags/$RELEASE_TAG"
           if ! curl -fsSL "${API_HEADERS[@]}" "$RELEASE_URL" -o discord-sdk-release.json; then
             echo "::error::Discord SDK release $RELEASE_TAG could not be retrieved. Check DISCORD_SDK_REPO and DISCORD_SDK_REPO_TOKEN access."
             exit 1
@@ -55,7 +50,7 @@ jobs:
           fi
 
           mkdir -p source/app/libs
-          ASSET_URL="https://api.github.com/repos/$DISCORD_SDK_REPO/releases/assets/$ASSET_ID"
+          ASSET_URL="https://api.github.com/repos/$SDK_REPOSITORY/releases/assets/$ASSET_ID"
           if ! curl -fL -H "Authorization: Bearer $DISCORD_SDK_REPO_TOKEN" -H "Accept: application/octet-stream" "$ASSET_URL" -o source/app/libs/discord_partner_sdk.aar ||
              ! unzip -t source/app/libs/discord_partner_sdk.aar >/dev/null; then
             rm -f source/app/libs/discord_partner_sdk.aar
