@@ -856,15 +856,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                                 )
                                 Spacer(Modifier.height(9.dp))
-                                GradientButton("Test button with Playing activity") {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility()
-                                    diagnosticsExportMessage = if (sent) {
-                                        "Playing compatibility test sent. Check the activity from your second Discord account now; the next track update restores Listening."
-                                    } else {
-                                        "Test unavailable: enable Rich Presence and start playback first."
-                                    }
-                                }
-                                Spacer(Modifier.height(7.dp))
                                 GradientButton("Export diagnostics") {
                                     pendingDiagnosticsText = PresenceDiagnostics.createReport(
                                         appVersion = BuildConfig.VERSION_NAME,
@@ -877,7 +868,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                         sourcePackage = track?.packageName.orEmpty(),
                                         lastError = DiscordPresenceRuntime.lastError().orEmpty(),
                                         nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
-                                        runtimeState = DiscordPresenceRuntime.diagnosticsState()
+                                        runtimeState = "musicPresenceEnabled=$discordPresenceEnabled; activeTrack=${track != null}; playbackActive=${track?.isPlaying == true}"
                                     )
                                     createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
                                 }
