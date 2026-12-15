@@ -92,6 +92,18 @@ class DiscordIpcClient : AutoCloseable {
     }
 
     @Synchronized
+    fun clearActivity() {
+        check(input != null && output != null) { "Connect to Discord first." }
+        val pid = ProcessHandle.current().pid()
+        val payload = "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":" + pid +
+            ",\"activity\":null},\"nonce\":\"" + System.nanoTime() + "\"}"
+        sendFrame(1, payload)
+        val response = readFrame()
+        if (response.first != 1 || response.second.contains("\"evt\":\"ERROR\"")) {
+            throw IllegalStateException("Discord rejected the activity clear request.")
+        }
+    }
+    @Synchronized
     fun publish(details: String, state: String) {
         check(input != null && output != null) { "Connect to Discord first." }
         val activity = buildString {
