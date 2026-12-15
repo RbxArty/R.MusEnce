@@ -61,5 +61,5 @@ The shared module contains a Supabase RPC client for code-based device pairing. 
 - A device can revoke another device in the same sync group.
 - Discord account identity, OAuth credentials and Discord user tokens are not part of the sync protocol.
 
-**Backend activation is still required:** apply the SQL migration to the linked Supabase project's SQL Editor before pairing can work. The app UI, platform-secure token storage and automatic profile/settings synchronization are not yet wired to this client. Do not treat cloud sync as available until those steps and the backend migration have been tested.
+**Backend activation is still required:** apply the SQL migration to the linked Supabase project's SQL Editor before pairing can work. The Android and Desktop clients now include pairing UI, platform-secure token storage, and manual profile/settings sync. Automatic background sync and full multi-device management are still pending. The database migration has not been applied to the live Supabase project yet, so cloud pairing is not available until the migration is deployed and end-to-end testing is completed.
 
