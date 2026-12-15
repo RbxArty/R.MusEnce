@@ -74,6 +74,7 @@ class MusicSessionListener : NotificationListenerService() {
         }
     }
     private var sessionsListenerRegistered = false
+    private var trackingActive = false
     private var screenReceiverRegistered = false
     private val screenStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -106,6 +107,7 @@ class MusicSessionListener : NotificationListenerService() {
                 if (!::sessionManager.isInitialized) {
                     sessionManager = getSystemService(MediaSessionManager::class.java)
                 }
+                trackingActive = true
                 if (!sessionsListenerRegistered) {
                     sessionManager.addOnActiveSessionsChangedListener(
                         sessionsChanged,
@@ -152,6 +154,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun stopTracking() {
+        trackingActive = false
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.removeCallbacks(sessionRefreshRetry)
         mainHandler.removeCallbacks(pausedPresenceTimeout)
@@ -216,7 +219,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun refresh() {
-        if (!::sessionManager.isInitialized) return
+        if (!trackingActive || !::sessionManager.isInitialized) return
         val sessions = try {
             sessionManager.getActiveSessions(
                 ComponentName(this, MusicSessionListener::class.java)
@@ -238,6 +241,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateSessions(sessions: List<MediaController>) {
+        if (!trackingActive) return
         try {
             updateSessionsSafely(sessions)
         } catch (error: Exception) {
