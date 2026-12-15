@@ -131,6 +131,19 @@ class MusicSessionListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         stopTracking()
         super.onListenerDisconnected()
+        // Android may temporarily disconnect notification listeners while
+        // recreating the service. Explicitly request a rebind instead of
+        // waiting indefinitely for the next app launch.
+        runCatching {
+            requestRebind(ComponentName(this, MusicSessionListener::class.java))
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Notification Listener disconnected; rebind requested"
+            )
+        }.onFailure { error ->
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Notification Listener rebind request failed: ${error.javaClass.simpleName}"
+            )
+        }
     }
 
     override fun onDestroy() {
