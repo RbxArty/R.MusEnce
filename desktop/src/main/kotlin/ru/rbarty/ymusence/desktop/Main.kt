@@ -432,7 +432,7 @@ private fun DesktopApp() {
                                 }
                             }
                         } else {
-                            GradientButton(if (syncBusy) "Please wait…" else "Sync profiles now") {
+                            GradientButton(if (syncBusy) "Please wait…" else "Sync profiles and settings now") {
                                 val token = syncToken ?: return@GradientButton
                                 val localPayload = buildDesktopSyncPayload(syncPayload)
                                 val expectedRevision = syncRevision
