@@ -29,6 +29,7 @@ data class MusicTrack(
     val packageName: String = "",
     val sourceAppName: String = "",
     val isPlaying: Boolean = false,
+    val isBuffering: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val artwork: Bitmap? = null,
@@ -206,11 +207,14 @@ class MusicSessionListener : NotificationListenerService() {
         if (selected == null || metadata == null) {
             MusicSessionState.publish(null)
             updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPlaying = false)
+            updatePausedPresenceTimeout(packageName = null, isPaused = false)
             return
         }
 
-        val isPlaying = selected.playbackState?.state == PlaybackState.STATE_PLAYING
+        val playbackState = selected.playbackState?.state
+        val isPlaying = playbackState == PlaybackState.STATE_PLAYING
+        val isBuffering = playbackState == PlaybackState.STATE_BUFFERING ||
+            playbackState == PlaybackState.STATE_CONNECTING
         MusicSessionState.publish(
             MusicTrack(
                 title = metadata.firstNonBlankText(
@@ -230,6 +234,7 @@ class MusicSessionListener : NotificationListenerService() {
                     ).toString()
                 }.getOrDefault(selected.packageName),
                 isPlaying = isPlaying,
+                isBuffering = isBuffering,
                 positionMs = selected.playbackState?.let { playback ->
                     estimatePlaybackPositionMs(
                         basePositionMs = playback.position,
@@ -249,11 +254,11 @@ class MusicSessionListener : NotificationListenerService() {
             )
         )
         updateProgressTicker(isPlaying)
-        updatePausedPresenceTimeout(selected.packageName, isPlaying)
+        updatePausedPresenceTimeout(selected.packageName, isPaused = playbackState == PlaybackState.STATE_PAUSED)
     }
 
-    private fun updatePausedPresenceTimeout(packageName: String?, isPlaying: Boolean) {
-        if (packageName == null || isPlaying) {
+    private fun updatePausedPresenceTimeout(packageName: String?, isPaused: Boolean) {
+        if (packageName == null || !isPaused) {
             mainHandler.removeCallbacks(pausedPresenceTimeout)
             pendingPausedPackage = null
             return
