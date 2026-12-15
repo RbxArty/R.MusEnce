@@ -75,7 +75,8 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jstring artworkUrl,
     jstring album,
     jstring buttonUrl,
-    jboolean forcePlayingActivity) {
+    jboolean forcePlayingActivity,
+    jlong requestId) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
     if (client == nullptr) return;
@@ -123,15 +124,15 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         localButtonCount = 1;
     }
 
-    SetLastPresenceResult("PENDING: waiting for Discord Social SDK callback; localButtonCount=" + std::to_string(localButtonCount));
-    client->UpdateRichPresence(std::move(activity), [localButtonCount](discordpp::ClientResult result) {
+    SetLastPresenceResult("PENDING:" + std::to_string(requestId) + ":waiting for Discord Social SDK callback");
+    client->UpdateRichPresence(std::move(activity), [localButtonCount, requestId](discordpp::ClientResult result) {
         if (result.Successful()) {
-            SetLastPresenceResult("SUCCESS: Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
+            SetLastPresenceResult("SUCCESS:" + std::to_string(requestId) + ":Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
             __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
         } else {
             const std::string errorText = result.ToString();
             SetLastPresenceResult(
-                "FAILED: type=" + std::to_string(static_cast<int>(result.Type())) +
+                "FAILED:" + std::to_string(requestId) + ":type=" + std::to_string(static_cast<int>(result.Type())) +
                 "; code=" + std::to_string(result.ErrorCode()) +
                 "; retryable=" + (result.Retryable() ? "true" : "false") +
                 "; message=" + errorText
