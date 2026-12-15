@@ -54,6 +54,7 @@ private fun DesktopApp() {
     var activity by remember { mutableStateOf(editorPrefs.get("sourceApp", "Desktop player")) }
     var details by remember { mutableStateOf(editorPrefs.get("details", "Track title")) }
     var state by remember { mutableStateOf(editorPrefs.get("state", "Artist name")) }
+    var desktopProfileName by remember { mutableStateOf(editorPrefs.get("profileName", "Desktop presence")) }
     var desktopProfileId by remember {
         mutableStateOf(editorPrefs.get("profileId", UUID.randomUUID().toString()).also { editorPrefs.put("profileId", it) })
     }
@@ -92,11 +93,7 @@ private fun DesktopApp() {
         val token = syncToken ?: return@LaunchedEffect
         runCatching {
             val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
-            syncPayload = snapshot.payload
-            syncRevision = snapshot.revision
-            syncedProfileCount = snapshot.payload.getAsJsonArray("profiles")?.size() ?: 0
-            editorPrefs.put("syncPayload", snapshot.payload.toString())
-            editorPrefs.putLong("syncRevision", snapshot.revision)
+            applyDesktopSyncSnapshot(snapshot, loadActiveProfile = true)
         }.onFailure { syncStatus = it.message ?: "Could not load cloud data." }
     }
     LaunchedEffect(connectionStatus) {
@@ -167,20 +164,26 @@ private fun DesktopApp() {
 
     fun buildDesktopSyncPayload(base: JsonObject): JsonObject {
         val profiles = base.getAsJsonArray("profiles")?.deepCopy() ?: JsonArray()
-        val data = JsonObject().apply {
-            addProperty("profileId", desktopProfileId)
-            addProperty("schemaVersion", 1)
-            addProperty("revision", desktopProfileRevision + 1L)
-            addProperty("updatedAtEpochMs", System.currentTimeMillis())
-            addProperty("modifiedByDeviceId", "desktop")
-            addProperty("appName", activity)
-            addProperty("details", details)
-            addProperty("state", state)
-            addProperty("largeImage", "")
-            addProperty("smallImage", "")
+        val matchingEntry = profiles.mapNotNull { element ->
+            element.takeIf { it.isJsonObject }?.asJsonObject
+        }.firstOrNull { item ->
+            val itemData = item.getAsJsonObject("data")
+            itemData?.get("profileId")?.asString == desktopProfileId ||
+                item.get("name")?.asString == desktopProfileName
         }
+        val data = matchingEntry?.getAsJsonObject("data")?.deepCopy() ?: JsonObject()
+        data.addProperty("profileId", desktopProfileId)
+        data.addProperty("schemaVersion", 1)
+        data.addProperty("revision", desktopProfileRevision + 1L)
+        data.addProperty("updatedAtEpochMs", System.currentTimeMillis())
+        data.addProperty("modifiedByDeviceId", "desktop")
+        data.addProperty("appName", activity)
+        data.addProperty("details", details)
+        data.addProperty("state", state)
+        if (!data.has("largeImage")) data.addProperty("largeImage", "")
+        if (!data.has("smallImage")) data.addProperty("smallImage", "")
         val desktopProfile = JsonObject().apply {
-            addProperty("name", "Desktop presence")
+            addProperty("name", desktopProfileName)
             add("data", data)
         }
         val merged = JsonArray()
@@ -188,7 +191,9 @@ private fun DesktopApp() {
         for (index in 0 until profiles.size()) {
             val existing = profiles[index].takeIf { it.isJsonObject }?.asJsonObject ?: continue
             val existingData = existing.getAsJsonObject("data")
-            if (existingData?.get("profileId")?.asString == desktopProfileId) {
+            val isCurrent = existingData?.get("profileId")?.asString == desktopProfileId ||
+                existing.get("name")?.asString == desktopProfileName
+            if (isCurrent) {
                 if (!replaced) merged.add(desktopProfile)
                 replaced = true
             } else {
@@ -199,14 +204,39 @@ private fun DesktopApp() {
         return JsonObject().apply {
             add("profiles", merged)
             add("settings", base.getAsJsonObject("settings")?.deepCopy() ?: JsonObject())
-            addProperty("activeProfile", "Desktop presence")
+            addProperty("activeProfile", desktopProfileName)
         }
     }
 
-    fun applyDesktopSyncSnapshot(snapshot: ru.rbarty.ymusence.shared.SyncSnapshot) {
+    fun applyDesktopSyncSnapshot(
+        snapshot: ru.rbarty.ymusence.shared.SyncSnapshot,
+        loadActiveProfile: Boolean = false
+    ) {
         syncPayload = snapshot.payload
         syncRevision = snapshot.revision
-        syncedProfileCount = snapshot.payload.getAsJsonArray("profiles")?.size() ?: 0
+        val profiles = snapshot.payload.getAsJsonArray("profiles")
+        syncedProfileCount = profiles?.size() ?: 0
+        if (loadActiveProfile && profiles != null) {
+            val activeName = snapshot.payload.get("activeProfile")?.asString.orEmpty()
+            val activeItem = profiles.mapNotNull { element ->
+                element.takeIf { it.isJsonObject }?.asJsonObject
+            }.firstOrNull { it.get("name")?.asString == activeName }
+            val activeData = activeItem?.getAsJsonObject("data")
+            if (activeItem != null && activeData != null) {
+                desktopProfileName = activeItem.get("name")?.asString ?: desktopProfileName
+                desktopProfileId = activeData.get("profileId")?.asString ?: desktopProfileId
+                desktopProfileRevision = activeData.get("revision")?.asLong ?: desktopProfileRevision
+                activity = activeData.get("appName")?.asString ?: activity
+                details = activeData.get("details")?.asString ?: details
+                state = activeData.get("state")?.asString ?: state
+                editorPrefs.put("profileName", desktopProfileName)
+                editorPrefs.put("profileId", desktopProfileId)
+                editorPrefs.putLong("profileRevision", desktopProfileRevision)
+                editorPrefs.put("sourceApp", activity)
+                editorPrefs.put("details", details)
+                editorPrefs.put("state", state)
+            }
+        }
         editorPrefs.put("syncPayload", snapshot.payload.toString())
         editorPrefs.putLong("syncRevision", snapshot.revision)
     }
@@ -224,7 +254,7 @@ private fun DesktopApp() {
             }
             Spacer(Modifier.weight(1f))
             Text("DESKTOP • PREVIEW", color = Color(0xFFD58AFF), fontSize = 10.sp)
-            Text("Cloud sync will be connected in a later stage.", color = Muted, fontSize = 11.sp)
+            Text("Profiles sync through a one-time device code.", color = Muted, fontSize = 11.sp)
         }
         Column(
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(34.dp),
@@ -353,7 +383,7 @@ private fun DesktopApp() {
                                         redeemed = true
                                         withContext(Dispatchers.Main) {
                                             syncToken = token
-                                            applyDesktopSyncSnapshot(snapshot)
+                                            applyDesktopSyncSnapshot(snapshot, loadActiveProfile = true)
                                             pairingInput = ""
                                         }
                                         val mergedPayload = withContext(Dispatchers.Main) {
