@@ -11,30 +11,17 @@ import ru.rbarty.ymusence.BuildConfig
  * The official AAR is intentionally supplied as a local, non-committed dependency:
  * app/libs/discord_partner_sdk.aar
  */
-class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
-    @Volatile private var nativeHandle: Long = 0L
-    @Volatile var lastError: String? = null
+class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
+    private var nativeHandle: Long = 0L
+    var lastError: String? = null
         private set
-    private var callbackPumpFailureReported = false
 
-    // Keep the SDK callback pump on Android's main looper, matching the
-    // already-tested integration thread until the private SDK's threading
-    // guarantees can be verified against its complete package.
     private val callbackHandler = Handler(Looper.getMainLooper())
     private val callbackPump = object : Runnable {
         override fun run() {
             val handle = nativeHandle
             if (handle != 0L) {
-                val callbackResult = runCatching { nativeRunCallbacks(handle) }
-                callbackResult.onSuccess {
-                    callbackPumpFailureReported = false
-                }.onFailure { error ->
-                    lastError = error.message ?: "Discord SDK callback pump failed."
-                    if (!callbackPumpFailureReported) {
-                        callbackPumpFailureReported = true
-                        PresenceDiagnostics.record("Discord SDK callback pump failed: ${error.javaClass.simpleName}")
-                    }
-                }
+                runCatching { nativeRunCallbacks(handle) }
                 callbackHandler.postDelayed(this, CALLBACK_INTERVAL_MS)
             }
         }
@@ -42,31 +29,6 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
 
     val isAvailable: Boolean
         get() = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE
-
-    val isInitialized: Boolean
-        get() = nativeHandle != 0L
-
-    /**
-     * The process-wide runtime can outlive a recreated Activity. Keep the SDK's
-     * engine Activity current so a later network-triggered SDK restart never
-     * reattaches a destroyed Activity.
-     */
-    fun updateActivity(newActivity: Activity): Boolean {
-        if (activity === newActivity) return true
-        activity = newActivity
-        if (!isAvailable) return false
-        return runCatching {
-            val sdkInit = Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
-            sdkInit.getMethod("setEngineActivity", Activity::class.java)
-                .invoke(null, newActivity)
-            true
-        }.getOrElse { error ->
-            lastError = error.cause?.message ?: error.message
-                ?: "Unable to update Discord SDK host Activity."
-            PresenceDiagnostics.record("Discord SDK Activity rebind failed: ${error.javaClass.simpleName}")
-            false
-        }
-    }
 
     fun initialize(): Boolean {
         if (!isAvailable) {
@@ -101,9 +63,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         endTimestampSeconds: Long?,
         artworkUrl: String? = null,
         album: String = "",
-        buttonUrl: String? = null,
-        forcePlayingActivity: Boolean = false,
-        requestId: Long
+        buttonUrl: String? = null
     ): Boolean {
         val handle = nativeHandle
         if (handle == 0L) {
@@ -120,9 +80,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
                 endTimestampSeconds ?: 0L,
                 artworkUrl.orEmpty(),
                 album.take(MAX_TEXT_LENGTH),
-                buttonUrl.orEmpty(),
-                forcePlayingActivity,
-                requestId
+                buttonUrl.orEmpty()
             )
             lastError = null
             true
@@ -135,11 +93,6 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
     fun lastNativePresenceResult(): String? {
         if (nativeHandle == 0L) return null
         return runCatching { nativeGetLastPresenceResult() }.getOrNull()
-    }
-
-    fun restart(): Boolean {
-        close()
-        return initialize()
     }
 
     fun clear() {
@@ -167,9 +120,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         endTimestampSeconds: Long,
         artworkUrl: String,
         album: String,
-        buttonUrl: String,
-        forcePlayingActivity: Boolean,
-        requestId: Long
+        buttonUrl: String
     )
     private external fun nativeGetLastPresenceResult(): String
     private external fun nativeRunCallbacks(handle: Long)

@@ -39,7 +39,7 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "APP_DISPLAY_NAME", "\"Y.MusEnce\"")
-            resValue("string", "app_name", "Y.MusEnce")
+            resValue("string", "app_name", "R.MusEnce")
         }
         release {
             // Keep the debug app installed separately for testing.

@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "rollback/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,9 +22,9 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/$GITHUB_SHA" -o source.zip
           unzip -q source.zip
-          mv R.MusEnce-main source
+          mv "R.MusEnce-$GITHUB_SHA" source
 
       - name: Retrieve private Discord SDK AAR from Release
         shell: bash
@@ -115,7 +115,7 @@ jobs:
       - name: Upload debug APK and build info
         uses: actions/upload-artifact@v4
         with:
-          name: Y-musence-debug
+          name: R.MusEnce-debug
           path: |
             source/app/build/outputs/apk/debug/*.apk
             source/build-info/discord-sdk-mode.txt
