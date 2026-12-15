@@ -43,6 +43,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -99,6 +100,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val context = LocalContext.current
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
+    val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     val powerManager = remember(context) { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
     var batteryOptimizationIgnored by remember {
         mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
@@ -106,16 +108,16 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var showBackgroundDialog by remember {
         mutableStateOf(!prefs.getBoolean("background_permission_prompt_shown", false))
     }
-    DisposableEffect(activity) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 batteryOptimizationIgnored = powerManager.isIgnoringBatteryOptimizations(context.packageName)
             }
         }
-        activity?.lifecycle?.addObserver(observer)
-        onDispose { activity?.lifecycle?.removeObserver(observer) }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     val syncDeviceId = remember(prefs) {
         prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
             prefs.edit().putString("syncDeviceId", it).apply()
