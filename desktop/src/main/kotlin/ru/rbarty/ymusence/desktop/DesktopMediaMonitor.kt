@@ -54,7 +54,7 @@ class DesktopMediaMonitor {
 
     private fun pollWindows(): PresenceTrack? {
         val script = """
-            $ErrorActionPreference = 'Stop'
+            ${' = 'Stop'
             [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
             Add-Type -AssemblyName System.Runtime.WindowsRuntime
             $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
@@ -84,6 +84,820 @@ class DesktopMediaMonitor {
                 status = $playback.PlaybackStatus.ToString()
                 duration = $duration
                 position = $position
+            } | ConvertTo-Json -Compress
+        }ErrorActionPreference = 'Stop'
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+            Add-Type -AssemblyName System.Runtime.WindowsRuntime
+            ${' = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $methods = [System.WindowsRuntimeSystemExtensions].GetMethods()
+            $asTask = $methods | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            ${' = [System.WindowsRuntimeSystemExtensions].GetMethods()
+            $asTask = $methods | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }methods = [System.WindowsRuntimeSystemExtensions].GetMethods()
+            ${' = $methods | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }asTask = ${' | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }methods | Where-Object { ${'.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }_.Name -eq 'AsTask' -and ${'.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }_.IsGenericMethod -and ${'.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }_.GetParameters().Count -eq 1 -and ${'.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await($operation, $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+            function Await(${', $type) {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }operation, ${') {
+                $task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }type) {
+                ${' = $asTask.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }task = ${'.MakeGenericMethod($type).Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }asTask.MakeGenericMethod(${').Invoke($null, @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }type).Invoke(${', @($operation))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }null, @(${'))
+                if (-not $task.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }operation))
+                if (-not ${'.Wait(5000)) { throw 'Windows media request timed out' }
+                return $task.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }task.Wait(5000)) { throw 'Windows media request timed out' }
+                return ${'.Result
+            }
+            $managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }task.Result
+            }
+            ${' = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            $manager = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }managerType = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime]
+            ${' = Await ($managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }manager = Await (${'::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            $sessions = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }managerType::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+            ${' = $manager.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }sessions = ${'.GetSessions()
+            $session = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }manager.GetSessions()
+            ${' = $manager.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session = ${'.GetCurrentSession()
+            if (-not $session) { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }manager.GetCurrentSession()
+            if (-not ${') { $session = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session) { ${' = $sessions | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session = ${' | Select-Object -First 1 }
+            if (-not $session) { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }sessions | Select-Object -First 1 }
+            if (-not ${') { exit 0 }
+            $properties = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session) { exit 0 }
+            ${' = Await ($session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }properties = Await (${'.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            $playback = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+            ${' = $session.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }playback = ${'.GetPlaybackInfo()
+            $timeline = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session.GetPlaybackInfo()
+            ${' = $session.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }timeline = ${'.GetTimelineProperties()
+            $duration = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session.GetTimelineProperties()
+            ${' = [long]([TimeSpan]$timeline.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }duration = [long]([TimeSpan]${'.EndTime - [TimeSpan]$timeline.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }timeline.EndTime - [TimeSpan]${'.StartTime).TotalMilliseconds
+            $position = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }timeline.StartTime).TotalMilliseconds
+            ${' = [long]([TimeSpan]$timeline.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }position = [long]([TimeSpan]${'.Position).TotalMilliseconds
+            @{
+                title = $properties.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }timeline.Position).TotalMilliseconds
+            @{
+                title = ${'.Title
+                artist = $properties.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }properties.Title
+                artist = ${'.Artist
+                album = $properties.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }properties.Artist
+                album = ${'.AlbumTitle
+                app = $session.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }properties.AlbumTitle
+                app = ${'.SourceAppUserModelId
+                status = $playback.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }session.SourceAppUserModelId
+                status = ${'.PlaybackStatus.ToString()
+                duration = $duration
+                position = $position
+            } | ConvertTo-Json -Compress
+        }playback.PlaybackStatus.ToString()
+                duration = ${'
+                position = $position
+            } | ConvertTo-Json -Compress
+        }duration
+                position = ${'
+            } | ConvertTo-Json -Compress
+        }position
             } | ConvertTo-Json -Compress
         """.trimIndent()
         val output = runCommand(listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script), 7)
