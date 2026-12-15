@@ -45,7 +45,7 @@ The shared mapper handles track title, artist, album, source application, playba
 
 ## Legal documents and licensing
 
-The official English-language legal pages are published from the `docs/` directory:
+The official English-language legal pages are stored in the `docs/` directory. To publish them, open **Repository Settings → Pages**, choose **Deploy from a branch**, select branch `main` and folder `/docs`, then save. GitHub Pages will publish the site at `https://rbxarty.github.io/R.MusEnce/`:
 
 - [Privacy Policy](https://rbxarty.github.io/R.MusEnce/privacy.html)
 - [Terms of Use](https://rbxarty.github.io/R.MusEnce/terms.html)
