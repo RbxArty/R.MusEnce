@@ -22,7 +22,9 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
+          SOURCE_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/${SOURCE_REF}" -o source.zip
+          unzip -Z1 source.zip | head -n 1
           unzip -q source.zip
           mv R.MusEnce-main source
 
