@@ -93,7 +93,10318 @@ object DesktopDeviceTokenStore {
     }
 
     private const val WINDOWS_ENCRYPT = """
-        $plain = [Console]::In.ReadToEnd()
+        ${'
+        ${'
+        ConvertFrom-SecureString ${'
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        ${'
+        ${'
+        ${'
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR(${'
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR(${'
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR(${'
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR(${'
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR(${'
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR(${'
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}secure = ConvertTo-SecureString ${'
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain -AsPlainText -Force
+        ConvertFrom-SecureString $secure
+    """
+
+    private const val WINDOWS_DECRYPT = """
+        $encrypted = [Console]::In.ReadToEnd()
+        $secure = ConvertTo-SecureString $encrypted
+        $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) }
+        finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+    """
+}
+}plain = [Console]::In.ReadToEnd()
         $secure = ConvertTo-SecureString $plain -AsPlainText -Force
         ConvertFrom-SecureString $secure
     """
