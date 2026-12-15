@@ -237,6 +237,7 @@ object DiscordPresenceRuntime {
                     val requestPrefix = "$requestId:"
                     when {
                         result.startsWith("SUCCESS:$requestPrefix") -> {
+                            resultCheck = null
                             lastSuccessfulPayload = expected
                             lastSuccessfulForcePlaying = inFlightForcePlaying
                             inFlightPayload = null
@@ -249,6 +250,7 @@ object DiscordPresenceRuntime {
                             }
                         }
                         result.startsWith("FAILED:$requestPrefix") -> {
+                            resultCheck = null
                             val hasNewerDesiredState = desiredPayload != expected ||
                                 desiredForcePlaying != inFlightForcePlaying
                             inFlightPayload = null
