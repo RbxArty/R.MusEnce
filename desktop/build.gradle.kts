@@ -1,3 +1,5 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.compose)
@@ -17,6 +19,7 @@ compose.desktop {
     application {
         mainClass = "ru.rbarty.ymusence.desktop.MainKt"
         nativeDistributions {
+            targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "R.MusEnce"
             packageVersion = "0.1.0"
             description = "R.MusEnce — Discord Rich Presence and music activity"
