@@ -64,7 +64,8 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         artworkUrl: String? = null,
         album: String = "",
         buttonUrl: String? = null,
-        forcePlayingActivity: Boolean = false
+        forcePlayingActivity: Boolean = false,
+        requestId: Long
     ): Boolean {
         val handle = nativeHandle
         if (handle == 0L) {
@@ -82,7 +83,8 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
                 artworkUrl.orEmpty(),
                 album.take(MAX_TEXT_LENGTH),
                 buttonUrl.orEmpty(),
-                forcePlayingActivity
+                forcePlayingActivity,
+                requestId
             )
             lastError = null
             true
@@ -95,6 +97,11 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
     fun lastNativePresenceResult(): String? {
         if (nativeHandle == 0L) return null
         return runCatching { nativeGetLastPresenceResult() }.getOrNull()
+    }
+
+    fun restart(): Boolean {
+        close()
+        return initialize()
     }
 
     fun clear() {
@@ -123,7 +130,8 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
         artworkUrl: String,
         album: String,
         buttonUrl: String,
-        forcePlayingActivity: Boolean
+        forcePlayingActivity: Boolean,
+        requestId: Long
     )
     private external fun nativeGetLastPresenceResult(): String
     private external fun nativeRunCallbacks(handle: Long)
