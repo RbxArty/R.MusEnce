@@ -52,7 +52,7 @@ object DiscordPresenceRuntime {
             return false
         }
         val current = bridge ?: DiscordSocialSdkBridge(activity).also { bridge = it }
-        if (!current.initialize()) {
+        if (!current.updateActivity(activity) || !current.initialize()) {
             PresenceDiagnostics.record("Discord Social SDK initialization failed")
             publishCurrentSession()
             return false
