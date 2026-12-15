@@ -74,8 +74,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jlong endTimestampSeconds,
     jstring artworkUrl,
     jstring album,
-    jstring buttonUrl,
-    jboolean /* forcePlayingActivity */) {
+    jstring buttonUrl) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
     if (client == nullptr) return;
