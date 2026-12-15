@@ -249,20 +249,22 @@ object DiscordPresenceRuntime {
                             }
                         }
                         result.startsWith("FAILED:$requestPrefix") -> {
+                            val hasNewerDesiredState = desiredPayload != expected ||
+                                desiredForcePlaying != inFlightForcePlaying
                             inFlightPayload = null
-                            if (result.contains("retryable=true")) {
+                            if (hasNewerDesiredState) {
+                                // Never make the newest track wait behind retries for an older one.
+                                PresenceDiagnostics.record("Older Rich Presence request failed; sending latest desired track immediately")
+                                sendDesiredPayload()
+                            } else if (result.contains("retryable=true")) {
                                 PresenceDiagnostics.record("Discord SDK reported a retryable Rich Presence failure")
                                 scheduleRetry()
                             } else {
                                 PresenceDiagnostics.record("Discord SDK reported a non-retryable Rich Presence failure: $result")
-                                if (desiredPayload != expected) {
-                                    sendDesiredPayload()
-                                } else {
-                                    // Keep a slow reconciliation attempt so a later Discord
-                                    // launch/sign-in can recover without reopening R.MusEnce.
-                                    retryAttempt = 5
-                                    scheduleRetry()
-                                }
+                                // Keep a slow reconciliation attempt so a later Discord
+                                // launch/sign-in can recover without reopening R.MusEnce.
+                                retryAttempt = 5
+                                scheduleRetry()
                             }
                         }
                         else -> {
