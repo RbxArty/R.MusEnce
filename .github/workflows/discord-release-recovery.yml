@@ -6,7 +6,7 @@ on:
     types: [completed]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: discord-release-recovery-${{ github.event.workflow_run.head_branch || github.run_id }}
@@ -19,7 +19,7 @@ jobs:
           github.event.workflow_run.event == 'release' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Update the existing Discord changelog message without pinging
+      - name: Recover the embed and separate release-link message without pinging
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -37,11 +37,13 @@ jobs:
           STATE_RESPONSE="$(curl --fail-with-body --silent --show-error \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${GH_TOKEN}" "$STATE_API")"
+          STATE_SHA="$(printf '%s' "$STATE_RESPONSE" | jq -r '.sha // empty')"
           STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
           ANNOUNCEMENT_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].announcement_id // empty' 2>/dev/null || true)"
+          LINK_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].link_id // empty' 2>/dev/null || true)"
 
           if [ -z "$ANNOUNCEMENT_ID" ]; then
-            echo "::warning::No saved Discord message ID for $RELEASE_TAG. Recovery will not create a new post, to prevent duplicate pings."
+            echo "::warning::No saved announcement ID for $RELEASE_TAG. Recovery will not create a new ping."
             exit 0
           fi
 
@@ -63,12 +65,35 @@ jobs:
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          # Edit only the embed. Never include a role mention in a recovery update.
-          UPDATE_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+          UPDATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
             --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
             '{embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+          RELEASE_LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content:$url}')"
 
-          echo "Updating existing Discord changelog message $ANNOUNCEMENT_ID for $RELEASE_TAG; no new post or ping."
+          echo "Updating existing changelog embed $ANNOUNCEMENT_ID; no ping."
           curl --fail-with-body --silent --show-error -X PATCH \
-            -H "Content-Type: application/json" -d "$UPDATE_PAYLOAD" \
+            -H "Content-Type: application/json" -d "$UPDATE_ANNOUNCEMENT_PAYLOAD" \
             "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
+
+          if [ -n "$LINK_ID" ]; then
+            echo "Updating existing standalone release link $LINK_ID."
+            curl --fail-with-body --silent --show-error -X PATCH \
+              -H "Content-Type: application/json" -d "$RELEASE_LINK_PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}/messages/${LINK_ID}"
+          else
+            echo "Creating the missing standalone release-link message; no ping."
+            LINK_RESPONSE="$(curl --fail-with-body --silent --show-error \
+              -H "Content-Type: application/json" -d "$RELEASE_LINK_PAYLOAD" \
+              "${DISCORD_WEBHOOK_URL}?wait=true")"
+            LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -er '.id')"
+          fi
+
+          NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" --arg link "$LINK_ID" \
+            '. // {} | .[$tag] = ((.[$tag] // {}) + {link_id:$link})')"
+          CONTENT_B64="$(printf '%s' "$NEW_STATE" | base64 -w 0)"
+          COMMIT_PAYLOAD="$(jq -n --arg message "Store recovered Discord release-link ID for $RELEASE_TAG" \
+            --arg content "$CONTENT_B64" --arg sha "$STATE_SHA" \
+            '{message:$message,content:$content,branch:"main"} + (if $sha == "" then {} else {sha:$sha} end)')"
+          curl --fail-with-body --silent --show-error -X PUT \
+            -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Content-Type: application/json" -d "$COMMIT_PAYLOAD" "$STATE_API"
