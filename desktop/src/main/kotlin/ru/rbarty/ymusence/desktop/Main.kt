@@ -88,14 +88,6 @@ private fun DesktopApp() {
         syncToken = withContext(Dispatchers.IO) { runCatching { DesktopDeviceTokenStore.load() }.getOrNull() }
         syncTokenLoadFinished = true
     }
-    LaunchedEffect(syncTokenLoadFinished) {
-        if (!syncTokenLoadFinished) return@LaunchedEffect
-        val token = syncToken ?: return@LaunchedEffect
-        runCatching {
-            val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
-            applyDesktopSyncSnapshot(snapshot, loadActiveProfile = true)
-        }.onFailure { syncStatus = it.message ?: "Could not load cloud data." }
-    }
     LaunchedEffect(connectionStatus) {
         if (!connectionStatus.startsWith("Connected")) return@LaunchedEffect
         var lastKey: String? = null
@@ -239,6 +231,14 @@ private fun DesktopApp() {
         }
         editorPrefs.put("syncPayload", snapshot.payload.toString())
         editorPrefs.putLong("syncRevision", snapshot.revision)
+    }
+    LaunchedEffect(syncTokenLoadFinished) {
+        if (!syncTokenLoadFinished) return@LaunchedEffect
+        val token = syncToken ?: return@LaunchedEffect
+        runCatching {
+            val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
+            applyDesktopSyncSnapshot(snapshot, loadActiveProfile = true)
+        }.onFailure { syncStatus = it.message ?: "Could not load cloud data." }
     }
     Row(Modifier.fillMaxSize().background(Background)) {
         Column(
