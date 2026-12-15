@@ -17,18 +17,9 @@ std::mutex gClientMutex;
 std::unique_ptr<discordpp::Client> gClient;
 std::mutex gResultMutex;
 std::string gLastPresenceResult = "No native Discord SDK response yet.";
-std::uint64_t gLatestPresenceRequestId = 0;
 
 void SetLastPresenceResult(const std::string& value) {
     std::lock_guard<std::mutex> lock(gResultMutex);
-    gLastPresenceResult = value;
-}
-
-void SetPresenceCallbackResult(std::uint64_t requestId, const std::string& value) {
-    std::lock_guard<std::mutex> lock(gResultMutex);
-    // A callback from a request superseded by a reconnect/restart must never
-    // overwrite the result currently awaited by the Kotlin runtime.
-    if (requestId != gLatestPresenceRequestId) return;
     gLastPresenceResult = value;
 }
 
@@ -84,8 +75,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jstring artworkUrl,
     jstring album,
     jstring buttonUrl,
-    jboolean forcePlayingActivity,
-    jlong requestId) {
+    jboolean /* forcePlayingActivity */) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
     if (client == nullptr) return;
@@ -95,13 +85,8 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     const std::string sourceAppNameText = ToUtf8(env, sourceAppName);
 
     discordpp::Activity activity{};
-    activity.SetType(forcePlayingActivity == JNI_TRUE
-        ? discordpp::ActivityTypes::Playing
-        : discordpp::ActivityTypes::Listening);
+    activity.SetType(discordpp::ActivityTypes::Listening);
     activity.SetName(sourceAppNameText.empty() ? "Music" : sourceAppNameText);
-    // This client runs on Android. Discord requires supported-platform metadata
-    // for mobile Rich Presence to be surfaced by the signed-in Android client.
-    activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string albumText = ToUtf8(env, album);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
@@ -128,33 +113,23 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     int localButtonCount = 0;
     if (buttonUrlText.rfind("https://", 0) == 0) {
-        // Keep the Spotify-style action label aligned with the actual source app.
-        // Discord button labels are limited; truncate on a UTF-8 code-point boundary.
+        // Match the known-good v0.2.166 button label.
         discordpp::ActivityButton button{};
-        const std::string buttonLabel = TruncateUtf8(
-            "Listen on " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
-            32
-        );
-        button.SetLabel(buttonLabel);
+        button.SetLabel("Open in Yandex Music");
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
         localButtonCount = 1;
     }
 
-    {
-        std::lock_guard<std::mutex> resultLock(gResultMutex);
-        gLatestPresenceRequestId = static_cast<std::uint64_t>(requestId);
-        gLastPresenceResult = "PENDING:" + std::to_string(requestId) + ":waiting for Discord Social SDK callback";
-    }
-    client->UpdateRichPresence(std::move(activity), [localButtonCount, requestId](discordpp::ClientResult result) {
+    SetLastPresenceResult("PENDING: waiting for Discord Social SDK callback; localButtonCount=" + std::to_string(localButtonCount));
+    client->UpdateRichPresence(std::move(activity), [localButtonCount](discordpp::ClientResult result) {
         if (result.Successful()) {
-            SetPresenceCallbackResult(static_cast<std::uint64_t>(requestId), "SUCCESS:" + std::to_string(requestId) + ":Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
+            SetLastPresenceResult("SUCCESS: Discord Social SDK accepted the Rich Presence update; localButtonCount=" + std::to_string(localButtonCount));
             __android_log_print(ANDROID_LOG_INFO, "YMusenceDiscord", "Rich Presence update accepted by Discord SDK.");
         } else {
             const std::string errorText = result.ToString();
-            SetPresenceCallbackResult(
-                static_cast<std::uint64_t>(requestId),
-                "FAILED:" + std::to_string(requestId) + ":type=" + std::to_string(static_cast<int>(result.Type())) +
+            SetLastPresenceResult(
+                "FAILED: type=" + std::to_string(static_cast<int>(result.Type())) +
                 "; code=" + std::to_string(result.ErrorCode()) +
                 "; retryable=" + (result.Retryable() ? "true" : "false") +
                 "; message=" + errorText
