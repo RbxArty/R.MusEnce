@@ -156,14 +156,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
     var discordPresenceEnabled by remember { mutableStateOf(prefs.getBoolean("discordPresenceEnabled", false)) }
-    val syncClient = remember { DeviceSyncClient() }
-    val syncScope = rememberCoroutineScope()
-    var syncToken by remember { mutableStateOf(AndroidDeviceTokenStore.load(context)) }
-    var syncStatus by remember { mutableStateOf("Cloud sync is not connected.") }
-    var syncBusy by remember { mutableStateOf(false) }
-    var pairingCode by remember { mutableStateOf("") }
-    var pairingInput by remember { mutableStateOf("") }
-    var syncRevision by remember { mutableLongStateOf(prefs.getLong("syncRevision", 0L)) }
     var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
