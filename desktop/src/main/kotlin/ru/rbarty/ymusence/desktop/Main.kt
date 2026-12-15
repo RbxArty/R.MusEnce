@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ru.rbarty.ymusence.shared.PresenceMapper
+import ru.rbarty.ymusence.shared.PresenceTrack
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -40,7 +42,7 @@ fun main() = application {
 @Composable
 private fun DesktopApp() {
     var page by remember { mutableStateOf("Home") }
-    var activity by remember { mutableStateOf("Listening to music") }
+    var activity by remember { mutableStateOf("Desktop player") }
     var details by remember { mutableStateOf("Track title") }
     var state by remember { mutableStateOf("Artist name") }
     var applicationId by remember { mutableStateOf("") }
@@ -106,11 +108,24 @@ private fun DesktopApp() {
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             GlassPanel("ACTIVITY DETAILS") {
-                                LabeledField("Activity", activity) { activity = it }
+                                LabeledField("Source app", activity) { activity = it }
                                 LabeledField("Details", details) { details = it }
                                 LabeledField("State", state) { state = it }
                                 GradientButton("Publish to Discord") {
-                                    runDiscordAction { client.publish(details, state); "Rich Presence published." }
+                                    runDiscordAction {
+                                        val payload = PresenceMapper.fromTrack(
+                                            PresenceTrack(
+                                                title = details,
+                                                artist = state,
+                                                sourceAppName = activity,
+                                                packageName = "desktop.manual",
+                                                isPlaying = true
+                                            ),
+                                            System.currentTimeMillis() / 1_000L
+                                        ) ?: error("Enter a track title before publishing.")
+                                        client.publish(payload)
+                                        "Rich Presence published."
+                                    }
                                 }
                                 Text("Discord displays the registered application name. Activity type: Listening.", color = Muted, fontSize = 11.sp)
                             }
@@ -118,7 +133,7 @@ private fun DesktopApp() {
                         Column(Modifier.weight(1f)) {
                             GlassPanel("DISCORD PREVIEW") {
                                 Text("Y.MusEnce", color = Color(0xFFD58AFF), fontWeight = FontWeight.Bold)
-                                Text(activity, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                                Text("Listening to $activity", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                                 Text(details, color = Muted)
                                 Text(state, color = Muted)
                                 Spacer(Modifier.height(8.dp))
