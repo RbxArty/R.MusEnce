@@ -1,6 +1,11 @@
 package ru.rbarty.ymusence.media
 
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.content.pm.ApplicationInfo
 import android.media.MediaMetadata
 import android.app.Notification
@@ -58,6 +63,17 @@ class MusicSessionListener : NotificationListenerService() {
         }
     }
     private var sessionsListenerRegistered = false
+    private var screenReceiverRegistered = false
+    private val screenStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_ON || intent?.action == Intent.ACTION_USER_PRESENT) {
+                // Handler callbacks can be deferred by Doze while the display is off.
+                // Re-query MediaSession immediately when the device wakes or unlocks.
+                mainHandler.removeCallbacks(progressTicker)
+                mainHandler.post { refresh() }
+            }
+        }
+    }
     private val mainHandler = Handler(Looper.getMainLooper())
     private val progressTicker = object : Runnable {
         override fun run() {
@@ -78,6 +94,7 @@ class MusicSessionListener : NotificationListenerService() {
             ComponentName(this, MusicSessionListener::class.java)
         )
         sessionsListenerRegistered = true
+        registerScreenStateReceiver()
         refresh()
     }
 
@@ -94,6 +111,7 @@ class MusicSessionListener : NotificationListenerService() {
     private fun stopTracking() {
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.removeCallbacks(pausedPresenceTimeout)
+        unregisterScreenStateReceiver()
         pendingPausedPackage = null
         if (::sessionManager.isInitialized && sessionsListenerRegistered) {
             sessionManager.removeOnActiveSessionsChangedListener(sessionsChanged)
@@ -126,6 +144,29 @@ class MusicSessionListener : NotificationListenerService() {
         // changes when a video player temporarily takes over playback.
         // Let MediaSession playback state decide whether the player is active.
         refresh()
+    }
+
+    private fun registerScreenStateReceiver() {
+        if (screenReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(screenStateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("DEPRECATION")
+                registerReceiver(screenStateReceiver, filter)
+            }
+            screenReceiverRegistered = true
+        }
+    }
+
+    private fun unregisterScreenStateReceiver() {
+        if (!screenReceiverRegistered) return
+        runCatching { unregisterReceiver(screenStateReceiver) }
+        screenReceiverRegistered = false
     }
 
     private fun refresh() {
