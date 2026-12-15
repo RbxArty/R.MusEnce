@@ -22,9 +22,13 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
-          unzip -q source.zip
-          mv R.MusEnce-main source
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/$GITHUB_SHA" -o source.zip
+          mkdir source-archive
+          unzip -q source.zip -d source-archive
+          SOURCE_DIR="$(find source-archive -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          test -n "$SOURCE_DIR"
+          mv "$SOURCE_DIR" source
+          echo "Building source commit: $GITHUB_SHA"
 
       - name: Retrieve private Discord SDK AAR from Release
         shell: bash
