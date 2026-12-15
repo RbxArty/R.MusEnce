@@ -23,10 +23,10 @@ Desktop checks media sessions periodically and updates the activity when the tra
 Install `playerctl` and use a music player that exposes an MPRIS session. For Debian/Ubuntu:
 
 ```bash
-sudo apt install playerctl
+sudo apt install playerctl libsecret-tools
 ```
 
-Other distributions provide `playerctl` through their package managers.
+Other distributions provide `playerctl` and `libsecret-tools` through their package managers. `libsecret-tools` supplies `secret-tool`, which is required for encrypted desktop device-token storage on Linux.
 
 ### Windows support
 
