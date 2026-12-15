@@ -2,15 +2,15 @@ name: Publish Release Notes to Discord
 
 on:
   release:
-    types: [published]
+    types: [published, edited]
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish'
+        description: 'Release tag to publish or update'
         required: true
         type: string
       message_id:
-        description: 'Existing Discord message ID to update (optional)'
+        description: 'Existing Discord announcement ID (optional override)'
         required: false
         type: string
 
@@ -18,8 +18,9 @@ permissions:
   actions: read
   contents: write
 
+# Serialize all release announcements so the shared message-ID map cannot race.
 concurrency:
-  group: discord-release-${{ github.event.release.tag_name || inputs.release_tag || github.run_id }}
+  group: discord-release-announcements
   cancel-in-progress: false
 
 jobs:
@@ -27,12 +28,13 @@ jobs:
     name: Publish or update release notes
     runs-on: ubuntu-latest
     steps:
-      - name: Publish or update Discord message
+      - name: Publish or update Discord messages
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           EVENT_NAME: ${{ github.event_name }}
+          RELEASE_ACTION: ${{ github.event.action }}
           RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
-          MESSAGE_ID: ${{ inputs.message_id }}
+          MESSAGE_ID_OVERRIDE: ${{ inputs.message_id }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -44,30 +46,13 @@ jobs:
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             RELEASE_TAG="$(printf '%s' "$RELEASE_TAG_INPUT" | xargs)"
-            while [[ "$RELEASE_TAG" == *. ]]; do
-              RELEASE_TAG="${RELEASE_TAG%.}"
-            done
+            while [[ "$RELEASE_TAG" == *. ]]; do RELEASE_TAG="${RELEASE_TAG%.}"; done
             RELEASE_JSON="$(curl --fail-with-body --silent --show-error \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}")"
           else
             RELEASE_JSON="$(jq -c '.release' "$GITHUB_EVENT_PATH")"
             RELEASE_TAG="$(printf '%s' "$RELEASE_JSON" | jq -r '.tag_name')"
-          fi
-
-          # Ignore duplicate GitHub release notifications for an already announced tag.
-          if [ "$EVENT_NAME" = "release" ]; then
-            PREVIOUS_SUCCESS="$(curl --fail-with-body --silent --show-error \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs?event=release&per_page=100" \
-              | jq -r --arg tag "$RELEASE_TAG" --argjson current "$GITHUB_RUN_ID" \
-                '[.workflow_runs[] | select(.id != $current and .head_branch == $tag and .conclusion == "success")] | length')"
-            if [ "$PREVIOUS_SUCCESS" -gt 0 ]; then
-              echo "Release $RELEASE_TAG was already announced successfully; skipping duplicate event."
-              exit 0
-            fi
           fi
 
           RELEASE_NAME="$(printf '%s' "$RELEASE_JSON" | jq -r '.name // empty')"
@@ -83,44 +68,50 @@ jobs:
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
           DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          PAYLOAD="$(jq -n \
-            --arg title "$TITLE" \
-            --arg description "$DESCRIPTION" \
-            --arg tag "$RELEASE_TAG" \
-            --arg url "$RELEASE_URL" \
-            --arg kind "$RELEASE_KIND" \
-            '{
-              content: "<@&1550651529093062757>",
-              allowed_mentions: {parse: [], roles: ["1550651529093062757"]},
-              embeds: [{
-                title: $title,
-                url: $url,
-                description: $description,
-                color: 14742015,
-                footer: {text: ("R.MusEnce • " + $tag + " • " + $kind)}
-              }]
-            }'
-          )"
+          PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
+            --arg tag "$RELEASE_TAG" --arg url "$RELEASE_URL" --arg kind "$RELEASE_KIND" \
+            '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,url:$url,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+          LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content:$url}')"
 
-          echo "Publishing Discord announcement for $RELEASE_TAG"
-          if [ -n "${MESSAGE_ID:-}" ]; then
-            echo "Updating existing Discord announcement $MESSAGE_ID"
-            curl --fail-with-body --silent --show-error \
-              -X PATCH \
-              -H "Content-Type: application/json" \
-              -d "$PAYLOAD" \
-              "${DISCORD_WEBHOOK_URL}/messages/${MESSAGE_ID}"
-          else
-            echo "Publishing release announcement for $RELEASE_TAG"
-            curl --fail-with-body --silent --show-error \
-              -H "Content-Type: application/json" \
-              -d "$PAYLOAD" \
-              "${DISCORD_WEBHOOK_URL}?wait=true"
+          STATE_PATH=".github/discord-release-messages.json"
+          STATE_API="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${STATE_PATH}"
+          STATE_RESPONSE="$(curl --silent --show-error -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" "$STATE_API")"
+          STATE_SHA="$(printf '%s' "$STATE_RESPONSE" | jq -r '.sha // empty')"
+          STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
+          ANNOUNCEMENT_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].announcement_id // empty' 2>/dev/null || true)"
+          LINK_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].link_id // empty' 2>/dev/null || true)"
+
+          if [ -n "${MESSAGE_ID_OVERRIDE:-}" ]; then
+            ANNOUNCEMENT_ID="$MESSAGE_ID_OVERRIDE"
           fi
 
-          LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content: $url}')"
-          echo "Publishing release link as a separate Discord message"
-          curl --fail-with-body --silent --show-error \
-            -H "Content-Type: application/json" \
-            -d "$LINK_PAYLOAD" \
-            "${DISCORD_WEBHOOK_URL}?wait=true"
+          if [ -n "$ANNOUNCEMENT_ID" ]; then
+            echo "Updating existing Discord announcement for $RELEASE_TAG ($ANNOUNCEMENT_ID)"
+            curl --fail-with-body --silent --show-error -X PATCH -H "Content-Type: application/json" \
+              -d "$PAYLOAD" "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
+            if [ -n "$LINK_ID" ]; then
+              curl --fail-with-body --silent --show-error -X PATCH -H "Content-Type: application/json" \
+                -d "$LINK_PAYLOAD" "${DISCORD_WEBHOOK_URL}/messages/${LINK_ID}"
+            fi
+          else
+            echo "Creating the first Discord announcement for $RELEASE_TAG"
+            ANNOUNCEMENT_RESPONSE="$(curl --fail-with-body --silent --show-error \
+              -H "Content-Type: application/json" -d "$PAYLOAD" "${DISCORD_WEBHOOK_URL}?wait=true")"
+            ANNOUNCEMENT_ID="$(printf '%s' "$ANNOUNCEMENT_RESPONSE" | jq -r '.id')"
+            LINK_RESPONSE="$(curl --fail-with-body --silent --show-error \
+              -H "Content-Type: application/json" -d "$LINK_PAYLOAD" "${DISCORD_WEBHOOK_URL}?wait=true")"
+            LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -r '.id')"
+          fi
+
+          # Persist both Discord message IDs per release tag for future edited events.
+          NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" \
+            --arg announcement "$ANNOUNCEMENT_ID" --arg link "$LINK_ID" \
+            '. // {} | .[$tag] = {announcement_id:$announcement,link_id:$link}')"
+          CONTENT_B64="$(printf '%s' "$NEW_STATE" | base64 -w 0)"
+          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord message IDs for $RELEASE_TAG" \
+            --arg content "$CONTENT_B64" --arg sha "$STATE_SHA" \
+            '{message:$message,content:$content,branch:"main"} + (if $sha == "" then {} else {sha:$sha} end)')"
+          curl --fail-with-body --silent --show-error -X PUT \
+            -H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Content-Type: application/json" -d "$COMMIT_PAYLOAD" "$STATE_API"
