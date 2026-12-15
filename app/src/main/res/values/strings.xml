@@ -100,4 +100,10 @@
     <string name="update_available_message">R.MusEnce %1$s is available. Would you like to download the new version?</string>
     <string name="update_now">Download update</string>
     <string name="update_later">Later</string>
+    <string name="background_activity_title">Background activity</string>
+    <string name="background_activity_description">Battery optimization may delay media tracking and Discord Rich Presence while your screen is off. Allow unrestricted background activity for more reliable updates.</string>
+    <string name="background_activity_enabled">Battery optimization exemption is active</string>
+    <string name="background_activity_limited">Battery optimization may restrict background updates</string>
+    <string name="background_activity_open">Open battery settings</string>
+    <string name="later">Later</string>
 </resources>
