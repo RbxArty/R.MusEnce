@@ -84,7 +84,10 @@ object DiscordPresenceRuntime {
         }
         Log.i("YMusenceDiscord", "Publishing track from package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; source=${payload.sourceAppName}")
         val buttonHost = payload.buttonUrl?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() } ?: "none"
-        val activityType = if (forcePlayingActivity) "Playing (compatibility test)" else "Listening"
+        // Temporary transport diagnostic: Discord Social SDK documents Playing as the relevant activity type.
+        // This branch-only test isolates RPC delivery from Listening activity-type handling.
+        val diagnosticForcePlayingActivity = true
+        val activityType = if (diagnosticForcePlayingActivity) "Playing (compatibility test)" else "Listening"
         PresenceDiagnostics.record("Publishing presence: type=$activityType; source=${payload.sourceAppName}; package=${track.packageName}; buttonAvailable=${payload.buttonUrl != null}; buttonHost=$buttonHost; playing=${track.isPlaying}")
         val queued = current.publish(
             payload.details,
@@ -95,7 +98,7 @@ object DiscordPresenceRuntime {
             payload.artworkUrl,
             payload.album,
             payload.buttonUrl,
-            forcePlayingActivity
+            diagnosticForcePlayingActivity
         )
         PresenceDiagnostics.record(if (queued) "Presence update handed to native Discord SDK bridge" else "Presence update failed before SDK handoff: ${current.lastError ?: "unknown error"}")
     }
