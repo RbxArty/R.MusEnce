@@ -102,5 +102,13 @@ object DiscordPresenceRuntime {
 
     fun lastError(): String? = bridge?.lastError
 
+    @Synchronized
+    fun diagnosticsState(): String = buildString {
+        append("Baseline runtime v0.2.236")
+        append("\\nSDK bridge initialized: ${bridge != null}")
+        append("\\nRich Presence enabled: ${musicEnabled}")
+        append("\\nStale presence cleared this process: ${stalePresenceClearedForProcess}")
+    }
+
     fun lastNativeResult(): String? = bridge?.lastNativePresenceResult()
 }
