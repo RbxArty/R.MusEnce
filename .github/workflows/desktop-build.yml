@@ -27,7 +27,16 @@ jobs:
             package_ext: deb
     runs-on: ${{ matrix.runner }}
     steps:
-      - name: Download source archive
+      - name: Download source archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -OutFile source.zip
+          Expand-Archive -Path source.zip -DestinationPath .
+          Rename-Item -Path R.MusEnce-main -NewName source
+
+      - name: Download source archive (Linux)
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
