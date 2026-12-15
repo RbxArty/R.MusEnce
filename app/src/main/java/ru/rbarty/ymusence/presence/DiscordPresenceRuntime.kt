@@ -185,6 +185,11 @@ object DiscordPresenceRuntime {
             scheduleRetry()
             return
         }
+        if (!current.isInitialized && !current.initialize()) {
+            PresenceDiagnostics.record("Discord SDK initialization retry failed: ${current.lastError ?: "unknown error"}")
+            scheduleRetry()
+            return
+        }
         val payload = desiredPayload ?: return
         val forcePlaying = desiredForcePlaying
         if (payload == lastSuccessfulPayload && forcePlaying == lastSuccessfulForcePlaying) return
@@ -245,7 +250,14 @@ object DiscordPresenceRuntime {
                                 scheduleRetry()
                             } else {
                                 PresenceDiagnostics.record("Discord SDK reported a non-retryable Rich Presence failure: $result")
-                                if (desiredPayload != expected) sendDesiredPayload()
+                                if (desiredPayload != expected) {
+                                    sendDesiredPayload()
+                                } else {
+                                    // Keep a slow reconciliation attempt so a later Discord
+                                    // launch/sign-in can recover without reopening R.MusEnce.
+                                    retryAttempt = 5
+                                    scheduleRetry()
+                                }
                             }
                         }
                         else -> {
