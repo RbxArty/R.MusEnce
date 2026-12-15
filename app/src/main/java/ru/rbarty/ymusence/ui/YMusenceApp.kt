@@ -70,6 +70,10 @@ private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
 private val Muted = Color(0xFFB9A6D0)
 private val Glass = Color(0xCC171024)
+private const val LEGAL_DOCUMENT_VERSION = "1.0"
+private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
+private const val TERMS_OF_USE_URL = "https://rbxarty.github.io/R.MusEnce/terms.html"
+private const val LICENSE_URL = "https://rbxarty.github.io/R.MusEnce/license.html"
 
 private fun diagonal(colors: List<Color>) = Brush.linearGradient(
     colors = colors,
@@ -103,12 +107,18 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
+    var legalConsentAccepted by remember { mutableStateOf(prefs.getString("legal_consent_version", "") == LEGAL_DOCUMENT_VERSION) }
+    var acceptPrivacyPolicy by remember { mutableStateOf(false) }
+    var acceptTermsOfUse by remember { mutableStateOf(false) }
+    val openLegalDocument: (String) -> Unit = { url ->
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
     val powerManager = remember(context) { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
     var batteryOptimizationIgnored by remember {
         mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
     }
     var showBackgroundDialog by remember {
-        mutableStateOf(!prefs.getBoolean("background_permission_prompt_shown", false))
+        mutableStateOf(legalConsentAccepted && !prefs.getBoolean("background_permission_prompt_shown", false))
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -318,6 +328,44 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         )
     }
 
+    if (!legalConsentAccepted) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text("Welcome to R.MusEnce", color = Color.White, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Before using the app, please review and accept both legal documents. Opening a link does not count as acceptance.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = acceptPrivacyPolicy, onCheckedChange = { acceptPrivacyPolicy = it })
+                        Column(Modifier.weight(1f)) {
+                            Text("I have read and accept the", color = Color.White, fontSize = 12.sp)
+                            TextButton(onClick = { openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(0.dp)) { Text("Privacy Policy ↗", color = Color(0xFFE8B7FF)) }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = acceptTermsOfUse, onCheckedChange = { acceptTermsOfUse = it })
+                        Column(Modifier.weight(1f)) {
+                            Text("I have read and accept the", color = Color.White, fontSize = 12.sp)
+                            TextButton(onClick = { openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(0.dp)) { Text("Terms of Use ↗", color = Color(0xFFE8B7FF)) }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(enabled = acceptPrivacyPolicy && acceptTermsOfUse, onClick = {
+                    prefs.edit().putString("legal_consent_version", LEGAL_DOCUMENT_VERSION).apply()
+                    legalConsentAccepted = true
+                    showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
+                }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
+                    Text("Accept and continue", color = Color.White)
+                }
+            },
+            containerColor = Deep,
+            titleContentColor = Color.White,
+            textContentColor = Muted
+        )
+    }
+
     if (showBackgroundDialog) {
         AlertDialog(
             onDismissRequest = {
@@ -422,6 +470,9 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
+                            DropdownMenuItem(text = { Text("Privacy Policy", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text("Terms of Use", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text("License & Copyright", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                         }
                     }
                     Spacer(Modifier.width(10.dp))
@@ -830,6 +881,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 if (diagnosticsExportMessage.isNotBlank()) {
                                     Text(diagnosticsExportMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
                                 }
+                            }
+                            Panel("LEGAL DOCUMENTS", accent = true) {
+                                Text("Review privacy, app usage, source-code licensing and brand rights.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Spacer(Modifier.height(8.dp))
+                                GradientButton("Privacy Policy") { openLegalDocument(PRIVACY_POLICY_URL) }
+                                GradientButton("Terms of Use") { openLegalDocument(TERMS_OF_USE_URL) }
+                                GradientButton("License & Copyright") { openLegalDocument(LICENSE_URL) }
                             }
                             Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
                                 Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
