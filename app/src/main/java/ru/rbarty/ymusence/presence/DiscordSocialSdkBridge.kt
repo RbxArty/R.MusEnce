@@ -11,7 +11,7 @@ import ru.rbarty.ymusence.BuildConfig
  * The official AAR is intentionally supplied as a local, non-committed dependency:
  * app/libs/discord_partner_sdk.aar
  */
-class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
+class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
     @Volatile private var nativeHandle: Long = 0L
     @Volatile var lastError: String? = null
         private set
@@ -45,6 +45,28 @@ class DiscordSocialSdkBridge(private val activity: Activity) : AutoCloseable {
 
     val isInitialized: Boolean
         get() = nativeHandle != 0L
+
+    /**
+     * The process-wide runtime can outlive a recreated Activity. Keep the SDK's
+     * engine Activity current so a later network-triggered SDK restart never
+     * reattaches a destroyed Activity.
+     */
+    fun updateActivity(newActivity: Activity): Boolean {
+        if (activity === newActivity) return true
+        activity = newActivity
+        if (!isAvailable) return false
+        return runCatching {
+            val sdkInit = Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
+            sdkInit.getMethod("setEngineActivity", Activity::class.java)
+                .invoke(null, newActivity)
+            true
+        }.getOrElse { error ->
+            lastError = error.cause?.message ?: error.message
+                ?: "Unable to update Discord SDK host Activity."
+            PresenceDiagnostics.record("Discord SDK Activity rebind failed: ${error.javaClass.simpleName}")
+            false
+        }
+    }
 
     fun initialize(): Boolean {
         if (!isAvailable) {
