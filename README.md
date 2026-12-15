@@ -48,3 +48,18 @@ The shared mapper handles track title, artist, album, source application, playba
 - Desktop media data is read locally from the operating system's media-session APIs.
 - Discord Desktop connectivity uses local IPC. R.MusEnce does not request a Discord password or user token.
 - Media metadata is not uploaded to a R.MusEnce server by the desktop media monitor.
+
+## Device pairing and cloud sync (in progress)
+
+The shared module contains a Supabase RPC client for code-based device pairing. The database migration is in `supabase/migrations/202612150001_device_pairing_sync.sql`.
+
+- A paired device can generate a one-time 12-character hexadecimal pairing code.
+- Pairing codes expire after five minutes and are consumed atomically on first use.
+- Each installation has its own random 256-bit device token. The database stores only its SHA-256 hash.
+- Profiles and shared preferences are stored as a versioned JSON document (maximum 256 KiB).
+- Optimistic revision checks return the current document instead of silently overwriting concurrent edits.
+- A device can revoke another device in the same sync group.
+- Discord account identity, OAuth credentials and Discord user tokens are not part of the sync protocol.
+
+**Backend activation is still required:** apply the SQL migration to the linked Supabase project's SQL Editor before pairing can work. The app UI, platform-secure token storage and automatic profile/settings synchronization are not yet wired to this client. Do not treat cloud sync as available until those steps and the backend migration have been tested.
+
