@@ -24,9 +24,9 @@ jobs:
         run: |
           SOURCE_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/${SOURCE_REF}" -o source.zip
-          unzip -Z1 source.zip | head -n 1
+          SOURCE_DIR="$(unzip -Z1 source.zip | head -n 1 | cut -d/ -f1)"
           unzip -q source.zip
-          mv R.MusEnce-main source
+          mv "$SOURCE_DIR" source
 
       - name: Retrieve private Discord SDK AAR from Release
         shell: bash
