@@ -58,7 +58,7 @@ private fun DesktopApp() {
     val syncPlatform = remember {
         if (System.getProperty("os.name").lowercase().contains("win")) "windows" else "linux"
     }
-    var syncToken by remember { mutableStateOf(runCatching { DesktopDeviceTokenStore.load() }.getOrNull()) }
+    var syncToken by remember { mutableStateOf<String?>(null) }
     var syncStatus by remember { mutableStateOf("Cloud sync is not connected.") }
     var pairingCode by remember { mutableStateOf("") }
     var pairingInput by remember { mutableStateOf("") }
@@ -66,6 +66,9 @@ private fun DesktopApp() {
     var syncBusy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     DisposableEffect(client) { onDispose { client.close() } }
+    LaunchedEffect(Unit) {
+        syncToken = withContext(Dispatchers.IO) { runCatching { DesktopDeviceTokenStore.load() }.getOrNull() }
+    }
     LaunchedEffect(connectionStatus) {
         if (!connectionStatus.startsWith("Connected")) return@LaunchedEffect
         var lastKey: String? = null
@@ -236,8 +239,8 @@ private fun DesktopApp() {
                                 runSyncAction {
                                     val token = syncClient.createDeviceToken()
                                     val snapshot = syncClient.registerDevice(token, syncPlatform)
+                                    DesktopDeviceTokenStore.save(token)
                                     withContext(Dispatchers.Main) {
-                                        DesktopDeviceTokenStore.save(token)
                                         syncToken = token
                                         syncRevision = snapshot.revision
                                     }
@@ -257,8 +260,8 @@ private fun DesktopApp() {
                                     require(pairingInput.length == 12) { "Enter the 12-character code." }
                                     val token = syncClient.createDeviceToken()
                                     val snapshot = syncClient.redeemPairCode(pairingInput, token, syncPlatform)
+                                    DesktopDeviceTokenStore.save(token)
                                     withContext(Dispatchers.Main) {
-                                        DesktopDeviceTokenStore.save(token)
                                         syncToken = token
                                         syncRevision = snapshot.revision
                                         pairingInput = ""
