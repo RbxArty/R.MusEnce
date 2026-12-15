@@ -8,15 +8,14 @@ import java.util.Locale
 object PresenceDiagnostics {
     private const val MAX_ENTRIES = 160
     private val entries = ArrayDeque<String>()
+    private val lock = Any()
 
-    @Synchronized
-    fun record(message: String) {
+    fun record(message: String) = synchronized(lock) {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
         entries.addLast("${timestamp}  ${message}")
         while (entries.size > MAX_ENTRIES) entries.removeFirst()
     }
 
-    @Synchronized
     fun createReport(
         appVersion: String,
         versionCode: Int,
@@ -29,6 +28,7 @@ object PresenceDiagnostics {
         lastError: String,
         nativeSdkResult: String = ""
     ): String {
+        val recentEntries = synchronized(lock) { entries.toList() }
         val header = listOf(
             "R.MusEnce Rich Presence diagnostics",
             "Generated: ${Date()}",
@@ -44,7 +44,7 @@ object PresenceDiagnostics {
             "",
             "Recent diagnostic events:"
         )
-        return (header + if (entries.isEmpty()) listOf("No diagnostic events recorded in this process.") else entries.toList())
+        return (header + if (recentEntries.isEmpty()) listOf("No diagnostic events recorded in this process.") else recentEntries)
             .joinToString("\n")
     }
 }
