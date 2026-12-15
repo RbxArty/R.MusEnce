@@ -17,6 +17,7 @@ object PresenceDiagnostics {
     }
 
     @Synchronized
+    @Synchronized
     fun createReport(
         appVersion: String,
         versionCode: Int,
