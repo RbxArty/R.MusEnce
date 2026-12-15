@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import ru.rbarty.ymusence.shared.PresenceMapper
 import ru.rbarty.ymusence.shared.PresenceTrack
@@ -47,10 +49,57 @@ private fun DesktopApp() {
     var state by remember { mutableStateOf("Artist name") }
     var applicationId by remember { mutableStateOf("") }
     var connectionStatus by remember { mutableStateOf("Not connected") }
+    var currentActivity by remember { mutableStateOf("Waiting for a music player") }
     var busy by remember { mutableStateOf(false) }
     val client = remember { DiscordIpcClient() }
+    val mediaMonitor = remember { DesktopMediaMonitor() }
     val scope = rememberCoroutineScope()
     DisposableEffect(client) { onDispose { client.close() } }
+    LaunchedEffect(connectionStatus) {
+        if (!connectionStatus.startsWith("Connected")) return@LaunchedEffect
+        var lastKey: String? = null
+        var lastPublishAt = 0L
+        var pausedSince: Long? = null
+        var missingSince: Long? = null
+        while (isActive) {
+            try {
+                val track = withContext(Dispatchers.IO) { mediaMonitor.poll() }
+                val now = System.currentTimeMillis()
+                if (track == null) {
+                    if (missingSince == null) missingSince = now
+                    if (now - (missingSince ?: now) >= 2_000L && lastKey != null) {
+                        withContext(Dispatchers.IO) { client.clearActivity() }
+                        lastKey = null
+                        pausedSince = null
+                        currentActivity = "No music player detected"
+                    }
+                } else {
+                    missingSince = null
+                    if (track.isPlaying) pausedSince = null
+                    else if (pausedSince == null) pausedSince = now
+                    if (pausedSince != null && now - (pausedSince ?: now) >= 300_000L) {
+                        if (lastKey != "paused-expired") {
+                            withContext(Dispatchers.IO) { client.clearActivity() }
+                            lastKey = "paused-expired"
+                            currentActivity = "Paused for 5 minutes — activity cleared"
+                        }
+                    } else {
+                        val key = listOf(track.packageName, track.title, track.artist, track.album, track.isPlaying).joinToString("|")
+                        val payload = PresenceMapper.fromTrack(track, now / 1_000L)
+                        if (payload != null && (key != lastKey || now - lastPublishAt >= 15_000L)) {
+                            withContext(Dispatchers.IO) { client.publish(payload) }
+                            lastKey = key
+                            lastPublishAt = now
+                            currentActivity = if (track.isPlaying) "Listening to ${track.sourceAppName}: ${track.title}" else "Paused: ${track.title}"
+                        }
+                    }
+                }
+            } catch (error: Exception) {
+                currentActivity = error.message ?: "Media detection retrying…"
+            }
+            delay(1_500L)
+        }
+    }
     fun runDiscordAction(action: suspend () -> String) {
         if (busy) return
         scope.launch {
@@ -97,7 +146,7 @@ private fun DesktopApp() {
                 "Home" -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         InfoCard("DISCORD CONNECTION", connectionStatus, Modifier.weight(1f))
-                        InfoCard("CURRENT ACTIVITY", if (connectionStatus.startsWith("Connected")) "Ready to publish" else "Not publishing", Modifier.weight(1f))
+                        InfoCard("CURRENT ACTIVITY", currentActivity, Modifier.weight(1f))
                     }
                     GlassPanel("GET STARTED") {
                         Text("Add your Discord Application ID in Settings, then connect to the running Discord desktop app.", color = Muted)
@@ -142,8 +191,10 @@ private fun DesktopApp() {
                         }
                     }
                 }
-                "Automation" -> GlassPanel("COMING NEXT") {
-                    Text("Discord IPC publishing is in place. Automatic desktop music-player detection and track switching are not connected yet.", color = Muted)
+                "Automation" -> GlassPanel("AUTOMATIC MUSIC PRESENCE") {
+                    Text("Automatic detection starts when Discord is connected. Windows uses system media sessions; Linux uses MPRIS through playerctl.", color = Muted)
+                    Text(currentActivity, color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
+                    Text("Track changes are checked every 1.5 seconds. Paused activity clears after five minutes; stopped players clear after a short session-disconnect grace period.", color = Muted, fontSize = 12.sp)
                 }
                 else -> GlassPanel("ACCOUNT & CLOUD") {
                     Text("Application ID", color = Muted, fontSize = 12.sp)
