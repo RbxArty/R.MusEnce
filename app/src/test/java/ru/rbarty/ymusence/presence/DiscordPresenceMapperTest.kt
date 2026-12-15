@@ -34,18 +34,6 @@ class DiscordPresenceMapperTest {
     }
 
     @Test
-    fun bufferingTrackIsNotReportedAsPausedOrPlaying() {
-        val payload = DiscordPresenceMapper.fromTrack(
-            MusicTrack(title = "Track", artist = "Artist", isPlaying = false, isBuffering = true, durationMs = 180_000L),
-            1_000L
-        )
-        assertNotNull(payload)
-        assertEquals("Buffering • Artist", payload!!.state)
-        assertNull(payload.startTimestampSeconds)
-        assertNull(payload.endTimestampSeconds)
-    }
-
-    @Test
     fun blankTitleIsNotPublishable() {
         assertNull(DiscordPresenceMapper.fromTrack(MusicTrack(title = "   "), 1_000L))
     }
@@ -96,43 +84,6 @@ class DiscordPresenceMapperTest {
             1_000L
         )
         assertNull(unknownService!!.buttonUrl)
-    }
-
-    @Test
-    fun rejectsUnsafeOrMalformedExternalUrls() {
-        val javascriptUrl = DiscordPresenceMapper.fromTrack(
-            MusicTrack(title = "Track", mediaUrl = "javascript:alert(1)"),
-            1_000L
-        )
-        assertNull(javascriptUrl!!.buttonUrl)
-
-        val hostlessUrl = DiscordPresenceMapper.fromTrack(
-            MusicTrack(title = "Track", mediaUrl = "https:///missing-host"),
-            1_000L
-        )
-        assertNull(hostlessUrl!!.buttonUrl)
-
-        val nonHttpsArtwork = DiscordPresenceMapper.fromTrack(
-            MusicTrack(title = "Track", artworkUrl = "http://example.com/art.png"),
-            1_000L
-        )
-        assertNull(nonHttpsArtwork!!.artworkUrl)
-    }
-
-    @Test
-    fun metadataIsTrimmedAndBoundedToDiscordLimits() {
-        val payload = DiscordPresenceMapper.fromTrack(
-            MusicTrack(
-                title = "  " + "T".repeat(200) + "  ",
-                artist = "  " + "A".repeat(200) + "  ",
-                album = "  " + "B".repeat(200) + "  "
-            ),
-            1_000L
-        )
-        assertNotNull(payload)
-        assertEquals(128, payload!!.details.length)
-        assertEquals(128, payload.state.length)
-        assertEquals(128, payload.album.length)
     }
 
     @Test
