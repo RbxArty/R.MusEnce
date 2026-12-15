@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
 import androidx.compose.foundation.Image
@@ -40,6 +41,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -96,6 +99,22 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val context = LocalContext.current
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
+    val powerManager = remember(context) { context.getSystemService(Context.POWER_SERVICE) as PowerManager }
+    var batteryOptimizationIgnored by remember {
+        mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
+    }
+    var showBackgroundDialog by remember {
+        mutableStateOf(!prefs.getBoolean("background_permission_prompt_shown", false))
+    }
+    DisposableEffect(activity) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                batteryOptimizationIgnored = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+            }
+        }
+        activity?.lifecycle?.addObserver(observer)
+        onDispose { activity?.lifecycle?.removeObserver(observer) }
+    }
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     val syncDeviceId = remember(prefs) {
         prefs.getString("syncDeviceId", null) ?: UUID.randomUUID().toString().also {
@@ -292,6 +311,35 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         )
     }
 
+    if (showBackgroundDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showBackgroundDialog = false
+                prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
+            },
+            title = { Text(stringResource(R.string.background_activity_title), color = Color.White) },
+            text = { Text(stringResource(R.string.background_activity_description), color = Muted) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showBackgroundDialog = false
+                    prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
+                    val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    runCatching { context.startActivity(intent) }.onFailure {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + context.packageName)))
+                    }
+                }) { Text(stringResource(R.string.background_activity_open), color = Magenta) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showBackgroundDialog = false
+                    prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
+                }) { Text(stringResource(R.string.later), color = Muted) }
+            },
+            containerColor = Deep
+        )
+    }
+
     Surface(Modifier.fillMaxSize(), color = Night) {
         Box(Modifier.fillMaxSize().background(
             Brush.linearGradient(
@@ -417,6 +465,24 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 Text(stringResource(R.string.music_access_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 Spacer(Modifier.height(14.dp))
                                 GradientButton(stringResource(R.string.grant_access), onOpenNotificationSettings)
+                            }
+                            Panel(stringResource(R.string.background_activity_title).uppercase(), accent = true) {
+                                Text(
+                                    stringResource(if (batteryOptimizationIgnored) R.string.background_activity_enabled else R.string.background_activity_limited),
+                                    color = if (batteryOptimizationIgnored) Color(0xFF9AF0D1) else Color(0xFFFFC58C),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(stringResource(R.string.background_activity_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
+                                Spacer(Modifier.height(12.dp))
+                                GradientButton(stringResource(R.string.background_activity_open), onClick = {
+                                    val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                    runCatching { context.startActivity(intent) }.onFailure {
+                                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.parse("package:" + context.packageName)))
+                                    }
+                                })
                             }
                             Panel(stringResource(R.string.now_playing).uppercase()) {
                                 if (!listenerAccess || track == null) {
