@@ -204,7 +204,7 @@ private fun DesktopApp() {
             add("settings", (base.getAsJsonObject("settings")?.deepCopy() ?: JsonObject()).apply {
                 addProperty("discordPresenceEnabled", discordPresenceEnabled)
             })
-            addProperty("activeProfile", desktopProfileName)
+            addProperty("activeProfile", base.get("activeProfile")?.takeUnless { it.isJsonNull }?.asString?.takeIf { it.isNotBlank() } ?: desktopProfileName)
         }
     }
 
@@ -250,7 +250,7 @@ private fun DesktopApp() {
         val token = syncToken ?: return@LaunchedEffect
         runCatching {
             val snapshot = withContext(Dispatchers.IO) { syncClient.fetchState(token) }
-            applyDesktopSyncSnapshot(snapshot, loadActiveProfile = true)
+            applyDesktopSyncSnapshot(snapshot)
         }.onFailure { syncStatus = it.message ?: "Could not load cloud data." }
     }
     Row(Modifier.fillMaxSize().background(Background)) {
@@ -300,7 +300,7 @@ private fun DesktopApp() {
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             GlassPanel("ACTIVITY DETAILS") {
-                                LabeledField("Source app", activity) { activity = it; editorPrefs.put("sourceApp", it) }
+                                LabeledField("App name", activity) { activity = it; editorPrefs.put("sourceApp", it) }
                                 LabeledField("Details", details) { details = it; editorPrefs.put("details", it) }
                                 LabeledField("State", state) { state = it; editorPrefs.put("state", it) }
                                 GradientButton("Publish to Discord") {
