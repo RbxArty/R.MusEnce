@@ -9,8 +9,9 @@ import java.time.ZoneId
 import java.util.Locale
 
 data class ArtistStat(val name:String,val timeMs:Long,val plays:Int)
+data class TrackStat(val title:String,val artist:String,val timeMs:Long,val plays:Int)
 data class DayStat(val date:String,val timeMs:Long,val plays:Int)
-data class StatsSnapshot(val timeMs:Long=0,val plays:Int=0,val tracks:Int=0,val artists:List<ArtistStat> = emptyList(),val apps:Map<String,Long> = emptyMap(),val days:List<DayStat> = emptyList())
+data class StatsSnapshot(val timeMs:Long=0,val plays:Int=0,val tracks:Int=0,val artists:List<ArtistStat> = emptyList(),val topTracksByTime:List<TrackStat> = emptyList(),val topTracksByPlays:List<TrackStat> = emptyList(),val apps:Map<String,Long> = emptyMap(),val days:List<DayStat> = emptyList())
 object ListeningStatsStore {
  private const val PREF="listening_statistics";private const val KEY="history_v1";private const val MAX_DELTA=3000L
  private val lock=Any();private var prefs:android.content.SharedPreferences?=null;private var root=JSONObject()
@@ -37,12 +38,13 @@ object ListeningStatsStore {
  }
  private fun refresh(p:String){flow.value=build(p)}
  private fun build(period:String):StatsSnapshot{val today=LocalDate.now();val from=when(period){"day"->today;"week"->today.minusDays(6);"month"->today.minusDays(29);"year"->today.minusDays(364);else->LocalDate.MIN}
-  val artists=linkedMapOf<String,MutableList<Any>>();val apps=linkedMapOf<String,Long>();val days=mutableListOf<DayStat>();var total=0L;var plays=0
+  val artists=linkedMapOf<String,MutableList<Any>>();val tracks=linkedMapOf<String,MutableList<Any>>();val apps=linkedMapOf<String,Long>();val days=mutableListOf<DayStat>();var total=0L;var plays=0
   val dj=root.optJSONObject("days")?:JSONObject();val di=dj.keys();while(di.hasNext()){val ds=di.next();val date=runCatching{LocalDate.parse(ds)}.getOrNull()?:continue;if(date<from||date>today)continue;val d=dj.optJSONObject(ds)?:continue;val tm=d.optLong("time");val pc=d.optInt("plays");days+=DayStat(ds,tm,pc);total+=tm;plays+=pc
    val ar=d.optJSONObject("artists")?:JSONObject();val ai=ar.keys();while(ai.hasNext()){val k=ai.next();val a=ar.optJSONObject(k)?:continue;val row=artists.getOrPut(k){mutableListOf(a.optString("name"),0L,0)};row[1]=(row[1] as Long)+a.optLong("time");row[2]=(row[2] as Int)+a.optInt("plays")}
+   val tr=d.optJSONObject("tracks")?:JSONObject();val ti=tr.keys();while(ti.hasNext()){val k=ti.next();val t=tr.optJSONObject(k)?:continue;val row=tracks.getOrPut(k){mutableListOf(t.optString("title"),t.optString("artist"),0L,0)};row[2]=(row[2] as Long)+t.optLong("time");row[3]=(row[3] as Int)+t.optInt("plays")}
    val ap=d.optJSONObject("apps")?:JSONObject();val pi=ap.keys();while(pi.hasNext()){val k=pi.next();apps[k]=(apps[k]?:0L)+ap.optLong(k)}
   }
-  val trackObj=root.optJSONObject("tracks")?:JSONObject();val unique=trackObj.length()
-  return StatsSnapshot(total,plays,unique,artists.values.map{ArtistStat(it[0] as String,it[1] as Long,it[2] as Int)}.sortedByDescending{it.timeMs},apps,days.sortedBy{it.date})
+  val trackStats=tracks.values.map{TrackStat(it[0] as String,it[1] as String,it[2] as Long,it[3] as Int)}
+  return StatsSnapshot(total,plays,trackStats.size,artists.values.map{ArtistStat(it[0] as String,it[1] as Long,it[2] as Int)}.sortedByDescending{it.timeMs},trackStats.sortedByDescending{it.timeMs}.take(10),trackStats.sortedByDescending{it.plays}.take(10),apps,days.sortedBy{it.date})
  }
 }
