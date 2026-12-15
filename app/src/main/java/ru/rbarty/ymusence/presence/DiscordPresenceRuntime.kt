@@ -26,6 +26,7 @@ object DiscordPresenceRuntime {
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var activeNetwork: Network? = null
+    private var hasObservedNetwork = false
 
     private val retryHandler = Handler(Looper.getMainLooper())
     private var desiredPayload: DiscordPresencePayload? = null
@@ -72,8 +73,11 @@ object DiscordPresenceRuntime {
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
                 val previous = activeNetwork
+                val firstObservation = !hasObservedNetwork
+                hasObservedNetwork = true
                 activeNetwork = network
-                if (previous == null || previous == network) return
+                if (firstObservation && desiredPayload == null) return
+                if (!firstObservation && previous == network) return
                 retryHandler.post {
                     synchronized(this@DiscordPresenceRuntime) {
                         if (desiredPayload == null) return@synchronized
