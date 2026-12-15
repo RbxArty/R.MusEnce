@@ -107,4 +107,20 @@
     <string name="background_activity_limited">Оптимизация батареи может ограничивать обновления в фоне</string>
     <string name="background_activity_open">Открыть настройки батареи</string>
     <string name="later">Позже</string>
+<string name="statistics_overview">СТАТИСТИКА ПРОСЛУШИВАНИЯ</string>
+<string name="statistics_total_time">ОБЩЕЕ ВРЕМЯ</string>
+<string name="statistics_plays">ПРОСЛУШИВАНИЙ</string>
+<string name="statistics_unique_tracks">УНИКАЛЬНЫХ ТРЕКОВ</string>
+<string name="statistics_artists">ИСПОЛНИТЕЛЕЙ</string>
+<string name="statistics_activity_year">АКТИВНОСТЬ · 365 ДНЕЙ</string>
+<string name="statistics_favourite_artists">ЛЮБИМЫЕ ИСПОЛНИТЕЛИ</string>
+<string name="statistics_top_artists_time">ТОП-10 ИСПОЛНИТЕЛЕЙ · ВРЕМЯ</string>
+<string name="statistics_top_tracks_time">ТОП-10 ТРЕКОВ · ВРЕМЯ</string>
+<string name="statistics_top_tracks_plays">ТОП-10 ТРЕКОВ · ПРОСЛУШИВАНИЯ</string>
+<string name="statistics_by_apps">ПО ПРИЛОЖЕНИЯМ</string>
+<string name="statistics_empty">Пока нет данных. Включи музыку, чтобы начать собирать статистику.</string>
+<string name="statistics_less">МЕНЬШЕ</string><string name="statistics_more">БОЛЬШЕ</string>
+<string name="statistics_other">Другие</string>
+<string name="statistics_today">Сегодня</string><string name="statistics_week">7 дней</string><string name="statistics_month">30 дней</string><string name="statistics_year">Год</string><string name="statistics_all_time">За всё время</string>
+<string name="statistics_hours_minutes">%1$d ч %2$d мин</string><string name="statistics_minutes">%d мин</string>
 </resources>

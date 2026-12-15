@@ -114,4 +114,20 @@
     <string name="legal_terms_accept">I have read and accept the Terms of Use</string>
     <string name="legal_accept_continue">Accept and continue</string>
     <string name="legal_documents">Legal documents</string>
+<string name="statistics_overview">LISTENING OVERVIEW</string>
+<string name="statistics_total_time">TOTAL TIME</string>
+<string name="statistics_plays">PLAYS</string>
+<string name="statistics_unique_tracks">UNIQUE TRACKS</string>
+<string name="statistics_artists">ARTISTS</string>
+<string name="statistics_activity_year">LISTENING ACTIVITY · 365 DAYS</string>
+<string name="statistics_favourite_artists">FAVOURITE ARTISTS</string>
+<string name="statistics_top_artists_time">TOP 10 ARTISTS · TIME</string>
+<string name="statistics_top_tracks_time">TOP 10 TRACKS · TIME</string>
+<string name="statistics_top_tracks_plays">TOP 10 TRACKS · PLAYS</string>
+<string name="statistics_by_apps">LISTENING BY APPS</string>
+<string name="statistics_empty">No listening data yet. Play music to build your history.</string>
+<string name="statistics_less">LESS</string><string name="statistics_more">MORE</string>
+<string name="statistics_other">Other</string>
+<string name="statistics_today">Today</string><string name="statistics_week">7 days</string><string name="statistics_month">30 days</string><string name="statistics_year">Year</string><string name="statistics_all_time">All time</string>
+<string name="statistics_hours_minutes">%1$d h %2$d m</string><string name="statistics_minutes">%d m</string>
 </resources>
