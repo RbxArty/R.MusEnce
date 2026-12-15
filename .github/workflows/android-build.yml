@@ -140,6 +140,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: R.MusEnce-release
-          path: source/app/build/outputs/apk/release/R.MusEnce.apk
+          path: |
+            source/app/build/outputs/apk/release/R.MusEnce.apk
+            source/build-info/discord-sdk-mode.txt
           if-no-files-found: error
           retention-days: 30
