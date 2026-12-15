@@ -127,6 +127,25 @@ class DesktopMediaMonitor {
         Regex("\"$key\"\\s*:\\s*(-?\\d+)").find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
 
     private fun displayName(id: String): String {
+        val normalized = id.lowercase()
+        val known = when {
+            "spotify" in normalized -> "Spotify"
+            "firefox" in normalized -> "Firefox"
+            "chrom" in normalized -> "Chrome"
+            "brave" in normalized -> "Brave"
+            "vivaldi" in normalized -> "Vivaldi"
+            "opera" in normalized -> "Opera"
+            "vlc" in normalized -> "VLC"
+            "mpv" in normalized -> "mpv"
+            "rhythmbox" in normalized -> "Rhythmbox"
+            "lollypop" in normalized -> "Lollypop"
+            "amberol" in normalized -> "Amberol"
+            "tidal" in normalized -> "TIDAL"
+            "deezer" in normalized -> "Deezer"
+            "youtube" in normalized -> "YouTube"
+            else -> null
+        }
+        if (known != null) return known
         val value = id.substringAfterLast('!').substringAfterLast('.')
             .replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
             .replace('-', ' ').replace('_', ' ').trim()
