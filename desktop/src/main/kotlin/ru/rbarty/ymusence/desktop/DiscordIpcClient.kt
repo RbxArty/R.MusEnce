@@ -66,18 +66,18 @@ class DiscordIpcClient : AutoCloseable {
                 payload.endTimestampSeconds?.let { fields += "\"end\":$it" }
                 append(fields.joinToString(",")).append("}")
             }
-            if (artworkUrl != null) {
+            artworkUrl?.let { imageUrl ->
                 append(",\"assets\":{\"large_image\":\"")
-                    .append(jsonEscape(artworkUrl)).append("\"")
+                    .append(jsonEscape(imageUrl)).append("\"")
                 if (payload.album.isNotBlank()) {
                     append(",\"large_text\":\"").append(jsonEscape(payload.album)).append("\"")
                 }
                 append("}")
             }
-            if (buttonUrl != null) {
+            buttonUrl?.let { trackUrl ->
                 append(",\"buttons\":[{\"label\":\"")
                     .append(jsonEscape(("Listen on " + payload.sourceAppName).take(32)))
-                    .append("\",\"url\":\"").append(jsonEscape(buttonUrl)).append("\"}]")
+                    .append("\",\"url\":\"").append(jsonEscape(trackUrl)).append("\"}]")
             }
             append("}")
         }
