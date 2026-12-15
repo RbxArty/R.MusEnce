@@ -42,6 +42,7 @@ object DiscordPresenceRuntime {
     private var resultCheck: Runnable? = null
     private var retryTask: Runnable? = null
     private var heartbeatTask: Runnable? = null
+    private var pendingClearTask: Runnable? = null
 
     @Synchronized
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
@@ -155,12 +156,43 @@ object DiscordPresenceRuntime {
     @Synchronized
     private fun publishTrack(track: MusicTrack?, forcePlayingActivity: Boolean = false) {
         val current = bridge
-        if (track == null || !musicEnabled) {
-            PresenceDiagnostics.record(if (track == null) "Presence cleared: no active media session" else "Presence cleared: feature disabled")
+        if (!musicEnabled) {
+            pendingClearTask?.let(retryHandler::removeCallbacks)
+            pendingClearTask = null
+            PresenceDiagnostics.record("Presence cleared: feature disabled")
             clearPendingUpdates()
             current?.clear()
             return
         }
+
+        if (track == null) {
+            // NotificationListenerService can briefly disconnect/rebind while a
+            // media session is still playing. Do not erase a valid Discord
+            // activity during that short recovery window.
+            if (desiredPayload != null && pendingClearTask == null) {
+                PresenceDiagnostics.record("Media session temporarily unavailable; delaying Presence clear")
+                val clearTask = Runnable {
+                    synchronized(this@DiscordPresenceRuntime) {
+                        pendingClearTask = null
+                        if (musicEnabled && MusicSessionState.track.value == null) {
+                            PresenceDiagnostics.record("Presence cleared: no active media session after recovery grace period")
+                            clearPendingUpdates()
+                            bridge?.clear()
+                        } else if (MusicSessionState.track.value != null) {
+                            PresenceDiagnostics.record("Media session recovered; keeping Rich Presence")
+                        }
+                    }
+                }
+                pendingClearTask = clearTask
+                retryHandler.postDelayed(clearTask, MEDIA_SESSION_CLEAR_GRACE_MS)
+            } else if (desiredPayload == null) {
+                PresenceDiagnostics.record("No active media session; no Presence to clear")
+            }
+            return
+        }
+
+        pendingClearTask?.let(retryHandler::removeCallbacks)
+        pendingClearTask = null
 
         val now = System.currentTimeMillis() / 1_000L
         val payload = DiscordPresenceMapper.fromTrack(track, now) ?: run {
@@ -385,9 +417,11 @@ object DiscordPresenceRuntime {
         resultCheck?.let(retryHandler::removeCallbacks)
         retryTask?.let(retryHandler::removeCallbacks)
         heartbeatTask?.let(retryHandler::removeCallbacks)
+        pendingClearTask?.let(retryHandler::removeCallbacks)
         resultCheck = null
         retryTask = null
         heartbeatTask = null
+        pendingClearTask = null
         desiredPayload = null
         inFlightPayload = null
         inFlightRequestId = 0L
@@ -425,6 +459,7 @@ object DiscordPresenceRuntime {
     private const val RESULT_CHECK_INTERVAL_MS = 1_500L
     private const val REQUEST_TIMEOUT_MS = 15_000L
     private const val PRESENCE_HEARTBEAT_INTERVAL_MS = 30_000L
+    private const val MEDIA_SESSION_CLEAR_GRACE_MS = 6_000L
     private const val RETRY_BASE_DELAY_MS = 2_000L
     private const val RETRY_MAX_DELAY_MS = 60_000L
 }
