@@ -54,6 +54,7 @@ object DiscordPresenceRuntime {
         val current = bridge ?: DiscordSocialSdkBridge(activity).also { bridge = it }
         if (!current.initialize()) {
             PresenceDiagnostics.record("Discord Social SDK initialization failed")
+            publishCurrentSession()
             return false
         }
         PresenceDiagnostics.record("Discord Social SDK initialized")
@@ -63,7 +64,11 @@ object DiscordPresenceRuntime {
             stalePresenceClearedForProcess = true
         }
         // The media listener may have discovered a track before the SDK became ready.
+        // Force reconciliation even when the payload itself has not changed.
         publishCurrentSession()
+        retryTask?.let(retryHandler::removeCallbacks)
+        retryTask = null
+        if (desiredPayload != null && inFlightPayload == null) sendDesiredPayload()
         return true
     }
 
