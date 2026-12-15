@@ -72,6 +72,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":shared"))
     if (hasDiscordSocialSdk) implementation(files(discordSocialSdkAar))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
