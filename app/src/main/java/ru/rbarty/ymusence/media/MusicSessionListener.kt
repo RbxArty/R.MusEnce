@@ -326,6 +326,32 @@ class MusicSessionListener : NotificationListenerService() {
         val isPlaying = playbackState == PlaybackState.STATE_PLAYING
         val isBuffering = playbackState == PlaybackState.STATE_BUFFERING ||
             playbackState == PlaybackState.STATE_CONNECTING
+        val durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
+        val positionMs = selected.playbackState?.let { playback ->
+            estimatePlaybackPositionMs(
+                basePositionMs = playback.position,
+                lastUpdateElapsedRealtimeMs = playback.lastPositionUpdateTime,
+                nowElapsedRealtimeMs = SystemClock.elapsedRealtime(),
+                playbackSpeed = playback.playbackSpeed,
+                isPlaying = playback.state == PlaybackState.STATE_PLAYING
+            )
+        } ?: 0L
+
+        // Some players leave their MediaSession in STATE_PLAYING after the
+        // final frame. In that case Android never sends STOPPED and Discord
+        // keeps the last track alive at 100%. Treat reaching the known duration
+        // as completion; a subsequent track with a reset position is accepted
+        // normally on the next refresh.
+        if (isPlaying && durationMs > 0L && positionMs >= durationMs) {
+            updateProgressTicker(isPlaying = false)
+            updatePausedPresenceTimeout(packageName = null, isPaused = false)
+            MusicSessionState.publish(null)
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Media session reached track duration; clearing completed track presence"
+            )
+            return
+        }
+
         MusicSessionState.publish(
             MusicTrack(
                 title = metadata.firstNonBlankText(
@@ -346,16 +372,8 @@ class MusicSessionListener : NotificationListenerService() {
                 }.getOrDefault(selected.packageName),
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,
-                positionMs = selected.playbackState?.let { playback ->
-                    estimatePlaybackPositionMs(
-                        basePositionMs = playback.position,
-                        lastUpdateElapsedRealtimeMs = playback.lastPositionUpdateTime,
-                        nowElapsedRealtimeMs = SystemClock.elapsedRealtime(),
-                        playbackSpeed = playback.playbackSpeed,
-                        isPlaying = playback.state == PlaybackState.STATE_PLAYING
-                    )
-                } ?: 0L,
-                durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L),
+                positionMs = positionMs,
+                durationMs = durationMs,
                 artwork = metadata.firstArtwork(),
                 artworkUrl = metadata.firstExternalUri(
                     MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
