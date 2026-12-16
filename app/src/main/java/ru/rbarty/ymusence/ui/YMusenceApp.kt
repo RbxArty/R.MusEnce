@@ -157,7 +157,18 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 }
                 AndroidAccountSessionStore.save(context, session)
                 accountSession = session
-                accountMessage = context.getString(R.string.account_signed_in)
+                val cloudHistory = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
+                val localStats = ListeningStatsStore.snapshotFor("all")
+                if (cloudHistory == null) {
+                    val localHistory = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
+                    accountMessage = context.getString(R.string.account_signed_in)
+                } else if (localStats.timeMs == 0L && localStats.plays == 0) {
+                    val restored = ListeningStatsStore.importHistoryJson(cloudHistory)
+                    accountMessage = context.getString(if (restored) R.string.account_restored else R.string.account_sync_failed)
+                } else {
+                    accountMessage = context.getString(R.string.account_choose_sync)
+                }
             } catch (error: Exception) {
                 accountMessage = error.message ?: context.getString(R.string.account_sign_in_failed)
             } finally {
@@ -302,16 +313,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    LaunchedEffect(installRegistrationId, deviceIdHash, statsRefreshKey, legalConsentAccepted) {
+    LaunchedEffect(installRegistrationId, statsRefreshKey, legalConsentAccepted) {
         if (!legalConsentAccepted) return@LaunchedEffect
         statsRefreshing = true
         installCountLoading = true
         uniqueDeviceCountLoading = true
         val results = withContext(Dispatchers.IO) {
             val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
-            val devices = deviceIdHash?.let { hash ->
-                runCatching { InstallCounter.registerDeviceAndGet(hash) }.getOrNull()
-            }
+            val devices = runCatching { accountClient.globalUserCount() }.getOrNull()
             installs to devices
         }
         installCount = results.first
