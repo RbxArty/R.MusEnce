@@ -158,4 +158,10 @@
     <string name="account_delete_cloud">Delete cloud data and sign out</string>
     <string name="account_cloud_deleted">Cloud listening history and global registration deleted.</string>
     <string name="account_delete_failed">Could not delete cloud data.</string>
+    <string name="account_choose_sync">Cloud history exists too. Choose whether to upload this device or restore the cloud copy.</string>
+    <string name="global_tab">Global statistics</string>
+    <string name="global_description">Anonymous totals from Google accounts that have connected to R.MusEnce.</string>
+    <string name="global_registered_users">REGISTERED GOOGLE ACCOUNTS</string>
+    <string name="global_count_note">One Google account is counted once, even across multiple devices. Personal listening history is not shown here.</string>
+    <string name="unique_users">Google accounts</string>
 </resources>
