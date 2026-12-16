@@ -40,6 +40,63 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
 @Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
 @Composable private fun EmptyStats()=Text(stringResource(R.string.statistics_empty),color=SMuted,fontSize=12.sp)
 @Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70));val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Color.White,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=1);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
-@Composable private fun ActivityCalendar(days:List<DayStat>){val values=days.associate{it.date to it.timeMs};val start=LocalDate.now().minusDays(364).with(java.time.DayOfWeek.MONDAY);val dates=(0..364).map{start.plusDays(it.toLong())};val max=values.values.maxOrNull()?.coerceAtLeast(1)?:1;Column(verticalArrangement=Arrangement.spacedBy(5.dp)){Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){dates.chunked(7).forEach{week->Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){week.forEach{date->val ms=values[date.toString()]?:0L;val a=if(ms==0L)0f else (.08f+.92f*ms.toFloat()/max).coerceIn(.08f,1f);Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(2.dp)).then(if(ms==0L) Modifier.background(Color.Transparent).border(.7.dp,Color.White.copy(alpha=.24f),RoundedCornerShape(2.dp)) else Modifier.background(Brush.linearGradient(listOf(SV.copy(alpha=a),SM.copy(alpha=a),SR.copy(alpha=a))))))}}}};Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp);Spacer(Modifier.width(4.dp));listOf(.08f,.25f,.5f,.75f,1f).forEach{a->Box(Modifier.size(10.dp).background(Brush.linearGradient(listOf(SV.copy(alpha=a),SM.copy(alpha=a),SR.copy(alpha=a))),RoundedCornerShape(2.dp)));Spacer(Modifier.width(3.dp))};Text(stringResource(R.string.statistics_more),color=SMuted,fontSize=9.sp)}}}
+@Composable private fun ActivityCalendar(days:List<DayStat>){
+ val values=days.associate{it.date to it.timeMs}
+ val today=LocalDate.now()
+ val start=today.minusDays(364).with(java.time.DayOfWeek.MONDAY)
+ val dates=(0 until 371).map{start.plusDays(it.toLong())}
+ val weeks=dates.chunked(7)
+ val max=values.values.maxOrNull()?.coerceAtLeast(1)?:1
+ val cell=10.dp
+ val gap=3.dp
+ val columnWidth=cell+gap
+ val monthLabels=weeks.mapIndexedNotNull{index,week->
+   week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,java.util.Locale.getDefault())}
+ }
+ Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
+   Row(verticalAlignment=Alignment.CenterVertically){
+     Spacer(Modifier.width(22.dp))
+     Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())){
+       Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
+         monthLabels.forEach{(index,label)->
+           Text(label,color=SMuted,fontSize=9.sp,modifier=Modifier.offset(x=columnWidth*index).width(38.dp),maxLines=1)
+         }
+       }
+     }
+   }
+   Row(verticalAlignment=Alignment.Top){
+     Column(Modifier.width(22.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
+       listOf("Mon","","Wed","","Fri","","").forEach{label->
+         Box(Modifier.size(width=19.dp,height=cell),contentAlignment=Alignment.CenterStart){
+           if(label.isNotEmpty()) Text(label,color=SMuted,fontSize=7.sp)
+         }
+       }
+     }
+     Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(gap)){
+       weeks.forEach{week->
+         Column(verticalArrangement=Arrangement.spacedBy(gap)){
+           week.forEach{date->
+             val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
+             val alpha=if(ms==0L) 0f else (.08f+.92f*ms.toFloat()/max).coerceIn(.08f,1f)
+             Box(Modifier.size(cell).clip(RoundedCornerShape(1.dp)).then(
+               if(ms==0L) Modifier.background(Color.Transparent).border(.7.dp,Color.White.copy(alpha=.28f),RoundedCornerShape(1.dp))
+               else Modifier.background(Brush.linearGradient(listOf(SV.copy(alpha=alpha),SM.copy(alpha=alpha),SR.copy(alpha=alpha))))
+             ))
+           }
+         }
+       }
+     }
+   }
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
+     Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp)
+     Spacer(Modifier.width(4.dp))
+     listOf(.08f,.25f,.5f,.75f,1f).forEach{alpha->
+       Box(Modifier.size(10.dp).background(Brush.linearGradient(listOf(SV.copy(alpha=alpha),SM.copy(alpha=alpha),SR.copy(alpha=alpha))),RoundedCornerShape(1.dp)))
+       Spacer(Modifier.width(3.dp))
+     }
+     Text(stringResource(R.string.statistics_more),color=SMuted,fontSize=9.sp)
+   }
+ }
+}
 @Composable private fun periodName(p:String)=stringResource(when(p){"day"->R.string.statistics_today;"week"->R.string.statistics_week;"month"->R.string.statistics_month;"year"->R.string.statistics_year;else->R.string.statistics_all_time})
 @Composable private fun formatTime(ms:Long):String{val h=(ms/3600000).toInt();val m=(ms%3600000/60000).toInt();return if(h>0)stringResource(R.string.statistics_hours_minutes,h,m) else stringResource(R.string.statistics_minutes,m)}
