@@ -12,7 +12,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "ru.rbarty.ymusence"
+        applicationId = "rmusence.app"
         minSdk = 34
         targetSdk = 36
         versionCode = providers.gradleProperty("appVersionCode").orElse("1").get().toInt()
@@ -38,12 +38,10 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "APP_DISPLAY_NAME", "\"Y.MusEnce\"")
-            resValue("string", "app_name", "Y.MusEnce")
+            buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
+            resValue("string", "app_name", "R.MusEnce")
         }
         release {
-            // Keep the debug app installed separately for testing.
-            applicationIdSuffix = ".release"
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
