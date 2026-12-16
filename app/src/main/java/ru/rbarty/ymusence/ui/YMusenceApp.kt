@@ -140,6 +140,28 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    LaunchedEffect(resumeSignal) {
+        val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+        val pendingCode = authPrefs.getString("pending_code", null)
+        val verifier = authPrefs.getString("pkce_verifier", null)
+        if (!pendingCode.isNullOrBlank() && !verifier.isNullOrBlank()) {
+            accountBusy = true
+            accountMessage = context.getString(R.string.account_signing_in)
+            try {
+                val session = withContext(Dispatchers.IO) {
+                    accountClient.exchangeAuthorizationCode(pendingCode, verifier).also { accountClient.registerGlobalUser(it) }
+                }
+                AndroidAccountSessionStore.save(context, session)
+                accountSession = session
+                accountMessage = context.getString(R.string.account_signed_in)
+            } catch (error: Exception) {
+                accountMessage = error.message ?: context.getString(R.string.account_sign_in_failed)
+            } finally {
+                authPrefs.edit().remove("pending_code").remove("pkce_verifier").apply()
+                accountBusy = false
+            }
+        }
+    }
     // Stable local identifier retained for profile metadata.
     val localDeviceId = remember(prefs) {
         prefs.getString("localDeviceId", null)
@@ -476,6 +498,11 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.automation), color = Color.White) },
                                 onClick = { page = "automation"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.account_title), color = Color.White) },
+                                onClick = { page = "account"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
