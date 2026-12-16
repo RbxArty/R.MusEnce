@@ -97,6 +97,7 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 
 @Composable
 fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit) {
+    val context = LocalContext.current
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
@@ -112,7 +113,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var accountMessage by remember { mutableStateOf("") }
     var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
-    val context = LocalContext.current
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
@@ -140,6 +140,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    LaunchedEffect(page) {
+        if (page == "account") ListeningStatsStore.initialize(context)
+    }
+
     LaunchedEffect(resumeSignal) {
         val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
         val pendingCode = authPrefs.getString("pending_code", null)
