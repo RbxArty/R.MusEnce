@@ -417,11 +417,14 @@ class MusicSessionListener : NotificationListenerService() {
                 ),
                 album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
                 packageName = selected.packageName,
-                sourceAppName = runCatching {
-                    packageManager.getApplicationLabel(
-                        packageManager.getApplicationInfo(selected.packageName, 0)
-                    ).toString()
-                }.getOrDefault(selected.packageName),
+                sourceAppName = MediaAppNames.displayName(
+                    selected.packageName,
+                    runCatching {
+                        packageManager.getApplicationLabel(
+                            packageManager.getApplicationInfo(selected.packageName, 0)
+                        ).toString()
+                    }.getOrDefault(selected.packageName)
+                ),
                 isPlaying = isPlaying,
                 isBuffering = isBuffering,
                 positionMs = positionMs,
