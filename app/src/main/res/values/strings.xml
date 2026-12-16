@@ -23,7 +23,7 @@
     <string name="installations">Installations</string>
     <string name="installations_loading">Loading…</string>
     <string name="installations_unavailable">Statistics unavailable</string>
-    <string name="unique_users">Unique devices</string>
+    <string name="unique_users">Google accounts</string>
     <string name="discord_not_connected">Discord publishing is not connected yet.</string>
     <string name="workspace">Workspace</string>
     <string name="music_presence">Music presence</string>
@@ -163,5 +163,4 @@
     <string name="global_description">Anonymous totals from Google accounts that have connected to R.MusEnce.</string>
     <string name="global_registered_users">REGISTERED GOOGLE ACCOUNTS</string>
     <string name="global_count_note">One Google account is counted once, even across multiple devices. Personal listening history is not shown here.</string>
-    <string name="unique_users">Google accounts</string>
 </resources>
