@@ -130,4 +130,4 @@
 <string name="statistics_other">Other</string>
 <string name="statistics_today">Today</string><string name="statistics_week">7 days</string><string name="statistics_month">30 days</string><string name="statistics_year">Year</string><string name="statistics_all_time">All time</string>
 <string name="statistics_hours_minutes">%1$d h %2$d m</string><string name="statistics_minutes">%d m</string>
-</resources>
+\n<string name="statistics_weekday_mon">Mon</string><string name="statistics_weekday_tue">Tue</string><string name="statistics_weekday_wed">Wed</string><string name="statistics_weekday_thu">Thu</string><string name="statistics_weekday_fri">Fri</string><string name="statistics_weekday_sat">Sat</string><string name="statistics_weekday_sun">Sun</string>\n</resources>
