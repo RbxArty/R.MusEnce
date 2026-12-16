@@ -51,7 +51,7 @@ class SupabaseAccountClient(
         return parseSession(request(
             "${projectUrl.trimEnd('/')}/auth/v1/token?grant_type=pkce",
             "POST", body, bearer = null
-        ))
+        ).asJsonObject)
     }
 
     fun refreshSession(refreshToken: String): AccountSession {
@@ -59,7 +59,7 @@ class SupabaseAccountClient(
         return parseSession(request(
             "${projectUrl.trimEnd('/')}/auth/v1/token?grant_type=refresh_token",
             "POST", body, bearer = null
-        ))
+        ).asJsonObject)
     }
 
     /** Refresh before expiry so background sync does not keep using an expired access token. */
