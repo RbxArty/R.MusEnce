@@ -77,14 +77,22 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
      }
    }
  }
- Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f));StatTile(stringResource(R.string.statistics_plays),stats.plays.toString(),Modifier.weight(1f))}
- Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){StatTile(stringResource(R.string.statistics_unique_tracks),stats.tracks.toString(),Modifier.weight(1f));StatTile(stringResource(R.string.statistics_artists),stats.artists.size.toString(),Modifier.weight(1f))}
- StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(stats.days)}
- StatPanel(stringResource(R.string.statistics_favourite_artists)){if(stats.artists.isEmpty())EmptyStats() else PieChart(stats.artists.take(6).associate{it.name to it.timeMs}, stringResource(R.string.statistics_other))}
- StatPanel(stringResource(R.string.statistics_top_artists_time)){if(stats.artists.isEmpty())EmptyStats() else stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Color.White,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Color.White.copy(alpha=.07f))}}}
- StatPanel(stringResource(R.string.statistics_top_tracks_time)){if(stats.topTracksByTime.isEmpty())EmptyStats() else stats.topTracksByTime.forEachIndexed{i,t->Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text(formatTime(t.timeMs),color=SMuted,fontSize=11.sp)}}}
- StatPanel(stringResource(R.string.statistics_top_tracks_plays)){if(stats.topTracksByPlays.isEmpty())EmptyStats() else stats.topTracksByPlays.forEachIndexed{i,t->Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text("${t.plays}",color=SMuted,fontSize=11.sp)}}}
- StatPanel(stringResource(R.string.statistics_by_apps)){if(stats.apps.isEmpty())EmptyStats() else PieChart(stats.apps, stringResource(R.string.statistics_other))}
+ if(stats.timeMs>0L||stats.plays>0) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+   if(stats.timeMs>0L) StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f))
+   if(stats.plays>0) StatTile(stringResource(R.string.statistics_plays),stats.plays.toString(),Modifier.weight(1f))
+ }
+ if(stats.tracks>0||stats.artists.isNotEmpty()) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
+   if(stats.tracks>0) StatTile(stringResource(R.string.statistics_unique_tracks),stats.tracks.toString(),Modifier.weight(1f))
+   if(stats.artists.isNotEmpty()) StatTile(stringResource(R.string.statistics_artists),stats.artists.size.toString(),Modifier.weight(1f))
+ }
+ if(period=="year"||period=="all") StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(stats.days)}
+ if(stats.artists.isNotEmpty()){
+   StatPanel(stringResource(R.string.statistics_favourite_artists)){PieChart(stats.artists.associate{it.name to it.timeMs}, stringResource(R.string.statistics_other))}
+   StatPanel(stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Color.White,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Color.White.copy(alpha=.07f))}}}
+ }
+ if(stats.topTracksByTime.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_time)){stats.topTracksByTime.forEachIndexed{i,t->Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text(formatTime(t.timeMs),color=SMuted,fontSize=11.sp)}}}
+ if(stats.topTracksByPlays.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_plays)){stats.topTracksByPlays.forEachIndexed{i,t->Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text("${t.plays}",color=SMuted,fontSize=11.sp)}}}
+ if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
 @Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,Color.White.copy(alpha=.09f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}
 @Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
