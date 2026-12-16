@@ -129,7 +129,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         // Discord button labels are limited; truncate on a UTF-8 code-point boundary.
         discordpp::ActivityButton button{};
         const std::string buttonLabel = TruncateUtf8(
-            "Listen on " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
+            "Open in " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
             32
         );
         button.SetLabel(buttonLabel);
