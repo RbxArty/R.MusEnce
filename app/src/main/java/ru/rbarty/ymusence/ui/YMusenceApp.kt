@@ -7,6 +7,9 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
+import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
+import ru.rbarty.ymusence.media.ListeningStatsStore
+import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,6 +105,12 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var statsRefreshing by remember { mutableStateOf(true) }
     var statsRefreshKey by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
+    val accountClient = remember { SupabaseAccountClient() }
+    val accountScope = rememberCoroutineScope()
+    var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
+    var accountBusy by remember { mutableStateOf(false) }
+    var accountMessage by remember { mutableStateOf("") }
+    var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
     val context = LocalContext.current
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
@@ -125,12 +134,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 batteryOptimizationIgnored = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+                resumeSignal++
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Stable local identifier retained for profile metadata; no cloud sync is used in this Android build.
+    // Stable local identifier retained for profile metadata.
     val localDeviceId = remember(prefs) {
         prefs.getString("localDeviceId", null)
             ?: prefs.getString("localDeviceId", null)
