@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        captureAuthCallback(intent)
         initializeDiscordSocialSdk()
         refreshListenerAccess()
         setContent {
@@ -43,6 +44,21 @@ class MainActivity : ComponentActivity() {
             val initializer = Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
             initializer.getMethod("setEngineActivity", Activity::class.java)
                 .invoke(null, this)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureAuthCallback(intent)
+    }
+
+    private fun captureAuthCallback(source: Intent?) {
+        val data = source?.data ?: return
+        if (data.scheme != "rmusence" || data.host != "auth" || data.path != "/callback") return
+        val code = data.getQueryParameter("code")
+        if (!code.isNullOrBlank()) {
+            getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit().putString("pending_code", code).apply()
         }
     }
 
