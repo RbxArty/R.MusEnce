@@ -138,4 +138,24 @@
     <string name="statistics_backup_imported">Listening history restored.</string>
     <string name="statistics_backup_failed">Could not export listening history.</string>
     <string name="statistics_backup_invalid">This backup is invalid or could not be restored.</string>
+    <string name="account_title">Account</string>
+    <string name="account_description">Sign in with Google to keep your listening history available across your devices.</string>
+    <string name="account_google_title">Google account</string>
+    <string name="account_not_connected">Not connected. Your listening history stays on this device until you sign in.</string>
+    <string name="account_google_sign_in">Continue with Google</string>
+    <string name="account_connected">Google account connected</string>
+    <string name="account_signing_in">Signing in…</string>
+    <string name="account_signed_in">Account connected. You can now back up or restore your listening history.</string>
+    <string name="account_sign_in_failed">Could not sign in.</string>
+    <string name="account_upload_history">Back up this device to cloud</string>
+    <string name="account_restore_history">Restore history from cloud</string>
+    <string name="account_uploaded">Listening history uploaded.</string>
+    <string name="account_restored">Listening history restored.</string>
+    <string name="account_no_cloud_history">No cloud history was found.</string>
+    <string name="account_sync_failed">Could not sync listening history.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_signed_out">Signed out. Cloud data was kept.</string>
+    <string name="account_delete_cloud">Delete cloud data and sign out</string>
+    <string name="account_cloud_deleted">Cloud listening history and global registration deleted.</string>
+    <string name="account_delete_failed">Could not delete cloud data.</string>
 </resources>
