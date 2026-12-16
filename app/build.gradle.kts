@@ -6,6 +6,12 @@ plugins {
 
 val discordSocialSdkAar = file("libs/discord_partner_sdk.aar")
 val hasDiscordSocialSdk = discordSocialSdkAar.isFile
+val hasReleaseSigning = listOf(
+    "RELEASE_KEYSTORE_PATH",
+    "RELEASE_KEYSTORE_PASSWORD",
+    "RELEASE_KEY_ALIAS",
+    "RELEASE_KEY_PASSWORD"
+).all { !System.getenv(it).isNullOrBlank() }
 
 android {
     namespace = "ru.rbarty.ymusence"
@@ -42,7 +48,13 @@ android {
             resValue("string", "app_name", "R.MusEnce")
         }
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Use the production key when configured; otherwise keep CI release APKs
+            // installable with the standard debug key for tester builds.
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
             resValue("string", "app_name", "R.MusEnce")
