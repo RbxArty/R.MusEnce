@@ -1,4 +1,6 @@
 package ru.rbarty.ymusence.ui
+
+import ru.rbarty.ymusence.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
