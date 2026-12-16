@@ -50,8 +50,7 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
-    // Paused sessions remain eligible for Rich Presence until Android reports a stopped/closed player.
-    // There is deliberately no elapsed-time expiry: pausing must not silently clear the activity.
+    // Keep paused Rich Presence for 10 minutes, then clear it unless playback resumes.
     // Prevent a completed MediaSession that keeps reporting PLAYING at its final
     // position from being republished on the next callback/refresh.
     private var completedTrackKey: String? = null
@@ -162,6 +161,9 @@ class MusicSessionListener : NotificationListenerService() {
         mainHandler.removeCallbacks(listenerSetupRetry)
         pendingSessionClear?.let(mainHandler::removeCallbacks)
         pendingSessionClear = null
+        pendingPausedPresenceClear?.let(mainHandler::removeCallbacks)
+        pendingPausedPresenceClear = null
+        pendingPausedPresenceKey = null
         unregisterScreenStateReceiver()
         if (::sessionManager.isInitialized && sessionsListenerRegistered) {
             sessionManager.removeOnActiveSessionsChangedListener(sessionsChanged)
