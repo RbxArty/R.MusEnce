@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import ru.rbarty.ymusence.media.*
 import java.time.LocalDate
 private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR=Color(0xFFFF244D);private val SMuted=Color(0xFFB9A6D0);private val SGlass=Color(0xCC171024)
@@ -52,12 +53,13 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  val gap=3.dp
  val columnWidth=cell+gap
  val scrollState=androidx.compose.foundation.rememberScrollState()
+ val locale=LocalConfiguration.current.locales[0]
  val monthLabels=weeks.mapIndexedNotNull{index,week->
-   week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,java.util.Locale.getDefault())}
+   week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,locale)}
  }
  Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
-     Spacer(Modifier.width(22.dp))
+     Spacer(Modifier.width(27.dp))
      Row(Modifier.horizontalScroll(scrollState)){
        Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
          monthLabels.forEach{(index,label)->
@@ -67,10 +69,10 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
      }
    }
    Row(verticalAlignment=Alignment.Top){
-     Column(Modifier.width(22.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
-       listOf("Mon","","Wed","","Fri","","").forEach{label->
-         Box(Modifier.size(width=19.dp,height=cell),contentAlignment=Alignment.CenterStart){
-           if(label.isNotEmpty()) Text(label,color=SMuted,fontSize=7.sp)
+     Column(Modifier.width(27.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
+       listOf(R.string.statistics_weekday_mon,R.string.statistics_weekday_tue,R.string.statistics_weekday_wed,R.string.statistics_weekday_thu,R.string.statistics_weekday_fri,R.string.statistics_weekday_sat,R.string.statistics_weekday_sun).forEach{label->
+         Box(Modifier.size(width=27.dp,height=cell),contentAlignment=Alignment.CenterStart){
+           Text(stringResource(label),color=SMuted,fontSize=9.sp,maxLines=1)
          }
        }
      }
