@@ -4,6 +4,7 @@ import ru.rbarty.ymusence.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +29,54 @@ import java.time.LocalDate
 private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR=Color(0xFFFF244D);private val SMuted=Color(0xFFB9A6D0);private val SGlass=Color(0xCC171024)
 @Composable fun ListeningStatisticsScreen(){var period by remember{mutableStateOf("all")};val live by ListeningStatsStore.snapshot.collectAsState();val stats=remember(period,live){ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
- Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){Text(stringResource(R.string.statistics_overview),color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp);var expanded by remember{mutableStateOf(false)};Box{TextButton(onClick={expanded=true}){Text(periodName(period),color=Color(0xFFE8B7FF))};DropdownMenu(expanded,onDismissRequest={expanded=false}){listOf("day","week","month","year","all").forEach{DropdownMenuItem(text={Text(periodName(it))},onClick={period=it;expanded=false})}}}}
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+   Text(stringResource(R.string.statistics_overview),color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
+   var expanded by remember{mutableStateOf(false)}
+   Box{
+     Row(
+       Modifier
+         .background(Brush.linearGradient(listOf(SV.copy(alpha=.22f),SM.copy(alpha=.16f),SR.copy(alpha=.13f))),RoundedCornerShape(15.dp))
+         .border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.7f),SM.copy(alpha=.5f),SR.copy(alpha=.45f))),RoundedCornerShape(15.dp))
+         .clip(RoundedCornerShape(15.dp))
+         .clickable{expanded=true}
+         .padding(horizontal=11.dp,vertical=8.dp),
+       verticalAlignment=Alignment.CenterVertically,
+       horizontalArrangement=Arrangement.spacedBy(8.dp)
+     ){
+       Box(Modifier.size(29.dp).background(Brush.linearGradient(listOf(SV,SM,SR)),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
+         Text("◷",color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
+       }
+       Column(verticalArrangement=Arrangement.spacedBy(1.dp)){
+         Text(periodName(period),color=Color.White,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+         Text("⌄",color=Color(0xFFE8B7FF),fontSize=10.sp)
+       }
+     }
+     DropdownMenu(
+       expanded=expanded,
+       onDismissRequest={expanded=false},
+       modifier=Modifier.background(SGlass,RoundedCornerShape(16.dp)).border(
+         1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.7f),SM.copy(alpha=.5f),SR.copy(alpha=.45f))),
+         RoundedCornerShape(16.dp)
+       ).clip(RoundedCornerShape(16.dp))
+     ){
+       Column(
+         Modifier.background(SGlass,RoundedCornerShape(16.dp)).padding(vertical=5.dp)
+       ){
+         listOf("day","week","month","year","all").forEach{option->
+           DropdownMenuItem(
+             text={
+               Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
+                 Text(periodName(option),color=if(period==option) Color(0xFFFFB1EF) else Color.White,fontSize=12.sp,fontWeight=if(period==option) FontWeight.Bold else FontWeight.Normal)
+                 if(period==option) Text("✓",color=SM,fontSize=13.sp,fontWeight=FontWeight.Bold)
+               }
+             },
+             onClick={period=option;expanded=false}
+           )
+         }
+       }
+     }
+   }
+ }
  Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f));StatTile(stringResource(R.string.statistics_plays),stats.plays.toString(),Modifier.weight(1f))}
  Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){StatTile(stringResource(R.string.statistics_unique_tracks),stats.tracks.toString(),Modifier.weight(1f));StatTile(stringResource(R.string.statistics_artists),stats.artists.size.toString(),Modifier.weight(1f))}
  StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(stats.days)}
