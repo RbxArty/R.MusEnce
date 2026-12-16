@@ -49,7 +49,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  val dates=(0 until 371).map{start.plusDays(it.toLong())}
  val weeks=dates.chunked(7)
  val max=values.values.maxOrNull()?.coerceAtLeast(1)?:1
- val cell=10.dp
+ val cell=14.dp
  val gap=3.dp
  val columnWidth=cell+gap
  val scrollState=androidx.compose.foundation.rememberScrollState()
@@ -59,7 +59,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  }
  Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
-     Spacer(Modifier.width(27.dp))
+     Spacer(Modifier.width(36.dp))
      Row(Modifier.horizontalScroll(scrollState)){
        Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
          monthLabels.forEach{(index,label)->
@@ -69,9 +69,9 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
      }
    }
    Row(verticalAlignment=Alignment.Top){
-     Column(Modifier.width(27.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
+     Column(Modifier.width(36.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
        listOf(R.string.statistics_weekday_mon,R.string.statistics_weekday_tue,R.string.statistics_weekday_wed,R.string.statistics_weekday_thu,R.string.statistics_weekday_fri,R.string.statistics_weekday_sat,R.string.statistics_weekday_sun).forEach{label->
-         Box(Modifier.size(width=27.dp,height=cell),contentAlignment=Alignment.CenterStart){
+         Box(Modifier.size(width=36.dp,height=cell),contentAlignment=Alignment.CenterStart){
            Text(stringResource(label),color=SMuted,fontSize=9.sp,maxLines=1)
          }
        }
