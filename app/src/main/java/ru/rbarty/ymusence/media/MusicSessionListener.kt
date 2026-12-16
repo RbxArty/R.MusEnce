@@ -59,6 +59,9 @@ class MusicSessionListener : NotificationListenerService() {
     // MediaSession can briefly disappear or publish null metadata during a track
     // transition. Avoid clearing Discord immediately for a transient gap.
     private var pendingSessionClear: Runnable? = null
+    private var pendingPausedPresenceClear: Runnable? = null
+    private var pendingPausedPresenceKey: String? = null
+    private var expiredPausedPresenceKey: String? = null
     // MediaSession Binder calls can briefly fail while a player or audio route
     // is being recreated (for example, during Bluetooth disconnect/reconnect).
     private val sessionRefreshRetry = Runnable { refresh() }
@@ -333,6 +336,40 @@ class MusicSessionListener : NotificationListenerService() {
                 isPlaying = playback.state == PlaybackState.STATE_PLAYING
             )
         } ?: 0L
+        val pausedPresenceKey = "$trackKey|paused"
+        if (isPlaying || isBuffering) {
+            pendingPausedPresenceClear?.let(mainHandler::removeCallbacks)
+            pendingPausedPresenceClear = null
+            pendingPausedPresenceKey = null
+            expiredPausedPresenceKey = null
+        } else {
+            if (expiredPausedPresenceKey == pausedPresenceKey) {
+                updateProgressTicker(isPlaying = false)
+                return
+            }
+            if (pendingPausedPresenceKey != pausedPresenceKey) {
+                pendingPausedPresenceClear?.let(mainHandler::removeCallbacks)
+                pendingPausedPresenceKey = pausedPresenceKey
+                val clearPausedPresence = Runnable {
+                    pendingPausedPresenceClear = null
+                    val current = MusicSessionState.track.value
+                    if (current != null &&
+                        current.packageName == selected.packageName &&
+                        !current.isPlaying &&
+                        !current.isBuffering
+                    ) {
+                        expiredPausedPresenceKey = pausedPresenceKey
+                        MusicSessionState.publish(null)
+                        ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                            "Paused media presence expired after 10 minutes"
+                        )
+                    }
+                }
+                pendingPausedPresenceClear = clearPausedPresence
+                mainHandler.postDelayed(clearPausedPresence, PAUSED_PRESENCE_TIMEOUT_MS)
+            }
+        }
+
 
         // A new media identity (or a real position reset for a repeated track)
         // releases the completion latch and is allowed to publish normally.
@@ -529,6 +566,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private companion object {
+        const val PAUSED_PRESENCE_TIMEOUT_MS = 10 * 60 * 1000L
         const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
