@@ -33,7 +33,7 @@ object ListeningStatsStore {
   val tracks=root.optJSONObject("tracks")?:JSONObject().also{root.put("tracks",it)};val tk=key+"|"+norm(t.title);val item=tracks.optJSONObject(tk)?:JSONObject().also{tracks.put(tk,it)};item.put("title",t.title).put("artist",t.artist).put("plays",item.optInt("plays")+1)
  }
  private fun addTime(t:MusicTrack,ms:Long,wall:Long){val key=norm(t.artist);val d=day(wall);d.put("time",d.optLong("time")+ms);val ar=d.optJSONObject("artists")?:JSONObject().also{d.put("artists",it)};val a=ar.optJSONObject(key)?:JSONObject().also{ar.put(key,it)};a.put("name",t.artist).put("time",a.optLong("time")+ms)
-  val app=t.sourceAppName.ifBlank{t.packageName.ifBlank{"Unknown"}};val ap=d.optJSONObject("apps")?:JSONObject().also{d.put("apps",it)};ap.put(app,ap.optLong(app)+ms)
+  val app=MediaAppNames.displayName(t.packageName,t.sourceAppName.ifBlank{t.packageName.ifBlank{"Unknown"}});val ap=d.optJSONObject("apps")?:JSONObject().also{d.put("apps",it)};ap.put(app,ap.optLong(app)+ms)
   val tracks=root.optJSONObject("tracks")?:JSONObject().also{root.put("tracks",it)};val tk=key+"|"+norm(t.title);val item=tracks.optJSONObject(tk)?:JSONObject().also{tracks.put(tk,it)};item.put("title",t.title).put("artist",t.artist).put("time",item.optLong("time")+ms)
  }
  private fun refresh(p:String){flow.value=build(p)}
@@ -42,7 +42,7 @@ object ListeningStatsStore {
   val dj=root.optJSONObject("days")?:JSONObject();val di=dj.keys();while(di.hasNext()){val ds=di.next();val date=runCatching{LocalDate.parse(ds)}.getOrNull()?:continue;if(date<from||date>today)continue;val d=dj.optJSONObject(ds)?:continue;val tm=d.optLong("time");val pc=d.optInt("plays");days+=DayStat(ds,tm,pc);total+=tm;plays+=pc
    val ar=d.optJSONObject("artists")?:JSONObject();val ai=ar.keys();while(ai.hasNext()){val k=ai.next();val a=ar.optJSONObject(k)?:continue;val row=artists.getOrPut(k){mutableListOf(a.optString("name"),0L,0)};row[1]=(row[1] as Long)+a.optLong("time");row[2]=(row[2] as Int)+a.optInt("plays")}
    val tr=d.optJSONObject("tracks")?:JSONObject();val ti=tr.keys();while(ti.hasNext()){val k=ti.next();val t=tr.optJSONObject(k)?:continue;val row=tracks.getOrPut(k){mutableListOf(t.optString("title"),t.optString("artist"),0L,0)};row[2]=(row[2] as Long)+t.optLong("time");row[3]=(row[3] as Int)+t.optInt("plays")}
-   val ap=d.optJSONObject("apps")?:JSONObject();val pi=ap.keys();while(pi.hasNext()){val k=pi.next();apps[k]=(apps[k]?:0L)+ap.optLong(k)}
+   val ap=d.optJSONObject("apps")?:JSONObject();val pi=ap.keys();while(pi.hasNext()){val k=pi.next();val displayName=MediaAppNames.displayName(k,k);apps[displayName]=(apps[displayName]?:0L)+ap.optLong(k)}
   }
   val trackStats=tracks.values.map{TrackStat(it[0] as String,it[1] as String,it[2] as Long,it[3] as Int)}
   return StatsSnapshot(total,plays,trackStats.size,artists.values.map{ArtistStat(it[0] as String,it[1] as Long,it[2] as Int)}.sortedByDescending{it.timeMs},trackStats.sortedByDescending{it.timeMs}.take(10),trackStats.sortedByDescending{it.plays}.take(10),apps,days.sortedBy{it.date})
