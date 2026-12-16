@@ -62,6 +62,14 @@ class SupabaseAccountClient(
         ))
     }
 
+    /** Refresh before expiry so background sync does not keep using an expired access token. */
+    fun refreshIfNeeded(session: AccountSession, leewaySeconds: Long = 120L): AccountSession {
+        val now = System.currentTimeMillis() / 1000L
+        return if (session.expiresAtEpochSeconds <= now + leewaySeconds) {
+            refreshSession(session.refreshToken)
+        } else session
+    }
+
     fun saveListeningHistory(session: AccountSession, historyJson: String) {
         val history = JsonParser.parseString(historyJson).asJsonObject
         val body = JsonObject().apply {
