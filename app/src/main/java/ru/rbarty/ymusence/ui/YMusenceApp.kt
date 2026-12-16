@@ -64,6 +64,7 @@ import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 private val Night = Color(0xFF07040F)
 private val Deep = Color(0xFF10091F)
@@ -162,9 +163,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 if (cloudHistory == null) {
                     val localHistory = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
+                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                        .edit().putBoolean("enabled:${session.userId}", true).apply()
                     accountMessage = context.getString(R.string.account_signed_in)
                 } else if (localStats.timeMs == 0L && localStats.plays == 0) {
                     val restored = ListeningStatsStore.importHistoryJson(cloudHistory)
+                    if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                        .edit().putBoolean("enabled:${session.userId}", true).apply()
                     accountMessage = context.getString(if (restored) R.string.account_restored else R.string.account_sync_failed)
                 } else {
                     accountMessage = context.getString(R.string.account_choose_sync)
@@ -189,6 +194,31 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }
         } catch (error: Exception) {
             accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
+        }
+    }
+
+    // Once the user chooses upload/restore, keep a private cloud backup current.
+    // The per-account opt-in prevents overwriting an existing cloud history before
+    // the first-device conflict has been resolved explicitly.
+    LaunchedEffect(accountSession?.userId, resumeSignal) {
+        var session = accountSession ?: return@LaunchedEffect
+        val syncPrefs = context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+        val enabledKey = "enabled:${session.userId}"
+        while (true) {
+            if (syncPrefs.getBoolean(enabledKey, false)) {
+                try {
+                    session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
+                    if (session != accountSession) {
+                        AndroidAccountSessionStore.save(context, session)
+                        accountSession = session
+                    }
+                    val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                } catch (error: Exception) {
+                    accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
+                }
+            }
+            delay(60_000L)
         }
     }
 
@@ -905,6 +935,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                                 try {
                                                     val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
                                                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                                                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                                                        .edit().putBoolean("enabled:${session.userId}", true).apply()
                                                     accountMessage = context.getString(R.string.account_uploaded)
                                                 } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
                                                 finally { accountBusy = false }
@@ -918,7 +950,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             accountScope.launch {
                                                 try {
                                                     val history = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
-                                                    accountMessage = if (history != null && ListeningStatsStore.importHistoryJson(history)) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history)
+                                                    val restored = history != null && ListeningStatsStore.importHistoryJson(history)
+                                                    if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                                                        .edit().putBoolean("enabled:${session.userId}", true).apply()
+                                                    accountMessage = if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history)
                                                 } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
                                                 finally { accountBusy = false }
                                             }
@@ -936,6 +971,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                             accountScope.launch {
                                                 try {
                                                     withContext(Dispatchers.IO) { accountClient.deleteMyCloudData(session) }
+                                                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                                                        .edit().remove("enabled:${session.userId}").apply()
                                                     AndroidAccountSessionStore.clear(context)
                                                     accountSession = null
                                                     accountMessage = context.getString(R.string.account_cloud_deleted)
