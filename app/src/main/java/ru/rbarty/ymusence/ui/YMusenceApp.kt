@@ -177,6 +177,21 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }
         }
     }
+    LaunchedEffect(accountSession?.refreshToken, resumeSignal) {
+        val current = accountSession ?: return@LaunchedEffect
+        try {
+            val refreshed = withContext(Dispatchers.IO) {
+                accountClient.refreshIfNeeded(current)
+            }
+            if (refreshed !== current && refreshed != current) {
+                AndroidAccountSessionStore.save(context, refreshed)
+                accountSession = refreshed
+            }
+        } catch (error: Exception) {
+            accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
+        }
+    }
+
     // Stable local identifier retained for profile metadata.
     val localDeviceId = remember(prefs) {
         prefs.getString("localDeviceId", null)
