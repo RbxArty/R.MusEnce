@@ -131,4 +131,24 @@
     <string name="statistics_backup_imported">История прослушивания восстановлена.</string>
     <string name="statistics_backup_failed">Не удалось экспортировать историю.</string>
     <string name="statistics_backup_invalid">Резервная копия повреждена или не удалось её восстановить.</string>
+    <string name="account_title">Аккаунт</string>
+    <string name="account_description">Войди через Google, чтобы история прослушивания была доступна на всех твоих устройствах.</string>
+    <string name="account_google_title">Аккаунт Google</string>
+    <string name="account_not_connected">Аккаунт не подключён. Пока история хранится только на этом устройстве.</string>
+    <string name="account_google_sign_in">Продолжить с Google</string>
+    <string name="account_connected">Аккаунт Google подключён</string>
+    <string name="account_signing_in">Выполняется вход…</string>
+    <string name="account_signed_in">Аккаунт подключён. Теперь можно сохранить или восстановить историю прослушивания.</string>
+    <string name="account_sign_in_failed">Не удалось войти.</string>
+    <string name="account_upload_history">Сохранить историю в облаке</string>
+    <string name="account_restore_history">Восстановить историю из облака</string>
+    <string name="account_uploaded">История загружена в облако.</string>
+    <string name="account_restored">История восстановлена.</string>
+    <string name="account_no_cloud_history">В облаке пока нет истории.</string>
+    <string name="account_sync_failed">Не удалось синхронизировать историю.</string>
+    <string name="account_sign_out">Выйти из аккаунта</string>
+    <string name="account_signed_out">Выход выполнен. Облачные данные сохранены.</string>
+    <string name="account_delete_cloud">Удалить облачные данные и выйти</string>
+    <string name="account_cloud_deleted">Облачная история и запись в глобальной статистике удалены.</string>
+    <string name="account_delete_failed">Не удалось удалить облачные данные.</string>
 </resources>
