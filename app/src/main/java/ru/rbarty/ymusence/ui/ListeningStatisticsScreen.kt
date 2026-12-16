@@ -1,6 +1,8 @@
 package ru.rbarty.ymusence.ui
 
 import ru.rbarty.ymusence.R
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import ru.rbarty.ymusence.media.*
 import java.time.LocalDate
@@ -77,6 +80,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
      }
    }
  }
+ ListeningHistoryBackupControls()
  if(stats.timeMs>0L||stats.plays>0) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
    if(stats.timeMs>0L) StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f))
    if(stats.plays>0) StatTile(stringResource(R.string.statistics_plays),stats.plays.toString(),Modifier.weight(1f))
@@ -94,6 +98,49 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  if(stats.topTracksByPlays.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_plays)){stats.topTracksByPlays.forEachIndexed{i,t->Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text("${t.plays}",color=SMuted,fontSize=11.sp)}}}
  if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
+
+@Composable private fun ListeningHistoryBackupControls(){
+ val context=LocalContext.current
+ var backupJson by remember{mutableStateOf("")}
+ var message by remember{mutableStateOf("")}
+ val exportLauncher=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")){uri->
+   if(uri!=null){
+     val saved=runCatching{
+       context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use{it.write(backupJson)}
+         ?:throw IllegalStateException("Unable to open destination")
+     }.isSuccess
+     message=context.getString(if(saved) R.string.statistics_backup_exported else R.string.statistics_backup_failed)
+   }
+ }
+ val importLauncher=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){uri->
+   if(uri!=null){
+     val restored=runCatching{
+       val raw=context.contentResolver.openInputStream(uri)?.bufferedReader()?.use{it.readText()}
+         ?:throw IllegalStateException("Unable to read backup")
+       ListeningStatsStore.initialize(context)
+       ListeningStatsStore.importHistoryJson(raw)
+     }.getOrDefault(false)
+     message=context.getString(if(restored) R.string.statistics_backup_imported else R.string.statistics_backup_invalid)
+   }
+ }
+ StatPanel(stringResource(R.string.statistics_backup)){
+   Text(stringResource(R.string.statistics_backup_description),color=SMuted,fontSize=11.sp,lineHeight=16.sp)
+   Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+     TextButton(onClick={
+       ListeningStatsStore.initialize(context)
+       backupJson=ListeningStatsStore.exportHistoryJson()
+       exportLauncher.launch("R.MusEnce-listening-history.json")
+     },modifier=Modifier.weight(1f)){
+       Text(stringResource(R.string.statistics_export),color=Color(0xFFFFB1EF),fontSize=11.sp)
+     }
+     TextButton(onClick={importLauncher.launch(arrayOf("application/json","text/*"))},modifier=Modifier.weight(1f)){
+       Text(stringResource(R.string.statistics_import),color=Color(0xFFFFB1EF),fontSize=11.sp)
+     }
+   }
+   if(message.isNotBlank()) Text(message,color=SMuted,fontSize=10.sp)
+ }
+}
+
 @Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,Color.White.copy(alpha=.09f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}
 @Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
 @Composable private fun EmptyStats()=Text(stringResource(R.string.statistics_empty),color=SMuted,fontSize=12.sp)

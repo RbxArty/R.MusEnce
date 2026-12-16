@@ -72,6 +72,41 @@ object ListeningStatsStore {
     }
 
     fun snapshotFor(period: String) = synchronized(lock) { build(period) }
+
+    fun exportHistoryJson(): String = synchronized(lock) {
+        prefs?.edit()?.putString(KEY, root.toString())?.apply()
+        JSONObject()
+            .put("format", "rmusence-listening-history")
+            .put("version", 1)
+            .put("history", JSONObject(root.toString()))
+            .toString(2)
+    }
+
+    fun importHistoryJson(raw: String): Boolean = synchronized(lock) {
+        runCatching {
+            val backup = JSONObject(raw)
+            require(backup.optString("format") == "rmusence-listening-history")
+            require(backup.optInt("version") == 1)
+            val imported = backup.optJSONObject("history")
+                ?: throw IllegalArgumentException("Missing listening history")
+            val importedDays = imported.optJSONObject("days")
+                ?: throw IllegalArgumentException("Missing listening days")
+            require(importedDays.length() > 0) { "Backup contains no listening history" }
+            val storage = prefs ?: throw IllegalStateException("Statistics store is not initialized")
+            val replacement = JSONObject(imported.toString())
+            if (!storage.edit().putString(KEY, replacement.toString()).commit()) {
+                throw IllegalStateException("Could not save listening history")
+            }
+            root = replacement
+            last = null
+            lastKey = null
+            wasPlaying = false
+            lastElapsed = 0L
+            lastWall = 0L
+            refresh()
+            true
+        }.getOrDefault(false)
+    }
     private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
     private fun trackKey(artist: String, title: String): String =
         "${norm(artist).ifBlank { "unknown artist" }}|${norm(title)}"

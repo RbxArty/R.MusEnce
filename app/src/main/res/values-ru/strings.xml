@@ -123,4 +123,12 @@
 <string name="statistics_other">Другие</string>
 <string name="statistics_today">Сегодня</string><string name="statistics_week">7 дней</string><string name="statistics_month">30 дней</string><string name="statistics_year">Год</string><string name="statistics_all_time">За всё время</string>
 <string name="statistics_hours_minutes">%1$d ч %2$d мин</string><string name="statistics_minutes">%d мин</string>
-\n<string name="statistics_weekday_mon">Пн</string><string name="statistics_weekday_tue">Вт</string><string name="statistics_weekday_wed">Ср</string><string name="statistics_weekday_thu">Чт</string><string name="statistics_weekday_fri">Пт</string><string name="statistics_weekday_sat">Сб</string><string name="statistics_weekday_sun">Вс</string>\n</resources>
+\n<string name="statistics_weekday_mon">Пн</string><string name="statistics_weekday_tue">Вт</string><string name="statistics_weekday_wed">Ср</string><string name="statistics_weekday_thu">Чт</string><string name="statistics_weekday_fri">Пт</string><string name="statistics_weekday_sat">Сб</string><string name="statistics_weekday_sun">Вс</string>\n    <string name="statistics_backup">РЕЗЕРВНАЯ КОПИЯ ИСТОРИИ</string>
+    <string name="statistics_backup_description">Экспортируй историю из старой версии, затем импортируй её в новую R.MusEnce. Импорт заменяет историю на этом устройстве.</string>
+    <string name="statistics_export">Экспортировать</string>
+    <string name="statistics_import">Импортировать</string>
+    <string name="statistics_backup_exported">История прослушивания экспортирована.</string>
+    <string name="statistics_backup_imported">История прослушивания восстановлена.</string>
+    <string name="statistics_backup_failed">Не удалось экспортировать историю.</string>
+    <string name="statistics_backup_invalid">Резервная копия повреждена или не удалось её восстановить.</string>
+</resources>
