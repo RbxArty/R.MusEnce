@@ -50,8 +50,15 @@ object ListeningStatsStore {
             val delta = (elapsed - lastElapsed).coerceIn(0L, MAX_DELTA)
             if (delta > 0L) addTime(last!!, delta, lastWall)
         }
-        val key = track?.let { norm(it.artist) + "|" + norm(it.title) }
+        val key = track?.let { trackKey(it.artist, it.title) }
         val started = track?.isPlaying == true && (!wasPlaying || key != lastKey)
+        if (track?.isPlaying == true && !track.title.isBlank()) {
+            // Register the track independently of the play-transition detector.
+            // This keeps unique-track counting reliable when Android reconnects
+            // to an already-playing MediaSession.
+            val item = trackEntry(day(wall), track)
+            item.put("title", track.title.trim()).put("artist", track.artist.trim())
+        }
         if (started) addPlay(track!!, wall)
         last = track
         lastKey = key
@@ -66,6 +73,8 @@ object ListeningStatsStore {
 
     fun snapshotFor(period: String) = synchronized(lock) { build(period) }
     private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+    private fun trackKey(artist: String, title: String): String =
+        "${norm(artist).ifBlank { "unknown artist" }}|${norm(title)}"
     private fun date(milliseconds: Long) = Instant.ofEpochMilli(milliseconds).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 
     private fun day(milliseconds: Long): JSONObject {
@@ -76,7 +85,7 @@ object ListeningStatsStore {
 
     private fun trackEntry(day: JSONObject, track: MusicTrack): JSONObject {
         val tracks = day.optJSONObject("tracks") ?: JSONObject().also { day.put("tracks", it) }
-        val key = norm(track.artist) + "|" + norm(track.title)
+        val key = trackKey(track.artist, track.title)
         return tracks.optJSONObject(key) ?: JSONObject().also { tracks.put(key, it) }
     }
 
@@ -168,7 +177,10 @@ object ListeningStatsStore {
         val artistStats = artists.values.map { ArtistStat(it[0] as String, it[1] as Long, it[2] as Int) }.sortedByDescending { it.timeMs }
         return StatsSnapshot(
             timeMs = total, plays = plays,
-            tracks = trackStats.count { it.timeMs > 0L || it.plays > 0 },
+            // Count distinct valid compositions, not play events or app sessions.
+            // Track keys deliberately exclude the source app so the same song
+            // listened to in different players is counted only once.
+            tracks = tracks.keys.count { it.substringAfter("|", "").isNotBlank() },
             artists = artistStats,
             topTracksByTime = trackStats.filter { it.timeMs > 0L }.sortedByDescending { it.timeMs }.take(10),
             topTracksByPlays = trackStats.filter { it.plays > 0 }.sortedByDescending { it.plays }.take(10),
