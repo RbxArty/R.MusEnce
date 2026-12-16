@@ -369,7 +369,6 @@ class MusicSessionListener : NotificationListenerService() {
         if (isPlaying && trackReachedEnd) {
             completedTrackKey = trackKey
             updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPaused = false)
             MusicSessionState.publish(null)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Media session reached track duration; latched completed track and cleared presence"
