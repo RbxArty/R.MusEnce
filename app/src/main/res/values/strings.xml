@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">Y.MusEnce</string>
+    <string name="app_name">R.MusEnce</string>
     <string name="music_access_title">Android music access</string>
     <string name="music_access_enabled">System access enabled</string>
     <string name="music_access_disabled">Permission required</string>
-    <string name="music_access_description">Allow Y.MusEnce to read active media sessions. Android will ask you to enable notification access in system settings.</string>
+    <string name="music_access_description">Allow R.MusEnce to read active media sessions. Android will ask you to enable notification access in system settings.</string>
     <string name="grant_access">Open settings</string>
     <string name="now_playing">Now playing</string>
     <string name="nothing_playing">No active media session</string>
@@ -85,12 +85,12 @@
 
     <string name="discord_presence_title">Discord publishing</string>
     <string name="discord_presence_enable">Publish current music to Discord</string>
-    <string name="discord_presence_enable_description">Y.MusEnce sends the current track and artist to your signed-in Discord app. Audio only; video players are not published. No OAuth or user token is used.</string>
+    <string name="discord_presence_enable_description">R.MusEnce sends the current track and artist to your signed-in Discord app. Audio only; video players are not published. No OAuth or user token is used.</string>
     <string name="discord_presence_disabled">Discord music activity is turned off.</string>
     <string name="discord_presence_unavailable">Discord Social SDK could not be started. Make sure the Discord app is installed and running.</string>
     <string name="discord_presence_no_track">Waiting for an active music track.</string>
     <string name="discord_presence_publishing">Music activity is being sent to Discord.</string>
-    <string name="discord_presence_paused">Playback is paused; music activity remains visible without a timer.</string>
+    <string name="discord_presence_paused">Playback is paused; music activity remains visible for up to 10 minutes, then it is cleared.</string>
 
     <string name="connect_with_us">Connect with us</string>
     <string name="connect_with_us_description">Questions, feedback, or want to meet the community? Reach out or join us on Discord.</string>
