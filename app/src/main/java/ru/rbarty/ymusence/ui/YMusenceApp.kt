@@ -852,6 +852,75 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                             PageHeading(stringResource(R.string.statistics_tab), stringResource(R.string.statistics_description))
                             ListeningStatisticsScreen()
                         }
+                        "account" -> {
+                            PageHeading(stringResource(R.string.account_title), stringResource(R.string.account_description))
+                            Panel(stringResource(R.string.account_google_title).uppercase(), accent = true) {
+                                if (accountSession == null) {
+                                    Text(stringResource(R.string.account_not_connected), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                    Spacer(Modifier.height(10.dp))
+                                    GradientButton(stringResource(R.string.account_google_sign_in), onClick = {
+                                        runCatching {
+                                            val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
+                                            context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE).edit().putString("pkce_verifier", request.verifier).apply()
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
+                                        }.onFailure { accountMessage = it.message ?: "Could not start Google sign-in." }
+                                    })
+                                } else {
+                                    Text(accountSession?.email ?: accountSession?.userId.orEmpty(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.account_connected), color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                    Spacer(Modifier.height(10.dp))
+                                    GradientButton(stringResource(R.string.account_upload_history), onClick = {
+                                        if (!accountBusy) {
+                                            accountBusy = true
+                                            val session = accountSession!!
+                                            accountScope.launch {
+                                                try {
+                                                    val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                                                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                                                    accountMessage = context.getString(R.string.account_uploaded)
+                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
+                                                finally { accountBusy = false }
+                                            }
+                                        }
+                                    })
+                                    GradientButton(stringResource(R.string.account_restore_history), onClick = {
+                                        if (!accountBusy) {
+                                            accountBusy = true
+                                            val session = accountSession!!
+                                            accountScope.launch {
+                                                try {
+                                                    val history = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
+                                                    accountMessage = if (history != null && ListeningStatsStore.importHistoryJson(history)) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history)
+                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
+                                                finally { accountBusy = false }
+                                            }
+                                        }
+                                    })
+                                    GradientButton(stringResource(R.string.account_sign_out), onClick = {
+                                        AndroidAccountSessionStore.clear(context)
+                                        accountSession = null
+                                        accountMessage = context.getString(R.string.account_signed_out)
+                                    })
+                                    GradientButton(stringResource(R.string.account_delete_cloud), onClick = {
+                                        if (!accountBusy) {
+                                            accountBusy = true
+                                            val session = accountSession!!
+                                            accountScope.launch {
+                                                try {
+                                                    withContext(Dispatchers.IO) { accountClient.deleteMyCloudData(session) }
+                                                    AndroidAccountSessionStore.clear(context)
+                                                    accountSession = null
+                                                    accountMessage = context.getString(R.string.account_cloud_deleted)
+                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_delete_failed) }
+                                                finally { accountBusy = false }
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                            if (accountMessage.isNotBlank()) Text(accountMessage, color = Muted, fontSize = 11.sp)
+                            if (accountBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Magenta)
+                        }
                         else -> {
                             PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
                             Panel(stringResource(R.string.about_tab).uppercase()) {
