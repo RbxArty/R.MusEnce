@@ -23,7 +23,7 @@
     <string name="installations">Установки</string>
     <string name="installations_loading">Загрузка…</string>
     <string name="installations_unavailable">Статистика недоступна</string>
-    <string name="unique_users">Уникальные пользователи</string>
+    <string name="unique_users">Аккаунты Google</string>
     <string name="discord_not_connected">Публикация в Discord пока не подключена.</string>
     <string name="workspace">Рабочее пространство</string>
     <string name="music_presence">Музыкальная активность</string>
@@ -156,5 +156,4 @@
     <string name="global_description">Анонимные данные аккаунтов Google, подключённых к R.MusEnce.</string>
     <string name="global_registered_users">ЗАРЕГИСТРИРОВАННЫЕ АККАУНТЫ GOOGLE</string>
     <string name="global_count_note">Один аккаунт Google учитывается один раз, даже на нескольких устройствах. Личная история прослушивания здесь не отображается.</string>
-    <string name="unique_users">Аккаунты Google</string>
 </resources>
