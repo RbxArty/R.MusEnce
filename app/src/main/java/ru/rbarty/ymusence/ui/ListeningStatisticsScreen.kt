@@ -56,7 +56,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    Row(verticalAlignment=Alignment.CenterVertically){
      Spacer(Modifier.width(22.dp))
-     Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())){
+     Row(Modifier.horizontalScroll(scrollState)){
        Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
          monthLabels.forEach{(index,label)->
            Text(label,color=SMuted,fontSize=9.sp,modifier=Modifier.offset(x=columnWidth*index).width(38.dp),maxLines=1)
