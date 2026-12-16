@@ -4,6 +4,7 @@ import ru.rbarty.ymusence.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -50,6 +51,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  val cell=10.dp
  val gap=3.dp
  val columnWidth=cell+gap
+ val scrollState=androidx.compose.foundation.rememberScrollState()
  val monthLabels=weeks.mapIndexedNotNull{index,week->
    week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,java.util.Locale.getDefault())}
  }
@@ -72,7 +74,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
          }
        }
      }
-     Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(gap)){
+     Row(Modifier.horizontalScroll(scrollState),horizontalArrangement=Arrangement.spacedBy(gap)){
        weeks.forEach{week->
          Column(verticalArrangement=Arrangement.spacedBy(gap)){
            week.forEach{date->
