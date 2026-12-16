@@ -50,10 +50,7 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
-    // A paused player remains visible for five minutes, then its presence is suppressed
-    // until Android reports that playback has genuinely resumed.
-    private val expiredPausedPackages = mutableSetOf<String>()
-    private var pendingPausedPackage: String? = null
+    // Paused sessions remain eligible for Rich Presence until the player stops or closes.
     // Prevent a completed MediaSession that keeps reporting PLAYING at its final
     // position from being republished on the next callback/refresh.
     private var completedTrackKey: String? = null
@@ -69,19 +66,6 @@ class MusicSessionListener : NotificationListenerService() {
     // tracking half-initialized until the user reopens the app.
     private val listenerSetupRetry = Runnable { setupTracking() }
     private val transientSessionGracePeriod = 2_000L
-    private val pausedPresenceTimeout = Runnable {
-        val packageName = pendingPausedPackage ?: return@Runnable
-        pendingPausedPackage = null
-        val currentTrack = MusicSessionState.track.value
-        if (currentTrack?.packageName == packageName &&
-            !currentTrack.isPlaying &&
-            !currentTrack.isBuffering
-        ) {
-            expiredPausedPackages.add(packageName)
-            MusicSessionState.publish(null)
-            refresh()
-        }
-    }
     private var sessionsListenerRegistered = false
     private var trackingActive = false
     private var screenReceiverRegistered = false
@@ -172,11 +156,9 @@ class MusicSessionListener : NotificationListenerService() {
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.removeCallbacks(sessionRefreshRetry)
         mainHandler.removeCallbacks(listenerSetupRetry)
-        mainHandler.removeCallbacks(pausedPresenceTimeout)
         pendingSessionClear?.let(mainHandler::removeCallbacks)
         pendingSessionClear = null
         unregisterScreenStateReceiver()
-        pendingPausedPackage = null
         if (::sessionManager.isInitialized && sessionsListenerRegistered) {
             sessionManager.removeOnActiveSessionsChangedListener(sessionsChanged)
             sessionsListenerRegistered = false
@@ -270,14 +252,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateSessionsSafely(sessions: List<MediaController>) {
-        sessions.forEach { controller ->
-            if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
-                expiredPausedPackages.remove(controller.packageName)
-            }
-        }
-        val visibleSessions = sessions.filterNot {
-            it.packageName in expiredPausedPackages || isVideoSession(it)
-        }
+        val visibleSessions = sessions.filterNot { isVideoSession(it) }
         val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
             controllers.remove(controller)?.let(controller::unregisterCallback)
@@ -298,7 +273,6 @@ class MusicSessionListener : NotificationListenerService() {
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
             updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPaused = false)
 
             val currentPackage = MusicSessionState.track.value?.packageName
             val explicitlyStopped = currentPackage != null && sessions.any { controller ->
@@ -389,7 +363,6 @@ class MusicSessionListener : NotificationListenerService() {
             positionMs >= (durationMs - completionToleranceMs).coerceAtLeast(0L)
         if (completedTrackKey == trackKey) {
             updateProgressTicker(isPlaying = false)
-            updatePausedPresenceTimeout(packageName = null, isPaused = false)
             if (MusicSessionState.track.value != null) MusicSessionState.publish(null)
             return
         }
@@ -438,20 +411,6 @@ class MusicSessionListener : NotificationListenerService() {
             )
         )
         updateProgressTicker(isPlaying)
-        updatePausedPresenceTimeout(selected.packageName, isPaused = playbackState == PlaybackState.STATE_PAUSED)
-    }
-
-    private fun updatePausedPresenceTimeout(packageName: String?, isPaused: Boolean) {
-        if (packageName == null || !isPaused) {
-            mainHandler.removeCallbacks(pausedPresenceTimeout)
-            pendingPausedPackage = null
-            return
-        }
-        if (pendingPausedPackage == packageName) return
-
-        mainHandler.removeCallbacks(pausedPresenceTimeout)
-        pendingPausedPackage = packageName
-        mainHandler.postDelayed(pausedPresenceTimeout, PAUSED_PRESENCE_TIMEOUT_MS)
     }
 
     private fun isVideoSession(controller: MediaController): Boolean {
@@ -570,7 +529,6 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private companion object {
-        const val PAUSED_PRESENCE_TIMEOUT_MS = 5 * 60 * 1000L
         const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
