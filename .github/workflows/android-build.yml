@@ -106,7 +106,7 @@ jobs:
         run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.1.${{ github.run_number }}
 
       - name: Assemble signed release APK
-        if: github.event_name != 'pull_request' && steps.release_signing.outputs.ready == 'true'
+        if: github.event_name != 'pull_request'
         working-directory: source
         run: |
           gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.2.${{ github.run_number }}
@@ -120,7 +120,7 @@ jobs:
       - name: Upload debug APK and build info
         uses: actions/upload-artifact@v4
         with:
-          name: Y-musence-debug
+          name: R.MusEnce-debug
           path: |
             source/app/build/outputs/apk/debug/*.apk
             source/build-info/discord-sdk-mode.txt
@@ -128,7 +128,7 @@ jobs:
           retention-days: 14
 
       - name: Upload R.MusEnce release APK
-        if: github.event_name != 'pull_request' && steps.release_signing.outputs.ready == 'true'
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: R.MusEnce-release
