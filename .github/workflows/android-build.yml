@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/listening-statistics]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -64,16 +64,19 @@ jobs:
           echo "DISCORD_SDK_RELEASE=$RELEASE_TAG" >> "$GITHUB_ENV"
 
       - name: Prepare release signing key
+        id: release_signing
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           if [[ -z "$RELEASE_KEYSTORE_BASE64" || -z "$RELEASE_KEYSTORE_PASSWORD" || -z "$RELEASE_KEY_ALIAS" || -z "$RELEASE_KEY_PASSWORD" ]]; then
-            echo "::error::Release signing secrets are incomplete."
-            exit 1
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release signing secrets are incomplete; Debug will still be uploaded."
+            exit 0
           fi
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/rmusence-release.jks"
           test -s "$RUNNER_TEMP/rmusence-release.jks"
           echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/rmusence-release.jks" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -103,7 +106,7 @@ jobs:
         run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.1.${{ github.run_number }}
 
       - name: Assemble signed release APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.release_signing.outputs.ready == 'true'
         working-directory: source
         run: |
           gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.2.${{ github.run_number }}
@@ -125,7 +128,7 @@ jobs:
           retention-days: 14
 
       - name: Upload R.MusEnce release APK
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.release_signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: R.MusEnce-release
