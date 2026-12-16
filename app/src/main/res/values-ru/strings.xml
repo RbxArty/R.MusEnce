@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">Y.MusEnce</string>
+    <string name="app_name">R.MusEnce</string>
     <string name="music_access_title">Доступ к музыке Android</string>
     <string name="music_access_enabled">Системный доступ включён</string>
     <string name="music_access_disabled">Требуется разрешение</string>
-    <string name="music_access_description">Разреши Y.MusEnce получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
+    <string name="music_access_description">Разреши R.MusEnce получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
     <string name="grant_access">Открыть настройки</string>
     <string name="now_playing">Сейчас играет</string>
     <string name="nothing_playing">Нет активной медиасессии</string>
@@ -85,12 +85,12 @@
 
     <string name="discord_presence_title">Публикация в Discord</string>
     <string name="discord_presence_enable">Показывать текущую музыку в Discord</string>
-    <string name="discord_presence_enable_description">Y.MusEnce передаёт название трека и исполнителя в открытое приложение Discord. Поддерживается только аудио; видеоплееры не публикуются. OAuth и пользовательский токен не используются.</string>
+    <string name="discord_presence_enable_description">R.MusEnce передаёт название трека и исполнителя в открытое приложение Discord. Поддерживается только аудио; видеоплееры не публикуются. OAuth и пользовательский токен не используются.</string>
     <string name="discord_presence_disabled">Музыкальная активность в Discord выключена.</string>
     <string name="discord_presence_unavailable">Не удалось запустить Discord Social SDK. Проверь, что приложение Discord установлено и запущено.</string>
     <string name="discord_presence_no_track">Ожидание текущего музыкального трека.</string>
     <string name="discord_presence_publishing">Музыкальная активность передаётся в Discord.</string>
-    <string name="discord_presence_paused">Воспроизведение на паузе; музыкальная активность остаётся видимой без таймера.</string>
+    <string name="discord_presence_paused">Воспроизведение на паузе; музыкальная активность остаётся видимой до 10 минут, затем очищается.</string>
 
     <string name="connect_with_us">Связаться с нами</string>
     <string name="connect_with_us_description">Есть вопросы или предложения? Напиши мне или присоединяйся к нашему сообществу в Discord.</string>
