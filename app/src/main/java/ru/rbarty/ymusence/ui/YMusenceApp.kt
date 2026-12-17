@@ -99,7 +99,7 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 )
 
 @Composable
-fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit) {
+fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
     val context = LocalContext.current
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
@@ -150,11 +150,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Statistics must be initialized independently of which tab is opened.
-    // Feed every MediaSession update into the local history store.
-    LaunchedEffect(Unit) {
-        ListeningStatsStore.initialize(context)
-    }
+    // The local statistics store is initialized synchronously by MainActivity
+    // before Compose starts, so tracking never depends on Google sign-in or tab navigation.
     LaunchedEffect(track) {
         ListeningStatsStore.record(track)
     }
@@ -172,8 +169,13 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    LaunchedEffect(resumeSignal) {
+    LaunchedEffect(resumeSignal, authCallbackVersion) {
         val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+        val callbackError = authPrefs.getString("callback_error", null)
+        if (!callbackError.isNullOrBlank()) {
+            accountMessage = callbackError
+            authPrefs.edit().remove("callback_error").apply()
+        }
         val pendingCode = authPrefs.getString("pending_code", null)
         val verifier = authPrefs.getString("pkce_verifier", null)
         if (!pendingCode.isNullOrBlank() && !verifier.isNullOrBlank()) {
