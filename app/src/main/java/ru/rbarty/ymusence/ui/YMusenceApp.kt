@@ -77,6 +77,7 @@ private val Red = Color(0xFFFF244D)
 private val Muted = Color(0xFFB9A6D0)
 private val Glass = Color(0xCC171024)
 private const val LEGAL_DOCUMENT_VERSION = "1.0"
+private const val GOOGLE_LOGIN_PROMPT_VERSION = "2"
 private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
 private const val TERMS_OF_USE_URL = "https://rbxarty.github.io/R.MusEnce/terms.html"
 private const val LICENSE_URL = "https://rbxarty.github.io/R.MusEnce/license.html"
@@ -158,10 +159,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
     LaunchedEffect(legalConsentAccepted, accountSession) {
         if (!legalConsentAccepted) return@LaunchedEffect
-        val loginPromptShown = prefs.getBoolean("google_login_prompt_shown", false)
+        val loginPromptShown = prefs.getString("google_login_prompt_version", "") == GOOGLE_LOGIN_PROMPT_VERSION
         val backgroundPromptShown = prefs.getBoolean("background_permission_prompt_shown", false)
         if (accountSession == null && !loginPromptShown) {
-            prefs.edit().putBoolean("google_login_prompt_shown", true).apply()
+            prefs.edit().putString("google_login_prompt_version", GOOGLE_LOGIN_PROMPT_VERSION).apply()
             showBackgroundDialog = false
             showGoogleLoginPrompt = true
         } else if (!backgroundPromptShown && !showGoogleLoginPrompt) {
@@ -487,7 +488,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             },
             confirmButton = {
                 Button(enabled = acceptPrivacyPolicy && acceptTermsOfUse, onClick = {
-                    prefs.edit().putString("legal_consent_version", LEGAL_DOCUMENT_VERSION).apply()
+                    prefs.edit().putString("legal_consent_version", LEGAL_DOCUMENT_VERSION).putString("google_login_prompt_version", GOOGLE_LOGIN_PROMPT_VERSION).apply()
+                    showBackgroundDialog = false
+                    showGoogleLoginPrompt = accountSession == null
                     legalConsentAccepted = true
                 }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
                     Text("Accept and continue", color = Color.White)
