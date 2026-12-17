@@ -65,12 +65,12 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit().putString("pending_code", code).commit()
             authCallbackVersion++
         } else {
-            val error = data.getQueryParameter("error_description") ?: data.getQueryParameter("error")
-            if (!error.isNullOrBlank()) {
-                getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit()
-                    .putString("callback_error", error).commit()
-                authCallbackVersion++
-            }
+            val error = data.getQueryParameter("error_description")
+                ?: data.getQueryParameter("error")
+                ?: "Google returned to R.MusEnce without an authorization code. Check the Supabase redirect and Google OAuth configuration."
+            getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit()
+                .putString("callback_error", error).commit()
+            authCallbackVersion++
         }
     }
 
