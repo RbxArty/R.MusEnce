@@ -173,10 +173,16 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetTimestamps(std::move(timestamps));
     }
 
-    if (artworkUrlText.rfind("https://", 0) == 0) {
+    // Allow artwork and album text to be tested independently. Discord's
+    // asset object can carry a tooltip even when no large image is supplied.
+    if (artworkUrlText.rfind("https://", 0) == 0 || !albumText.empty()) {
         discordpp::ActivityAssets assets{};
-        assets.SetLargeImage(artworkUrlText);
-        if (!albumText.empty()) assets.SetLargeText(albumText);
+        if (artworkUrlText.rfind("https://", 0) == 0) {
+            assets.SetLargeImage(artworkUrlText);
+        }
+        if (!albumText.empty()) {
+            assets.SetLargeText(albumText);
+        }
         activity.SetAssets(std::move(assets));
     }
 
