@@ -153,6 +153,26 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         }
     }
 
+    /** Tests app-name override with only Playing + name + details/state. */
+    fun testSourceNamePresence(details: String, state: String, sourceAppName: String, requestId: Long): Boolean {
+        val handle = nativeHandle
+        if (handle == 0L) {
+            lastError = "Discord Social SDK is not initialized."
+            return false
+        }
+        return try {
+            nativeTestSourceNamePresence(
+                handle, details.take(MAX_TEXT_LENGTH), state.take(MAX_TEXT_LENGTH),
+                sourceAppName.take(MAX_TEXT_LENGTH), requestId
+            )
+            lastError = null
+            true
+        } catch (error: Throwable) {
+            lastError = error.message ?: "Unable to send source-name diagnostic."
+            false
+        }
+    }
+
     fun lastNativePresenceResult(): String? {
         if (nativeHandle == 0L) return null
         return runCatching { nativeGetLastPresenceResult() }.getOrNull()
@@ -203,6 +223,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         requestId: Long
     )
     private external fun nativeTestMinimalPresence(handle: Long, requestId: Long)
+    private external fun nativeTestSourceNamePresence(handle: Long, details: String, state: String, sourceAppName: String, requestId: Long)
     private external fun nativeGetLastPresenceResult(): String
     private external fun nativeGetDiagnostics(): String
     private external fun nativeRunCallbacks(handle: Long)
