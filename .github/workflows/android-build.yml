@@ -141,3 +141,5 @@ jobs:
 # Trigger build for full-payload Playing diagnostic.
 
 # Trigger build for isolated app-name Rich Presence diagnostic.
+
+# Trigger build for full music payload without Android platform metadata diagnostic.
