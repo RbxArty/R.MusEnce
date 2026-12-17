@@ -118,7 +118,6 @@ object AppDiagnostics {
             "Notification listener access: $notificationListenerAccess",
             "Post notifications permission: ${if (Build.VERSION.SDK_INT >= 33) app.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED else "not_required"}",
             "Battery optimization exemption: ${power.isIgnoringBatteryOptimizations(app.packageName)}",
-            "App standby bucket: ${if (Build.VERSION.SDK_INT >= 28) runCatching { am.appStandbyBucket }.getOrDefault(-1) else "not_available"}",
             "",
             "NETWORK (no IP, Wi-Fi name or network identifiers)",
             "Active network: ${network != null}",
