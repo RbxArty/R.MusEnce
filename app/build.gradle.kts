@@ -46,7 +46,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            buildConfigField("String", "APP_DISPLAY_NAME", "\\"D.MusEnce\\"")
+            resValue("string", "app_name", "D.MusEnce")
+        }
         release {
+            buildConfigField("String", "APP_DISPLAY_NAME", "\\"R.MusEnce\\"")
+            resValue("string", "app_name", "R.MusEnce")
             // Use the production key when configured; otherwise keep CI release APKs
             // installable with the standard debug key for tester builds.
             signingConfig = if (hasReleaseSigning) {
