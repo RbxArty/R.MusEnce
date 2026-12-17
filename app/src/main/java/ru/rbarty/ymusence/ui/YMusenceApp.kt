@@ -122,6 +122,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     val activity = context as? Activity
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     var legalConsentAccepted by remember { mutableStateOf(prefs.getString("legal_consent_version", "") == LEGAL_DOCUMENT_VERSION) }
+    var showGoogleLoginPrompt by remember { mutableStateOf(false) }
     var acceptPrivacyPolicy by remember { mutableStateOf(false) }
     var acceptTermsOfUse by remember { mutableStateOf(false) }
     val openLegalDocument: (String) -> Unit = { url ->
@@ -475,6 +476,36 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         )
     }
 
+    if (showGoogleLoginPrompt && legalConsentAccepted && accountSession == null) {
+        AlertDialog(
+            onDismissRequest = { showGoogleLoginPrompt = false },
+            title = { Text(stringResource(R.string.google_login_prompt_title), color = Color.White, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.google_login_prompt_message), color = Muted, fontSize = 13.sp, lineHeight = 19.sp) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showGoogleLoginPrompt = false
+                        runCatching {
+                            val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
+                            context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+                                .edit().putString("pkce_verifier", request.verifier).apply()
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
+                        }.onFailure { accountMessage = it.message ?: context.getString(R.string.account_sign_in_failed) }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Violet)
+                ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Color.White) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showGoogleLoginPrompt = false }) {
+                    Text(stringResource(R.string.google_login_prompt_later), color = Muted)
+                }
+            },
+            containerColor = Deep,
+            titleContentColor = Color.White,
+            textContentColor = Muted
+        )
+    }
+
     if (showBackgroundDialog) {
         AlertDialog(
             onDismissRequest = {
@@ -606,7 +637,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
+                        Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
                     }
                     Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
                         .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
@@ -629,7 +660,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 .padding(horizontal = 13.dp, vertical = 9.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("log in", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.top_login), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     } else {
                         Box {
@@ -673,7 +704,7 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                     enabled = false
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("log out", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(stringResource(R.string.top_logout), color = Color.White, fontWeight = FontWeight.SemiBold) },
                                     onClick = {
                                         AndroidAccountSessionStore.clear(context)
                                         accountSession = null
