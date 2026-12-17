@@ -139,3 +139,5 @@ jobs:
           retention-days: 30
 
 # Trigger build for full-payload Playing diagnostic.
+
+# Trigger build for isolated app-name Rich Presence diagnostic.
