@@ -2,6 +2,7 @@
 #include <android/log.h>
 
 #include <cstdint>
+#include <vector>
 #include <chrono>
 #include <sstream>
 #include <thread>
@@ -28,6 +29,7 @@ std::uint64_t gLastCallbackPumpAtMs = 0;
 std::uint64_t gLastPresenceCallbackAtMs = 0;
 std::uint64_t gLastPresenceRequestAtMs = 0;
 std::string gLastCallbackThread = "unknown";
+std::vector<std::string> gSdkLogLines;
 
 std::uint64_t MonotonicNowMs() {
     return static_cast<std::uint64_t>(
@@ -103,6 +105,21 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeCreate(
     auto client = std::make_unique<discordpp::Client>();
     client->SetApplicationId(static_cast<std::uint64_t>(applicationId));
     gClient = std::move(client);
+    // Capture the SDK's own transport/RPC diagnostics. A successful
+    // UpdateRichPresence callback only confirms SDK acceptance; these logs
+    // help distinguish that from an RPC/session problem in the Discord app.
+    gClient->AddLogCallback(
+        [](discordpp::String message, discordpp::LoggingSeverity severity) {
+            std::lock_guard<std::mutex> resultLock(gResultMutex);
+            std::string line = "severity=" +
+                std::to_string(static_cast<int>(severity)) + ": " +
+                std::string(message);
+            if (line.size() > 600) line.resize(600);
+            gSdkLogLines.push_back(std::move(line));
+            if (gSdkLogLines.size() > 30) gSdkLogLines.erase(gSdkLogLines.begin());
+        },
+        discordpp::LoggingSeverity::Info
+    );
     return reinterpret_cast<jlong>(gClient.get());
 }
 
@@ -229,6 +246,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetDiagnostics(
         "; last_presence_request_age_ms=" + age(gLastPresenceRequestAtMs) +
         "; latest_request_id=" + std::to_string(gLatestPresenceRequestId) +
         "; last_callback_thread=" + gLastCallbackThread;
+    for (const auto& line : gSdkLogLines) {
+        report += "\\n" + line;
+    }
     return env->NewStringUTF(report.c_str());
 }
 
