@@ -1220,6 +1220,18 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     }
                                 }
                                 Spacer(Modifier.height(7.dp))
+                                GradientButton("Test minimal Listening activity") {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(
+                                        forcePlayingActivity = false,
+                                        minimalPayload = true
+                                    )
+                                    diagnosticsExportMessage = if (sent) {
+                                        "Minimal Listening activity sent without timestamps, artwork, button or platform metadata. Check Discord."
+                                    } else {
+                                        "Test unavailable: enable Rich Presence and start playback first."
+                                    }
+                                }
+                                Spacer(Modifier.height(7.dp))
                                 GradientButton("Export diagnostics") {
                                     pendingDiagnosticsText = PresenceDiagnostics.createReport(
                                         appVersion = BuildConfig.VERSION_NAME,
