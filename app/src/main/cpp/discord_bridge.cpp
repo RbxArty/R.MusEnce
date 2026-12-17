@@ -224,6 +224,57 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     });
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeTestMinimalPresence(
+    JNIEnv*, jobject, jlong handle, jlong requestId) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    discordpp::Client* client = GetClient(handle);
+    if (client == nullptr) return;
+
+    // Canonical minimal payload from Discord's unauthenticated RPC guide:
+    // Playing + details + state, with no optional metadata.
+    discordpp::Activity activity{};
+    activity.SetType(discordpp::ActivityTypes::Playing);
+    activity.SetDetails("R.MusEnce RPC test");
+    activity.SetState("Android RPC transport check");
+
+    {
+        std::lock_guard<std::mutex> resultLock(gResultMutex);
+        gLatestPresenceRequestId = static_cast<std::uint64_t>(requestId);
+        gLastPresenceRequestAtMs = MonotonicNowMs();
+        gLastPresenceResult = "PENDING:" + std::to_string(requestId) +
+            ":waiting for minimal Android RPC smoke-test callback";
+    }
+
+    client->UpdateRichPresence(std::move(activity), [requestId](discordpp::ClientResult result) {
+        if (result.Successful()) {
+            SetPresenceCallbackResult(
+                static_cast<std::uint64_t>(requestId),
+                "SUCCESS:" + std::to_string(requestId) +
+                    ":minimal Android RPC smoke test accepted"
+            );
+            __android_log_print(
+                ANDROID_LOG_INFO, "YMusenceDiscord",
+                "Minimal Android RPC smoke test accepted by Discord SDK."
+            );
+        } else {
+            const std::string errorText = result.ToString();
+            SetPresenceCallbackResult(
+                static_cast<std::uint64_t>(requestId),
+                "FAILED:" + std::to_string(requestId) +
+                    ":type=" + std::to_string(static_cast<int>(result.Type())) +
+                    "; code=" + std::to_string(result.ErrorCode()) +
+                    "; retryable=" + (result.Retryable() ? "true" : "false") +
+                    "; message=" + errorText
+            );
+            __android_log_print(
+                ANDROID_LOG_ERROR, "YMusenceDiscord",
+                "Minimal Android RPC smoke test failed: %s", errorText.c_str()
+            );
+        }
+    });
+}
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetLastPresenceResult(
     JNIEnv* env, jobject) {
