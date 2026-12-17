@@ -215,13 +215,7 @@ object DiscordPresenceRuntime {
             return
         }
 
-        // MediaSession publishes a fresh playback-position snapshot every second.
-        // Discord advances activity timestamps itself, so small timestamp rounding
-        // differences must not enqueue another RPC update for the same track.
-        if (samePresenceContent(payload, desiredPayload) &&
-            forcePlayingActivity == desiredForcePlaying
-        ) {
-            desiredPayload = payload
+        if (payload == desiredPayload && forcePlayingActivity == desiredForcePlaying) {
             return
         }
 
@@ -260,9 +254,7 @@ object DiscordPresenceRuntime {
         }
         val payload = desiredPayload ?: return
         val forcePlaying = desiredForcePlaying
-        if (samePresenceContent(payload, lastSuccessfulPayload) &&
-            forcePlaying == lastSuccessfulForcePlaying
-        ) return
+        if (payload == lastSuccessfulPayload && forcePlaying == lastSuccessfulForcePlaying) return
 
         inFlightPayload = payload
         inFlightForcePlaying = forcePlaying
@@ -312,7 +304,7 @@ object DiscordPresenceRuntime {
                             inFlightStartedAtMs = 0L
                             retryAttempt = 0
                             PresenceDiagnostics.record("Discord SDK confirmed Rich Presence update")
-                            if (!samePresenceContent(desiredPayload, lastSuccessfulPayload) ||
+                            if (desiredPayload != lastSuccessfulPayload ||
                                 desiredForcePlaying != lastSuccessfulForcePlaying
                             ) {
                                 sendDesiredPayload()
@@ -480,23 +472,6 @@ object DiscordPresenceRuntime {
             "Last native SDK result: ${bridge?.lastNativePresenceResult().orEmpty().ifBlank { "unavailable" }}",
             "Native callback telemetry: ${bridge?.nativeDiagnostics().orEmpty().ifBlank { "unavailable" }}"
         ).joinToString("\n")
-    }
-
-    /**
-     * Playback position is sampled every second. Compare visible activity content,
-     * not calculated timestamps, or clock/position rounding can flood Discord RPC.
-     */
-    private fun samePresenceContent(
-        left: DiscordPresencePayload?,
-        right: DiscordPresencePayload?
-    ): Boolean {
-        if (left == null || right == null) return left == right
-        return left.details == right.details &&
-            left.state == right.state &&
-            left.sourceAppName == right.sourceAppName &&
-            left.artworkUrl == right.artworkUrl &&
-            left.album == right.album &&
-            left.buttonUrl == right.buttonUrl
     }
 
     private const val RESULT_CHECK_INTERVAL_MS = 1_500L
