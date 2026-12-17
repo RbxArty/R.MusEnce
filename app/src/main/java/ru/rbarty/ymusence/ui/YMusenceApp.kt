@@ -133,7 +133,11 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
     }
     var showBackgroundDialog by remember {
-        mutableStateOf(legalConsentAccepted && !prefs.getBoolean("background_permission_prompt_shown", false))
+        mutableStateOf(
+            legalConsentAccepted &&
+                (accountSession != null || prefs.getBoolean("google_login_prompt_shown", false)) &&
+                !prefs.getBoolean("background_permission_prompt_shown", false)
+        )
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
