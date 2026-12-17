@@ -109,11 +109,11 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeCreate(
     // UpdateRichPresence callback only confirms SDK acceptance; these logs
     // help distinguish that from an RPC/session problem in the Discord app.
     gClient->AddLogCallback(
-        [](discordpp::String message, discordpp::LoggingSeverity severity) {
+        [](std::string message, discordpp::LoggingSeverity severity) {
             std::lock_guard<std::mutex> resultLock(gResultMutex);
             std::string line = "severity=" +
                 std::to_string(static_cast<int>(severity)) + ": " +
-                std::string(message);
+                message;
             if (line.size() > 600) line.resize(600);
             gSdkLogLines.push_back(std::move(line));
             if (gSdkLogLines.size() > 30) gSdkLogLines.erase(gSdkLogLines.begin());
@@ -237,7 +237,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetDiagnostics(
     const auto age = [now](std::uint64_t timestamp) -> std::string {
         return timestamp == 0 ? "never" : std::to_string(now - timestamp);
     };
-    const std::string report =
+    std::string report =
         "native_callback_pump_count=" + std::to_string(gNativeCallbackPumpCount) +
         "; last_callback_pump_age_ms=" + age(gLastCallbackPumpAtMs) +
         "; presence_callback_count=" + std::to_string(gPresenceCallbackCount) +
