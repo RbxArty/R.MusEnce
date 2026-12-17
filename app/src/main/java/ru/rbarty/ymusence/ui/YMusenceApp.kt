@@ -146,8 +146,26 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(page) {
-        if (page == "account") ListeningStatsStore.initialize(context)
+    // Statistics must be initialized independently of which tab is opened.
+    // Feed every MediaSession update into the local history store.
+    LaunchedEffect(Unit) {
+        ListeningStatsStore.initialize(context)
+    }
+    LaunchedEffect(track) {
+        ListeningStatsStore.record(track)
+    }
+
+    LaunchedEffect(legalConsentAccepted, accountSession) {
+        if (!legalConsentAccepted) return@LaunchedEffect
+        val loginPromptShown = prefs.getBoolean("google_login_prompt_shown", false)
+        val backgroundPromptShown = prefs.getBoolean("background_permission_prompt_shown", false)
+        if (accountSession == null && !loginPromptShown) {
+            prefs.edit().putBoolean("google_login_prompt_shown", true).apply()
+            showBackgroundDialog = false
+            showGoogleLoginPrompt = true
+        } else if (!backgroundPromptShown && !showGoogleLoginPrompt) {
+            showBackgroundDialog = true
+        }
     }
 
     LaunchedEffect(resumeSignal) {
@@ -465,7 +483,6 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 Button(enabled = acceptPrivacyPolicy && acceptTermsOfUse, onClick = {
                     prefs.edit().putString("legal_consent_version", LEGAL_DOCUMENT_VERSION).apply()
                     legalConsentAccepted = true
-                    showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
                 }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
                     Text("Accept and continue", color = Color.White)
                 }
@@ -478,7 +495,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
 
     if (showGoogleLoginPrompt && legalConsentAccepted && accountSession == null) {
         AlertDialog(
-            onDismissRequest = { showGoogleLoginPrompt = false },
+            onDismissRequest = {
+                showGoogleLoginPrompt = false
+                showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
+            },
             title = { Text(stringResource(R.string.google_login_prompt_title), color = Color.White, fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.google_login_prompt_message), color = Muted, fontSize = 13.sp, lineHeight = 19.sp) },
             confirmButton = {
@@ -496,7 +516,10 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                 ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Color.White) }
             },
             dismissButton = {
-                TextButton(onClick = { showGoogleLoginPrompt = false }) {
+                TextButton(onClick = {
+                    showGoogleLoginPrompt = false
+                    showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
+                }) {
                     Text(stringResource(R.string.google_login_prompt_later), color = Muted)
                 }
             },
