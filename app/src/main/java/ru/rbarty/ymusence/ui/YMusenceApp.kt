@@ -1211,10 +1211,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                                 )
                                 Spacer(Modifier.height(9.dp))
-                                GradientButton("Test button with Playing activity") {
+                                GradientButton("Test minimal Android RPC") {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility()
                                     diagnosticsExportMessage = if (sent) {
-                                        "Playing compatibility test sent. Check the activity from your second Discord account now; the next track update restores Listening."
+                                        "Minimal RPC test sent for 10 seconds. Check your profile from a second Discord account; full music presence restores automatically."
                                     } else {
                                         "Test unavailable: enable Rich Presence and start playback first."
                                     }
