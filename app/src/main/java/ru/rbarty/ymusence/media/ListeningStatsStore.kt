@@ -73,6 +73,8 @@ object ListeningStatsStore {
 
     fun snapshotFor(period: String) = synchronized(lock) { build(period) }
 
+    fun snapshotForDate(date: String) = synchronized(lock) { build("all", date) }
+
     fun exportHistoryJson(): String = synchronized(lock) {
         prefs?.edit()?.putString(KEY, root.toString())?.apply()
         JSONObject()
@@ -151,7 +153,7 @@ object ListeningStatsStore {
 
     private fun refresh() { flow.value = build("all") }
 
-    private fun build(period: String): StatsSnapshot {
+    private fun build(period: String, selectedDate: String? = null): StatsSnapshot {
         val today = LocalDate.now()
         val from = when (period) {
             "day" -> today
@@ -172,6 +174,7 @@ object ListeningStatsStore {
             val dateKey = dayKeys.next()
             val parsedDate = runCatching { LocalDate.parse(dateKey) }.getOrNull() ?: continue
             if (parsedDate < from || parsedDate > today) continue
+            if (selectedDate != null && dateKey != selectedDate) continue
             val data = dailyData.optJSONObject(dateKey) ?: continue
             val time = data.optLong("time")
             val playCount = data.optInt("plays")
