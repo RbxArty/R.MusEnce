@@ -80,7 +80,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
      }
    }
  }
- if(period=="year"||period=="all") StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(stats.days,selectedDate){selectedDate=it}}
+ if(period=="year"||period=="all") StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(live.days,selectedDate){selectedDate=it}}
  ListeningHistoryBackupControls()
  if(stats.timeMs>0L||stats.plays>0) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
    if(stats.timeMs>0L) StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f))
