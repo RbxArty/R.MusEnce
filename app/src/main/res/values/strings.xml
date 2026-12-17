@@ -163,4 +163,12 @@
     <string name="global_description">Anonymous totals from Google accounts that have connected to R.MusEnce.</string>
     <string name="global_registered_users">REGISTERED GOOGLE ACCOUNTS</string>
     <string name="global_count_note">One Google account is counted once, even across multiple devices. Personal listening history is not shown here.</string>
+
+    <string name="google_login_prompt_title">Sign in with Google</string>
+    <string name="google_login_prompt_message">Sign in to keep your listening history backed up and available across your devices. You can do this later in the app.</string>
+    <string name="google_login_prompt_sign_in">Log in</string>
+    <string name="google_login_prompt_later">Later</string>
+    <string name="top_login">Log In</string>
+    <string name="top_logout">Log Out</string>
+    <string name="app_tagline">Your presence. Your atmosphere.</string>
 </resources>
