@@ -751,6 +751,19 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                 }
 
+                if (accountMessage.isNotBlank()) {
+                    Text(
+                        accountMessage,
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Glass, RoundedCornerShape(13.dp))
+                            .border(1.dp, Magenta.copy(alpha = .35f), RoundedCornerShape(13.dp))
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 Spacer(Modifier.height(15.dp))
                 PullToRefreshBox(
                     isRefreshing = statsRefreshing,
