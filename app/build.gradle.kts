@@ -51,6 +51,8 @@ android {
             buildConfigField("String", "APP_DISPLAY_NAME", "\"D.MusEnce\"")
         }
         release {
+            // Match the package identity of the last known working release (#397).
+            applicationIdSuffix = ".release"
             manifestPlaceholders["appLabel"] = "R.MusEnce"
             buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
             signingConfig = if (hasReleaseSigning) {
