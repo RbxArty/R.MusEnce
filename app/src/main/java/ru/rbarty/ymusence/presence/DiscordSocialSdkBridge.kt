@@ -158,7 +158,11 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         val handle = nativeHandle
         nativeHandle = 0L
         if (handle != 0L) {
-            runCatching { nativeClearPresence(handle) }
+            // nativeDestroy() performs the single best-effort clear and pumps
+            // the SDK callbacks before releasing the native client. Clearing
+            // here as well submits two consecutive clear operations during
+            // timeout recovery and can race the immediately following client
+            // initialization.
             runCatching { nativeDestroy(handle) }
         }
     }
