@@ -161,11 +161,11 @@ object DiscordPresenceRuntime {
         val track = MusicSessionState.track.value
         val current = bridge
         if (!musicEnabled || track == null || current == null) {
-            PresenceDiagnostics.record("Source-name-only test unavailable: presence disabled, no active track, or SDK bridge missing")
+            PresenceDiagnostics.record("Full-payload/no-platform test unavailable: presence disabled, no active track, or SDK bridge missing")
             return false
         }
         if (!current.isInitialized && !current.initialize()) {
-            PresenceDiagnostics.record("Source-name-only test could not initialize SDK: ${current.lastError ?: "unknown error"}")
+            PresenceDiagnostics.record("Full-payload/no-platform test could not initialize SDK: ${current.lastError ?: "unknown error"}")
             return false
         }
         val payload = DiscordPresenceMapper.fromTrack(track, System.currentTimeMillis() / 1_000L)
@@ -194,23 +194,30 @@ object DiscordPresenceRuntime {
         inFlightRequestId = nextRequestId++
         inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
 
-        val queued = current.testSourceNamePresence(
-            payload.details,
-            payload.state,
-            payload.sourceAppName,
-            inFlightRequestId
+        val queued = current.publish(
+            details = payload.details,
+            state = payload.state,
+            sourceAppName = payload.sourceAppName,
+            startTimestampSeconds = payload.startTimestampSeconds,
+            endTimestampSeconds = payload.endTimestampSeconds,
+            artworkUrl = payload.artworkUrl,
+            album = payload.album,
+            buttonUrl = payload.buttonUrl,
+            forcePlayingActivity = true,
+            includeSupportedPlatforms = false,
+            requestId = inFlightRequestId
         )
         if (!queued) {
             inFlightPayload = null
             inFlightRequestId = 0L
             inFlightStartedAtMs = 0L
             inFlightMinimalTest = false
-            PresenceDiagnostics.record("Source-name-only test handoff failed: ${current.lastError ?: "unknown error"}")
+            PresenceDiagnostics.record("Full-payload/no-platform test handoff failed: ${current.lastError ?: "unknown error"}")
             scheduleRetry()
             return false
         }
 
-        PresenceDiagnostics.record("Source-name-only test sent as Playing: app name + details/state; no platform, timestamps, artwork or buttons")
+        PresenceDiagnostics.record("Full music payload sent as Playing without SetSupportedPlatforms; timestamps, artwork and button included")
         scheduleResultCheck()
         return true
     }
@@ -360,7 +367,7 @@ object DiscordPresenceRuntime {
                                 lastSuccessfulPayload = null
                                 lastSuccessfulForcePlaying = false
                                 desiredForcePlaying = false
-                                PresenceDiagnostics.record("Source-name-only test callback succeeded; restoring normal Listening presence in 10 seconds")
+                                PresenceDiagnostics.record("Full-payload/no-platform test callback succeeded; restoring normal Listening presence in 10 seconds")
                                 val restore = Runnable {
                                     synchronized(this@DiscordPresenceRuntime) {
                                         retryTask = null
