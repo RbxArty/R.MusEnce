@@ -144,3 +144,5 @@ jobs:
 
 # Trigger build for full music payload without Android platform metadata diagnostic.
 # Trigger build after fixing full-payload platform-flag argument ordering.
+
+# Diagnostic build trigger: minimal Listening compatibility test 2026-12-17
