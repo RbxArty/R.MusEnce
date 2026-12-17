@@ -1160,7 +1160,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Text("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.BUILD_TYPE == "debug") "DEBUG · D.MusEnce" else "RELEASE · R.MusEnce"} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
                                 Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
                                 Text(
