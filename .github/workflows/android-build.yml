@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main, feature/listening-statistics]
+    branches: [main, feature/listening-statistics, fix/restore-working-android-package]
   pull_request:
     branches: [main]
   workflow_dispatch:
