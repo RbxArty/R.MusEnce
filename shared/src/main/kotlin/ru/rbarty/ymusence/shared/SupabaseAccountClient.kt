@@ -25,7 +25,8 @@ class SupabaseAccountClient(
         val refreshToken: String,
         val expiresAtEpochSeconds: Long,
         val userId: String,
-        val email: String?
+        val email: String?,
+        val avatarUrl: String? = null
     )
 
     fun createGoogleOAuthRequest(redirectUri: String): OAuthRequest {
@@ -120,7 +121,12 @@ class SupabaseAccountClient(
         val expiresIn = json.get("expires_in")?.asLong ?: 3600L
         val userId = user.get("id")?.asString ?: error("Missing account ID.")
         val email = user.get("email")?.takeUnless { it.isJsonNull }?.asString
-        return AccountSession(access, refresh, System.currentTimeMillis() / 1000L + expiresIn, userId, email)
+        val metadata = user.getAsJsonObject("user_metadata")
+        val avatarUrl = metadata?.let {
+            it.get("picture")?.takeUnless { value -> value.isJsonNull }?.asString
+                ?: it.get("avatar_url")?.takeUnless { value -> value.isJsonNull }?.asString
+        }
+        return AccountSession(access, refresh, System.currentTimeMillis() / 1000L + expiresIn, userId, email, avatarUrl)
     }
 
     private fun request(
