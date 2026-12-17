@@ -35,6 +35,7 @@ object DiscordPresenceRuntime {
     private var inFlightForcePlaying = false
     private var inFlightRequestId = 0L
     private var inFlightStartedAtMs = 0L
+    private var inFlightMinimalTest = false
     private var nextRequestId = 1L
     private var lastSuccessfulPayload: DiscordPresencePayload? = null
     private var lastSuccessfulForcePlaying = false
@@ -158,11 +159,54 @@ object DiscordPresenceRuntime {
     @Synchronized
     fun testPlayingCompatibility(): Boolean {
         val track = MusicSessionState.track.value
-        if (!musicEnabled || track == null || bridge == null) {
-            PresenceDiagnostics.record("Playing compatibility test unavailable: presence disabled, no active track, or SDK not initialized")
+        val current = bridge
+        if (!musicEnabled || track == null || current == null) {
+            PresenceDiagnostics.record("Minimal Android RPC test unavailable: presence disabled, no active track, or SDK bridge missing")
             return false
         }
-        publishTrack(track, forcePlayingActivity = true)
+        if (!current.isInitialized && !current.initialize()) {
+            PresenceDiagnostics.record("Minimal Android RPC test could not initialize SDK: ${current.lastError ?: "unknown error"}")
+            return false
+        }
+        val payload = DiscordPresenceMapper.fromTrack(track, System.currentTimeMillis() / 1_000L)
+        if (payload == null) {
+            PresenceDiagnostics.record("Minimal Android RPC test unavailable: current media track has no title")
+            return false
+        }
+
+        // Supersede any request currently being observed. Native request IDs
+        // prevent a late callback from the older request replacing this result.
+        resultCheck?.let(retryHandler::removeCallbacks)
+        resultCheck = null
+        inFlightPayload = null
+        inFlightRequestId = 0L
+        inFlightStartedAtMs = 0L
+        inFlightMinimalTest = false
+
+        desiredPayload = payload
+        desiredForcePlaying = false
+        lastSuccessfulPayload = null
+        retryTask?.let(retryHandler::removeCallbacks)
+        retryTask = null
+        inFlightPayload = payload
+        inFlightForcePlaying = false
+        inFlightMinimalTest = true
+        inFlightRequestId = nextRequestId++
+        inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
+
+        val queued = current.testMinimalPresence(inFlightRequestId)
+        if (!queued) {
+            inFlightPayload = null
+            inFlightRequestId = 0L
+            inFlightStartedAtMs = 0L
+            inFlightMinimalTest = false
+            PresenceDiagnostics.record("Minimal Android RPC test handoff failed: ${current.lastError ?: "unknown error"}")
+            scheduleRetry()
+            return false
+        }
+
+        PresenceDiagnostics.record("Minimal Android RPC smoke test sent: Playing + details + state only; no optional activity fields")
+        scheduleResultCheck()
         return true
     }
 
@@ -260,6 +304,7 @@ object DiscordPresenceRuntime {
         inFlightForcePlaying = forcePlaying
         inFlightRequestId = nextRequestId++
         inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
+        inFlightMinimalTest = false
         val queued = current.publish(
             payload.details,
             payload.state,
@@ -297,17 +342,39 @@ object DiscordPresenceRuntime {
                     when {
                         result.startsWith("SUCCESS:$requestPrefix") -> {
                             resultCheck = null
-                            lastSuccessfulPayload = expected
-                            lastSuccessfulForcePlaying = inFlightForcePlaying
+                            val wasMinimalTest = inFlightMinimalTest
                             inFlightPayload = null
                             inFlightRequestId = 0L
                             inFlightStartedAtMs = 0L
+                            inFlightMinimalTest = false
                             retryAttempt = 0
-                            PresenceDiagnostics.record("Discord SDK confirmed Rich Presence update")
-                            if (desiredPayload != lastSuccessfulPayload ||
-                                desiredForcePlaying != lastSuccessfulForcePlaying
-                            ) {
-                                sendDesiredPayload()
+                            if (wasMinimalTest) {
+                                // Keep the minimal test activity visible long enough
+                                // to inspect from another Discord account, then restore
+                                // the full music payload automatically.
+                                lastSuccessfulPayload = null
+                                lastSuccessfulForcePlaying = false
+                                PresenceDiagnostics.record("Minimal Android RPC smoke test callback succeeded; restoring full music presence in 10 seconds")
+                                val restore = Runnable {
+                                    synchronized(this@DiscordPresenceRuntime) {
+                                        retryTask = null
+                                        if (musicEnabled && desiredPayload != null && inFlightPayload == null) {
+                                            sendDesiredPayload()
+                                        }
+                                    }
+                                }
+                                retryTask?.let(retryHandler::removeCallbacks)
+                                retryTask = restore
+                                retryHandler.postDelayed(restore, MINIMAL_TEST_HOLD_MS)
+                            } else {
+                                lastSuccessfulPayload = expected
+                                lastSuccessfulForcePlaying = inFlightForcePlaying
+                                PresenceDiagnostics.record("Discord SDK confirmed Rich Presence update")
+                                if (desiredPayload != lastSuccessfulPayload ||
+                                    desiredForcePlaying != lastSuccessfulForcePlaying
+                                ) {
+                                    sendDesiredPayload()
+                                }
                             }
                         }
                         result.startsWith("FAILED:$requestPrefix") -> {
@@ -317,6 +384,7 @@ object DiscordPresenceRuntime {
                             inFlightPayload = null
                             inFlightRequestId = 0L
                             inFlightStartedAtMs = 0L
+                            inFlightMinimalTest = false
                             if (hasNewerDesiredState) {
                                 // Never make the newest track wait behind retries for an older one.
                                 PresenceDiagnostics.record("Older Rich Presence request failed; sending latest desired track immediately")
@@ -339,6 +407,7 @@ object DiscordPresenceRuntime {
                                 inFlightPayload = null
                                 inFlightRequestId = 0L
                                 inFlightStartedAtMs = 0L
+                                inFlightMinimalTest = false
                                 resultCheck = null
                                 if (current.restart()) {
                                     lastSuccessfulPayload = null
@@ -439,6 +508,7 @@ object DiscordPresenceRuntime {
         inFlightPayload = null
         inFlightRequestId = 0L
         inFlightStartedAtMs = 0L
+        inFlightMinimalTest = false
         lastSuccessfulPayload = null
         desiredForcePlaying = false
         inFlightForcePlaying = false
@@ -478,6 +548,7 @@ object DiscordPresenceRuntime {
     private const val REQUEST_TIMEOUT_MS = 15_000L
     private const val PRESENCE_HEARTBEAT_INTERVAL_MS = 30_000L
     private const val MEDIA_SESSION_CLEAR_GRACE_MS = 6_000L
+    private const val MINIMAL_TEST_HOLD_MS = 10_000L
     private const val RETRY_BASE_DELAY_MS = 2_000L
     private const val RETRY_MAX_DELAY_MS = 60_000L
 }
