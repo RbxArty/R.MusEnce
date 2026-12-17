@@ -1184,7 +1184,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel("RICH PRESENCE DIAGNOSTICS", accent = true) {
                                 Text(
-                                    "Export a small report about Discord connection and button submission. Track titles and artist names are not included.",
+                                    "Export detailed Discord SDK callback, request timing, media-session and device diagnostics. Track titles and artist names are not included.",
                                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                                 )
                                 Spacer(Modifier.height(9.dp))
@@ -1209,7 +1209,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         sourcePackage = track?.packageName.orEmpty(),
                                         lastError = DiscordPresenceRuntime.lastError().orEmpty(),
                                         nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
-                                        runtimeState = DiscordPresenceRuntime.diagnosticsState()
+                                        runtimeState = DiscordPresenceRuntime.diagnosticsState(),
+                                        environmentInfo = listOf(
+                                            "Android release: ${android.os.Build.VERSION.RELEASE}",
+                                            "Android API: ${android.os.Build.VERSION.SDK_INT}",
+                                            "Manufacturer: ${android.os.Build.MANUFACTURER}",
+                                            "Device model: ${android.os.Build.MODEL}",
+                                            "Supported ABIs: ${android.os.Build.SUPPORTED_ABIS.joinToString() }",
+                                            "Notification listener access: $listenerAccess"
+                                        ).joinToString("\n")
                                     )
                                     createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
                                 }
