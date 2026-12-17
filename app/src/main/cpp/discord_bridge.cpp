@@ -47,11 +47,16 @@ discordpp::Client* GetClient(jlong handle) {
     return candidate;
 }
 
-std::string TruncateUtf8(std::string value, std::size_t maxBytes) {
-    if (value.size() <= maxBytes) return value;
-    std::size_t end = maxBytes;
-    while (end > 0 && (static_cast<unsigned char>(value[end]) & 0xC0) == 0x80) {
-        --end;
+std::string TruncateUtf8(std::string value, std::size_t maxCodePoints) {
+    std::size_t end = 0;
+    std::size_t count = 0;
+    while (end < value.size()) {
+        const auto byte = static_cast<unsigned char>(value[end]);
+        if ((byte & 0xC0) != 0x80) {
+            if (count == maxCodePoints) break;
+            ++count;
+        }
+        ++end;
     }
     value.resize(end);
     return value;
@@ -132,7 +137,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         // Discord button labels are limited; truncate on a UTF-8 code-point boundary.
         discordpp::ActivityButton button{};
         const std::string buttonLabel = TruncateUtf8(
-            "Listen on " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
+            "Open in " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
             32
         );
         button.SetLabel(buttonLabel);

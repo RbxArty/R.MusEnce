@@ -5,5 +5,5 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "Y.MusEnce"
+rootProject.name = "R.MusEnce"
 include(":app", ":desktop", ":shared")

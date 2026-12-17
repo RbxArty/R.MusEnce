@@ -6,13 +6,19 @@ plugins {
 
 val discordSocialSdkAar = file("libs/discord_partner_sdk.aar")
 val hasDiscordSocialSdk = discordSocialSdkAar.isFile
+val hasReleaseSigning = listOf(
+    "RELEASE_KEYSTORE_PATH",
+    "RELEASE_KEYSTORE_PASSWORD",
+    "RELEASE_KEY_ALIAS",
+    "RELEASE_KEY_PASSWORD"
+).all { !System.getenv(it).isNullOrBlank() }
 
 android {
     namespace = "ru.rbarty.ymusence"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "ru.rbarty.ymusence"
+        applicationId = "rmusence.app"
         minSdk = 34
         targetSdk = 36
         versionCode = providers.gradleProperty("appVersionCode").orElse("1").get().toInt()
@@ -20,6 +26,7 @@ android {
         // Public Discord application identifier; not a user credential.
         buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1581426478522966089\"")
         buildConfigField("boolean", "DISCORD_SOCIAL_SDK_AVAILABLE", hasDiscordSocialSdk.toString())
+        buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
         if (hasDiscordSocialSdk) {
             externalNativeBuild {
                 cmake { cppFlags += "-std=c++20" }
@@ -38,16 +45,20 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "APP_DISPLAY_NAME", "\"Y.MusEnce\"")
-            resValue("string", "app_name", "Y.MusEnce")
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "D.MusEnce"
+            buildConfigField("String", "APP_DISPLAY_NAME", "\"D.MusEnce\"")
         }
         release {
-            // Keep the debug app installed separately for testing.
-            applicationIdSuffix = ".release"
-            signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = false
+            manifestPlaceholders["appLabel"] = "R.MusEnce"
             buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
-            resValue("string", "app_name", "R.MusEnce")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            isMinifyEnabled = false
         }
     }
 

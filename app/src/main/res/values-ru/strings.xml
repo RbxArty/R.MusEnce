@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">Y.MusEnce</string>
+    <string name="app_name">R.MusEnce</string>
     <string name="music_access_title">Доступ к музыке Android</string>
     <string name="music_access_enabled">Системный доступ включён</string>
     <string name="music_access_disabled">Требуется разрешение</string>
-    <string name="music_access_description">Разреши Y.MusEnce получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
+    <string name="music_access_description">Разреши R.MusEnce получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
     <string name="grant_access">Открыть настройки</string>
     <string name="now_playing">Сейчас играет</string>
     <string name="nothing_playing">Нет активной медиасессии</string>
@@ -17,9 +17,12 @@
     <string name="about_tab">О приложении</string>
     <string name="profiles_description">Твои сохранённые профили активности.</string>
     <string name="saved_profile_local">Сохранено на этом устройстве</string>
-    <string name="statistics_description">Краткая информация об активной медиасессии.</string>
+    <string name="statistics_description">История прослушивания из поддерживаемых музыкальных приложений.</string>
     <string name="statistics_not_collected">Подробная статистика прослушивания пока не собирается.</string>
-    <string name="about_description">Приложение для музыки и Rich Presence в космическом стеклянном оформлении.</string>\n    <string name="installations">Установки</string>\n    <string name="installations_loading">Загрузка…</string>\n    <string name="installations_unavailable">Статистика недоступна</string>
+    <string name="about_description">Приложение для музыки и Rich Presence в космическом стеклянном оформлении.</string>
+    <string name="installations">Установки</string>
+    <string name="installations_loading">Загрузка…</string>
+    <string name="installations_unavailable">Статистика недоступна</string>
     <string name="unique_users">Уникальные пользователи</string>
     <string name="discord_not_connected">Публикация в Discord пока не подключена.</string>
     <string name="workspace">Рабочее пространство</string>
@@ -82,12 +85,12 @@
 
     <string name="discord_presence_title">Публикация в Discord</string>
     <string name="discord_presence_enable">Показывать текущую музыку в Discord</string>
-    <string name="discord_presence_enable_description">Y.MusEnce передаёт название трека и исполнителя в открытое приложение Discord. Поддерживается только аудио; видеоплееры не публикуются. OAuth и пользовательский токен не используются.</string>
+    <string name="discord_presence_enable_description">R.MusEnce передаёт название трека и исполнителя в открытое приложение Discord. Поддерживается только аудио; видеоплееры не публикуются. OAuth и пользовательский токен не используются.</string>
     <string name="discord_presence_disabled">Музыкальная активность в Discord выключена.</string>
     <string name="discord_presence_unavailable">Не удалось запустить Discord Social SDK. Проверь, что приложение Discord установлено и запущено.</string>
     <string name="discord_presence_no_track">Ожидание текущего музыкального трека.</string>
     <string name="discord_presence_publishing">Музыкальная активность передаётся в Discord.</string>
-    <string name="discord_presence_paused">Воспроизведение на паузе; музыкальная активность остаётся видимой без таймера.</string>
+    <string name="discord_presence_paused">Воспроизведение на паузе; музыкальная активность остаётся видимой до 10 минут, затем очищается.</string>
 
     <string name="connect_with_us">Связаться с нами</string>
     <string name="connect_with_us_description">Есть вопросы или предложения? Напиши мне или присоединяйся к нашему сообществу в Discord.</string>
@@ -104,4 +107,61 @@
     <string name="background_activity_limited">Оптимизация батареи может ограничивать обновления в фоне</string>
     <string name="background_activity_open">Открыть настройки батареи</string>
     <string name="later">Позже</string>
+<string name="statistics_overview">СТАТИСТИКА ПРОСЛУШИВАНИЯ</string>
+<string name="statistics_total_time">ОБЩЕЕ ВРЕМЯ</string>
+<string name="statistics_plays">ПРОСЛУШИВАНИЙ</string>
+<string name="statistics_unique_tracks">УНИКАЛЬНЫХ ТРЕКОВ</string>
+<string name="statistics_artists">ИСПОЛНИТЕЛЕЙ</string>
+<string name="statistics_activity_year">АКТИВНОСТЬ · 365 ДНЕЙ</string>
+<string name="statistics_favourite_artists">ЛЮБИМЫЕ ИСПОЛНИТЕЛИ</string>
+<string name="statistics_top_artists_time">ТОП-10 ИСПОЛНИТЕЛЕЙ · ВРЕМЯ</string>
+<string name="statistics_top_tracks_time">ТОП-10 ТРЕКОВ · ВРЕМЯ</string>
+<string name="statistics_top_tracks_plays">ТОП-10 ТРЕКОВ · ПРОСЛУШИВАНИЯ</string>
+<string name="statistics_by_apps">ПО ПРИЛОЖЕНИЯМ</string>
+<string name="statistics_empty">Пока нет данных. Включи музыку, чтобы начать собирать статистику.</string>
+<string name="statistics_less">МЕНЬШЕ</string><string name="statistics_more">БОЛЬШЕ</string>
+<string name="statistics_other">Другие</string>
+<string name="statistics_today">Сегодня</string><string name="statistics_week">7 дней</string><string name="statistics_month">30 дней</string><string name="statistics_year">Год</string><string name="statistics_all_time">За всё время</string>
+<string name="statistics_hours_minutes">%1$d ч %2$d мин</string><string name="statistics_minutes">%d мин</string>
+\n<string name="statistics_weekday_mon">Пн</string><string name="statistics_weekday_tue">Вт</string><string name="statistics_weekday_wed">Ср</string><string name="statistics_weekday_thu">Чт</string><string name="statistics_weekday_fri">Пт</string><string name="statistics_weekday_sat">Сб</string><string name="statistics_weekday_sun">Вс</string>\n    <string name="statistics_backup">РЕЗЕРВНАЯ КОПИЯ ИСТОРИИ</string>
+    <string name="statistics_backup_description">Экспортируй историю из старой версии, затем импортируй её в новую R.MusEnce. Импорт заменяет историю на этом устройстве.</string>
+    <string name="statistics_export">Экспортировать</string>
+    <string name="statistics_import">Импортировать</string>
+    <string name="statistics_backup_exported">История прослушивания экспортирована.</string>
+    <string name="statistics_backup_imported">История прослушивания восстановлена.</string>
+    <string name="statistics_backup_failed">Не удалось экспортировать историю.</string>
+    <string name="statistics_backup_invalid">Резервная копия повреждена или не удалось её восстановить.</string>
+    <string name="account_title">Аккаунт</string>
+    <string name="account_description">Войди через Google, чтобы история прослушивания была доступна на всех твоих устройствах.</string>
+    <string name="account_google_title">Аккаунт Google</string>
+    <string name="account_not_connected">Аккаунт не подключён. Пока история хранится только на этом устройстве.</string>
+    <string name="account_google_sign_in">Продолжить с Google</string>
+    <string name="account_connected">Аккаунт Google подключён</string>
+    <string name="account_signing_in">Выполняется вход…</string>
+    <string name="account_signed_in">Аккаунт подключён. Теперь можно сохранить или восстановить историю прослушивания.</string>
+    <string name="account_sign_in_failed">Не удалось войти.</string>
+    <string name="account_upload_history">Сохранить историю в облаке</string>
+    <string name="account_restore_history">Восстановить историю из облака</string>
+    <string name="account_uploaded">История загружена в облако.</string>
+    <string name="account_restored">История восстановлена.</string>
+    <string name="account_no_cloud_history">В облаке пока нет истории.</string>
+    <string name="account_sync_failed">Не удалось синхронизировать историю.</string>
+    <string name="account_sign_out">Выйти из аккаунта</string>
+    <string name="account_signed_out">Выход выполнен. Облачные данные сохранены.</string>
+    <string name="account_delete_cloud">Удалить облачные данные и выйти</string>
+    <string name="account_cloud_deleted">Облачная история и запись в глобальной статистике удалены.</string>
+    <string name="account_delete_failed">Не удалось удалить облачные данные.</string>
+    <string name="account_choose_sync">В облаке уже есть история. Выбери: загрузить историю с этого устройства или восстановить облачную копию.</string>
+    <string name="global_tab">Общая статистика</string>
+    <string name="global_description">Анонимные данные аккаунтов Google, подключённых к R.MusEnce.</string>
+    <string name="global_registered_users">ЗАРЕГИСТРИРОВАННЫЕ АККАУНТЫ GOOGLE</string>
+    <string name="global_count_note">Один аккаунт Google учитывается один раз, даже на нескольких устройствах. Личная история прослушивания здесь не отображается.</string>
+
+    <string name="google_login_prompt_title">Войти через Google</string>
+    <string name="google_login_prompt_message">Войди, чтобы сохранить историю прослушивания в облаке и иметь к ней доступ на всех своих устройствах. Это можно сделать и позже в приложении.</string>
+    <string name="google_login_prompt_sign_in">Войти</string>
+    <string name="google_login_prompt_later">Позже</string>
+    <string name="top_login">Войти</string>
+    <string name="top_logout">Выйти</string>
+    <string name="app_tagline">Твоя активность. Твоя атмосфера.</string>
 </resources>

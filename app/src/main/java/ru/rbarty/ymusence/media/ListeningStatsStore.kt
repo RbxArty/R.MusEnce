@@ -1,0 +1,229 @@
+package ru.rbarty.ymusence.media
+
+import android.content.Context
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+
+data class ArtistStat(val name: String, val timeMs: Long, val plays: Int)
+data class TrackStat(val title: String, val artist: String, val timeMs: Long, val plays: Int)
+data class DayStat(val date: String, val timeMs: Long, val plays: Int)
+data class StatsSnapshot(
+    val timeMs: Long = 0, val plays: Int = 0, val tracks: Int = 0,
+    val artists: List<ArtistStat> = emptyList(),
+    val topTracksByTime: List<TrackStat> = emptyList(),
+    val topTracksByPlays: List<TrackStat> = emptyList(),
+    val apps: Map<String, Long> = emptyMap(), val days: List<DayStat> = emptyList()
+)
+
+object ListeningStatsStore {
+    private const val PREF = "listening_statistics"
+    private const val KEY = "history_v1"
+    private const val MAX_DELTA = 3_000L
+    private val lock = Any()
+    private var prefs: android.content.SharedPreferences? = null
+    private var root = JSONObject()
+    private var last: MusicTrack? = null
+    private var lastKey: String? = null
+    private var wasPlaying = false
+    private var lastElapsed = 0L
+    private var lastWall = 0L
+    private val flow = MutableStateFlow(StatsSnapshot())
+    val snapshot = flow.asStateFlow()
+
+    fun initialize(context: Context) = synchronized(lock) {
+        if (prefs != null) return@synchronized
+        prefs = context.applicationContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        root = runCatching { JSONObject(prefs!!.getString(KEY, "{}")!!) }.getOrElse { JSONObject() }
+        refresh()
+    }
+
+    fun record(track: MusicTrack?) = synchronized(lock) {
+        if (prefs == null) return@synchronized
+        val elapsed = android.os.SystemClock.elapsedRealtime()
+        val wall = System.currentTimeMillis()
+        if (last != null && wasPlaying) {
+            val delta = (elapsed - lastElapsed).coerceIn(0L, MAX_DELTA)
+            if (delta > 0L) addTime(last!!, delta, lastWall)
+        }
+        val key = track?.let { trackKey(it.artist, it.title) }
+        val started = track?.isPlaying == true && (!wasPlaying || key != lastKey)
+        if (track?.isPlaying == true && !track.title.isBlank()) {
+            // Register the track independently of the play-transition detector.
+            // This keeps unique-track counting reliable when Android reconnects
+            // to an already-playing MediaSession.
+            val item = trackEntry(day(wall), track)
+            item.put("title", track.title.trim()).put("artist", track.artist.trim())
+        }
+        if (started) addPlay(track!!, wall)
+        last = track
+        lastKey = key
+        wasPlaying = track?.isPlaying == true
+        lastElapsed = elapsed
+        lastWall = wall
+        if (started || track == null || elapsed % 5_000L < 1_100L) {
+            prefs?.edit()?.putString(KEY, root.toString())?.apply()
+        }
+        refresh()
+    }
+
+    fun snapshotFor(period: String) = synchronized(lock) { build(period) }
+
+    fun snapshotForDate(date: String) = synchronized(lock) { build("all", date) }
+
+    fun exportHistoryJson(): String = synchronized(lock) {
+        prefs?.edit()?.putString(KEY, root.toString())?.apply()
+        JSONObject()
+            .put("format", "rmusence-listening-history")
+            .put("version", 1)
+            .put("history", JSONObject(root.toString()))
+            .toString(2)
+    }
+
+    fun importHistoryJson(raw: String): Boolean = synchronized(lock) {
+        runCatching {
+            val backup = JSONObject(raw)
+            require(backup.optString("format") == "rmusence-listening-history")
+            require(backup.optInt("version") == 1)
+            val imported = backup.optJSONObject("history")
+                ?: throw IllegalArgumentException("Missing listening history")
+            val importedDays = imported.optJSONObject("days")
+                ?: throw IllegalArgumentException("Missing listening days")
+            require(importedDays.length() > 0) { "Backup contains no listening history" }
+            val storage = prefs ?: throw IllegalStateException("Statistics store is not initialized")
+            val replacement = JSONObject(imported.toString())
+            if (!storage.edit().putString(KEY, replacement.toString()).commit()) {
+                throw IllegalStateException("Could not save listening history")
+            }
+            root = replacement
+            last = null
+            lastKey = null
+            wasPlaying = false
+            lastElapsed = 0L
+            lastWall = 0L
+            refresh()
+            true
+        }.getOrDefault(false)
+    }
+    private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+    private fun trackKey(artist: String, title: String): String =
+        "${norm(artist).ifBlank { "unknown artist" }}|${norm(title)}"
+    private fun date(milliseconds: Long) = Instant.ofEpochMilli(milliseconds).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+    private fun day(milliseconds: Long): JSONObject {
+        val days = root.optJSONObject("days") ?: JSONObject().also { root.put("days", it) }
+        val key = date(milliseconds)
+        return days.optJSONObject(key) ?: JSONObject().also { days.put(key, it) }
+    }
+
+    private fun trackEntry(day: JSONObject, track: MusicTrack): JSONObject {
+        val tracks = day.optJSONObject("tracks") ?: JSONObject().also { day.put("tracks", it) }
+        val key = trackKey(track.artist, track.title)
+        return tracks.optJSONObject(key) ?: JSONObject().also { tracks.put(key, it) }
+    }
+
+    private fun addPlay(track: MusicTrack, wall: Long) {
+        val data = day(wall)
+        data.put("plays", data.optInt("plays") + 1)
+        val artistKey = norm(track.artist)
+        val artists = data.optJSONObject("artists") ?: JSONObject().also { data.put("artists", it) }
+        val artist = artists.optJSONObject(artistKey) ?: JSONObject().also { artists.put(artistKey, it) }
+        artist.put("name", track.artist).put("plays", artist.optInt("plays") + 1)
+        val item = trackEntry(data, track)
+        item.put("title", track.title).put("artist", track.artist).put("plays", item.optInt("plays") + 1)
+    }
+
+    private fun addTime(track: MusicTrack, milliseconds: Long, wall: Long) {
+        val data = day(wall)
+        data.put("time", data.optLong("time") + milliseconds)
+        val artistKey = norm(track.artist)
+        val artists = data.optJSONObject("artists") ?: JSONObject().also { data.put("artists", it) }
+        val artist = artists.optJSONObject(artistKey) ?: JSONObject().also { artists.put(artistKey, it) }
+        artist.put("name", track.artist).put("time", artist.optLong("time") + milliseconds)
+        val appName = MediaAppNames.displayName(track.packageName, track.sourceAppName.ifBlank { track.packageName.ifBlank { "Unknown" } })
+        val apps = data.optJSONObject("apps") ?: JSONObject().also { data.put("apps", it) }
+        apps.put(appName, apps.optLong(appName) + milliseconds)
+        val item = trackEntry(data, track)
+        item.put("title", track.title).put("artist", track.artist).put("time", item.optLong("time") + milliseconds)
+    }
+
+    private fun refresh() { flow.value = build("all") }
+
+    private fun build(period: String, selectedDate: String? = null): StatsSnapshot {
+        val today = LocalDate.now()
+        val from = when (period) {
+            "day" -> today
+            "week" -> today.minusDays(6)
+            "month" -> today.minusDays(29)
+            "year" -> today.minusDays(364)
+            else -> LocalDate.MIN
+        }
+        val artists = linkedMapOf<String, MutableList<Any>>()
+        val tracks = linkedMapOf<String, MutableList<Any>>()
+        val apps = linkedMapOf<String, Long>()
+        val days = mutableListOf<DayStat>()
+        var total = 0L
+        var plays = 0
+        val dailyData = root.optJSONObject("days") ?: JSONObject()
+        val dayKeys = dailyData.keys()
+        while (dayKeys.hasNext()) {
+            val dateKey = dayKeys.next()
+            val parsedDate = runCatching { LocalDate.parse(dateKey) }.getOrNull() ?: continue
+            if (parsedDate < from || parsedDate > today) continue
+            if (selectedDate != null && dateKey != selectedDate) continue
+            val data = dailyData.optJSONObject(dateKey) ?: continue
+            val time = data.optLong("time")
+            val playCount = data.optInt("plays")
+            days += DayStat(dateKey, time, playCount)
+            total += time
+            plays += playCount
+
+            val dailyArtists = data.optJSONObject("artists") ?: JSONObject()
+            val artistKeys = dailyArtists.keys()
+            while (artistKeys.hasNext()) {
+                val key = artistKeys.next()
+                val artist = dailyArtists.optJSONObject(key) ?: continue
+                val row = artists.getOrPut(key) { mutableListOf(artist.optString("name"), 0L, 0) }
+                row[1] = (row[1] as Long) + artist.optLong("time")
+                row[2] = (row[2] as Int) + artist.optInt("plays")
+            }
+
+            val dailyTracks = data.optJSONObject("tracks") ?: JSONObject()
+            val trackKeys = dailyTracks.keys()
+            while (trackKeys.hasNext()) {
+                val key = trackKeys.next()
+                val track = dailyTracks.optJSONObject(key) ?: continue
+                val row = tracks.getOrPut(key) { mutableListOf(track.optString("title"), track.optString("artist"), 0L, 0) }
+                row[2] = (row[2] as Long) + track.optLong("time")
+                row[3] = (row[3] as Int) + track.optInt("plays")
+            }
+
+            val dailyApps = data.optJSONObject("apps") ?: JSONObject()
+            val appKeys = dailyApps.keys()
+            while (appKeys.hasNext()) {
+                val key = appKeys.next()
+                val displayName = MediaAppNames.displayName(key, key)
+                apps[displayName] = (apps[displayName] ?: 0L) + dailyApps.optLong(key)
+            }
+        }
+
+        val trackStats = tracks.values.map { TrackStat(it[0] as String, it[1] as String, it[2] as Long, it[3] as Int) }
+        val artistStats = artists.values.map { ArtistStat(it[0] as String, it[1] as Long, it[2] as Int) }.sortedByDescending { it.timeMs }
+        return StatsSnapshot(
+            timeMs = total, plays = plays,
+            // Count distinct valid compositions, not play events or app sessions.
+            // Track keys deliberately exclude the source app so the same song
+            // listened to in different players is counted only once.
+            tracks = tracks.keys.count { it.substringAfter("|", "").isNotBlank() },
+            artists = artistStats,
+            topTracksByTime = trackStats.filter { it.timeMs > 0L }.sortedByDescending { it.timeMs }.take(10),
+            topTracksByPlays = trackStats.filter { it.plays > 0 }.sortedByDescending { it.plays }.take(10),
+            apps = apps.filterValues { it > 0L },
+            days = days.sortedBy { it.date }
+        )
+    }
+}

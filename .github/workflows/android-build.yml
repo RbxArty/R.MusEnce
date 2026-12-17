@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/listening-statistics]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,9 +22,11 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
+          SOURCE_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/${SOURCE_REF}" -o source.zip
+          SOURCE_DIR="$(unzip -Z1 source.zip | head -n 1 | cut -d/ -f1)"
           unzip -q source.zip
-          mv R.MusEnce-main source
+          mv "$SOURCE_DIR" source
 
       - name: Retrieve private Discord SDK AAR from Release
         shell: bash
@@ -61,17 +63,20 @@ jobs:
           echo "DISCORD_SDK_MODE=available" >> "$GITHUB_ENV"
           echo "DISCORD_SDK_RELEASE=$RELEASE_TAG" >> "$GITHUB_ENV"
 
+      # Signed Release APKs are produced on push/workflow_dispatch; PR builds intentionally produce Debug only.
       - name: Prepare release signing key
-        if: github.event_name != 'pull_request'
+        id: release_signing
         shell: bash
         run: |
           if [[ -z "$RELEASE_KEYSTORE_BASE64" || -z "$RELEASE_KEYSTORE_PASSWORD" || -z "$RELEASE_KEY_ALIAS" || -z "$RELEASE_KEY_PASSWORD" ]]; then
-            echo "::error::Release signing secrets are incomplete."
-            exit 1
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release signing secrets are incomplete; Debug will still be uploaded."
+            exit 0
           fi
           printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/rmusence-release.jks"
           test -s "$RUNNER_TEMP/rmusence-release.jks"
           echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/rmusence-release.jks" >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -101,7 +106,7 @@ jobs:
         run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.1.${{ github.run_number }}
 
       - name: Assemble signed release APK
-        if: github.event_name != 'pull_request'
+        if: steps.release_signing.outputs.ready == 'true'
         working-directory: source
         run: |
           gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.2.${{ github.run_number }}
@@ -115,7 +120,7 @@ jobs:
       - name: Upload debug APK and build info
         uses: actions/upload-artifact@v4
         with:
-          name: Y-musence-debug
+          name: R.MusEnce-debug
           path: |
             source/app/build/outputs/apk/debug/*.apk
             source/build-info/discord-sdk-mode.txt
@@ -123,7 +128,7 @@ jobs:
           retention-days: 14
 
       - name: Upload R.MusEnce release APK
-        if: github.event_name != 'pull_request'
+        if: steps.release_signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: R.MusEnce-release

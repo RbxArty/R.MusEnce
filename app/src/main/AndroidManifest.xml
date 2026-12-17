@@ -4,6 +4,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Discord Social SDK needs package visibility for the installed Discord Android client. -->
+    <queries>
+        <package android:name="com.discord" />
+    </queries>
     <!-- This app does not capture audio. Remove microphone permission contributed by SDK manifests. -->
     <uses-permission
         android:name="android.permission.RECORD_AUDIO"
@@ -13,21 +18,27 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="${appLabel}"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".MainActivity"
-            android:label="@string/app_name"
+            android:label="${appLabel}"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter android:label="R.MusEnce account sign-in">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="rmusence" android:host="auth" android:path="/callback" />
+            </intent-filter>
         </activity>
         <service
             android:name=".media.MusicSessionListener"
-            android:label="@string/app_name"
+            android:label="${appLabel}"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>

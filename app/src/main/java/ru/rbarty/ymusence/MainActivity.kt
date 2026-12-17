@@ -11,19 +11,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.ui.YMusenceApp
+import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.ui.theme.YMusenceTheme
 
 class MainActivity : ComponentActivity() {
     private var listenerAccess by mutableStateOf(false)
+    private var authCallbackVersion by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        captureAuthCallback(intent)
+        ListeningStatsStore.initialize(applicationContext)
         initializeDiscordSocialSdk()
         refreshListenerAccess()
         setContent {
             YMusenceTheme {
                 YMusenceApp(
                     listenerAccess = listenerAccess,
+                    authCallbackVersion = authCallbackVersion,
                     onOpenNotificationSettings = {
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     }
@@ -43,6 +48,29 @@ class MainActivity : ComponentActivity() {
             val initializer = Class.forName("com.discord.socialsdk.DiscordSocialSdkInit")
             initializer.getMethod("setEngineActivity", Activity::class.java)
                 .invoke(null, this)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureAuthCallback(intent)
+    }
+
+    private fun captureAuthCallback(source: Intent?) {
+        val data = source?.data ?: return
+        if (data.scheme != "rmusence" || data.host != "auth" || data.path != "/callback") return
+        val code = data.getQueryParameter("code")
+        if (!code.isNullOrBlank()) {
+            getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit().putString("pending_code", code).commit()
+            authCallbackVersion++
+        } else {
+            val error = data.getQueryParameter("error_description")
+                ?: data.getQueryParameter("error")
+                ?: "Google returned to R.MusEnce without an authorization code. Check the Supabase redirect and Google OAuth configuration."
+            getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit()
+                .putString("callback_error", error).commit()
+            authCallbackVersion++
         }
     }
 

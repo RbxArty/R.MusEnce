@@ -1,9 +1,8 @@
 <resources>
-    <string name="app_name">Y.MusEnce</string>
     <string name="music_access_title">Android music access</string>
     <string name="music_access_enabled">System access enabled</string>
     <string name="music_access_disabled">Permission required</string>
-    <string name="music_access_description">Allow Y.MusEnce to read active media sessions. Android will ask you to enable notification access in system settings.</string>
+    <string name="music_access_description">Allow R.MusEnce to read active media sessions. Android will ask you to enable notification access in system settings.</string>
     <string name="grant_access">Open settings</string>
     <string name="now_playing">Now playing</string>
     <string name="nothing_playing">No active media session</string>
@@ -17,13 +16,13 @@
     <string name="about_tab">About</string>
     <string name="profiles_description">Your locally saved activity presets.</string>
     <string name="saved_profile_local">Saved on this device</string>
-    <string name="statistics_description">A quick overview of the active media session.</string>
+    <string name="statistics_description">Your listening history across supported music apps.</string>
     <string name="statistics_not_collected">Detailed listening statistics are not collected yet.</string>
     <string name="about_description">A music and presence companion with a cosmic glass interface.</string>
     <string name="installations">Installations</string>
     <string name="installations_loading">Loading…</string>
     <string name="installations_unavailable">Statistics unavailable</string>
-    <string name="unique_users">Unique devices</string>
+    <string name="unique_users">Unique users</string>
     <string name="discord_not_connected">Discord publishing is not connected yet.</string>
     <string name="workspace">Workspace</string>
     <string name="music_presence">Music presence</string>
@@ -85,12 +84,12 @@
 
     <string name="discord_presence_title">Discord publishing</string>
     <string name="discord_presence_enable">Publish current music to Discord</string>
-    <string name="discord_presence_enable_description">Y.MusEnce sends the current track and artist to your signed-in Discord app. Audio only; video players are not published. No OAuth or user token is used.</string>
+    <string name="discord_presence_enable_description">R.MusEnce sends the current track and artist to your signed-in Discord app. Audio only; video players are not published. No OAuth or user token is used.</string>
     <string name="discord_presence_disabled">Discord music activity is turned off.</string>
     <string name="discord_presence_unavailable">Discord Social SDK could not be started. Make sure the Discord app is installed and running.</string>
     <string name="discord_presence_no_track">Waiting for an active music track.</string>
     <string name="discord_presence_publishing">Music activity is being sent to Discord.</string>
-    <string name="discord_presence_paused">Playback is paused; music activity remains visible without a timer.</string>
+    <string name="discord_presence_paused">Playback is paused; music activity remains visible for up to 10 minutes, then it is cleared.</string>
 
     <string name="connect_with_us">Connect with us</string>
     <string name="connect_with_us_description">Questions, feedback, or want to meet the community? Reach out or join us on Discord.</string>
@@ -114,4 +113,61 @@
     <string name="legal_terms_accept">I have read and accept the Terms of Use</string>
     <string name="legal_accept_continue">Accept and continue</string>
     <string name="legal_documents">Legal documents</string>
+<string name="statistics_overview">LISTENING OVERVIEW</string>
+<string name="statistics_total_time">TOTAL TIME</string>
+<string name="statistics_plays">PLAYS</string>
+<string name="statistics_unique_tracks">UNIQUE TRACKS</string>
+<string name="statistics_artists">ARTISTS</string>
+<string name="statistics_activity_year">LISTENING ACTIVITY · 365 DAYS</string>
+<string name="statistics_favourite_artists">FAVOURITE ARTISTS</string>
+<string name="statistics_top_artists_time">TOP 10 ARTISTS · TIME</string>
+<string name="statistics_top_tracks_time">TOP 10 TRACKS · TIME</string>
+<string name="statistics_top_tracks_plays">TOP 10 TRACKS · PLAYS</string>
+<string name="statistics_by_apps">LISTENING BY APPS</string>
+<string name="statistics_empty">No listening data yet. Play music to build your history.</string>
+<string name="statistics_less">LESS</string><string name="statistics_more">MORE</string>
+<string name="statistics_other">Other</string>
+<string name="statistics_today">Today</string><string name="statistics_week">7 days</string><string name="statistics_month">30 days</string><string name="statistics_year">Year</string><string name="statistics_all_time">All time</string>
+<string name="statistics_hours_minutes">%1$d h %2$d m</string><string name="statistics_minutes">%d m</string>
+\n<string name="statistics_weekday_mon">Mon</string><string name="statistics_weekday_tue">Tue</string><string name="statistics_weekday_wed">Wed</string><string name="statistics_weekday_thu">Thu</string><string name="statistics_weekday_fri">Fri</string><string name="statistics_weekday_sat">Sat</string><string name="statistics_weekday_sun">Sun</string>\n    <string name="statistics_backup">LISTENING HISTORY BACKUP</string>
+    <string name="statistics_backup_description">Export your listening history from the old installation, then import it into the new R.MusEnce app. Import replaces history on this device.</string>
+    <string name="statistics_export">Export history</string>
+    <string name="statistics_import">Import history</string>
+    <string name="statistics_backup_exported">Listening history exported.</string>
+    <string name="statistics_backup_imported">Listening history restored.</string>
+    <string name="statistics_backup_failed">Could not export listening history.</string>
+    <string name="statistics_backup_invalid">This backup is invalid or could not be restored.</string>
+    <string name="account_title">Account</string>
+    <string name="account_description">Sign in with Google to keep your listening history available across your devices.</string>
+    <string name="account_google_title">Google account</string>
+    <string name="account_not_connected">Not connected. Your listening history stays on this device until you sign in.</string>
+    <string name="account_google_sign_in">Continue with Google</string>
+    <string name="account_connected">Google account connected</string>
+    <string name="account_signing_in">Signing in…</string>
+    <string name="account_signed_in">Account connected. You can now back up or restore your listening history.</string>
+    <string name="account_sign_in_failed">Could not sign in.</string>
+    <string name="account_upload_history">Back up this device to cloud</string>
+    <string name="account_restore_history">Restore history from cloud</string>
+    <string name="account_uploaded">Listening history uploaded.</string>
+    <string name="account_restored">Listening history restored.</string>
+    <string name="account_no_cloud_history">No cloud history was found.</string>
+    <string name="account_sync_failed">Could not sync listening history.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_signed_out">Signed out. Cloud data was kept.</string>
+    <string name="account_delete_cloud">Delete cloud data and sign out</string>
+    <string name="account_cloud_deleted">Cloud listening history and global registration deleted.</string>
+    <string name="account_delete_failed">Could not delete cloud data.</string>
+    <string name="account_choose_sync">Cloud history exists too. Choose whether to upload this device or restore the cloud copy.</string>
+    <string name="global_tab">Global statistics</string>
+    <string name="global_description">Anonymous totals from Google accounts that have connected to R.MusEnce.</string>
+    <string name="global_registered_users">REGISTERED GOOGLE ACCOUNTS</string>
+    <string name="global_count_note">One Google account is counted once, even across multiple devices. Personal listening history is not shown here.</string>
+
+    <string name="google_login_prompt_title">Sign in with Google</string>
+    <string name="google_login_prompt_message">Sign in to keep your listening history backed up and available across your devices. You can do this later in the app.</string>
+    <string name="google_login_prompt_sign_in">Log in</string>
+    <string name="google_login_prompt_later">Later</string>
+    <string name="top_login">Log In</string>
+    <string name="top_logout">Log Out</string>
+    <string name="app_tagline">Your presence. Your atmosphere.</string>
 </resources>

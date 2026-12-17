@@ -1,12 +1,17 @@
 package ru.rbarty.ymusence.ui
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
+import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
+import ru.rbarty.ymusence.media.ListeningStatsStore
+import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,6 +36,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.Alignment
@@ -43,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
@@ -61,6 +68,7 @@ import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 private val Night = Color(0xFF07040F)
 private val Deep = Color(0xFF10091F)
@@ -71,6 +79,7 @@ private val Red = Color(0xFFFF244D)
 private val Muted = Color(0xFFB9A6D0)
 private val Glass = Color(0xCC171024)
 private const val LEGAL_DOCUMENT_VERSION = "1.0"
+private const val GOOGLE_LOGIN_PROMPT_VERSION = "2"
 private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
 private const val TERMS_OF_USE_URL = "https://rbxarty.github.io/R.MusEnce/terms.html"
 private const val LICENSE_URL = "https://rbxarty.github.io/R.MusEnce/license.html"
@@ -93,7 +102,8 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 )
 
 @Composable
-fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit) {
+fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
+    val context = LocalContext.current
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
@@ -102,12 +112,21 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var statsRefreshing by remember { mutableStateOf(true) }
     var statsRefreshKey by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var accountMenuExpanded by remember { mutableStateOf(false) }
+    var googleAvatar by remember { mutableStateOf<Bitmap?>(null) }
+    val accountClient = remember { SupabaseAccountClient() }
+    // Keep account jobs alive across Compose recomposition and external OAuth activity switches.
+    val accountScope = (context as? ComponentActivity)?.lifecycleScope
+    var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
+    var accountBusy by remember { mutableStateOf(false) }
+    var accountMessage by remember { mutableStateOf("") }
+    var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
-    val context = LocalContext.current
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     var legalConsentAccepted by remember { mutableStateOf(prefs.getString("legal_consent_version", "") == LEGAL_DOCUMENT_VERSION) }
+    var showGoogleLoginPrompt by remember { mutableStateOf(false) }
     var acceptPrivacyPolicy by remember { mutableStateOf(false) }
     var acceptTermsOfUse by remember { mutableStateOf(false) }
     val openLegalDocument: (String) -> Unit = { url ->
@@ -118,19 +137,137 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
     }
     var showBackgroundDialog by remember {
-        mutableStateOf(legalConsentAccepted && !prefs.getBoolean("background_permission_prompt_shown", false))
+        mutableStateOf(
+            legalConsentAccepted &&
+                (accountSession != null || prefs.getBoolean("google_login_prompt_shown", false)) &&
+                !prefs.getBoolean("background_permission_prompt_shown", false)
+        )
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 batteryOptimizationIgnored = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+                resumeSignal++
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    // Stable local identifier retained for profile metadata; no cloud sync is used in this Android build.
+    // The local statistics store is initialized synchronously by MainActivity
+    // before Compose starts, so tracking never depends on Google sign-in or tab navigation.
+    LaunchedEffect(track) {
+        ListeningStatsStore.record(track)
+    }
+
+    LaunchedEffect(legalConsentAccepted, accountSession) {
+        if (!legalConsentAccepted) return@LaunchedEffect
+        val loginPromptShown = prefs.getString("google_login_prompt_version", "") == GOOGLE_LOGIN_PROMPT_VERSION
+        val backgroundPromptShown = prefs.getBoolean("background_permission_prompt_shown", false)
+        if (accountSession == null && !loginPromptShown) {
+            prefs.edit().putString("google_login_prompt_version", GOOGLE_LOGIN_PROMPT_VERSION).apply()
+            showBackgroundDialog = false
+            showGoogleLoginPrompt = true
+        } else if (!backgroundPromptShown && !showGoogleLoginPrompt) {
+            showBackgroundDialog = true
+        }
+    }
+
+    LaunchedEffect(resumeSignal, authCallbackVersion) {
+        val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+        val callbackError = authPrefs.getString("callback_error", null)
+        if (!callbackError.isNullOrBlank()) {
+            accountMessage = callbackError
+            authPrefs.edit().remove("callback_error").apply()
+        }
+        val pendingCode = authPrefs.getString("pending_code", null)
+        val verifier = authPrefs.getString("pkce_verifier", null)
+        if (!pendingCode.isNullOrBlank() && !verifier.isNullOrBlank()) {
+            accountBusy = true
+            accountMessage = context.getString(R.string.account_signing_in)
+            try {
+                val session = withContext(Dispatchers.IO) {
+                    accountClient.exchangeAuthorizationCode(pendingCode, verifier).also { accountClient.registerGlobalUser(it) }
+                }
+                AndroidAccountSessionStore.save(context, session)
+                accountSession = session
+                val cloudHistory = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
+                val localStats = ListeningStatsStore.snapshotFor("all")
+                if (cloudHistory == null) {
+                    val localHistory = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
+                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                        .edit().putBoolean("enabled:${session.userId}", true).apply()
+                    accountMessage = context.getString(R.string.account_signed_in)
+                } else if (localStats.timeMs == 0L && localStats.plays == 0) {
+                    val restored = ListeningStatsStore.importHistoryJson(cloudHistory)
+                    if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                        .edit().putBoolean("enabled:${session.userId}", true).apply()
+                    accountMessage = context.getString(if (restored) R.string.account_restored else R.string.account_sync_failed)
+                } else {
+                    accountMessage = context.getString(R.string.account_choose_sync)
+                }
+            } catch (error: Exception) {
+                accountMessage = error.message ?: context.getString(R.string.account_sign_in_failed)
+            } finally {
+                authPrefs.edit().remove("pending_code").remove("pkce_verifier").apply()
+                accountBusy = false
+            }
+        }
+    }
+    LaunchedEffect(accountSession?.avatarUrl) {
+        val avatarUrl = accountSession?.avatarUrl
+        googleAvatar = if (avatarUrl.isNullOrBlank()) null else withContext(Dispatchers.IO) {
+            runCatching {
+                val connection = java.net.URL(avatarUrl).openConnection()
+                connection.connectTimeout = 7000
+                connection.readTimeout = 7000
+                connection.getInputStream().use { BitmapFactory.decodeStream(it) }
+            }.getOrNull()
+        }
+    }
+
+    LaunchedEffect(accountSession?.refreshToken, resumeSignal) {
+        val current = accountSession ?: return@LaunchedEffect
+        try {
+            val refreshed = withContext(Dispatchers.IO) {
+                accountClient.refreshIfNeeded(current)
+            }
+            if (refreshed !== current && refreshed != current) {
+                AndroidAccountSessionStore.save(context, refreshed)
+                accountSession = refreshed
+            }
+        } catch (error: Exception) {
+            accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
+        }
+    }
+
+    // Once the user chooses upload/restore, keep a private cloud backup current.
+    // The per-account opt-in prevents overwriting an existing cloud history before
+    // the first-device conflict has been resolved explicitly.
+    LaunchedEffect(accountSession?.userId, resumeSignal) {
+        var session = accountSession ?: return@LaunchedEffect
+        val syncPrefs = context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+        val enabledKey = "enabled:${session.userId}"
+        while (true) {
+            if (syncPrefs.getBoolean(enabledKey, false)) {
+                try {
+                    session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
+                    if (session != accountSession) {
+                        AndroidAccountSessionStore.save(context, session)
+                        accountSession = session
+                    }
+                    val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                } catch (error: Exception) {
+                    accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
+                }
+            }
+            delay(60_000L)
+        }
+    }
+
+    // Stable local identifier retained for profile metadata.
     val localDeviceId = remember(prefs) {
         prefs.getString("localDeviceId", null)
             ?: prefs.getString("localDeviceId", null)
@@ -266,16 +403,14 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
         }
     }
 
-    LaunchedEffect(installRegistrationId, deviceIdHash, statsRefreshKey, legalConsentAccepted) {
+    LaunchedEffect(installRegistrationId, statsRefreshKey, legalConsentAccepted) {
         if (!legalConsentAccepted) return@LaunchedEffect
         statsRefreshing = true
         installCountLoading = true
         uniqueDeviceCountLoading = true
         val results = withContext(Dispatchers.IO) {
             val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
-            val devices = deviceIdHash?.let { hash ->
-                runCatching { InstallCounter.registerDeviceAndGet(hash) }.getOrNull()
-            }
+            val devices = runCatching { accountClient.globalUserCount() }.getOrNull()
             installs to devices
         }
         installCount = results.first
@@ -356,11 +491,48 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             },
             confirmButton = {
                 Button(enabled = acceptPrivacyPolicy && acceptTermsOfUse, onClick = {
-                    prefs.edit().putString("legal_consent_version", LEGAL_DOCUMENT_VERSION).apply()
+                    prefs.edit().putString("legal_consent_version", LEGAL_DOCUMENT_VERSION).putString("google_login_prompt_version", GOOGLE_LOGIN_PROMPT_VERSION).apply()
+                    showBackgroundDialog = false
+                    showGoogleLoginPrompt = accountSession == null
                     legalConsentAccepted = true
-                    showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
                 }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
                     Text("Accept and continue", color = Color.White)
+                }
+            },
+            containerColor = Deep,
+            titleContentColor = Color.White,
+            textContentColor = Muted
+        )
+    }
+
+    if (showGoogleLoginPrompt && legalConsentAccepted && accountSession == null) {
+        AlertDialog(
+            onDismissRequest = {
+                showGoogleLoginPrompt = false
+                showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
+            },
+            title = { Text(stringResource(R.string.google_login_prompt_title), color = Color.White, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.google_login_prompt_message), color = Muted, fontSize = 13.sp, lineHeight = 19.sp) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showGoogleLoginPrompt = false
+                        runCatching {
+                            val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
+                            context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+                                .edit().putString("pkce_verifier", request.verifier).apply()
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
+                        }.onFailure { accountMessage = it.message ?: context.getString(R.string.account_sign_in_failed) }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Violet)
+                ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Color.White) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showGoogleLoginPrompt = false
+                    showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
+                }) {
+                    Text(stringResource(R.string.google_login_prompt_later), color = Muted)
                 }
             },
             containerColor = Deep,
@@ -469,6 +641,11 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
+                                text = { Text(stringResource(R.string.account_title), color = Color.White) },
+                                onClick = { page = "account"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
                                 text = { Text(stringResource(R.string.about_tab), color = Color.White) },
                                 onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
@@ -495,14 +672,101 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text("Your presence. Your atmosphere.", color = Muted, fontSize = 9.sp)
+                        Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
                     }
                     Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
                         .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
                         Text("BETA", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
+                    Spacer(Modifier.width(8.dp))
+                    if (accountSession == null) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(13.dp))
+                                .background(diagonal(listOf(Violet, Magenta, Red)))
+                                .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(13.dp))
+                                .clickable {
+                                    runCatching {
+                                        val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
+                                        context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+                                            .edit().putString("pkce_verifier", request.verifier).apply()
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
+                                    }.onFailure { accountMessage = it.message ?: "Could not start Google sign-in." }
+                                }
+                                .padding(horizontal = 13.dp, vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(stringResource(R.string.top_login), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Box {
+                            Box(
+                                Modifier.size(38.dp).clip(CircleShape)
+                                    .background(diagonal(listOf(Violet, Magenta, Red)))
+                                    .border(1.5.dp, Color.White.copy(alpha = .8f), CircleShape)
+                                    .clickable { accountMenuExpanded = true },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val avatar = googleAvatar
+                                if (avatar != null) {
+                                    Image(
+                                        bitmap = avatar.asImageBitmap(),
+                                        contentDescription = "Google account",
+                                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        accountSession?.email?.firstOrNull()?.uppercase() ?: "G",
+                                        color = Color.White,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            DropdownMenu(
+                                expanded = accountMenuExpanded,
+                                onDismissRequest = { accountMenuExpanded = false },
+                                modifier = Modifier.width(190.dp)
+                                    .background(Color(0xF51D102D), RoundedCornerShape(18.dp))
+                                    .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(18.dp)),
+                                containerColor = Color.Transparent,
+                                tonalElevation = 0.dp,
+                                shadowElevation = 16.dp
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(accountSession?.email ?: "Google account", color = Muted, fontSize = 11.sp) },
+                                    onClick = { accountMenuExpanded = false },
+                                    enabled = false
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.top_logout), color = Color.White, fontWeight = FontWeight.SemiBold) },
+                                    onClick = {
+                                        AndroidAccountSessionStore.clear(context)
+                                        accountSession = null
+                                        googleAvatar = null
+                                        accountMenuExpanded = false
+                                        accountMessage = context.getString(R.string.account_signed_out)
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)
+                                )
+                            }
+                        }
+                    }
                 }
 
+                if (accountMessage.isNotBlank()) {
+                    Text(
+                        accountMessage,
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Glass, RoundedCornerShape(13.dp))
+                            .border(1.dp, Magenta.copy(alpha = .35f), RoundedCornerShape(13.dp))
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        lineHeight = 16.sp
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
                 Spacer(Modifier.height(15.dp))
                 PullToRefreshBox(
                     isRefreshing = statsRefreshing,
@@ -813,22 +1077,90 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                         }
                         "stats" -> {
                             PageHeading(stringResource(R.string.statistics_tab), stringResource(R.string.statistics_description))
-                            Panel(stringResource(R.string.now_playing).uppercase()) {
-                                Text(track?.title ?: stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text(track?.artist.orEmpty(), color = Muted, fontSize = 12.sp)
+                            ListeningStatisticsScreen()
+                        }
+                        "account" -> {
+                            PageHeading(stringResource(R.string.account_title), stringResource(R.string.account_description))
+                            Panel(stringResource(R.string.account_google_title).uppercase(), accent = true) {
+                                if (accountSession == null) {
+                                    Text(stringResource(R.string.account_not_connected), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                    Spacer(Modifier.height(10.dp))
+                                    GradientButton(stringResource(R.string.account_google_sign_in), onClick = {
+                                        runCatching {
+                                            val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
+                                            context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE).edit().putString("pkce_verifier", request.verifier).apply()
+                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
+                                        }.onFailure { accountMessage = it.message ?: "Could not start Google sign-in." }
+                                    })
+                                } else {
+                                    Text(accountSession?.email ?: accountSession?.userId.orEmpty(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.account_connected), color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                    Spacer(Modifier.height(10.dp))
+                                    GradientButton(stringResource(R.string.account_upload_history), onClick = {
+                                        if (!accountBusy) {
+                                            accountBusy = true
+                                            val session = accountSession!!
+                                            accountScope?.launch {
+                                                try {
+                                                    val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                                                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                                                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                                                        .edit().putBoolean("enabled:${session.userId}", true).apply()
+                                                    accountMessage = context.getString(R.string.account_uploaded)
+                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
+                                                finally { accountBusy = false }
+                                            }
+                                        }
+                                    })
+                                    GradientButton(stringResource(R.string.account_restore_history), onClick = {
+                                        if (!accountBusy) {
+                                            accountBusy = true
+                                            val session = accountSession!!
+                                            accountScope?.launch {
+                                                try {
+                                                    val history = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
+                                                    val restored = history != null && ListeningStatsStore.importHistoryJson(history)
+                                                    if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                                                        .edit().putBoolean("enabled:${session.userId}", true).apply()
+                                                    accountMessage = if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history)
+                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
+                                                finally { accountBusy = false }
+                                            }
+                                        }
+                                    })
+                                    GradientButton(stringResource(R.string.account_sign_out), onClick = {
+                                        AndroidAccountSessionStore.clear(context)
+                                        accountSession = null
+                                        accountMessage = context.getString(R.string.account_signed_out)
+                                    })
+                                    GradientButton(stringResource(R.string.account_delete_cloud), onClick = {
+                                        if (!accountBusy) {
+                                            accountBusy = true
+                                            val session = accountSession!!
+                                            accountScope?.launch {
+                                                try {
+                                                    withContext(Dispatchers.IO) { accountClient.deleteMyCloudData(session) }
+                                                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                                                        .edit().remove("enabled:${session.userId}").apply()
+                                                    AndroidAccountSessionStore.clear(context)
+                                                    accountSession = null
+                                                    accountMessage = context.getString(R.string.account_cloud_deleted)
+                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_delete_failed) }
+                                                finally { accountBusy = false }
+                                            }
+                                        }
+                                    })
+                                }
                             }
-                            Panel(stringResource(R.string.music_access_title).uppercase()) {
-                                Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
-                                    color = if (listenerAccess) Color(0xFF9AF0D1) else Color(0xFFFFC58C), fontSize = 14.sp)
-                                Text(stringResource(R.string.statistics_not_collected), color = Muted, fontSize = 12.sp)
-                            }
+                            if (accountMessage.isNotBlank()) Text(accountMessage, color = Muted, fontSize = 11.sp)
+                            if (accountBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Magenta)
                         }
                         else -> {
                             PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("${BuildConfig.VERSION_NAME} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Text("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.BUILD_TYPE == "debug") "DEBUG · D.MusEnce" else "RELEASE · R.MusEnce"} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
                                 Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
                                 Text(
