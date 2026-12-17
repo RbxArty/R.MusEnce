@@ -26,7 +26,6 @@ android {
         // Public Discord application identifier; not a user credential.
         buildConfigField("String", "DISCORD_APPLICATION_ID", "\"1581426478522966089\"")
         buildConfigField("boolean", "DISCORD_SOCIAL_SDK_AVAILABLE", hasDiscordSocialSdk.toString())
-        // Keep RPC identity and app label identical in Debug and Release.
         buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
         if (hasDiscordSocialSdk) {
             externalNativeBuild {
@@ -48,14 +47,12 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            manifestPlaceholders["appLabel"] = "D.MusEnce"
             buildConfigField("String", "APP_DISPLAY_NAME", "\"D.MusEnce\"")
-            resValue("string", "app_name", "D.MusEnce")
         }
         release {
+            manifestPlaceholders["appLabel"] = "R.MusEnce"
             buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
-            resValue("string", "app_name", "R.MusEnce")
-            // Use the production key when configured; otherwise keep CI release APKs
-            // installable with the standard debug key for tester builds.
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
