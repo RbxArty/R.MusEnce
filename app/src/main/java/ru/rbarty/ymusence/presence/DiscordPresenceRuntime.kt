@@ -161,16 +161,16 @@ object DiscordPresenceRuntime {
         val track = MusicSessionState.track.value
         val current = bridge
         if (!musicEnabled || track == null || current == null) {
-            PresenceDiagnostics.record("Minimal Android RPC test unavailable: presence disabled, no active track, or SDK bridge missing")
+            PresenceDiagnostics.record("Full-payload Playing test unavailable: presence disabled, no active track, or SDK bridge missing")
             return false
         }
         if (!current.isInitialized && !current.initialize()) {
-            PresenceDiagnostics.record("Minimal Android RPC test could not initialize SDK: ${current.lastError ?: "unknown error"}")
+            PresenceDiagnostics.record("Full-payload Playing test could not initialize SDK: ${current.lastError ?: "unknown error"}")
             return false
         }
         val payload = DiscordPresenceMapper.fromTrack(track, System.currentTimeMillis() / 1_000L)
         if (payload == null) {
-            PresenceDiagnostics.record("Minimal Android RPC test unavailable: current media track has no title")
+            PresenceDiagnostics.record("Full-payload Playing test unavailable: current media track has no title")
             return false
         }
 
@@ -184,28 +184,39 @@ object DiscordPresenceRuntime {
         inFlightMinimalTest = false
 
         desiredPayload = payload
-        desiredForcePlaying = false
+        desiredForcePlaying = true
         lastSuccessfulPayload = null
         retryTask?.let(retryHandler::removeCallbacks)
         retryTask = null
         inFlightPayload = payload
-        inFlightForcePlaying = false
+        inFlightForcePlaying = true
         inFlightMinimalTest = true
         inFlightRequestId = nextRequestId++
         inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
 
-        val queued = current.testMinimalPresence(inFlightRequestId)
+        val queued = current.publish(
+            payload.details,
+            payload.state,
+            payload.sourceAppName,
+            payload.startTimestampSeconds,
+            payload.endTimestampSeconds,
+            payload.artworkUrl,
+            payload.album,
+            payload.buttonUrl,
+            forcePlayingActivity = true,
+            requestId = inFlightRequestId
+        )
         if (!queued) {
             inFlightPayload = null
             inFlightRequestId = 0L
             inFlightStartedAtMs = 0L
             inFlightMinimalTest = false
-            PresenceDiagnostics.record("Minimal Android RPC test handoff failed: ${current.lastError ?: "unknown error"}")
+            PresenceDiagnostics.record("Full-payload Playing test handoff failed: ${current.lastError ?: "unknown error"}")
             scheduleRetry()
             return false
         }
 
-        PresenceDiagnostics.record("Minimal Android RPC smoke test sent: Playing + details + state only; no optional activity fields")
+        PresenceDiagnostics.record("Full music payload test sent as Playing: details, source app, timestamps, artwork and Open in button")
         scheduleResultCheck()
         return true
     }
@@ -354,7 +365,8 @@ object DiscordPresenceRuntime {
                                 // the full music payload automatically.
                                 lastSuccessfulPayload = null
                                 lastSuccessfulForcePlaying = false
-                                PresenceDiagnostics.record("Minimal Android RPC smoke test callback succeeded; restoring full music presence in 10 seconds")
+                                desiredForcePlaying = false
+                                PresenceDiagnostics.record("Full-payload Playing test callback succeeded; restoring normal Listening presence in 10 seconds")
                                 val restore = Runnable {
                                     synchronized(this@DiscordPresenceRuntime) {
                                         retryTask = null
