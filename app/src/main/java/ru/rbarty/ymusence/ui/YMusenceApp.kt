@@ -63,6 +63,7 @@ import ru.rbarty.ymusence.media.MusicSessionState
 import ru.rbarty.ymusence.presence.DiscordPresenceMapper
 import ru.rbarty.ymusence.presence.DiscordPresenceRuntime
 import ru.rbarty.ymusence.presence.PresenceDiagnostics
+import ru.rbarty.ymusence.presence.AppDiagnostics
 import java.util.UUID
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
@@ -1182,9 +1183,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
                             }
-                            Panel("RICH PRESENCE DIAGNOSTICS", accent = true) {
+                            Panel("FULL APP DIAGNOSTICS", accent = true) {
                                 Text(
-                                    "Export detailed Discord SDK callback, request timing, media-session and device diagnostics. Track titles and artist names are not included.",
+                                    "Export diagnostics for the app, Android, device resources, permissions, background execution, network, Discord, media, account and cloud sync. No track titles, artist names, OAuth tokens, email addresses or account IDs are included.",
                                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                                 )
                                 Spacer(Modifier.height(9.dp))
@@ -1219,7 +1220,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             "Notification listener access: $listenerAccess"
                                         ).joinToString("\n")
                                     )
-                                    createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
+                                    pendingDiagnosticsText += "\\n\\n" + AppDiagnostics.buildReport(context, listenerAccess)\n                                    createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
                                 }
                                 if (diagnosticsExportMessage.isNotBlank()) {
                                     Text(diagnosticsExportMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
