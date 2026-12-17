@@ -12,6 +12,11 @@ import ru.rbarty.ymusence.InstallCounter
 import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
 import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -121,6 +126,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
     var accountBusy by remember { mutableStateOf(false) }
     var accountMessage by remember { mutableStateOf("") }
+    LaunchedEffect(accountMessage) {
+        if (accountMessage.isNotBlank()) {
+            delay(10_000)
+            accountMessage = ""
+        }
+    }
     var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
@@ -777,18 +788,24 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                 }
 
-                if (accountMessage.isNotBlank()) {
-                    Text(
-                        accountMessage,
-                        modifier = Modifier.fillMaxWidth()
-                            .background(Glass, RoundedCornerShape(13.dp))
-                            .border(1.dp, Magenta.copy(alpha = .35f), RoundedCornerShape(13.dp))
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        lineHeight = 16.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
+                AnimatedVisibility(
+                    visible = accountMessage.isNotBlank(),
+                    enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
+                    exit = fadeOut() + slideOutVertically(targetOffsetY = { -it })
+                ) {
+                    Column {
+                        Text(
+                            accountMessage,
+                            modifier = Modifier.fillMaxWidth()
+                                .background(Glass, RoundedCornerShape(13.dp))
+                                .border(1.dp, Magenta.copy(alpha = .35f), RoundedCornerShape(13.dp))
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            lineHeight = 16.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
                 }
                 Spacer(Modifier.height(15.dp))
                 PullToRefreshBox(
@@ -1218,6 +1235,26 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     } else {
                                         "Test unavailable: enable Rich Presence and start playback first."
                                     }
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton("Test timestamps only (Playing)") {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
+                                    diagnosticsExportMessage = if (sent) "Timestamps-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence and start playback first."
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton("Test artwork only (Playing)") {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
+                                    diagnosticsExportMessage = if (sent) "Artwork-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence and start playback first."
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton("Test album text only (Playing)") {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
+                                    diagnosticsExportMessage = if (sent) "Album-text-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence and start playback first."
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton("Test Open in button only (Playing)") {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "button")
+                                    diagnosticsExportMessage = if (sent) "Button-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence, start playback and use a source with a media URL."
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 GradientButton("Test minimal Listening activity") {
