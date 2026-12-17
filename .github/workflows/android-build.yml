@@ -2,7 +2,7 @@ name: Android build
 
 on:
   push:
-    branches: [main, feature/listening-statistics, fix/restore-working-android-package]
+    branches: [main, feature/listening-statistics, fix/restore-working-android-package, diagnostics/discord-callback-telemetry]
   pull_request:
     branches: [main]
   workflow_dispatch:
