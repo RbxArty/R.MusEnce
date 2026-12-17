@@ -1211,10 +1211,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                                 )
                                 Spacer(Modifier.height(9.dp))
-                                GradientButton("Test app-name field (Playing)") {
+                                GradientButton("Test full payload without platform (Playing)") {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility()
                                     diagnosticsExportMessage = if (sent) {
-                                        "Playing activity with app name + track details/state only, for 10 seconds. No timestamps, artwork, platform metadata or button. Check your profile from a second Discord account."
+                                        "Full music payload as Playing without Android platform metadata, for 10 seconds. Includes timestamps, artwork and Open in button. Check your profile from a second Discord account."
                                     } else {
                                         "Test unavailable: enable Rich Presence and start playback first."
                                     }
