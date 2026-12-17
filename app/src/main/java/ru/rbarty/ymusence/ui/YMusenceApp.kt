@@ -1,6 +1,8 @@
 package ru.rbarty.ymusence.ui
 
 import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -107,6 +109,8 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
     var statsRefreshing by remember { mutableStateOf(true) }
     var statsRefreshKey by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
+    var accountMenuExpanded by remember { mutableStateOf(false) }
+    var googleAvatar by remember { mutableStateOf<Bitmap?>(null) }
     val accountClient = remember { SupabaseAccountClient() }
     val accountScope = rememberCoroutineScope()
     var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
@@ -182,6 +186,18 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
             }
         }
     }
+    LaunchedEffect(accountSession?.avatarUrl) {
+        val avatarUrl = accountSession?.avatarUrl
+        googleAvatar = if (avatarUrl.isNullOrBlank()) null else withContext(Dispatchers.IO) {
+            runCatching {
+                val connection = java.net.URL(avatarUrl).openConnection()
+                connection.connectTimeout = 7000
+                connection.readTimeout = 7000
+                connection.getInputStream().use { BitmapFactory.decodeStream(it) }
+            }.getOrNull()
+        }
+    }
+
     LaunchedEffect(accountSession?.refreshToken, resumeSignal) {
         val current = accountSession ?: return@LaunchedEffect
         try {
@@ -595,6 +611,80 @@ fun YMusenceApp(listenerAccess: Boolean, onOpenNotificationSettings: () -> Unit)
                     Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
                         .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
                         Text("BETA", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    if (accountSession == null) {
+                        Box(
+                            Modifier.clip(RoundedCornerShape(13.dp))
+                                .background(diagonal(listOf(Violet, Magenta, Red)))
+                                .border(1.dp, Color.White.copy(alpha = .28f), RoundedCornerShape(13.dp))
+                                .clickable {
+                                    runCatching {
+                                        val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
+                                        context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
+                                            .edit().putString("pkce_verifier", request.verifier).apply()
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
+                                    }.onFailure { accountMessage = it.message ?: "Could not start Google sign-in." }
+                                }
+                                .padding(horizontal = 13.dp, vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("log in", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Box {
+                            Box(
+                                Modifier.size(38.dp).clip(CircleShape)
+                                    .background(diagonal(listOf(Violet, Magenta, Red)))
+                                    .border(1.5.dp, Color.White.copy(alpha = .8f), CircleShape)
+                                    .clickable { accountMenuExpanded = true },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val avatar = googleAvatar
+                                if (avatar != null) {
+                                    Image(
+                                        bitmap = avatar.asImageBitmap(),
+                                        contentDescription = "Google account",
+                                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Text(
+                                        accountSession?.email?.firstOrNull()?.uppercase() ?: "G",
+                                        color = Color.White,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                            DropdownMenu(
+                                expanded = accountMenuExpanded,
+                                onDismissRequest = { accountMenuExpanded = false },
+                                modifier = Modifier.width(190.dp)
+                                    .background(Color(0xF51D102D), RoundedCornerShape(18.dp))
+                                    .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(18.dp)),
+                                containerColor = Color.Transparent,
+                                tonalElevation = 0.dp,
+                                shadowElevation = 16.dp
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text(accountSession?.email ?: "Google account", color = Muted, fontSize = 11.sp) },
+                                    onClick = { accountMenuExpanded = false },
+                                    enabled = false
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("log out", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                                    onClick = {
+                                        AndroidAccountSessionStore.clear(context)
+                                        accountSession = null
+                                        googleAvatar = null
+                                        accountMenuExpanded = false
+                                        accountMessage = context.getString(R.string.account_signed_out)
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)
+                                )
+                            }
+                        }
                     }
                 }
 
