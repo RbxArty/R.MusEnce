@@ -157,7 +157,7 @@ object DiscordPresenceRuntime {
     }
 
     @Synchronized
-    fun testPlayingCompatibility(forcePlayingActivity: Boolean = true, minimalPayload: Boolean = false): Boolean {
+    fun testPlayingCompatibility(forcePlayingActivity: Boolean = true, minimalPayload: Boolean = false, diagnosticField: String = "full"): Boolean {
         val track = MusicSessionState.track.value
         val current = bridge
         if (!musicEnabled || track == null || current == null) {
@@ -194,15 +194,19 @@ object DiscordPresenceRuntime {
         inFlightRequestId = nextRequestId++
         inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
 
+        val includeTimestamps = !minimalPayload && diagnosticField in setOf("full", "timestamps")
+        val includeArtwork = !minimalPayload && diagnosticField in setOf("full", "artwork")
+        val includeAlbum = !minimalPayload && diagnosticField in setOf("full", "album")
+        val includeButton = !minimalPayload && diagnosticField in setOf("full", "button")
         val queued = current.publish(
             details = payload.details,
             state = payload.state,
             sourceAppName = if (minimalPayload) "Music" else payload.sourceAppName,
-            startTimestampSeconds = if (minimalPayload) null else payload.startTimestampSeconds,
-            endTimestampSeconds = if (minimalPayload) null else payload.endTimestampSeconds,
-            artworkUrl = if (minimalPayload) null else payload.artworkUrl,
-            album = if (minimalPayload) "" else payload.album,
-            buttonUrl = if (minimalPayload) null else payload.buttonUrl,
+            startTimestampSeconds = if (includeTimestamps) payload.startTimestampSeconds else null,
+            endTimestampSeconds = if (includeTimestamps) payload.endTimestampSeconds else null,
+            artworkUrl = if (includeArtwork) payload.artworkUrl else null,
+            album = if (includeAlbum) payload.album else "",
+            buttonUrl = if (includeButton) payload.buttonUrl else null,
             forcePlayingActivity = forcePlayingActivity,
             includeSupportedPlatforms = false,
             requestId = inFlightRequestId
@@ -217,6 +221,7 @@ object DiscordPresenceRuntime {
             return false
         }
 
+        PresenceDiagnostics.record("Diagnostic field set: $diagnosticField")
         PresenceDiagnostics.record(
             if (minimalPayload) "Minimal ${if (forcePlayingActivity) "Playing" else "Listening"} payload sent without platform metadata"
             else "Full music payload sent as ${if (forcePlayingActivity) "Playing" else "Listening"} without SetSupportedPlatforms; timestamps, artwork and button included"
