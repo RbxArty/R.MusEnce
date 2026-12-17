@@ -318,16 +318,17 @@ object DiscordPresenceRuntime {
         inFlightStartedAtMs = android.os.SystemClock.elapsedRealtime()
         inFlightMinimalTest = false
         val queued = current.publish(
-            payload.details,
-            payload.state,
-            payload.sourceAppName,
-            payload.startTimestampSeconds,
-            payload.endTimestampSeconds,
-            payload.artworkUrl,
-            payload.album,
-            payload.buttonUrl,
-            forcePlaying,
-            inFlightRequestId
+            details = payload.details,
+            state = payload.state,
+            sourceAppName = payload.sourceAppName,
+            startTimestampSeconds = payload.startTimestampSeconds,
+            endTimestampSeconds = payload.endTimestampSeconds,
+            artworkUrl = payload.artworkUrl,
+            album = payload.album,
+            buttonUrl = payload.buttonUrl,
+            forcePlayingActivity = forcePlaying,
+            includeSupportedPlatforms = true,
+            requestId = inFlightRequestId
         )
         if (queued) {
             PresenceDiagnostics.record("Presence update handed to native Discord SDK; awaiting callback")
