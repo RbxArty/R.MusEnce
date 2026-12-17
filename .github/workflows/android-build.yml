@@ -63,6 +63,7 @@ jobs:
           echo "DISCORD_SDK_MODE=available" >> "$GITHUB_ENV"
           echo "DISCORD_SDK_RELEASE=$RELEASE_TAG" >> "$GITHUB_ENV"
 
+      # Signed Release APKs are produced on push/workflow_dispatch; PR builds intentionally produce Debug only.
       - name: Prepare release signing key
         id: release_signing
         if: github.event_name != 'pull_request'
