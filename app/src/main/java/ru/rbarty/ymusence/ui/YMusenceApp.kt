@@ -36,6 +36,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.Alignment
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
@@ -113,7 +115,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var accountMenuExpanded by remember { mutableStateOf(false) }
     var googleAvatar by remember { mutableStateOf<Bitmap?>(null) }
     val accountClient = remember { SupabaseAccountClient() }
-    val accountScope = rememberCoroutineScope()
+    // Keep account jobs alive across Compose recomposition and external OAuth activity switches.
+    val accountScope = (context as? ComponentActivity)?.lifecycleScope
     var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
     var accountBusy by remember { mutableStateOf(false) }
     var accountMessage by remember { mutableStateOf("") }
@@ -1097,7 +1100,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         if (!accountBusy) {
                                             accountBusy = true
                                             val session = accountSession!!
-                                            accountScope.launch {
+                                            accountScope?.launch {
                                                 try {
                                                     val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
                                                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
@@ -1113,7 +1116,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         if (!accountBusy) {
                                             accountBusy = true
                                             val session = accountSession!!
-                                            accountScope.launch {
+                                            accountScope?.launch {
                                                 try {
                                                     val history = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
                                                     val restored = history != null && ListeningStatsStore.importHistoryJson(history)
@@ -1134,7 +1137,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         if (!accountBusy) {
                                             accountBusy = true
                                             val session = accountSession!!
-                                            accountScope.launch {
+                                            accountScope?.launch {
                                                 try {
                                                     withContext(Dispatchers.IO) { accountClient.deleteMyCloudData(session) }
                                                     context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
