@@ -185,12 +185,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val verifier = authPrefs.getString("pkce_verifier", null)
         if (!pendingCode.isNullOrBlank() && !verifier.isNullOrBlank()) {
             accountBusy = true
+            AppDiagnostics.record("auth", "oauth_exchange_started")
             accountMessage = context.getString(R.string.account_signing_in)
             try {
                 val session = withContext(Dispatchers.IO) {
                     accountClient.exchangeAuthorizationCode(pendingCode, verifier).also { accountClient.registerGlobalUser(it) }
                 }
                 AndroidAccountSessionStore.save(context, session)
+                AppDiagnostics.record("auth", "oauth_exchange_succeeded")
                 accountSession = session
                 val cloudHistory = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
                 val localStats = ListeningStatsStore.snapshotFor("all")
@@ -209,8 +211,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     accountMessage = context.getString(R.string.account_choose_sync)
                 }
             } catch (error: Exception) {
+                AppDiagnostics.record("auth", "oauth_exchange_failed", "exception=${error.javaClass.simpleName}")
                 accountMessage = error.message ?: context.getString(R.string.account_sign_in_failed)
             } finally {
+                AppDiagnostics.record("auth", "oauth_exchange_finished")
                 authPrefs.edit().remove("pending_code").remove("pkce_verifier").apply()
                 accountBusy = false
             }
@@ -231,14 +235,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     LaunchedEffect(accountSession?.refreshToken, resumeSignal) {
         val current = accountSession ?: return@LaunchedEffect
         try {
+            AppDiagnostics.record("auth", "session_refresh_started")
             val refreshed = withContext(Dispatchers.IO) {
                 accountClient.refreshIfNeeded(current)
             }
             if (refreshed !== current && refreshed != current) {
+                AppDiagnostics.record("auth", "session_refresh_updated")
                 AndroidAccountSessionStore.save(context, refreshed)
                 accountSession = refreshed
             }
         } catch (error: Exception) {
+            AppDiagnostics.record("auth", "session_refresh_failed", "exception=${error.javaClass.simpleName}")
             accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
         }
     }
@@ -253,6 +260,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         while (true) {
             if (syncPrefs.getBoolean(enabledKey, false)) {
                 try {
+                    AppDiagnostics.record("cloud_sync", "sync_cycle_started")
                     session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
                     if (session != accountSession) {
                         AndroidAccountSessionStore.save(context, session)
@@ -260,7 +268,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                     val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                    AppDiagnostics.record("cloud_sync", "sync_cycle_succeeded")
                 } catch (error: Exception) {
+                    AppDiagnostics.record("cloud_sync", "sync_cycle_failed", "exception=${error.javaClass.simpleName}")
                     accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
                 }
             }
