@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.ui.YMusenceApp
+import ru.rbarty.ymusence.presence.AppDiagnostics
 import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.ui.theme.YMusenceTheme
 
@@ -21,6 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         captureAuthCallback(intent)
+        AppDiagnostics.initialize(applicationContext)
+        AppDiagnostics.record("lifecycle", "activity_created", "saved_state=${savedInstanceState != null}")
         ListeningStatsStore.initialize(applicationContext)
         initializeDiscordSocialSdk()
         refreshListenerAccess()
@@ -74,10 +77,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() { super.onStart(); AppDiagnostics.record("lifecycle", "activity_started") }
+
     override fun onResume() {
         super.onResume()
+        AppDiagnostics.record("lifecycle", "activity_resumed")
         refreshListenerAccess()
     }
+
+    override fun onPause() { AppDiagnostics.record("lifecycle", "activity_paused"); super.onPause() }
+    override fun onStop() { AppDiagnostics.record("lifecycle", "activity_stopped"); super.onStop() }
+    override fun onDestroy() { AppDiagnostics.record("lifecycle", "activity_destroyed", "changing_configurations=$isChangingConfigurations"); super.onDestroy() }
 
     private fun refreshListenerAccess() {
         val enabledListeners = Settings.Secure.getString(
