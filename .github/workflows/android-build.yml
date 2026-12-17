@@ -66,7 +66,6 @@ jobs:
       # Signed Release APKs are produced on push/workflow_dispatch; PR builds intentionally produce Debug only.
       - name: Prepare release signing key
         id: release_signing
-        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           if [[ -z "$RELEASE_KEYSTORE_BASE64" || -z "$RELEASE_KEYSTORE_PASSWORD" || -z "$RELEASE_KEY_ALIAS" || -z "$RELEASE_KEY_PASSWORD" ]]; then
@@ -107,7 +106,7 @@ jobs:
         run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.1.${{ github.run_number }}
 
       - name: Assemble signed release APK
-        if: github.event_name != 'pull_request'
+        if: steps.release_signing.outputs.ready == 'true'
         working-directory: source
         run: |
           gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.2.${{ github.run_number }}
@@ -129,7 +128,7 @@ jobs:
           retention-days: 14
 
       - name: Upload R.MusEnce release APK
-        if: github.event_name != 'pull_request'
+        if: steps.release_signing.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: R.MusEnce-release
