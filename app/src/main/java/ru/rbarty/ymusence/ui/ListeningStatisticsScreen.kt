@@ -29,11 +29,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import ru.rbarty.ymusence.media.*
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR=Color(0xFFFF244D);private val SMuted=Color(0xFFB9A6D0);private val SGlass=Color(0xCC171024)
-@Composable fun ListeningStatisticsScreen(){var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
+@Composable fun ListeningStatisticsScreen(){var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-   Text(selectedDate?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
+   Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
    var expanded by remember{mutableStateOf(false)}
    Box{
      Row(
@@ -50,7 +51,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
          Text("◷",color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
        }
        Column(verticalArrangement=Arrangement.spacedBy(1.dp)){
-         Text(periodName(period),color=Color.White,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+         Text(selectedDateLabel ?: periodName(period),color=Color.White,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
          Text("⌄",color=Color(0xFFE8B7FF),fontSize=10.sp)
        }
      }
