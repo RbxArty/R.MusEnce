@@ -137,6 +137,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jstring album,
     jstring buttonUrl,
     jboolean forcePlayingActivity,
+    jboolean includeSupportedPlatforms,
     jlong requestId) {
     std::lock_guard<std::mutex> lock(gClientMutex);
     discordpp::Client* client = GetClient(handle);
@@ -152,7 +153,9 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         : discordpp::ActivityTypes::Listening);
     activity.SetName(sourceAppNameText.empty() ? "Music" : sourceAppNameText);
     // Discord Android requires explicit platform metadata for mobile Rich Presence.
-    activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
+    if (includeSupportedPlatforms == JNI_TRUE) {
+        activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
+    }
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
     const std::string albumText = ToUtf8(env, album);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
