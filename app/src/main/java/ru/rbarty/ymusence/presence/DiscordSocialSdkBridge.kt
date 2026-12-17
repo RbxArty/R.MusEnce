@@ -137,6 +137,12 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         return runCatching { nativeGetLastPresenceResult() }.getOrNull()
     }
 
+    fun nativeDiagnostics(): String {
+        if (nativeHandle == 0L) return "native_diagnostics=unavailable; reason=client_not_initialized"
+        return runCatching { nativeGetDiagnostics() }
+            .getOrElse { "native_diagnostics_failed=" + it.javaClass.simpleName }
+    }
+
     fun restart(): Boolean {
         close()
         return initialize()
@@ -172,6 +178,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         requestId: Long
     )
     private external fun nativeGetLastPresenceResult(): String
+    private external fun nativeGetDiagnostics(): String
     private external fun nativeRunCallbacks(handle: Long)
     private external fun nativeClearPresence(handle: Long)
     private external fun nativeDestroy(handle: Long)
