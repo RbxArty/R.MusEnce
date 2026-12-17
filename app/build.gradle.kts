@@ -18,7 +18,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "rmusence.app"
+        applicationId = "ru.rbarty.ymusence"
         minSdk = 34
         targetSdk = 36
         versionCode = providers.gradleProperty("appVersionCode").orElse("1").get().toInt()
