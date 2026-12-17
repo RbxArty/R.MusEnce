@@ -132,6 +132,27 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         }
     }
 
+    /**
+     * Sends the smallest documented Android RPC activity. This deliberately
+     * excludes app-name overrides, platform flags, timestamps, assets and buttons
+     * so diagnostics can separate transport failures from payload-field issues.
+     */
+    fun testMinimalPresence(requestId: Long): Boolean {
+        val handle = nativeHandle
+        if (handle == 0L) {
+            lastError = "Discord Social SDK is not initialized."
+            return false
+        }
+        return try {
+            nativeTestMinimalPresence(handle, requestId)
+            lastError = null
+            true
+        } catch (error: Throwable) {
+            lastError = error.message ?: "Unable to send minimal Discord RPC test."
+            false
+        }
+    }
+
     fun lastNativePresenceResult(): String? {
         if (nativeHandle == 0L) return null
         return runCatching { nativeGetLastPresenceResult() }.getOrNull()
@@ -181,6 +202,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         forcePlayingActivity: Boolean,
         requestId: Long
     )
+    private external fun nativeTestMinimalPresence(handle: Long, requestId: Long)
     private external fun nativeGetLastPresenceResult(): String
     private external fun nativeGetDiagnostics(): String
     private external fun nativeRunCallbacks(handle: Long)
