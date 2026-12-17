@@ -27,7 +27,8 @@ object PresenceDiagnostics {
         sourcePackage: String,
         lastError: String,
         nativeSdkResult: String = "",
-        runtimeState: String = ""
+        runtimeState: String = "",
+        environmentInfo: String = ""
     ): String {
         val recentEntries = synchronized(lock) { entries.toList() }
         val header = listOf(
@@ -44,6 +45,9 @@ object PresenceDiagnostics {
             "Last native SDK result: ${nativeSdkResult.ifBlank { "unavailable" }}",
             "Runtime state:",
             runtimeState.ifBlank { "unavailable" },
+            "",
+            "Device and Android environment:",
+            environmentInfo.ifBlank { "unavailable" },
             "",
             "Recent diagnostic events:"
         )
