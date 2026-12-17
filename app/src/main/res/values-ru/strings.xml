@@ -23,7 +23,7 @@
     <string name="installations">Установки</string>
     <string name="installations_loading">Загрузка…</string>
     <string name="installations_unavailable">Статистика недоступна</string>
-    <string name="unique_users">Аккаунты Google</string>
+    <string name="unique_users">Уникальные пользователи</string>
     <string name="discord_not_connected">Публикация в Discord пока не подключена.</string>
     <string name="workspace">Рабочее пространство</string>
     <string name="music_presence">Музыкальная активность</string>
