@@ -2,6 +2,9 @@
 #include <android/log.h>
 
 #include <cstdint>
+#include <chrono>
+#include <sstream>
+#include <thread>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -18,6 +21,27 @@ std::unique_ptr<discordpp::Client> gClient;
 std::mutex gResultMutex;
 std::string gLastPresenceResult = "No native Discord SDK response yet.";
 std::uint64_t gLatestPresenceRequestId = 0;
+std::uint64_t gNativeCallbackPumpCount = 0;
+std::uint64_t gPresenceCallbackCount = 0;
+std::uint64_t gStalePresenceCallbackCount = 0;
+std::uint64_t gLastCallbackPumpAtMs = 0;
+std::uint64_t gLastPresenceCallbackAtMs = 0;
+std::uint64_t gLastPresenceRequestAtMs = 0;
+std::string gLastCallbackThread = "unknown";
+
+std::uint64_t MonotonicNowMs() {
+    return static_cast<std::uint64_t>(
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()
+        ).count()
+    );
+}
+
+std::string CurrentThreadId() {
+    std::ostringstream stream;
+    stream << std::this_thread::get_id();
+    return stream.str();
+}
 
 void SetLastPresenceResult(const std::string& value) {
     std::lock_guard<std::mutex> lock(gResultMutex);
@@ -26,9 +50,15 @@ void SetLastPresenceResult(const std::string& value) {
 
 void SetPresenceCallbackResult(std::uint64_t requestId, const std::string& value) {
     std::lock_guard<std::mutex> lock(gResultMutex);
+    ++gPresenceCallbackCount;
+    gLastPresenceCallbackAtMs = MonotonicNowMs();
+    gLastCallbackThread = CurrentThreadId();
     // A callback from a request superseded by a reconnect/restart must never
     // overwrite the result currently awaited by the Kotlin runtime.
-    if (requestId != gLatestPresenceRequestId) return;
+    if (requestId != gLatestPresenceRequestId) {
+        ++gStalePresenceCallbackCount;
+        return;
+    }
     gLastPresenceResult = value;
 }
 
@@ -146,6 +176,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     {
         std::lock_guard<std::mutex> resultLock(gResultMutex);
         gLatestPresenceRequestId = static_cast<std::uint64_t>(requestId);
+        gLastPresenceRequestAtMs = MonotonicNowMs();
         gLastPresenceResult = "PENDING:" + std::to_string(requestId) + ":waiting for Discord Social SDK callback";
     }
     client->UpdateRichPresence(std::move(activity), [localButtonCount, requestId](discordpp::ClientResult result) {
@@ -181,11 +212,37 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetLastPresenceRes
     return env->NewStringUTF(gLastPresenceResult.c_str());
 }
 
+extern "C" JNIEXPORT jstring JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetDiagnostics(
+    JNIEnv* env, jobject) {
+    std::lock_guard<std::mutex> lock(gResultMutex);
+    const std::uint64_t now = MonotonicNowMs();
+    const auto age = [now](std::uint64_t timestamp) -> std::string {
+        return timestamp == 0 ? "never" : std::to_string(now - timestamp);
+    };
+    const std::string report =
+        "native_callback_pump_count=" + std::to_string(gNativeCallbackPumpCount) +
+        "; last_callback_pump_age_ms=" + age(gLastCallbackPumpAtMs) +
+        "; presence_callback_count=" + std::to_string(gPresenceCallbackCount) +
+        "; stale_presence_callback_count=" + std::to_string(gStalePresenceCallbackCount) +
+        "; last_presence_callback_age_ms=" + age(gLastPresenceCallbackAtMs) +
+        "; last_presence_request_age_ms=" + age(gLastPresenceRequestAtMs) +
+        "; latest_request_id=" + std::to_string(gLatestPresenceRequestId) +
+        "; last_callback_thread=" + gLastCallbackThread;
+    return env->NewStringUTF(report.c_str());
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeRunCallbacks(
     JNIEnv*, jobject, jlong handle) {
     std::lock_guard<std::mutex> lock(gClientMutex);
-    if (GetClient(handle) != nullptr) discordpp::RunCallbacks();
+    if (GetClient(handle) != nullptr) {
+        discordpp::RunCallbacks();
+        std::lock_guard<std::mutex> resultLock(gResultMutex);
+        ++gNativeCallbackPumpCount;
+        gLastCallbackPumpAtMs = MonotonicNowMs();
+        gLastCallbackThread = CurrentThreadId();
+    }
 }
 
 extern "C" JNIEXPORT void JNICALL
