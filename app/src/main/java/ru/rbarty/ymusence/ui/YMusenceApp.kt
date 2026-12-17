@@ -189,11 +189,23 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             accountMessage = context.getString(R.string.account_signing_in)
             try {
                 val session = withContext(Dispatchers.IO) {
-                    accountClient.exchangeAuthorizationCode(pendingCode, verifier).also { accountClient.registerGlobalUser(it) }
+                    accountClient.exchangeAuthorizationCode(pendingCode, verifier)
                 }
+                // Persist the valid Google session before optional account-statistics calls.
+                // A missing/unavailable global-counter RPC must never invalidate sign-in.
                 AndroidAccountSessionStore.save(context, session)
-                AppDiagnostics.record("auth", "oauth_exchange_succeeded")
                 accountSession = session
+                AppDiagnostics.record("auth", "oauth_exchange_succeeded")
+                withContext(Dispatchers.IO) {
+                    runCatching { accountClient.registerGlobalUser(session) }
+                        .onFailure { error ->
+                            AppDiagnostics.record(
+                                "auth",
+                                "global_user_registration_failed",
+                                "exception=${error.javaClass.simpleName}"
+                            )
+                        }
+                }
                 val cloudHistory = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
                 val localStats = ListeningStatsStore.snapshotFor("all")
                 if (cloudHistory == null) {
