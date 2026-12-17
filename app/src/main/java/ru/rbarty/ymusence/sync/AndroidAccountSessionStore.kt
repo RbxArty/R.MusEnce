@@ -26,6 +26,7 @@ object AndroidAccountSessionStore {
             .put("expires", session.expiresAtEpochSeconds)
             .put("user", session.userId)
             .put("email", session.email)
+            .put("avatarUrl", session.avatarUrl)
             .toString()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())
@@ -48,7 +49,8 @@ object AndroidAccountSessionStore {
             refreshToken = json.getString("refresh"),
             expiresAtEpochSeconds = json.getLong("expires"),
             userId = json.getString("user"),
-            email = json.optString("email").takeIf { it.isNotBlank() }
+            email = json.optString("email").takeIf { it.isNotBlank() },
+            avatarUrl = json.optString("avatarUrl").takeIf { it.isNotBlank() }
         )
     }.getOrNull()
 
