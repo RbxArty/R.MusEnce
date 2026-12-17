@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">R.MusEnce</string>
     <string name="music_access_title">Android music access</string>
     <string name="music_access_enabled">System access enabled</string>
     <string name="music_access_disabled">Permission required</string>
