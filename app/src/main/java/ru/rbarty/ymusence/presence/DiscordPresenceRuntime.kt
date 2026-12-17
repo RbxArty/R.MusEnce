@@ -53,6 +53,19 @@ object DiscordPresenceRuntime {
             PresenceDiagnostics.record("Discord Social SDK is not packaged in this build")
             return false
         }
+        val discordAppInstalled = runCatching {
+            activity.packageManager.getPackageInfo(
+                "com.discord",
+                android.content.pm.PackageManager.PackageInfoFlags.of(0L)
+            )
+        }.isSuccess
+        PresenceDiagnostics.record(
+            if (discordAppInstalled) {
+                "Discord Android app is installed and visible to R.MusEnce"
+            } else {
+                "Discord Android app is not installed or is not visible to Android package queries"
+            }
+        )
         val current = bridge ?: DiscordSocialSdkBridge(activity).also { bridge = it }
         if (!current.updateActivity(activity) || !current.initialize()) {
             PresenceDiagnostics.record("Discord Social SDK initialization failed")
