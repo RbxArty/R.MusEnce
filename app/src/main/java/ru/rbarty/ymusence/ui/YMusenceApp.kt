@@ -1230,7 +1230,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             "Notification listener access: $listenerAccess"
                                         ).joinToString("\n")
                                     )
-                                    pendingDiagnosticsText += "\\n\\n" + AppDiagnostics.buildReport(context, listenerAccess)\n                                    createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
+                                    pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
+                                    createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
                                 }
                                 if (diagnosticsExportMessage.isNotBlank()) {
                                     Text(diagnosticsExportMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
