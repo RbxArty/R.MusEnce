@@ -46,8 +46,6 @@ android {
     }
 
     buildTypes {
-        debug {
-        }
         release {
             // Use the production key when configured; otherwise keep CI release APKs
             // installable with the standard debug key for tester builds.
