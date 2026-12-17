@@ -103,6 +103,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         album: String = "",
         buttonUrl: String? = null,
         forcePlayingActivity: Boolean = false,
+        includeSupportedPlatforms: Boolean = true,
         requestId: Long
     ): Boolean {
         val handle = nativeHandle
@@ -122,6 +123,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
                 album.take(MAX_TEXT_LENGTH),
                 buttonUrl.orEmpty(),
                 forcePlayingActivity,
+                includeSupportedPlatforms,
                 requestId
             )
             lastError = null
@@ -220,6 +222,7 @@ class DiscordSocialSdkBridge(private var activity: Activity) : AutoCloseable {
         album: String,
         buttonUrl: String,
         forcePlayingActivity: Boolean,
+        includeSupportedPlatforms: Boolean,
         requestId: Long
     )
     private external fun nativeTestMinimalPresence(handle: Long, requestId: Long)
