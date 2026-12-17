@@ -13,6 +13,7 @@ object PresenceDiagnostics {
     fun record(message: String) = synchronized(lock) {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
         entries.addLast("${timestamp}  ${message}")
+        AppDiagnostics.record("presence", "runtime_event", message)
         while (entries.size > MAX_ENTRIES) entries.removeFirst()
     }
 
