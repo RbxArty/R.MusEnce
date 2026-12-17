@@ -7,9 +7,7 @@ import android.os.Build
 import android.os.Debug
 import android.os.Environment
 import android.os.StatFs
-import android.provider.Settings
 import android.app.ActivityManager
-import android.app.NotificationManager
 import android.content.pm.PackageManager
 import android.os.PowerManager
 import org.json.JSONArray
@@ -71,13 +69,20 @@ object AppDiagnostics {
         val network = connectivity.activeNetwork
         val caps = network?.let(connectivity::getNetworkCapabilities)
         val discord = runCatching {
-            val info = if (Build.VERSION.SDK_INT >= 33) pm.getPackageInfo("com.discord", PackageManager.PackageInfoFlags.of(0))
-                else @Suppress("DEPRECATION") pm.getPackageInfo("com.discord", 0)
-            "installed=true; version=${info.versionName ?: "unknown"}; version_code=${if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else @Suppress("DEPRECATION") info.versionCode.toLong()}"
+            val info = if (Build.VERSION.SDK_INT >= 33) {
+                pm.getPackageInfo("com.discord", PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo("com.discord", 0)
+            }
+            @Suppress("DEPRECATION")
+            val legacyVersionCode = info.versionCode.toLong()
+            val versionCode = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else legacyVersionCode
+            "installed=true; version=${info.versionName ?: "unknown"}; version_code=$versionCode"
         }.getOrDefault("installed=false_or_not_visible")
         val syncPrefs = app.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
         val accountPrefs = app.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
-        val accountStore = app.getSharedPreferences("rmusence_account_session", Context.MODE_PRIVATE)
+        val accountStore = app.getSharedPreferences("rmusence_account_secure", Context.MODE_PRIVATE)
         val events = synchronized(lock) {
             runCatching { JSONArray(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(EVENTS_KEY, "[]")) }
                 .getOrDefault(JSONArray())
@@ -130,7 +135,7 @@ object AppDiagnostics {
             "ACCOUNT AND CLOUD SYNC (no tokens, email, account IDs or OAuth codes)",
             "OAuth pending callback code: ${!accountPrefs.getString("pending_code", null).isNullOrBlank()}",
             "OAuth PKCE verifier present: ${!accountPrefs.getString("pkce_verifier", null).isNullOrBlank()}",
-            "Account session stored: ${accountStore.all.isNotEmpty()}",
+            "Account session stored: ${!accountStore.getString("encrypted_session", null).isNullOrBlank()}",
             "Cloud sync preference keys present: ${syncPrefs.all.keys.size}",
             "",
             "PERSISTENT EVENT HISTORY (${eventLines.size} events)"
