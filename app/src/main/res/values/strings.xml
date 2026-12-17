@@ -23,7 +23,7 @@
     <string name="installations">Installations</string>
     <string name="installations_loading">Loading…</string>
     <string name="installations_unavailable">Statistics unavailable</string>
-    <string name="unique_users">Google accounts</string>
+    <string name="unique_users">Unique users</string>
     <string name="discord_not_connected">Discord publishing is not connected yet.</string>
     <string name="workspace">Workspace</string>
     <string name="music_presence">Music presence</string>
