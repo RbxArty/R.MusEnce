@@ -275,6 +275,45 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeTestMinimalPresenc
     });
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeTestSourceNamePresence(
+    JNIEnv* env, jobject, jlong handle, jstring details, jstring state,
+    jstring sourceAppName, jlong requestId) {
+    std::lock_guard<std::mutex> lock(gClientMutex);
+    discordpp::Client* client = GetClient(handle);
+    if (client == nullptr) return;
+
+    discordpp::Activity activity{};
+    activity.SetType(discordpp::ActivityTypes::Playing);
+    const std::string appName = ToUtf8(env, sourceAppName);
+    activity.SetName(appName.empty() ? "Music" : appName);
+    const std::string detailsText = ToUtf8(env, details);
+    const std::string stateText = ToUtf8(env, state);
+    if (!detailsText.empty()) activity.SetDetails(detailsText);
+    if (!stateText.empty()) activity.SetState(stateText);
+
+    {
+        std::lock_guard<std::mutex> resultLock(gResultMutex);
+        gLatestPresenceRequestId = static_cast<std::uint64_t>(requestId);
+        gLastPresenceRequestAtMs = MonotonicNowMs();
+        gLastPresenceResult = "PENDING:" + std::to_string(requestId) +
+            ":waiting for source-name-only RPC callback";
+    }
+    client->UpdateRichPresence(std::move(activity), [requestId](discordpp::ClientResult result) {
+        if (result.Successful()) {
+            SetPresenceCallbackResult(static_cast<std::uint64_t>(requestId),
+                "SUCCESS:" + std::to_string(requestId) + ":source-name-only activity accepted");
+        } else {
+            const std::string errorText = result.ToString();
+            SetPresenceCallbackResult(static_cast<std::uint64_t>(requestId),
+                "FAILED:" + std::to_string(requestId) + ":type=" +
+                std::to_string(static_cast<int>(result.Type())) + "; code=" +
+                std::to_string(result.ErrorCode()) + "; retryable=" +
+                (result.Retryable() ? "true" : "false") + "; message=" + errorText);
+        }
+    });
+}
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeGetLastPresenceResult(
     JNIEnv* env, jobject) {
