@@ -465,7 +465,12 @@ object DiscordPresenceRuntime {
             "Current request ID: $inFlightRequestId",
             "Current request age ms: $requestAge",
             "Retry attempt: $retryAttempt",
-            "Last successful payload available: ${lastSuccessfulPayload != null}"
+            "Result polling active: ${resultCheck != null}",
+            "Retry task scheduled: ${retryTask != null}",
+            "Heartbeat scheduled: ${heartbeatTask != null}",
+            "Last successful payload available: ${lastSuccessfulPayload != null}",
+            "Last native SDK result: ${bridge?.lastNativePresenceResult().orEmpty().ifBlank { "unavailable" }}",
+            "Native callback telemetry: ${bridge?.nativeDiagnostics().orEmpty().ifBlank { "unavailable" }}"
         ).joinToString("\n")
     }
 
