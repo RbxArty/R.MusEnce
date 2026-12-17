@@ -28,7 +28,6 @@ android {
         buildConfigField("boolean", "DISCORD_SOCIAL_SDK_AVAILABLE", hasDiscordSocialSdk.toString())
         // Keep RPC identity and app label identical in Debug and Release.
         buildConfigField("String", "APP_DISPLAY_NAME", "\"R.MusEnce\"")
-        resValue("string", "app_name", "R.MusEnce")
         if (hasDiscordSocialSdk) {
             externalNativeBuild {
                 cmake { cppFlags += "-std=c++20" }
