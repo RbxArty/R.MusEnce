@@ -73,7 +73,7 @@ object DiscordPresenceRuntime {
             publishCurrentSession()
             return false
         }
-        PresenceDiagnostics.record("Discord Social SDK initialized")
+        PresenceDiagnostics.record("Discord Social SDK initialized; Android package=${BuildConfig.APPLICATION_ID}")
 
         if (!stalePresenceClearedForProcess) {
             current.clear()
@@ -384,7 +384,7 @@ object DiscordPresenceRuntime {
                                 lastSuccessfulPayload = null
                                 lastSuccessfulForcePlaying = false
                                 desiredForcePlaying = false
-                                PresenceDiagnostics.record("Full-payload/no-platform test callback succeeded; restoring normal Listening presence in 10 seconds")
+                                PresenceDiagnostics.record("SDK callback returned SUCCESS for minimal test; this confirms SDK acceptance only, not Discord display; restoring normal Listening presence in 10 seconds")
                                 val restore = Runnable {
                                     synchronized(this@DiscordPresenceRuntime) {
                                         retryTask = null
@@ -399,7 +399,7 @@ object DiscordPresenceRuntime {
                             } else {
                                 lastSuccessfulPayload = expected
                                 lastSuccessfulForcePlaying = inFlightForcePlaying
-                                PresenceDiagnostics.record("Discord SDK confirmed Rich Presence update")
+                                PresenceDiagnostics.record("Discord SDK callback returned SUCCESS; actual activity visibility in the Discord client is not verified")
                                 if (desiredPayload != lastSuccessfulPayload ||
                                     desiredForcePlaying != lastSuccessfulForcePlaying
                                 ) {
