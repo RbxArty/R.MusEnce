@@ -148,3 +148,5 @@ jobs:
 # Diagnostic build trigger: minimal Listening compatibility test 2026-12-17
 
 # Trigger build for canonical minimal Android RPC smoke test.
+
+# Trigger build for production package identity and truthful RPC diagnostics.
