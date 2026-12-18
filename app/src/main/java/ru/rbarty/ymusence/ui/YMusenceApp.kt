@@ -1257,13 +1257,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     diagnosticsExportMessage = if (sent) "Button-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence, start playback and use a source with a media URL."
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Test minimal Listening activity") {
+                                GradientButton("Test canonical minimal Playing activity") {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(
                                         forcePlayingActivity = false,
                                         minimalPayload = true
                                     )
                                     diagnosticsExportMessage = if (sent) {
-                                        "Minimal Listening activity sent without timestamps, artwork, button or platform metadata. Check Discord."
+                                        "Canonical minimal Playing activity sent without app-name override, platform metadata or optional fields. Check Discord from another account."
                                     } else {
                                         "Test unavailable: enable Rich Presence and start playback first."
                                     }
