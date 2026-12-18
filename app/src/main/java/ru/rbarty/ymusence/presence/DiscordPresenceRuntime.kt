@@ -198,19 +198,27 @@ object DiscordPresenceRuntime {
         val includeArtwork = !minimalPayload && diagnosticField in setOf("full", "artwork")
         val includeAlbum = !minimalPayload && diagnosticField in setOf("full", "album")
         val includeButton = !minimalPayload && diagnosticField in setOf("full", "button")
-        val queued = current.publish(
-            details = payload.details,
-            state = payload.state,
-            sourceAppName = if (minimalPayload) "Music" else payload.sourceAppName,
-            startTimestampSeconds = if (includeTimestamps) payload.startTimestampSeconds else null,
-            endTimestampSeconds = if (includeTimestamps) payload.endTimestampSeconds else null,
-            artworkUrl = if (includeArtwork) payload.artworkUrl else null,
-            album = if (includeAlbum) payload.album else "",
-            buttonUrl = if (includeButton) payload.buttonUrl else null,
-            forcePlayingActivity = forcePlayingActivity,
-            includeSupportedPlatforms = false,
-            requestId = inFlightRequestId
-        )
+        // This must be a genuinely minimal SDK request: no Activity::SetName,
+        // supported-platform metadata, timestamps, assets, album tooltip or buttons.
+        // Previously the "minimal" test still went through publish(), which always
+        // overrode the activity name and therefore was not the documented smoke test.
+        val queued = if (minimalPayload) {
+            current.testMinimalPresence(inFlightRequestId)
+        } else {
+            current.publish(
+                details = payload.details,
+                state = payload.state,
+                sourceAppName = payload.sourceAppName,
+                startTimestampSeconds = if (includeTimestamps) payload.startTimestampSeconds else null,
+                endTimestampSeconds = if (includeTimestamps) payload.endTimestampSeconds else null,
+                artworkUrl = if (includeArtwork) payload.artworkUrl else null,
+                album = if (includeAlbum) payload.album else "",
+                buttonUrl = if (includeButton) payload.buttonUrl else null,
+                forcePlayingActivity = forcePlayingActivity,
+                includeSupportedPlatforms = false,
+                requestId = inFlightRequestId
+            )
+        }
         if (!queued) {
             inFlightPayload = null
             inFlightRequestId = 0L
@@ -223,7 +231,7 @@ object DiscordPresenceRuntime {
 
         PresenceDiagnostics.record("Diagnostic field set: $diagnosticField")
         PresenceDiagnostics.record(
-            if (minimalPayload) "Minimal ${if (forcePlayingActivity) "Playing" else "Listening"} payload sent without platform metadata"
+            if (minimalPayload) "Canonical minimal Playing payload sent: no app-name override, platform metadata or optional fields"
             else "Full music payload sent as ${if (forcePlayingActivity) "Playing" else "Listening"} without SetSupportedPlatforms; timestamps, artwork and button included"
         )
         scheduleResultCheck()
