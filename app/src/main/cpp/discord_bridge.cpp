@@ -188,14 +188,11 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
 
     int localButtonCount = 0;
     if (buttonUrlText.rfind("https://", 0) == 0) {
-        // Keep the Spotify-style action label aligned with the actual source app.
-        // Discord button labels are limited; truncate on a UTF-8 code-point boundary.
+        // The button always has a stable, concise label. Its URL is the exact
+        // track URL when available, otherwise the mapper supplies the source
+        // service's app-link landing page.
         discordpp::ActivityButton button{};
-        const std::string buttonLabel = TruncateUtf8(
-            "Open in " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText),
-            32
-        );
-        button.SetLabel(buttonLabel);
+        button.SetLabel("Open");
         button.SetUrl(buttonUrlText);
         activity.AddButton(std::move(button));
         localButtonCount = 1;
