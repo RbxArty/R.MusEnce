@@ -146,3 +146,5 @@ jobs:
 # Trigger build after fixing full-payload platform-flag argument ordering.
 
 # Diagnostic build trigger: minimal Listening compatibility test 2026-12-17
+
+# Trigger build for canonical minimal Android RPC smoke test.
