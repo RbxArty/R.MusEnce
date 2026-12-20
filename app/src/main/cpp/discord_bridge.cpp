@@ -157,7 +157,6 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
     }
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
-    const std::string albumText = ToUtf8(env, album);
     const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
     if (!stateText.empty()) activity.SetState(stateText);
@@ -173,16 +172,10 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetTimestamps(std::move(timestamps));
     }
 
-    // Allow artwork and album text to be tested independently. Discord's
-    // asset object can carry a tooltip even when no large image is supplied.
-    if (artworkUrlText.rfind("https://", 0) == 0 || !albumText.empty()) {
+    // Preserve artwork without exposing the album name in Discord.
+    if (artworkUrlText.rfind("https://", 0) == 0) {
         discordpp::ActivityAssets assets{};
-        if (artworkUrlText.rfind("https://", 0) == 0) {
-            assets.SetLargeImage(artworkUrlText);
-        }
-        if (!albumText.empty()) {
-            assets.SetLargeText(albumText);
-        }
+        assets.SetLargeImage(artworkUrlText);
         activity.SetAssets(std::move(assets));
     }
 
