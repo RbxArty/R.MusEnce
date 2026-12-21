@@ -511,6 +511,32 @@ class MusicSessionListener : NotificationListenerService() {
         }
     }
 
+    // Browser MediaSessions can represent arbitrary web audio and advertising.
+    // Only accept browser playback when metadata identifies a music service.
+    private fun isNonMusicWebSession(controller: MediaController, metadata: MediaMetadata): Boolean {
+        val artist = metadata.firstNonBlankText(
+            MediaMetadata.METADATA_KEY_ARTIST,
+            MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
+            MediaMetadata.METADATA_KEY_AUTHOR
+        ).trim()
+        val domainLabel = Regex("(?i)^(?:https?://)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/.*)?$")
+        if (domainLabel.matches(artist)) return true
+        val pkg = controller.packageName.lowercase()
+        val browser = listOf("com.android.chrome", "org.mozilla.", "com.sec.android.app.sbrowser",
+            "com.microsoft.emmx", "com.opera.", "com.brave.browser", "com.yandex.browser",
+            "com.duckduckgo.mobile.android", "com.kiwibrowser.browser", "com.vivaldi.browser")
+            .any { pkg.startsWith(it) }
+        if (!browser) return false
+        val uri = runCatching {
+            android.net.Uri.parse(metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_URI).orEmpty())
+        }.getOrNull()
+        val host = uri?.host?.lowercase().orEmpty()
+        val musicHosts = setOf("music.yandex.ru", "music.yandex.com", "open.spotify.com",
+            "music.apple.com", "music.youtube.com", "soundcloud.com", "deezer.com",
+            "tidal.com", "music.amazon.com", "bandcamp.com", "music.vk.com")
+        return artist.isBlank() || musicHosts.none { host == it || host.endsWith(".$it") }
+    }
+
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
         val candidates = sessions.filter { controller ->
             val metadata = controller.metadata ?: return@filter false
@@ -527,6 +553,7 @@ class MusicSessionListener : NotificationListenerService() {
             // Ignore explicitly identified voice notes without blocking music
             // from Telegram, WhatsApp, Discord, Instagram, or their clients.
             title.isNotBlank() && !isVoiceMessageSession(metadata) &&
+                !isNonMusicWebSession(controller, metadata) &&
                 playbackState !in setOf(
                     PlaybackState.STATE_NONE,
                     PlaybackState.STATE_STOPPED,
