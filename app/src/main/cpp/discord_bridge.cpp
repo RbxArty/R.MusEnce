@@ -157,7 +157,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
     }
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
-    const std::string buttonUrlText = ToUtf8(env, buttonUrl);
+    (void)buttonUrl;
     if (!detailsText.empty()) activity.SetDetails(detailsText);
     if (!stateText.empty()) activity.SetState(stateText);
 
@@ -180,16 +180,6 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     }
 
     int localButtonCount = 0;
-    if (buttonUrlText.rfind("https://", 0) == 0) {
-        // The button always has a stable, concise label. Its URL is the exact
-        // track URL when available, otherwise the mapper supplies the source
-        // service's app-link landing page.
-        discordpp::ActivityButton button{};
-        button.SetLabel("Open");
-        button.SetUrl(buttonUrlText);
-        activity.AddButton(std::move(button));
-        localButtonCount = 1;
-    }
 
     {
         std::lock_guard<std::mutex> resultLock(gResultMutex);
