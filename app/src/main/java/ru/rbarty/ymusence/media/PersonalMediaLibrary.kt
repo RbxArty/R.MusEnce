@@ -1,0 +1,430 @@
+package ru.rbarty.ymusence.media
+
+import android.content.Context
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import ru.rbarty.ymusence.shared.SupabaseAccountClient
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.util.UUID
+
+private const val LIBRARY_PREFS = "personal_media_library"
+private const val LIBRARY_ITEMS_KEY = "items"
+private const val LIBRARY_DELETED_KEY = "deleted_ids"
+private const val MAX_TRACK_BYTES = 50L * 1024L * 1024L
+
+internal data class PersonalLibraryTrack(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val album: String?,
+    val mimeType: String,
+    val localFileName: String,
+    val storagePath: String = ""
+)
+
+private object PersonalMediaLibraryStore {
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(LIBRARY_PREFS, Context.MODE_PRIVATE)
+
+    fun directory(context: Context): File =
+        File(context.filesDir, "personal_media_library").apply { mkdirs() }
+
+    fun load(context: Context): List<PersonalLibraryTrack> {
+        val array = runCatching {
+            JSONArray(prefs(context).getString(LIBRARY_ITEMS_KEY, "[]"))
+        }.getOrElse { JSONArray() }
+        return (0 until array.length()).mapNotNull { index ->
+            runCatching {
+                val item = array.getJSONObject(index)
+                PersonalLibraryTrack(
+                    id = item.getString("id"),
+                    title = item.optString("title").ifBlank { "Unknown track" },
+                    artist = item.optString("artist"),
+                    album = item.optString("album").takeIf { it.isNotBlank() },
+                    mimeType = item.optString("mimeType", "application/octet-stream"),
+                    localFileName = item.getString("localFileName"),
+                    storagePath = item.optString("storagePath")
+                )
+            }.getOrNull()
+        }.filter { File(directory(context), it.localFileName).isFile }
+    }
+
+    fun save(context: Context, tracks: List<PersonalLibraryTrack>) {
+        val array = JSONArray()
+        tracks.forEach { track ->
+            array.put(JSONObject().apply {
+                put("id", track.id)
+                put("title", track.title)
+                put("artist", track.artist)
+                put("album", track.album ?: JSONObject.NULL)
+                put("mimeType", track.mimeType)
+                put("localFileName", track.localFileName)
+                put("storagePath", track.storagePath)
+            })
+        }
+        prefs(context).edit().putString(LIBRARY_ITEMS_KEY, array.toString()).apply()
+    }
+
+    fun deletedIds(context: Context): Set<String> =
+        prefs(context).getStringSet(LIBRARY_DELETED_KEY, emptySet())?.toSet().orEmpty()
+
+    fun markDeleted(context: Context, id: String) {
+        val updated = deletedIds(context) + id
+        prefs(context).edit().putStringSet(LIBRARY_DELETED_KEY, updated).apply()
+    }
+
+    fun clearDeleted(context: Context, id: String) {
+        val updated = deletedIds(context) - id
+        prefs(context).edit().putStringSet(LIBRARY_DELETED_KEY, updated).apply()
+    }
+
+    fun import(context: Context, uri: Uri): PersonalLibraryTrack {
+        val resolver = context.contentResolver
+        val displayName = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }?.takeIf { it.isNotBlank() } ?: "Audio file"
+        val id = UUID.randomUUID().toString()
+        val extension = displayName.substringAfterLast('.', "audio").lowercase()
+            .filter { it.isLetterOrDigit() }.take(8).ifBlank { "audio" }
+        val localName = "$id.$extension"
+        val target = File(directory(context), localName)
+        val input = resolver.openInputStream(uri) ?: error("Cannot open selected audio file.")
+        input.use { source ->
+            FileOutputStream(target).use { output ->
+                val buffer = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    val count = source.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    require(total <= MAX_TRACK_BYTES) { "Audio files must be 50 MB or smaller." }
+                    output.write(buffer, 0, count)
+                }
+            }
+        }
+        val retriever = MediaMetadataRetriever()
+        val metadata = runCatching {
+            retriever.setDataSource(context, Uri.fromFile(target))
+            Triple(
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
+            )
+        }.getOrNull()
+        runCatching { retriever.release() }
+        val rawMime = resolver.getType(uri)?.lowercase()
+        val mime = rawMime?.takeIf {
+            it in setOf("audio/mpeg", "audio/mp4", "audio/aac", "audio/flac", "audio/wav",
+                "audio/x-wav", "audio/ogg", "audio/opus", "audio/webm", "audio/3gpp", "audio/amr")
+        } ?: "application/octet-stream"
+        return PersonalLibraryTrack(
+            id = id,
+            title = metadata?.first?.takeIf { it.isNotBlank() } ?: displayName.substringBeforeLast('.'),
+            artist = metadata?.second.orEmpty(),
+            album = metadata?.third?.takeIf { it.isNotBlank() },
+            mimeType = mime,
+            localFileName = localName
+        )
+    }
+
+    fun remove(context: Context, track: PersonalLibraryTrack) {
+        File(directory(context), track.localFileName).delete()
+        markDeleted(context, track.id)
+        save(context, load(context).filterNot { it.id == track.id })
+    }
+
+    fun storeDownloaded(context: Context, track: SupabaseAccountClient.CloudLibraryTrack, bytes: ByteArray) {
+        val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(track.mimeType) ?: "audio"
+        val fileName = "${track.id}.$extension"
+        FileOutputStream(File(directory(context), fileName)).use { it.write(bytes) }
+        val existing = load(context).filterNot { it.id == track.id }
+        save(context, existing + PersonalLibraryTrack(
+            track.id, track.title, track.artist, track.album, track.mimeType, fileName, track.storagePath
+        ))
+    }
+}
+
+private suspend fun syncPersonalMediaLibrary(
+    context: Context,
+    client: SupabaseAccountClient,
+    session: SupabaseAccountClient.AccountSession
+) = withContext(Dispatchers.IO) {
+    var local = PersonalMediaLibraryStore.load(context)
+    val cloud = client.loadPersonalLibrary(session)
+    val deleted = PersonalMediaLibraryStore.deletedIds(context)
+    cloud.filter { it.id in deleted }.forEach { remote ->
+        client.deletePersonalLibraryTrack(session, remote.id, remote.storagePath)
+        PersonalMediaLibraryStore.clearDeleted(context, remote.id)
+    }
+    val activeCloud = cloud.filterNot { it.id in deleted }
+    val cloudById = activeCloud.associateBy { it.id }
+    local = local.filterNot { it.id in deleted }.map { item ->
+        val remote = cloudById[item.id]
+        if (remote != null) item.copy(
+            title = remote.title,
+            artist = remote.artist,
+            album = remote.album,
+            mimeType = remote.mimeType,
+            storagePath = remote.storagePath
+        ) else item
+    }
+    val localIds = local.map { it.id }.toSet()
+    activeCloud.filterNot { it.id in localIds }.forEach { remote ->
+        val bytes = client.downloadPersonalLibraryFile(session, remote.storagePath)
+        require(bytes.size.toLong() <= MAX_TRACK_BYTES) { "A cloud audio file exceeds the 50 MB device limit." }
+        PersonalMediaLibraryStore.storeDownloaded(context, remote, bytes)
+    }
+    local.filter { it.id !in cloudById }.forEach { item ->
+        val extension = item.localFileName.substringAfterLast('.', "audio")
+        val storagePath = "${session.userId}/${item.id}.$extension"
+        val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
+        require(file.length() <= MAX_TRACK_BYTES) { "Audio files must be 50 MB or smaller." }
+        client.uploadPersonalLibraryFile(session, storagePath, file.readBytes(), item.mimeType)
+        client.savePersonalLibraryTrack(
+            session,
+            SupabaseAccountClient.CloudLibraryTrack(
+                item.id, item.title, item.artist, item.album, item.mimeType, storagePath, ""
+            )
+        )
+        local = local.map { if (it.id == item.id) it.copy(storagePath = storagePath) else it }
+    }
+    PersonalMediaLibraryStore.save(context, local)
+    PersonalMediaLibraryStore.load(context)
+}
+
+@Composable
+internal fun PersonalMediaLibraryScreen(
+    accountSession: SupabaseAccountClient.AccountSession?,
+    accountClient: SupabaseAccountClient,
+    onMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val tracks = remember { mutableStateListOf<PersonalLibraryTrack>().apply { addAll(PersonalMediaLibraryStore.load(context)) } }
+    var busy by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            scope.launch {
+                busy = true
+                try {
+                    val imported = withContext(Dispatchers.IO) {
+                        uris.map { PersonalMediaLibraryStore.import(context, it) }
+                    }
+                    val merged = (tracks.toList() + imported).distinctBy { it.id }
+                    withContext(Dispatchers.IO) { PersonalMediaLibraryStore.save(context, merged) }
+                    tracks.clear()
+                    tracks.addAll(merged)
+                    if (accountSession != null) {
+                        withContext(Dispatchers.IO) { syncPersonalMediaLibrary(context, accountClient, accountSession) }
+                        tracks.clear()
+                        tracks.addAll(withContext(Dispatchers.IO) { PersonalMediaLibraryStore.load(context) })
+                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_synced))
+                    } else {
+                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_local))
+                    }
+                } catch (error: Exception) {
+                    onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
+                    tracks.clear()
+                    tracks.addAll(PersonalMediaLibraryStore.load(context))
+                } finally {
+                    busy = false
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(accountSession?.userId) {
+        val session = accountSession ?: return@LaunchedEffect
+        busy = true
+        try {
+            val merged = syncPersonalMediaLibrary(context, accountClient, session)
+            tracks.clear()
+            tracks.addAll(merged)
+            onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
+        } catch (error: Exception) {
+            onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+        } finally {
+            busy = false
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(
+            text = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_description),
+            color = Muted,
+            fontSize = 12.sp,
+            lineHeight = 18.sp
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = { picker.launch(arrayOf("audio/*")) },
+                enabled = !busy,
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_add_tracks), color = MaterialTheme.colorScheme.onPrimary)
+            }
+            Button(
+                onClick = {
+                    val session = accountSession
+                    if (session == null) {
+                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sign_in_required))
+                    } else if (!busy) {
+                        scope.launch {
+                            busy = true
+                            try {
+                                val synced = syncPersonalMediaLibrary(context, accountClient, session)
+                                tracks.clear()
+                                tracks.addAll(synced)
+                                onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
+                            } catch (error: Exception) {
+                                onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }
+                },
+                enabled = !busy,
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+            ) {
+                Text("↻", color = MaterialTheme.colorScheme.onSecondary, fontSize = 18.sp)
+            }
+        }
+        if (busy) {
+            Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_working), color = AccentText, fontSize = 12.sp)
+        }
+        if (accountSession == null) {
+            Text(
+                androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_local_only),
+                color = Muted,
+                fontSize = 11.sp,
+                lineHeight = 16.sp
+            )
+        }
+        if (tracks.isEmpty()) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+                    .border(1.dp, standardThemeOutline(), RoundedCornerShape(22.dp))
+                    .padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("♫", color = AccentText, fontSize = 32.sp)
+                Text(
+                    androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_empty_title),
+                    color = Foreground,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_empty_description),
+                    color = Muted,
+                    fontSize = 12.sp
+                )
+            }
+        } else {
+            Text(
+                androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_track_count, tracks.size),
+                color = Muted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            tracks.forEach { track ->
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+                        .border(1.dp, standardThemeOutline(), RoundedCornerShape(19.dp))
+                        .padding(13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(
+                        Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                        Text(
+                            listOf(track.artist, track.album).filter { !it.isNullOrBlank() }.joinToString(" • ")
+                                .ifBlank { androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist) },
+                            color = Muted,
+                            fontSize = 11.sp,
+                            maxLines = 1
+                        )
+                    }
+                    Text(
+                        "×",
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+                            PersonalMediaLibraryStore.remove(context, track)
+                            tracks.remove(track)
+                            val session = accountSession
+                            if (session != null && track.storagePath.isNotBlank()) {
+                                scope.launch {
+                                    runCatching {
+                                        withContext(Dispatchers.IO) {
+                                            accountClient.deletePersonalLibraryTrack(session, track.id, track.storagePath)
+                                            PersonalMediaLibraryStore.clearDeleted(context, track.id)
+                                        }
+                                    }.onFailure { onMessage(it.message ?: context.getString(ru.rbarty.ymusence.R.string.library_operation_failed)) }
+                                }
+                            }
+                        }.padding(horizontal = 10.dp, vertical = 7.dp),
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
