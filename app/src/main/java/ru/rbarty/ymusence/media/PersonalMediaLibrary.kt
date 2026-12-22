@@ -239,7 +239,8 @@ private suspend fun syncPersonalMediaLibrary(
 internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
     accountClient: SupabaseAccountClient,
-    onMessage: (String) -> Unit
+    onMessage: (String) -> Unit,
+    onPlay: (PersonalLibraryTrack) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -404,6 +405,14 @@ internal fun PersonalMediaLibraryScreen(
                             maxLines = 1
                         )
                     }
+                    Text(
+                        "▶",
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onPlay(track) }
+                            .padding(horizontal = 8.dp, vertical = 7.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Text(
                         "×",
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
