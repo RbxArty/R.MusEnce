@@ -1759,7 +1759,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     GradientButton(stringResource(R.string.account_sign_out), onClick = {
                                         AndroidAccountSessionStore.clear(context)
                                         accountSession = null
-                                        accountMessage = context.getString(R.string.account_signed_out)
+                                        showAccountNotice(context.getString(R.string.account_signed_out))
                                     })
                                     GradientButton(stringResource(R.string.account_delete_cloud), onClick = {
                                         if (!accountBusy) {
