@@ -1,5 +1,13 @@
 package ru.rbarty.ymusence.media
 
+import ru.rbarty.ymusence.ui.AccentText
+import ru.rbarty.ymusence.ui.Deep
+import ru.rbarty.ymusence.ui.Foreground
+import ru.rbarty.ymusence.ui.Glass
+import ru.rbarty.ymusence.ui.Muted
+import ru.rbarty.ymusence.ui.standardThemeOutline
+import ru.rbarty.ymusence.ui.surfaceGradient
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
