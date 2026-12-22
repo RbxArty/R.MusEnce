@@ -315,7 +315,7 @@ internal fun PersonalMediaLibraryScreen(
                         onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_local))
                     }
                 } catch (error: Exception) {
-                    onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
+                    onMessage(context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
                     tracks.clear()
                     tracks.addAll(PersonalMediaLibraryStore.load(context))
                 } finally {
@@ -336,7 +336,7 @@ internal fun PersonalMediaLibraryScreen(
                 tracks.addAll(merged)
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
             } catch (error: Exception) {
-                onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+                onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
             } finally {
                 busy = false
             }
@@ -376,7 +376,7 @@ internal fun PersonalMediaLibraryScreen(
                                 tracks.addAll(synced)
                                 onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
                             } catch (error: Exception) {
-                                onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+                                onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
                             } finally {
                                 busy = false
                             }
@@ -489,7 +489,7 @@ internal fun PersonalMediaLibraryScreen(
                                             PersonalMediaLibraryStore.clearDeleted(context, track.id)
                                         }
                                     } catch (error: Exception) {
-                                        onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
+                                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
                                     } finally {
                                         deletingTrackIds = deletingTrackIds - track.id
                                     }
