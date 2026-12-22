@@ -86,6 +86,7 @@ import ru.rbarty.ymusence.presence.PresenceDiagnostics
 import ru.rbarty.ymusence.presence.AppDiagnostics
 import java.util.UUID
 import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -343,7 +344,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 } else {
                     showAccountNotice(context.getString(R.string.account_choose_sync))
                 }
-            } catch (error: Exception) {
+            } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
                 AppDiagnostics.record("auth", "oauth_exchange_failed", "exception=${error.javaClass.simpleName}")
                 showAccountNotice(context.getString(R.string.account_sign_in_failed))
             } finally {
@@ -377,7 +380,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 AndroidAccountSessionStore.save(context, refreshed)
                 accountSession = refreshed
             }
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
             AppDiagnostics.record("auth", "session_refresh_failed", "exception=${error.javaClass.simpleName}")
             showAccountNotice(context.getString(R.string.account_sync_failed))
         }
@@ -402,6 +407,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
                     AppDiagnostics.record("cloud_sync", "sync_cycle_succeeded")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     AppDiagnostics.record("cloud_sync", "sync_cycle_failed", "exception=${error.javaClass.simpleName}")
                 }
@@ -585,7 +592,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     settingsSyncStatus = "Synced"
                 }
             }
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
             settingsSyncStatus = "Sync unavailable"
             AppDiagnostics.record("settings_sync", "sync_failed", "exception=${error.javaClass.simpleName}")
         }
@@ -627,7 +636,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             } else {
                 settingsSyncStatus = "Sync pending"
             }
-        } catch (error: Exception) {
+        } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
             settingsSyncStatus = "Sync pending"
             AppDiagnostics.record("settings_sync", "push_failed", "exception=${error.javaClass.simpleName}")
         }
@@ -1722,7 +1733,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
                                                     showAccountNotice(context.getString(R.string.account_uploaded))
-                                                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
+                                                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
                                                 finally { accountBusy = false }
                                             }
                                         }
@@ -1738,7 +1751,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
                                                     showAccountNotice(if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history))
-                                                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
+                                                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
                                                 finally { accountBusy = false }
                                             }
                                         }
@@ -1760,7 +1775,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     AndroidAccountSessionStore.clear(context)
                                                     accountSession = null
                                                     showAccountNotice(context.getString(R.string.account_cloud_deleted))
-                                                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_delete_failed)) }
+                                                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_delete_failed)) }
                                                 finally { accountBusy = false }
                                             }
                                         }
