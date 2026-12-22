@@ -139,6 +139,119 @@ class SupabaseAccountClient(
         )
     }
 
+    data class CloudLibraryTrack(
+        val id: String,
+        val title: String,
+        val artist: String,
+        val album: String?,
+        val mimeType: String,
+        val storagePath: String,
+        val updatedAt: String
+    )
+
+    /** Lists only the signed-in user's personal media library metadata. */
+    fun loadPersonalLibrary(session: AccountSession): List<CloudLibraryTrack> {
+        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks" +
+            "?select=id,title,artist,album,mime_type,storage_path,updated_at&user_id=eq.${urlEncode(session.userId)}&order=updated_at.desc"
+        val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+        return rows.map { element ->
+            val row = element.asJsonObject
+            CloudLibraryTrack(
+                id = row.get("id").asString,
+                title = row.get("title").asString,
+                artist = row.get("artist").asString,
+                album = row.get("album")?.takeUnless { it.isJsonNull }?.asString,
+                mimeType = row.get("mime_type").asString,
+                storagePath = row.get("storage_path").asString,
+                updatedAt = row.get("updated_at").asString
+            )
+        }
+    }
+
+    /** Uploads a media object to the private account-scoped Storage bucket. */
+    fun uploadPersonalLibraryFile(session: AccountSession, storagePath: String, bytes: ByteArray, mimeType: String) {
+        storageRequest(
+            "${projectUrl.trimEnd('/')}/storage/v1/object/rmusence-library/${storagePath.split('/').joinToString("/") { urlEncode(it) }}",
+            "POST", bytes, session.accessToken, mimeType,
+            mapOf("x-upsert" to "true")
+        )
+    }
+
+    fun downloadPersonalLibraryFile(session: AccountSession, storagePath: String): ByteArray {
+        return storageRequest(
+            "${projectUrl.trimEnd('/')}/storage/v1/object/rmusence-library/${storagePath.split('/').joinToString("/") { urlEncode(it) }}",
+            "GET", null, session.accessToken, null, emptyMap()
+        )
+    }
+
+    fun savePersonalLibraryTrack(session: AccountSession, track: CloudLibraryTrack) {
+        val body = JsonObject().apply {
+            addProperty("id", track.id)
+            addProperty("user_id", session.userId)
+            addProperty("title", track.title)
+            addProperty("artist", track.artist)
+            if (track.album == null) add("album", com.google.gson.JsonNull.INSTANCE) else addProperty("album", track.album)
+            addProperty("mime_type", track.mimeType)
+            addProperty("storage_path", track.storagePath)
+        }
+        request(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks?on_conflict=id",
+            "POST", body, session.accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+        )
+    }
+
+    fun deletePersonalLibraryTrack(session: AccountSession, trackId: String, storagePath: String) {
+        requestRaw(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks?id=eq.${urlEncode(trackId)}&user_id=eq.${urlEncode(session.userId)}",
+            "DELETE", null, session.accessToken
+        )
+        runCatching {
+            storageRequest(
+                "${projectUrl.trimEnd('/')}/storage/v1/object/rmusence-library/${storagePath.split('/').joinToString("/") { urlEncode(it) }}",
+                "DELETE", null, session.accessToken, null, emptyMap()
+            )
+        }
+    }
+
+    private fun storageRequest(
+        url: String,
+        method: String,
+        body: ByteArray?,
+        bearer: String,
+        contentType: String?,
+        extraHeaders: Map<String, String>
+    ): ByteArray {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = method
+            connection.connectTimeout = connectTimeoutMs
+            connection.readTimeout = readTimeoutMs
+            connection.setRequestProperty("apikey", publishableKey)
+            connection.setRequestProperty("Authorization", "Bearer $bearer")
+            connection.setRequestProperty("Accept", "application/json")
+            contentType?.let { connection.setRequestProperty("Content-Type", it) }
+            extraHeaders.forEach { (key, value) -> connection.setRequestProperty(key, value) }
+            if (body != null) {
+                connection.doOutput = true
+                connection.setFixedLengthStreamingMode(body.size)
+                connection.outputStream.use { it.write(body) }
+            }
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val bytes = stream?.use { it.readBytes() } ?: ByteArray(0)
+            if (status !in 200..299) {
+                val detail = runCatching {
+                    JsonParser.parseString(bytes.toString(Charsets.UTF_8)).asJsonObject.get("message")?.asString
+                }.getOrNull()
+                throw IllegalStateException(detail ?: "Media library request failed (HTTP $status).")
+            }
+            return bytes
+        } finally {
+            connection.disconnect()
+        }
+    }
+
     fun registerGlobalUser(session: AccountSession): Long {
         val response = request(
             "${projectUrl.trimEnd('/')}/rest/v1/rpc/rmusence_register_global_user",
