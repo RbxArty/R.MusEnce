@@ -32,6 +32,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -100,6 +103,58 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
     val edge = if (LocalAppearance.current == "light") Color(0xFFD8D8DC) else Color(0xFF3B3B40)
     Brush.linearGradient(listOf(edge, edge))
 }
+
+private fun appearanceColorScheme(appearance: String): ColorScheme = when (appearance) {
+    "light" -> lightColorScheme(
+        primary = Color(0xFF7135C8),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFE9D9FF),
+        onPrimaryContainer = Color(0xFF32105E),
+        secondary = Color(0xFFAD168D),
+        onSecondary = Color.White,
+        tertiary = Color(0xFFD52B4D),
+        onTertiary = Color.White,
+        background = Color(0xFFF7F7F8),
+        surface = Color.White,
+        surfaceVariant = Color(0xFFF1F1F2),
+        onBackground = Color(0xFF19191B),
+        onSurface = Color(0xFF19191B),
+        onSurfaceVariant = Color(0xFF66666B)
+    )
+    "dark" -> darkColorScheme(
+        primary = Color(0xFFB38AFF),
+        onPrimary = Color(0xFF23004C),
+        primaryContainer = Color(0xFF4B2780),
+        onPrimaryContainer = Color(0xFFF0E2FF),
+        secondary = Color(0xFFFF7CE8),
+        onSecondary = Color(0xFF3B0031),
+        tertiary = Color(0xFFFF718A),
+        onTertiary = Color(0xFF4A0010),
+        background = Color(0xFF111113),
+        surface = Color(0xFF252529),
+        surfaceVariant = Color(0xFF303034),
+        onBackground = Color(0xFFF4F4F5),
+        onSurface = Color(0xFFF4F4F5),
+        onSurfaceVariant = Color(0xFFB5B5BB)
+    )
+    else -> darkColorScheme(
+        primary = Color(0xFF9A35FF),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFF42136F),
+        onPrimaryContainer = Color(0xFFF2DFFF),
+        secondary = Color(0xFFE000B8),
+        onSecondary = Color.White,
+        tertiary = Color(0xFFFF244D),
+        onTertiary = Color.White,
+        background = Color(0xFF07040F),
+        surface = Color(0xFF171024),
+        surfaceVariant = Color(0xFF2A1739),
+        onBackground = Color(0xFFFFF8FF),
+        onSurface = Color(0xFFFFF8FF),
+        onSurfaceVariant = Color(0xFFB9A6D0)
+    )
+}
+
 private const val LEGAL_DOCUMENT_VERSION = "1.0"
 private const val GOOGLE_LOGIN_PROMPT_VERSION = "2"
 private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
@@ -131,6 +186,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val effectiveTheme = if (selectedTheme == "system") { if (systemDark) "dark" else "light" } else selectedTheme
     CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
+    MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme)) {
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
@@ -1720,6 +1776,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             },
         )
     }
+        }
     }
 }
 
