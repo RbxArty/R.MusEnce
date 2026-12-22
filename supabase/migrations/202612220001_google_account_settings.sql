@@ -46,11 +46,18 @@ begin
         raise exception 'settings_must_be_json_object' using errcode = '22023';
     end if;
 
-    update public.rmusence_user_settings as target
-       set settings = p_settings
-     where target.user_id = v_user_id
-       and target.updated_at = p_expected_updated_at
-    returning target.* into v_row;
+    if p_expected_updated_at is null then
+        insert into public.rmusence_user_settings (user_id, settings)
+        values (v_user_id, p_settings)
+        on conflict (user_id) do nothing
+        returning * into v_row;
+    else
+        update public.rmusence_user_settings as target
+           set settings = p_settings
+         where target.user_id = v_user_id
+           and target.updated_at = p_expected_updated_at
+        returning target.* into v_row;
+    end if;
 
     if not found then
         return;
