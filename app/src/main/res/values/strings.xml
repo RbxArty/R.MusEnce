@@ -263,4 +263,5 @@
 
     <string name="build_type_debug">Debug build</string>
     <string name="build_type_release">Release build</string>
+    <string name="app_badge_beta">Beta</string>
 </resources>
