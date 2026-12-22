@@ -602,6 +602,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     throw cancelled
                 } catch (error: Exception) {
             settingsSyncStatus = "Sync unavailable"
+            showAccountNotice(context.getString(R.string.account_sync_failed))
             AppDiagnostics.record("settings_sync", "sync_failed", "exception=${error.javaClass.simpleName}")
         }
     }
@@ -646,6 +647,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     throw cancelled
                 } catch (error: Exception) {
             settingsSyncStatus = "Sync pending"
+            showAccountNotice(context.getString(R.string.account_sync_failed))
             AppDiagnostics.record("settings_sync", "push_failed", "exception=${error.javaClass.simpleName}")
         }
     }
