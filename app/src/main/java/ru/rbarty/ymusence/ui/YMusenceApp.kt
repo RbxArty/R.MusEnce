@@ -78,14 +78,18 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-private val Night = Color(0xFF07040F)
-private val Deep = Color(0xFF10091F)
+private val LocalAppearance = compositionLocalOf { "cosmic" }
+private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF4F2F7); "dark" -> Color(0xFF101012); else -> Color(0xFF07040F) }
+private val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF242428); else -> Color(0xFF10091F) }
+private val Foreground: Color @Composable get() = if (LocalAppearance.current == "light") Color(0xFF21182D) else Color.White
 private val Violet = Color(0xFF842BFF)
 private val Purple = Color(0xFF6415D9)
 private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
-private val Muted = Color(0xFFB9A6D0)
-private val Glass = Color(0xCC171024)
+private val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF62566F); "dark" -> Color(0xFFB9B9C2); else -> Color(0xFFB9A6D0) }
+private val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFDFBFF); "dark" -> Color(0xFF242428); else -> Color(0xCC171024) }
+@Composable
+private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Deep, Glass, Deep))
 private const val LEGAL_DOCUMENT_VERSION = "1.0"
 private const val GOOGLE_LOGIN_PROMPT_VERSION = "2"
 private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
@@ -100,8 +104,8 @@ private fun diagonal(colors: List<Color>) = Brush.linearGradient(
 
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = Color.White,
-    unfocusedTextColor = Color.White,
+    focusedTextColor = Foreground,
+    unfocusedTextColor = Foreground,
     focusedBorderColor = Magenta,
     unfocusedBorderColor = Color(0xFF8A5AA8).copy(alpha = 0.48f),
     focusedLabelColor = Color(0xFFE8B7FF),
@@ -116,6 +120,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "system") ?: "system") }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val effectiveTheme = if (selectedTheme == "system") { if (systemDark) "dark" else "light" } else selectedTheme
+    CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
@@ -510,21 +515,21 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     if (!legalConsentAccepted) {
         AlertDialog(
             onDismissRequest = { },
-            title = { Text("Welcome to R.MusEnce", color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text("Welcome to R.MusEnce", color = Foreground, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Before using the app, please review and accept both legal documents. Opening a link does not count as acceptance.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = acceptPrivacyPolicy, onCheckedChange = { acceptPrivacyPolicy = it })
                         Column(Modifier.weight(1f)) {
-                            Text("I have read and accept the", color = Color.White, fontSize = 12.sp)
+                            Text("I have read and accept the", color = Foreground, fontSize = 12.sp)
                             TextButton(onClick = { openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(0.dp)) { Text("Privacy Policy ↗", color = Color(0xFFE8B7FF)) }
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = acceptTermsOfUse, onCheckedChange = { acceptTermsOfUse = it })
                         Column(Modifier.weight(1f)) {
-                            Text("I have read and accept the", color = Color.White, fontSize = 12.sp)
+                            Text("I have read and accept the", color = Foreground, fontSize = 12.sp)
                             TextButton(onClick = { openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(0.dp)) { Text("Terms of Use ↗", color = Color(0xFFE8B7FF)) }
                         }
                     }
@@ -537,11 +542,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     showGoogleLoginPrompt = accountSession == null
                     legalConsentAccepted = true
                 }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
-                    Text("Accept and continue", color = Color.White)
+                    Text("Accept and continue", color = Foreground)
                 }
             },
             containerColor = Deep,
-            titleContentColor = Color.White,
+            titleContentColor = Foreground,
             textContentColor = Muted
         )
     }
@@ -552,7 +557,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 showGoogleLoginPrompt = false
                 showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
             },
-            title = { Text(stringResource(R.string.google_login_prompt_title), color = Color.White, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.google_login_prompt_title), color = Foreground, fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(R.string.google_login_prompt_message), color = Muted, fontSize = 13.sp, lineHeight = 19.sp) },
             confirmButton = {
                 Button(
@@ -566,7 +571,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }.onFailure { accountMessage = it.message ?: context.getString(R.string.account_sign_in_failed) }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Violet)
-                ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Color.White) }
+                ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Foreground) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -577,7 +582,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 }
             },
             containerColor = Deep,
-            titleContentColor = Color.White,
+            titleContentColor = Foreground,
             textContentColor = Muted
         )
     }
@@ -588,7 +593,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 showBackgroundDialog = false
                 prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
             },
-            title = { Text(stringResource(R.string.background_activity_title), color = Color.White) },
+            title = { Text(stringResource(R.string.background_activity_title), color = Foreground) },
             text = { Text(stringResource(R.string.background_activity_description), color = Muted) },
             confirmButton = {
                 TextButton(onClick = {
@@ -626,7 +631,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 // Persistent Quello-inspired glass header.
                 Row(
                     Modifier.fillMaxWidth()
-                        .background(diagonal(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
+                        .background(surfaceGradient(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
                         .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(24.dp))
                         .padding(horizontal = 11.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -635,7 +640,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         Box(Modifier.size(39.dp).clip(CircleShape)
                             .background(Color(0xFF32144F)).clickable { menuExpanded = true },
                             contentAlignment = Alignment.Center) {
-                            Text("☰", color = Color.White, fontSize = 21.sp)
+                            Text("☰", color = Foreground, fontSize = 21.sp)
                         }
                         DropdownMenu(
                             expanded = menuExpanded,
@@ -661,43 +666,43 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             shadowElevation = 18.dp
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.home_tab), color = Color.White, fontWeight = FontWeight.SemiBold) },
+                                text = { Text(stringResource(R.string.home_tab), color = Foreground, fontWeight = FontWeight.SemiBold) },
                                 onClick = { page = "home"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_tab), color = Color.White) },
+                                text = { Text(stringResource(R.string.editor_tab), color = Foreground) },
                                 onClick = { page = "editor"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.profiles_tab), color = Color.White) },
+                                text = { Text(stringResource(R.string.profiles_tab), color = Foreground) },
                                 onClick = { page = "profiles"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.statistics_tab), color = Color.White) },
+                                text = { Text(stringResource(R.string.statistics_tab), color = Foreground) },
                                 onClick = { page = "stats"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.automation), color = Color.White) },
+                                text = { Text(stringResource(R.string.automation), color = Foreground) },
                                 onClick = { page = "automation"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.account_title), color = Color.White) },
+                                text = { Text(stringResource(R.string.account_title), color = Foreground) },
                                 onClick = { page = "account"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.about_tab), color = Color.White) },
+                                text = { Text(stringResource(R.string.about_tab), color = Foreground) },
                                 onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
-                            DropdownMenuItem(text = { Text("Privacy Policy", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
-                            DropdownMenuItem(text = { Text("Terms of Use", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
-                            DropdownMenuItem(text = { Text("License & Copyright", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text("Privacy Policy", color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text("Terms of Use", color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text("License & Copyright", color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                         }
                     }
                     Spacer(Modifier.width(6.dp))
@@ -709,7 +714,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             .clickable { page = "settings"; menuExpanded = false },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("⚙", color = Color.White, fontSize = 23.sp)
+                        Text("⚙", color = Foreground, fontSize = 23.sp)
                     }
                     Spacer(Modifier.width(10.dp))
                     Box(
@@ -727,12 +732,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(appBrandName, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text(appBrandName, color = Foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
                     }
                     Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
                         .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
-                        Text("BETA", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Text("BETA", color = Foreground, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     }
                     Spacer(Modifier.width(8.dp))
                     if (accountSession == null) {
@@ -751,7 +756,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 .padding(horizontal = 13.dp, vertical = 9.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(stringResource(R.string.top_login), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.top_login), color = Foreground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     } else {
                         Box {
@@ -773,7 +778,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 } else {
                                     Text(
                                         accountSession?.email?.firstOrNull()?.uppercase() ?: "G",
-                                        color = Color.White,
+                                        color = Foreground,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -795,7 +800,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     enabled = false
                                 )
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.top_logout), color = Color.White, fontWeight = FontWeight.SemiBold) },
+                                    text = { Text(stringResource(R.string.top_logout), color = Foreground, fontWeight = FontWeight.SemiBold) },
                                     onClick = {
                                         AndroidAccountSessionStore.clear(context)
                                         accountSession = null
@@ -822,7 +827,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 .background(Glass, RoundedCornerShape(13.dp))
                                 .border(1.dp, Magenta.copy(alpha = .35f), RoundedCornerShape(13.dp))
                                 .padding(horizontal = 12.dp, vertical = 9.dp),
-                            color = Color.White,
+                            color = Foreground,
                             fontSize = 11.sp,
                             lineHeight = 16.sp
                         )
@@ -852,13 +857,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             selectedTheme = key
                                             themePrefs.edit().putString("theme", key).apply()
                                         })
-                                        Text(label, color = Color.White)
+                                        Text(label, color = Foreground)
                                     }
                                 }
                             }
                             Panel(stringResource(R.string.discord_presence_title)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.discord_presence_enable), color = Color.White, modifier = Modifier.weight(1f))
+                                    Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = discordPresenceEnabled, onCheckedChange = {
                                         discordPresenceEnabled = it
                                         DiscordPresenceRuntime.setEnabled(it, prefs)
@@ -868,7 +873,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel(stringResource(R.string.automation)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.auto_track_draft_description), color = Color.White, modifier = Modifier.weight(1f))
+                                    Text(stringResource(R.string.auto_track_draft_description), color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = autoTrackDraft, onCheckedChange = {
                                         autoTrackDraft = it
                                         prefs.edit().putBoolean("autoTrackDraft", it).apply()
@@ -877,7 +882,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel(stringResource(R.string.statistics_tab)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(if (ru) "Сбор статистики" else "Collect listening statistics", color = Color.White, modifier = Modifier.weight(1f))
+                                    Text(if (ru) "Сбор статистики" else "Collect listening statistics", color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = collectStatistics, onCheckedChange = {
                                         collectStatistics = it
                                         prefs.edit().putBoolean("collect_statistics", it).apply()
@@ -896,7 +901,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         .distinctBy { it.first }.sortedBy { it.second.lowercase() }
                                 }
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(if (ru) "Только выбранные приложения" else "Only selected apps", color = Color.White, modifier = Modifier.weight(1f))
+                                    Text(if (ru) "Только выбранные приложения" else "Only selected apps", color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = enabled, onCheckedChange = {
                                         enabled = it
                                         prefs.edit().putBoolean("whitelist_enabled", it).apply()
@@ -910,7 +915,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                 allowed = if (checked) allowed + pkg else allowed - pkg
                                                 prefs.edit().putStringSet("whitelist_packages", allowed).apply()
                                             })
-                                            Text(label, color = Color.White)
+                                            Text(label, color = Foreground)
                                         }
                                     }
                                 }
@@ -924,7 +929,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 GradientButton(stringResource(R.string.account_title)) { page = "account" }
                             }
                             Panel(stringResource(R.string.about_tab)) {
-                                Text(BuildConfig.VERSION_NAME, color = Color.White)
+                                Text(BuildConfig.VERSION_NAME, color = Foreground)
                                 GradientButton(stringResource(R.string.about_tab)) { page = "about" }
                             }
                         }
@@ -963,7 +968,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel(stringResource(R.string.now_playing).uppercase()) {
                                 if (!listenerAccess || track == null) {
-                                    Text(stringResource(R.string.nothing_playing), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.nothing_playing), color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 } else {
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -976,7 +981,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             )
                                         }
                                         Column(Modifier.weight(1f)) {
-                                            Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                                             Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
                                             if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
                                             Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = Color(0xFFE88BFF), fontSize = 11.sp)
@@ -1011,10 +1016,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         "editor" -> {
                             PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
                             Panel(stringResource(R.string.presence_preview).uppercase()) {
-                                Text(appName.ifBlank { "Application name" }, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(appName.ifBlank { "Application name" }, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.playing_status), color = Color(0xFFE18AFF), fontSize = 10.sp)
                                 Spacer(Modifier.height(7.dp))
-                                Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Color.White, fontSize = 13.sp)
+                                Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Foreground, fontSize = 13.sp)
                                 Text(state.ifBlank { stringResource(R.string.state_placeholder) }, color = Muted, fontSize = 12.sp)
                                 Spacer(Modifier.height(9.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1138,7 +1143,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                 saved = true
                                                 page = "editor"
                                             }
-                                        }) { Text(stringResource(R.string.open_profile), color = Color.White) }
+                                        }) { Text(stringResource(R.string.open_profile), color = Foreground) }
                                         TextButton(onClick = {
                                             val source = prefs.getString("profile:" + name, null)
                                             if (source != null) {
@@ -1178,7 +1183,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.track_automation_title).uppercase(), accent = true) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.auto_track_draft), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.auto_track_draft), color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                         Spacer(Modifier.height(4.dp))
                                         Text(stringResource(R.string.auto_track_draft_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
                                     }
@@ -1194,7 +1199,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.discord_presence_title).uppercase(), accent = true) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.discord_presence_enable), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.discord_presence_enable), color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                         Spacer(Modifier.height(4.dp))
                                         Text(stringResource(R.string.discord_presence_enable_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
                                     }
@@ -1212,10 +1217,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 Spacer(Modifier.height(10.dp))
                                 Text(stringResource(R.string.rule_trigger_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.rule_trigger_value), color = Color.White, fontSize = 13.sp)
+                                Text(stringResource(R.string.rule_trigger_value), color = Foreground, fontSize = 13.sp)
                                 Spacer(Modifier.height(8.dp))
                                 Text(stringResource(R.string.rule_action_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.rule_action_value), color = Color.White, fontSize = 13.sp)
+                                Text(stringResource(R.string.rule_action_value), color = Foreground, fontSize = 13.sp)
                             }
                             Panel(stringResource(R.string.automation_status_title).uppercase()) {
                                 Text(
@@ -1245,7 +1250,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         }.onFailure { accountMessage = it.message ?: "Could not start Google sign-in." }
                                     })
                                 } else {
-                                    Text(accountSession?.email ?: accountSession?.userId.orEmpty(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(accountSession?.email ?: accountSession?.userId.orEmpty(), color = Foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                     Text(stringResource(R.string.account_connected), color = Color(0xFF9AF0D1), fontSize = 11.sp)
                                     Spacer(Modifier.height(10.dp))
                                     GradientButton(stringResource(R.string.account_upload_history), onClick = {
@@ -1310,7 +1315,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         else -> {
                             PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
                             Panel(stringResource(R.string.about_tab).uppercase()) {
-                                Text(appBrandName, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                                 Text("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.BUILD_TYPE == "debug") "DEBUG · D.MusEnce" else "RELEASE · R.MusEnce"} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
@@ -1444,7 +1449,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val target = deleteTarget!!
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
-            title = { Text(stringResource(R.string.delete_profile), color = Color.White) },
+            title = { Text(stringResource(R.string.delete_profile), color = Foreground) },
             text = { Text(stringResource(R.string.delete_profile_confirmation, target), color = Muted) },
             confirmButton = {
                 TextButton(onClick = {
@@ -1471,14 +1476,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 }
             },
             containerColor = Deep,
-            titleContentColor = Color.White,
+            titleContentColor = Foreground,
             textContentColor = Muted
         )
     }
     if (renameTarget != null) {
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            title = { Text(stringResource(R.string.rename_profile), color = Color.White) },
+            title = { Text(stringResource(R.string.rename_profile), color = Foreground) },
             text = {
                 OutlinedTextField(
                     value = renameValue,
@@ -1514,9 +1519,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.cancel), color = Muted) }
             },
             containerColor = Deep,
-            titleContentColor = Color.White,
+            titleContentColor = Foreground,
             textContentColor = Muted
         )
+    }
     }
 }
 
@@ -1545,7 +1551,7 @@ private fun ReleaseUpdatePrompt() {
     availableRelease?.let { release ->
         AlertDialog(
             onDismissRequest = { availableRelease = null },
-            title = { Text(stringResource(R.string.update_available_title), color = Color.White) },
+            title = { Text(stringResource(R.string.update_available_title), color = Foreground) },
             text = {
                 Text(
                     stringResource(R.string.update_available_message, release.version),
@@ -1570,7 +1576,7 @@ private fun ReleaseUpdatePrompt() {
                 }
             },
             containerColor = Deep,
-            titleContentColor = Color.White,
+            titleContentColor = Foreground,
             textContentColor = Muted
         )
     }
@@ -1648,7 +1654,7 @@ private fun ensureProfileMetadata(
 @Composable
 private fun PageHeading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text(subtitle, color = Muted, fontSize = 12.sp)
     }
 }
@@ -1656,7 +1662,7 @@ private fun PageHeading(title: String, subtitle: String) {
 @Composable
 private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     Row(Modifier.fillMaxWidth()
-        .background(diagonal(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
+        .background(surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
         .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(22.dp))
         .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
@@ -1672,7 +1678,7 @@ private fun BottomItem(icon: String, label: String, target: String, page: String
         .background(if (page == target) diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
         .clickable { onSelect(target) }.padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(icon, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(icon, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         Text(label, color = if (page == target) Color.White else Muted, fontSize = 9.sp)
     }
 }
@@ -1687,14 +1693,14 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
     Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp),
         colors = ButtonDefaults.buttonColors(containerColor = if (selected) Violet else Color.Transparent),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 4.dp else 0.dp)) {
-        Text(label, color = Color.White, fontSize = 12.sp)
+        Text(label, color = if (selected) Color.White else Foreground, fontSize = 12.sp)
     }
 }
 
 @Composable
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()
-        .background(if (accent) diagonal(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else diagonal(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
+        .background(if (accent) surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else surfaceGradient(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
         .border(1.dp, diagonal(listOf(Violet.copy(alpha = .62f), Magenta.copy(alpha = .38f), Red.copy(alpha = .52f))), RoundedCornerShape(24.dp))
         .padding(18.dp)) {
         Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
@@ -1722,20 +1728,20 @@ private fun EditorField(label: String, value: String, onValueChange: (String) ->
 private fun ImageKeyPreview(value: String) {
     Box(Modifier.size(58.dp).background(diagonal(listOf(Violet.copy(alpha = .45f), Magenta.copy(alpha = .3f), Red.copy(alpha = .3f))), RoundedCornerShape(13.dp))
         .border(1.dp, Magenta.copy(alpha = .48f), RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
-        Text(value.take(7), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text(value.take(7), color = Foreground, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(diagonal(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
+    Row(Modifier.fillMaxWidth().background(surfaceGradient(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
         .border(1.dp, diagonal(listOf(Violet.copy(alpha = .55f), Magenta.copy(alpha = .35f), Red.copy(alpha = .45f))), RoundedCornerShape(21.dp))
         .clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
             Text(symbol, color = Color.White, fontSize = 22.sp)
         }
         Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(3.dp))
             Text(description, color = Muted, fontSize = 11.sp)
         }
