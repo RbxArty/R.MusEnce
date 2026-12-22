@@ -404,7 +404,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     AppDiagnostics.record("cloud_sync", "sync_cycle_succeeded")
                 } catch (error: Exception) {
                     AppDiagnostics.record("cloud_sync", "sync_cycle_failed", "exception=${error.javaClass.simpleName}")
-                    accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
                 }
             }
             delay(60_000L)
@@ -1744,7 +1743,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
                                                     showAccountNotice(context.getString(R.string.account_uploaded))
-                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
+                                                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
                                                 finally { accountBusy = false }
                                             }
                                         }
@@ -1760,7 +1759,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
                                                     showAccountNotice(if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history))
-                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
+                                                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
                                                 finally { accountBusy = false }
                                             }
                                         }
