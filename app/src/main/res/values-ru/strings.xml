@@ -114,6 +114,9 @@
 <string name="statistics_favourite_artists">ЛЮБИМЫЕ ИСПОЛНИТЕЛИ</string>
 <string name="statistics_top_artists_time">ТОП-10 ИСПОЛНИТЕЛЕЙ · ВРЕМЯ</string>
 <string name="statistics_top_tracks_time">ТОП-10 ТРЕКОВ · ВРЕМЯ</string>
+    <string name="statistics_top_tracks_title">ТОП-10 ТРЕКОВ</string>
+    <string name="statistics_top_tracks_mode_time">По времени</string>
+    <string name="statistics_top_tracks_mode_plays">По прослушиваниям</string>
 <string name="statistics_top_tracks_plays">ТОП-10 ТРЕКОВ · ПРОСЛУШИВАНИЯ</string>
 <string name="statistics_by_apps">ПО ПРИЛОЖЕНИЯМ</string>
 <string name="statistics_empty">Пока нет данных. Включи музыку, чтобы начать собирать статистику.</string>
