@@ -188,4 +188,27 @@
     <string name="language_german">German</string>
     <string name="language_french">French</string>
     <string name="language_italian">Italian</string>
+
+    <string name="about_tagline">Your presence. Your atmosphere.</string>
+    <string name="diagnostics_title">FULL APP DIAGNOSTICS</string>
+    <string name="diagnostics_description">Export diagnostics for the app, Android, device resources, permissions, background execution, network, Discord, media, account and cloud sync. No track titles, artist names, OAuth tokens, email addresses or account IDs are included.</string>
+    <string name="diagnostics_test_full_payload">Test full payload without platform (Playing)</string>
+    <string name="diagnostics_test_full_payload_success">Full music payload as Playing without Android platform metadata, for 10 seconds. Includes timestamps, artwork and Open in button. Check your profile from a second Discord account.</string>
+    <string name="diagnostics_test_unavailable_basic">Test unavailable: enable Rich Presence and start playback first.</string>
+    <string name="diagnostics_test_timestamps">Test timestamps only (Playing)</string>
+    <string name="diagnostics_test_timestamps_success">Timestamps-only test sent for 10 seconds. Check Discord from another account.</string>
+    <string name="diagnostics_test_artwork">Test artwork only (Playing)</string>
+    <string name="diagnostics_test_artwork_success">Artwork-only test sent for 10 seconds. Check Discord from another account.</string>
+    <string name="diagnostics_test_album">Test album text only (Playing)</string>
+    <string name="diagnostics_test_album_success">Album-text-only test sent for 10 seconds. Check Discord from another account.</string>
+    <string name="diagnostics_test_button">Test Open in button only (Playing)</string>
+    <string name="diagnostics_test_button_success">Button-only test sent for 10 seconds. Check Discord from another account.</string>
+    <string name="diagnostics_test_button_unavailable">Test unavailable: enable Rich Presence, start playback and use a source with a media URL.</string>
+    <string name="diagnostics_test_minimal">Test canonical minimal Playing activity</string>
+    <string name="diagnostics_test_minimal_success">Canonical minimal Playing activity sent without app-name override, platform metadata or optional fields. Check Discord from another account.</string>
+    <string name="diagnostics_export">Export diagnostics</string>
+    <string name="legal_documents_title">LEGAL DOCUMENTS</string>
+    <string name="legal_privacy_policy">Privacy Policy</string>
+    <string name="legal_terms_of_use">Terms of Use</string>
+    <string name="legal_license_copyright">License &amp; Copyright</string>
 </resources>
