@@ -1890,14 +1890,27 @@ private fun RMusenceDialog(
                             lineHeight = 20.sp
                         )
                     ) { text() }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        dismissButton?.invoke()
-                        Spacer(Modifier.width(8.dp))
-                        confirmButton()
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        if (maxWidth < 340.dp) {
+                            Column(
+                                Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.End,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                dismissButton?.invoke()
+                                confirmButton()
+                            }
+                        } else {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                dismissButton?.invoke()
+                                Spacer(Modifier.width(8.dp))
+                                confirmButton()
+                            }
+                        }
                     }
                 }
             }
