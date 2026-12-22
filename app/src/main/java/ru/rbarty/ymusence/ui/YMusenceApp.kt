@@ -1026,7 +1026,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 if (avatar != null) {
                                     Image(
                                         bitmap = avatar.asImageBitmap(),
-                                        contentDescription = "Google account",
+                                        contentDescription = stringResource(R.string.account_google_title),
                                         modifier = Modifier.fillMaxSize().clip(CircleShape),
                                         contentScale = ContentScale.Crop
                                     )
