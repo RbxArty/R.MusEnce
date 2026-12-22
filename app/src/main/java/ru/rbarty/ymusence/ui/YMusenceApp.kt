@@ -1680,11 +1680,11 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
 @Composable
 private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
     Column(modifier.clip(RoundedCornerShape(16.dp))
-        .background(if (page == target) diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+         .background(if (page == target) { if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Glass, Glass)) } else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
         .clickable { onSelect(target) }.padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(icon, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = if (page == target) Color.White else Muted, fontSize = 9.sp)
+        Text(label, color = if (page == target) Foreground else Muted, fontSize = 9.sp)
     }
 }
 
@@ -1696,9 +1696,9 @@ private fun formatTrackTime(milliseconds: Long): String {
 @Composable
 private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Violet else Color.Transparent),
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) { if (LocalAppearance.current == "cosmic") Violet else Glass } else Color.Transparent),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 4.dp else 0.dp)) {
-        Text(label, color = if (selected) Color.White else Foreground, fontSize = 12.sp)
+        Text(label, color = Foreground, fontSize = 12.sp)
     }
 }
 
@@ -1718,8 +1718,8 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
 private fun GradientButton(label: String, onClick: () -> Unit) {
     Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            .background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp))) {
-        Text(label, color = Color.White, fontWeight = FontWeight.SemiBold)
+             .background(if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Glass, Glass)), RoundedCornerShape(15.dp))) {
+        Text(label, color = if (LocalAppearance.current == "cosmic") Color.White else Foreground, fontWeight = FontWeight.SemiBold)
     }
 }
 
