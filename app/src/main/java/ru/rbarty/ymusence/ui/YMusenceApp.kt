@@ -1106,7 +1106,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             PersonalMediaLibraryScreen(
                                 accountSession = accountSession,
                                 accountClient = accountClient,
-                                onMessage = { showAccountNotice(it) },
+                                onMessage = { message ->
+                                    if (message == context.getString(R.string.library_imported_local) || message == context.getString(R.string.library_sign_in_required)) accountMessage = message
+                                    else showAccountNotice(message)
+                                },
                                 onPlay = { selected ->
                                     runCatching { libraryPlayback.play(selected); page = "player" }
                                         .onFailure { accountMessage = it.message ?: context.getString(R.string.library_operation_failed) }
