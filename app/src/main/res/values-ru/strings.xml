@@ -245,4 +245,6 @@
     <string name="library_empty_description">Добавьте аудиофайлы, чтобы собрать свою коллекцию.</string>
     <string name="library_track_count">Треков: %1$d</string>
     <string name="library_unknown_artist">Неизвестный исполнитель</string>
+    <string name="player_title">Сейчас играет</string>
+    <string name="player_subtitle">Плеер вашей личной медиатеки</string>
 </resources>
