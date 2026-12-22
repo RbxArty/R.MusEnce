@@ -1,6 +1,4 @@
-<resources>
-    <string name="app_name">R.MusEnce</string>
-    <string name="music_access_title">Доступ к музыке Android</string>
+<resources><string name="music_access_title">Доступ к музыке Android</string>
     <string name="music_access_enabled">Системный доступ включён</string>
     <string name="music_access_disabled">Требуется разрешение</string>
     <string name="music_access_description">Разреши R.MusEnce получать данные активных медиасессий. Android предложит включить доступ к уведомлениям в системных настройках.</string>
@@ -182,4 +180,9 @@
     <string name="language_german">Немецкий</string>
     <string name="language_french">Французский</string>
     <string name="language_italian">Итальянский</string>
+    <string name="legal_consent_title">Добро пожаловать в R.MusEnce</string>
+    <string name="legal_consent_description">Перед использованием приложения ознакомься и прими оба юридических документа. Открытие ссылки не считается принятием.</string>
+    <string name="legal_privacy_accept">Я прочитал(а) и принимаю Политику конфиденциальности</string>
+    <string name="legal_terms_accept">Я прочитал(а) и принимаю Условия использования</string>
+    <string name="legal_documents">Юридические документы</string>
 </resources>
