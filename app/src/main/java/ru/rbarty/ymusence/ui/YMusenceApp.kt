@@ -662,7 +662,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 )
                                 .border(
                                     1.dp,
-                                    appearanceOutline(),
+                                    standardThemeOutline(),
                                     RoundedCornerShape(22.dp)
                                 ),
                             shape = RoundedCornerShape(22.dp),
@@ -794,7 +794,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 onDismissRequest = { accountMenuExpanded = false },
                                 modifier = Modifier.width(190.dp)
                                     .background(Glass, RoundedCornerShape(18.dp))
-                                    .border(1.dp, appearanceOutline(), RoundedCornerShape(18.dp)),
+                                    .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)),
                                 containerColor = Color.Transparent,
                                 tonalElevation = 0.dp,
                                 shadowElevation = 16.dp
@@ -1668,7 +1668,7 @@ private fun PageHeading(title: String, subtitle: String) {
 private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     Row(Modifier.fillMaxWidth()
         .background(surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
-        .border(1.dp, appearanceOutline(), RoundedCornerShape(22.dp))
+        .border(1.dp, standardThemeOutline(), RoundedCornerShape(22.dp))
         .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
         BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
@@ -1706,7 +1706,7 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()
         .background(if (accent) surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else surfaceGradient(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
-        .border(1.dp, appearanceOutline(), RoundedCornerShape(24.dp))
+        .border(1.dp, standardThemeOutline(), RoundedCornerShape(24.dp))
         .padding(18.dp)) {
         Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(12.dp))
@@ -1740,7 +1740,7 @@ private fun ImageKeyPreview(value: String) {
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(surfaceGradient(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
-        .border(1.dp, appearanceOutline(), RoundedCornerShape(21.dp))
+        .border(1.dp, standardThemeOutline(), RoundedCornerShape(21.dp))
         .clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
             Text(symbol, color = Color.White, fontSize = 22.sp)
