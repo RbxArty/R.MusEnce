@@ -112,6 +112,10 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 @Composable
 fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
     val context = LocalContext.current
+    val themePrefs = remember(context) { context.getSharedPreferences("appearance", Context.MODE_PRIVATE) }
+    var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "system") ?: "system") }
+    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val effectiveTheme = if (selectedTheme == "system") { if (systemDark) "dark" else "light" } else selectedTheme
     var page by remember { mutableStateOf("home") }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
@@ -610,7 +614,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     Surface(Modifier.fillMaxSize(), color = Night) {
         Box(Modifier.fillMaxSize().background(
             Brush.linearGradient(
-                colors = listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510)),
+                colors = when (effectiveTheme) {
+                    "light" -> listOf(Color(0xFFE9E5F0), Color(0xFFD8D1E4), Color(0xFFEFEAF4))
+                    "dark" -> listOf(Color(0xFF18181B), Color(0xFF101012), Color(0xFF202024))
+                    else -> listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510))
+                },
                 start = Offset.Zero, end = Offset(1100f, 1800f)
             )
         )) {
@@ -833,6 +841,21 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         "settings" -> {
                             val ru = context.resources.configuration.locales[0].language == "ru"
                             PageHeading(if (ru) "Настройки" else "Settings", appBrandName)
+                            Panel(if (ru) "Оформление" else "Appearance") {
+                                val themes = listOf("system" to (if (ru) "Системная" else "System"), "light" to (if (ru) "Светлая" else "Light"), "dark" to (if (ru) "Тёмная" else "Dark"), "cosmic" to "R.MusEnce")
+                                themes.forEach { (key, label) ->
+                                    Row(Modifier.fillMaxWidth().clickable {
+                                        selectedTheme = key
+                                        themePrefs.edit().putString("theme", key).apply()
+                                    }, verticalAlignment = Alignment.CenterVertically) {
+                                        androidx.compose.material3.RadioButton(selected = selectedTheme == key, onClick = {
+                                            selectedTheme = key
+                                            themePrefs.edit().putString("theme", key).apply()
+                                        })
+                                        Text(label, color = Color.White)
+                                    }
+                                }
+                            }
                             Panel(stringResource(R.string.discord_presence_title)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.discord_presence_enable), color = Color.White, modifier = Modifier.weight(1f))
