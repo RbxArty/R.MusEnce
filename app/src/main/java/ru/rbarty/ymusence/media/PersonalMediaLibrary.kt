@@ -178,8 +178,9 @@ internal object PersonalMediaLibraryStore {
     }
 
     fun remove(context: Context, track: PersonalLibraryTrack) {
-        purge(context, track)
+        // Persist the tombstone first so an interrupted local delete cannot resurrect remotely.
         markDeleted(context, track.id)
+        purge(context, track)
     }
 
     /** Removes a cloud-deleted copy locally without creating a new deletion request. */
@@ -462,7 +463,7 @@ internal fun PersonalMediaLibraryScreen(
                     )
                     Text(
                         "×",
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = !busy) {
                             PersonalMediaLibraryStore.remove(context, track)
                             tracks.remove(track)
                             val session = accountSession
