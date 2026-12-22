@@ -175,4 +175,11 @@
     <string name="menu_license_copyright">Лицензия и авторские права</string>
     <string name="legal_documents_description">Ознакомься с политикой конфиденциальности, правилами использования приложения, лицензией исходного кода и правами на бренд.</string>
     <string name="settings_tab">Настройки</string>
+    <string name="language_setting_title">Системный язык</string>
+    <string name="language_system">По умолчанию системы</string>
+    <string name="language_english">Английский</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_german">Немецкий</string>
+    <string name="language_french">Французский</string>
+    <string name="language_italian">Итальянский</string>
 </resources>
