@@ -1241,14 +1241,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
                                         .distinctBy { it.first }.sortedBy { it.second.lowercase() }
                                 }
+                                var appsMenuExpanded by remember { mutableStateOf(false) }
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.settings_only_selected_apps), color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = enabled, onCheckedChange = {
                                         enabled = it
                                         prefs.edit().putBoolean("whitelist_enabled", it).apply()
+                                        appsMenuExpanded = it
                                     })
                                 }
-                                var appsMenuExpanded by remember { mutableStateOf(false) }
                                 if (enabled) {
                                     Box {
                                         Row(
