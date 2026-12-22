@@ -172,11 +172,11 @@ private fun diagonal(colors: List<Color>) = Brush.linearGradient(
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Foreground,
     unfocusedTextColor = Foreground,
-    focusedBorderColor = Magenta,
-    unfocusedBorderColor = Color(0xFF8A5AA8).copy(alpha = 0.48f),
-    focusedLabelColor = Color(0xFFE8B7FF),
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.72f),
+    focusedLabelColor = MaterialTheme.colorScheme.primary,
     unfocusedLabelColor = Muted,
-    cursorColor = Magenta
+    cursorColor = MaterialTheme.colorScheme.primary
 )
 
 @Composable
