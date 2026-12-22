@@ -285,6 +285,7 @@ internal fun PersonalMediaLibraryScreen(
     val scope = rememberCoroutineScope()
     val tracks = remember { mutableStateListOf<PersonalLibraryTrack>().apply { addAll(PersonalMediaLibraryStore.load(context)) } }
     var busy by remember { mutableStateOf(false) }
+    var deletingTrackIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             scope.launch {
@@ -463,18 +464,27 @@ internal fun PersonalMediaLibraryScreen(
                     )
                     Text(
                         "×",
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(enabled = !busy) {
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(
+                            enabled = !busy && track.id !in deletingTrackIds
+                        ) {
                             PersonalMediaLibraryStore.remove(context, track)
                             tracks.remove(track)
                             val session = accountSession
-                            if (session != null && track.storagePath.isNotBlank()) {
+                            if (session != null) {
+                                deletingTrackIds = deletingTrackIds + track.id
                                 scope.launch {
-                                    runCatching {
+                                    try {
                                         withContext(Dispatchers.IO) {
+                                            // Send the tombstone even when this device has no cached storage path.
+                                            // A failed request leaves the local marker for the next sync retry.
                                             accountClient.deletePersonalLibraryTrack(session, track.id, track.storagePath)
                                             PersonalMediaLibraryStore.clearDeleted(context, track.id)
                                         }
-                                    }.onFailure { onMessage(it.message ?: context.getString(ru.rbarty.ymusence.R.string.library_operation_failed)) }
+                                    } catch (error: Exception) {
+                                        onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
+                                    } finally {
+                                        deletingTrackIds = deletingTrackIds - track.id
+                                    }
                                 }
                             }
                         }.padding(horizontal = 10.dp, vertical = 7.dp),
