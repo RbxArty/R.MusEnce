@@ -1189,7 +1189,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 "it" to stringResource(R.string.language_italian)
                                                             )
                                                             var languageMenuExpanded by remember { mutableStateOf(false) }
-                                                            Box {
+                                                            Column(Modifier.animateContentSize()) {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                         .background(Glass).clickable { languageMenuExpanded = true }
@@ -1200,7 +1200,21 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
+                                                                AnimatedVisibility(visible = languageMenuExpanded, enter = fadeIn(tween(180)) + expandVertically(tween(220)), exit = fadeOut(tween(120)) + shrinkVertically(tween(180))) {
+                                                                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
+                                                                        languageChoices.forEach { (tag, label) ->
+                                                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
+                                                                                selectedLanguage = tag
+                                                                                val tags = if (tag == "system") "" else tag
+                                                                                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
+                                                                                languageMenuExpanded = false
+                                                                            }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                                Text(label, color = Foreground, modifier = Modifier.weight(1f))
+                                                                                if (tag == selectedLanguage) Text("✓", color = AccentText)
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }) {
                                                                     languageChoices.forEach { (tag, label) ->
                                                                         DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
                                                                             selectedLanguage = tag
@@ -1219,7 +1233,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 "cosmic" to "R.MusEnce"
                                                             )
                                                             var themeMenuExpanded by remember { mutableStateOf(false) }
-                                                            Box {
+                                                            Column(Modifier.animateContentSize()) {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                         .background(Glass).clickable { themeMenuExpanded = true }
@@ -1230,7 +1244,20 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                DropdownMenu(expanded = themeMenuExpanded, onDismissRequest = { themeMenuExpanded = false }) {
+                                                                AnimatedVisibility(visible = themeMenuExpanded, enter = fadeIn(tween(180)) + expandVertically(tween(220)), exit = fadeOut(tween(120)) + shrinkVertically(tween(180))) {
+                                                                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
+                                                                        themes.forEach { (key, label) ->
+                                                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
+                                                                                selectedTheme = key
+                                                                                themePrefs.edit().putString("theme", key).apply()
+                                                                                themeMenuExpanded = false
+                                                                            }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                                Text(label, color = Foreground, modifier = Modifier.weight(1f))
+                                                                                if (key == selectedTheme) Text("✓", color = AccentText)
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }) {
                                                                     themes.forEach { (key, label) ->
                                                                         DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
                                                                             selectedTheme = key
@@ -1308,7 +1335,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 })
                                                             }
                                                             if (enabled) {
-                                                                Box {
+                                                                Column(Modifier.animateContentSize()) {
                                                                     Row(
                                                                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                             .background(Glass).clickable { appsMenuExpanded = true }
@@ -1319,30 +1346,23 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                         Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
                                                                         Text("⌄", color = AccentText)
                                                                     }
-                                                                    DropdownMenu(
-                                                                        expanded = appsMenuExpanded,
-                                                                        onDismissRequest = { appsMenuExpanded = false },
-                                                                        modifier = Modifier.heightIn(max = 420.dp).widthIn(min = 260.dp, max = 340.dp)
-                                                                    ) {
-                                                                        OutlinedTextField(
-                                                                            value = query,
-                                                                            onValueChange = { query = it },
-                                                                            label = { Text(stringResource(R.string.search)) },
-                                                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                                                                            singleLine = true,
-                                                                            colors = fieldColors()
-                                                                        )
-                                                                        apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
-                                                                            DropdownMenuItem(
-                                                                                text = { Text(label, color = Foreground, maxLines = 1) },
-                                                                                leadingIcon = {
-                                                                                    Checkbox(checked = pkg in allowed, onCheckedChange = null)
-                                                                                },
-                                                                                onClick = {
-                                                                                    allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
-                                                                                    prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                                    AnimatedVisibility(visible = appsMenuExpanded, enter = fadeIn(tween(180)) + expandVertically(tween(220)), exit = fadeOut(tween(120)) + shrinkVertically(tween(180))) {
+                                                                        Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
+                                                                            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
+                                                                            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                                                                                apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
+                                                                                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
+                                                                                        allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
+                                                                                        prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                                                    }.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                                        Checkbox(checked = pkg in allowed, onCheckedChange = {
+                                                                                            allowed = if (it) allowed + pkg else allowed - pkg
+                                                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                                                        })
+                                                                                        Text(label, color = Foreground, maxLines = 1)
+                                                                                    }
                                                                                 }
-                                                                            )
+                                                                            }
                                                                         }
                                                                     }
                                                                 }
