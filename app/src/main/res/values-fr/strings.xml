@@ -189,7 +189,7 @@
     <string name="privacy_policy_link">Politique de confidentialité ↗</string>
     <string name="terms_of_use_link">Conditions d’utilisation ↗</string>
     <string name="legal_documents_description">Informations sur la confidentialité, l’utilisation de l’application, la licence du code source et les droits de marque.</string>
-    <string name="language_setting_title">Langue du système</string>
+    <string name="language_setting_title">Langue</string>
     <string name="language_system">Langue par défaut</string>
     <string name="language_english">Anglais</string>
     <string name="language_russian">Russe</string>
