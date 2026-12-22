@@ -117,7 +117,7 @@ private val SGlass: Color @Composable get() = Glass
 @Composable private fun TopTracksPanel(stats:StatsSnapshot,mode:String,onModeChange:(String)->Unit){
  val byTime=mode=="time"
  val tracks=if(byTime) stats.topTracksByTime else stats.topTracksByPlays
- val maximum=if(byTime) tracks.maxOfOrNull{it.timeMs}?.coerceAtLeast(1L)?:1L else tracks.maxOfOrNull{it.plays}?.coerceAtLeast(1)?:1
+ val maximum=if(byTime) (tracks.maxOfOrNull{it.timeMs}?.coerceAtLeast(1L)?:1L).toFloat() else (tracks.maxOfOrNull{it.plays}?.coerceAtLeast(1)?:1).toFloat()
  Column(
    Modifier.fillMaxWidth()
      .background(SGlass,RoundedCornerShape(19.dp))
