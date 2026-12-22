@@ -185,4 +185,27 @@
     <string name="legal_privacy_accept">Я прочитал(а) и принимаю Политику конфиденциальности</string>
     <string name="legal_terms_accept">Я прочитал(а) и принимаю Условия использования</string>
     <string name="legal_documents">Юридические документы</string>
+
+    <string name="about_tagline">Твоё присутствие. Твоя атмосфера.</string>
+    <string name="diagnostics_title">ПОЛНАЯ ДИАГНОСТИКА ПРИЛОЖЕНИЯ</string>
+    <string name="diagnostics_description">Экспорт диагностических данных о приложении, Android, ресурсах устройства, разрешениях, фоновой работе, сети, Discord, мультимедиа, аккаунте и облачной синхронизации. Названия треков и исполнителей, OAuth-токены, адреса электронной почты и идентификаторы аккаунтов не включаются.</string>
+    <string name="diagnostics_test_full_payload">Проверить полный статус без метаданных платформы (Playing)</string>
+    <string name="diagnostics_test_full_payload_success">Полный музыкальный статус Playing без метаданных платформы Android отправлен на 10 секунд. Включены временные метки, обложка и кнопка Open in. Проверь профиль со второго аккаунта Discord.</string>
+    <string name="diagnostics_test_unavailable_basic">Тест недоступен: сначала включи Rich Presence и запусти воспроизведение.</string>
+    <string name="diagnostics_test_timestamps">Проверить только временные метки (Playing)</string>
+    <string name="diagnostics_test_timestamps_success">Тест только с временными метками отправлен на 10 секунд. Проверь Discord с другого аккаунта.</string>
+    <string name="diagnostics_test_artwork">Проверить только обложку (Playing)</string>
+    <string name="diagnostics_test_artwork_success">Тест только с обложкой отправлен на 10 секунд. Проверь Discord с другого аккаунта.</string>
+    <string name="diagnostics_test_album">Проверить только текст альбома (Playing)</string>
+    <string name="diagnostics_test_album_success">Тест только с текстом альбома отправлен на 10 секунд. Проверь Discord с другого аккаунта.</string>
+    <string name="diagnostics_test_button">Проверить только кнопку Open in (Playing)</string>
+    <string name="diagnostics_test_button_success">Тест только с кнопкой отправлен на 10 секунд. Проверь Discord с другого аккаунта.</string>
+    <string name="diagnostics_test_button_unavailable">Тест недоступен: включи Rich Presence, запусти воспроизведение и используй источник с URL медиа.</string>
+    <string name="diagnostics_test_minimal">Проверить минимальный стандартный статус Playing</string>
+    <string name="diagnostics_test_minimal_success">Минимальный стандартный статус Playing отправлен без переопределения имени приложения, метаданных платформы и дополнительных полей. Проверь Discord с другого аккаунта.</string>
+    <string name="diagnostics_export">Экспортировать диагностику</string>
+    <string name="legal_documents_title">ЮРИДИЧЕСКИЕ ДОКУМЕНТЫ</string>
+    <string name="legal_privacy_policy">Политика конфиденциальности</string>
+    <string name="legal_terms_of_use">Условия использования</string>
+    <string name="legal_license_copyright">Лицензия и авторские права</string>
 </resources>
