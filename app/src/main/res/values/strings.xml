@@ -260,4 +260,7 @@
     <string name="settings_section_apps">Applications</string>
     <string name="settings_section_account">Account &amp; notifications</string>
     <string name="settings_section_about">About the app</string>
+
+    <string name="build_type_debug">Debug build</string>
+    <string name="build_type_release">Release build</string>
 </resources>
