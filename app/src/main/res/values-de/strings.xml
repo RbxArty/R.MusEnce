@@ -261,4 +261,11 @@
     <string name="library_unknown_artist">Unbekannter Interpret</string>
     <string name="player_title">Wiedergabe</string>
     <string name="player_subtitle">Player für deine persönliche Mediathek</string>
+
+    <string name="settings_section_personalization">Personalisierung</string>
+    <string name="settings_section_presence">Präsenz</string>
+    <string name="settings_section_statistics">Statistiken</string>
+    <string name="settings_section_apps">Anwendungen</string>
+    <string name="settings_section_account">Konto und Benachrichtigungen</string>
+    <string name="settings_section_about">Über die App</string>
 </resources>
