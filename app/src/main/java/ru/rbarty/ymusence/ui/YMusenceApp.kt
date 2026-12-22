@@ -1229,7 +1229,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                         }
                         "home" -> {
-                            PageHeading(stringResource(R.string.home_tab), stringResource(R.string.home_tagline))
+                            PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
                                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
                                 PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { page = "home" }
