@@ -86,10 +86,15 @@ private val Violet = Color(0xFF842BFF)
 private val Purple = Color(0xFF6415D9)
 private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
-internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF62566F); "dark" -> Color(0xFFB9B9C2); else -> Color(0xFFB9A6D0) }
-internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFDFBFF); "dark" -> Color(0xFF242428); else -> Color(0xCC171024) }
+internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF66666B); "dark" -> Color(0xFFB5B5BB); else -> Color(0xFFB9A6D0) }
+internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF1F1F2); "dark" -> Color(0xFF303034); else -> Color(0xCC171024) }
 @Composable
-private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Deep, Glass, Deep))
+private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
+@Composable
+private fun appearanceOutline(): Brush = if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else {
+    val edge = if (LocalAppearance.current == "light") Color(0xFFD8D8DC) else Color(0xFF3B3B40)
+    Brush.linearGradient(listOf(edge, edge))
+}
 private const val LEGAL_DOCUMENT_VERSION = "1.0"
 private const val GOOGLE_LOGIN_PROMPT_VERSION = "2"
 private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
