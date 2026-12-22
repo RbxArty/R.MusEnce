@@ -961,12 +961,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     val settingsLabel = stringResource(R.string.settings_tab)
                     Box(
                         Modifier.size(39.dp).clip(CircleShape)
-                            .background(if (page == "settings") Purple else if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
+                            .background(if (page == "settings") MaterialTheme.colorScheme.primaryContainer else if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
                             .semantics { contentDescription = settingsLabel }
                             .clickable { page = "settings"; menuExpanded = false },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("⚙", color = Foreground, fontSize = 23.sp)
+                        Text("⚙", color = if (page == "settings") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 23.sp)
                     }
                     Spacer(Modifier.width(10.dp))
                     Box(
@@ -1289,8 +1289,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         LinearProgressIndicator(
                                             progress = { (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) },
                                             modifier = Modifier.fillMaxWidth(),
-                                            color = Magenta,
-                                            trackColor = Color.White.copy(alpha = .14f)
+                                            color = MaterialTheme.colorScheme.secondary,
+                                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = .14f)
                                         )
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                             Text(formatTrackTime(positionMs), color = Muted, fontSize = 10.sp)
@@ -2043,11 +2043,11 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
 @Composable
 private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
     Column(modifier.clip(RoundedCornerShape(16.dp))
-         .background(if (page == target) { if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Glass, Glass)) } else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+         .background(if (page == target) { if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer)) } else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
         .clickable { onSelect(target) }.padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(icon, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = if (page == target) Foreground else Muted, fontSize = 9.sp)
+        Text(icon, color = if (page == target && LocalAppearance.current != "cosmic") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (page == target) { if (LocalAppearance.current == "cosmic") Foreground else MaterialTheme.colorScheme.onPrimaryContainer } else Muted, fontSize = 9.sp)
     }
 }
 
@@ -2059,9 +2059,9 @@ private fun formatTrackTime(milliseconds: Long): String {
 @Composable
 private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (selected) { if (LocalAppearance.current == "cosmic") Violet else Glass } else Color.Transparent),
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) { if (LocalAppearance.current == "cosmic") Violet else MaterialTheme.colorScheme.primaryContainer } else Color.Transparent),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 4.dp else 0.dp)) {
-        Text(label, color = Foreground, fontSize = 12.sp)
+        Text(label, color = if (selected && LocalAppearance.current != "cosmic") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 12.sp)
     }
 }
 
