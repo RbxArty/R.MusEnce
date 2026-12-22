@@ -680,6 +680,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
+                                text = { Text(if (context.resources.configuration.locales[0].language == "ru") "Настройки" else "Settings", color = Color.White) },
+                                onClick = { page = "settings"; menuExpanded = false },
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            )
+                            DropdownMenuItem(
                                 text = { Text(stringResource(R.string.about_tab), color = Color.White) },
                                 onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
@@ -816,6 +821,39 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(15.dp)) {
                     when (page) {
+                        "settings" -> {
+                            val ru = context.resources.configuration.locales[0].language == "ru"
+                            PageHeading(if (ru) "Настройки" else "Settings", appBrandName)
+                            Panel(stringResource(R.string.discord_presence_title)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(R.string.discord_presence_enable), color = Color.White, modifier = Modifier.weight(1f))
+                                    Switch(checked = discordPresenceEnabled, onCheckedChange = {
+                                        discordPresenceEnabled = it
+                                        DiscordPresenceRuntime.setEnabled(it, prefs)
+                                    })
+                                }
+                                Text(discordPresenceStatus, color = Muted, fontSize = 11.sp)
+                            }
+                            Panel(stringResource(R.string.automation)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(R.string.auto_track_draft_description), color = Color.White, modifier = Modifier.weight(1f))
+                                    Switch(checked = autoTrackDraft, onCheckedChange = {
+                                        autoTrackDraft = it
+                                        prefs.edit().putBoolean("autoTrackDraft", it).apply()
+                                    })
+                                }
+                            }
+                            Panel(stringResource(R.string.statistics_tab)) {
+                                GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
+                            }
+                            Panel(stringResource(R.string.account_title)) {
+                                GradientButton(stringResource(R.string.account_title)) { page = "account" }
+                            }
+                            Panel(stringResource(R.string.about_tab)) {
+                                Text(BuildConfig.VERSION_NAME, color = Color.White)
+                                GradientButton(stringResource(R.string.about_tab)) { page = "about" }
+                            }
+                        }
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), "Your presence. Your atmosphere.")
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
