@@ -194,9 +194,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var selectedLanguage by remember {
         mutableStateOf(localeManager.applicationLocales.toLanguageTags().ifBlank { "system" })
     }
-    var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "system") ?: "system") }
-    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
-    val effectiveTheme = if (selectedTheme == "system") { if (systemDark) "dark" else "light" } else selectedTheme
+    var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "cosmic")?.takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic") }
+    val effectiveTheme = selectedTheme
     CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
     MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme)) {
     var page by remember { mutableStateOf("home") }
@@ -229,11 +228,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
     var accountBusy by remember { mutableStateOf(false) }
     var accountMessage by remember { mutableStateOf("") }
+    var topNotice by remember { mutableStateOf("") }
+    fun showAccountNotice(message: String) { accountMessage = message; topNotice = message }
     LaunchedEffect(accountMessage) {
-        if (accountMessage.isNotBlank()) {
-            delay(3_000)
-            accountMessage = ""
-        }
+        if (accountMessage.isNotBlank()) { delay(3_000); accountMessage = "" }
+    }
+    LaunchedEffect(topNotice) {
+        if (topNotice.isNotBlank()) { delay(3_000); topNotice = "" }
     }
     var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
@@ -298,7 +299,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
         val callbackError = authPrefs.getString("callback_error", null)
         if (!callbackError.isNullOrBlank()) {
-            accountMessage = callbackError
+            showAccountNotice(context.getString(R.string.account_sign_in_failed))
             authPrefs.edit().remove("callback_error").apply()
         }
         val pendingCode = authPrefs.getString("pending_code", null)
@@ -306,7 +307,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         if (!pendingCode.isNullOrBlank() && !verifier.isNullOrBlank()) {
             accountBusy = true
             AppDiagnostics.record("auth", "oauth_exchange_started")
-            accountMessage = context.getString(R.string.account_signing_in)
+            showAccountNotice(context.getString(R.string.account_signing_in))
             try {
                 val session = withContext(Dispatchers.IO) {
                     accountClient.exchangeAuthorizationCode(pendingCode, verifier)
@@ -333,18 +334,18 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
                     context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                         .edit().putBoolean("enabled:${session.userId}", true).apply()
-                    accountMessage = context.getString(R.string.account_signed_in)
+                    showAccountNotice(context.getString(R.string.account_signed_in))
                 } else if (localStats.timeMs == 0L && localStats.plays == 0) {
                     val restored = ListeningStatsStore.importHistoryJson(cloudHistory)
                     if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                         .edit().putBoolean("enabled:${session.userId}", true).apply()
-                    accountMessage = context.getString(if (restored) R.string.account_restored else R.string.account_sync_failed)
+                    showAccountNotice(context.getString(if (restored) R.string.account_restored else R.string.account_sync_failed))
                 } else {
-                    accountMessage = context.getString(R.string.account_choose_sync)
+                    showAccountNotice(context.getString(R.string.account_choose_sync))
                 }
             } catch (error: Exception) {
                 AppDiagnostics.record("auth", "oauth_exchange_failed", "exception=${error.javaClass.simpleName}")
-                accountMessage = error.message ?: context.getString(R.string.account_sign_in_failed)
+                showAccountNotice(context.getString(R.string.account_sign_in_failed))
             } finally {
                 AppDiagnostics.record("auth", "oauth_exchange_finished")
                 authPrefs.edit().remove("pending_code").remove("pkce_verifier").apply()
@@ -378,7 +379,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             }
         } catch (error: Exception) {
             AppDiagnostics.record("auth", "session_refresh_failed", "exception=${error.javaClass.simpleName}")
-            accountMessage = error.message ?: context.getString(R.string.account_sync_failed)
+            showAccountNotice(context.getString(R.string.account_sync_failed))
         }
     }
 
@@ -848,7 +849,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
                                 .edit().putString("pkce_verifier", request.verifier).apply()
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
-                        }.onFailure { accountMessage = it.message ?: context.getString(R.string.account_sign_in_failed) }
+                        }.onFailure { showAccountNotice(context.getString(R.string.account_sign_in_failed)) }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Foreground) }
@@ -1018,7 +1019,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
                                             .edit().putString("pkce_verifier", request.verifier).apply()
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
-                                    }.onFailure { accountMessage = it.message ?: context.getString(R.string.google_sign_in_start_failed) }
+                                    }.onFailure { showAccountNotice(context.getString(R.string.google_sign_in_start_failed)) }
                                 }
                                 .padding(horizontal = 13.dp, vertical = 9.dp),
                             contentAlignment = Alignment.Center
@@ -1075,7 +1076,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         accountSession = null
                                         googleAvatar = null
                                         accountMenuExpanded = false
-                                        accountMessage = context.getString(R.string.account_signed_out)
+                                        showAccountNotice(context.getString(R.string.account_signed_out))
                                     },
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)
                                 )
@@ -1085,13 +1086,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 }
 
                 AnimatedVisibility(
-                    visible = accountMessage.isNotBlank(),
+                    visible = topNotice.isNotBlank(),
                     enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
                     exit = fadeOut() + slideOutVertically(targetOffsetY = { -it })
                 ) {
                     Column {
                         Text(
-                            accountMessage,
+                            topNotice,
                             modifier = Modifier.fillMaxWidth()
                                 .background(surfaceGradient(listOf(Glass, Deep, Glass)), RoundedCornerShape(16.dp))
                                 .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
@@ -1117,7 +1118,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             PersonalMediaLibraryScreen(
                                 accountSession = accountSession,
                                 accountClient = accountClient,
-                                onMessage = { accountMessage = it },
+                                onMessage = { showAccountNotice(it) },
                                 onPlay = { selected ->
                                     runCatching { libraryPlayback.play(selected); page = "player" }
                                         .onFailure { accountMessage = it.message ?: context.getString(R.string.library_operation_failed) }
@@ -1145,6 +1146,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 stringResource(R.string.settings_sync_status, stringResource(syncStatusLabel)),
                                 color = Muted, fontSize = 11.sp
                             )
+                            Text(stringResource(R.string.settings_section_personalization), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.language_setting_title)) {
                                 val languageChoices = listOf(
                                     "system" to stringResource(R.string.language_system),
@@ -1180,7 +1182,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel(stringResource(R.string.settings_appearance)) {
                                 val themes = listOf(
-                                    "system" to stringResource(R.string.theme_system),
                                     "light" to stringResource(R.string.theme_light),
                                     "dark" to stringResource(R.string.theme_dark),
                                     "cosmic" to "R.MusEnce"
@@ -1208,6 +1209,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     }
                                 }
                             }
+                            Text(stringResource(R.string.settings_section_presence), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.discord_presence_title)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
@@ -1227,6 +1229,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     })
                                 }
                             }
+                            Text(stringResource(R.string.settings_section_statistics), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.statistics_tab)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
@@ -1237,6 +1240,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                                 GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
                             }
+                            Text(stringResource(R.string.settings_section_apps), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.settings_app_allowlist)) {
                                 var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
                                 var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
@@ -1299,6 +1303,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     }
                                 }
                             }
+                            Text(stringResource(R.string.settings_section_account), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.settings_notifications)) {
                                 GradientButton(stringResource(R.string.settings_android_notification_settings)) {
                                     context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
@@ -1307,6 +1312,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.account_title)) {
                                 GradientButton(stringResource(R.string.account_title)) { page = "account" }
                             }
+                            Text(stringResource(R.string.settings_section_about), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -1737,7 +1743,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
                                                     context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
-                                                    accountMessage = context.getString(R.string.account_uploaded)
+                                                    showAccountNotice(context.getString(R.string.account_uploaded))
                                                 } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
                                                 finally { accountBusy = false }
                                             }
@@ -1753,7 +1759,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     val restored = history != null && ListeningStatsStore.importHistoryJson(history)
                                                     if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
-                                                    accountMessage = if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history)
+                                                    showAccountNotice(if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history))
                                                 } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_sync_failed) }
                                                 finally { accountBusy = false }
                                             }
@@ -1775,8 +1781,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                         .edit().remove("enabled:${session.userId}").apply()
                                                     AndroidAccountSessionStore.clear(context)
                                                     accountSession = null
-                                                    accountMessage = context.getString(R.string.account_cloud_deleted)
-                                                } catch (error: Exception) { accountMessage = error.message ?: context.getString(R.string.account_delete_failed) }
+                                                    showAccountNotice(context.getString(R.string.account_cloud_deleted))
+                                                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_delete_failed)) }
                                                 finally { accountBusy = false }
                                             }
                                         }
@@ -1786,129 +1792,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             if (accountMessage.isNotBlank()) Text(accountMessage, color = Muted, fontSize = 11.sp)
                             if (accountBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Magenta)
                         }
-                        else -> {
-                            PageHeading(stringResource(R.string.about_tab), stringResource(R.string.about_tagline))
-                            Panel(stringResource(R.string.about_tab).uppercase()) {
-                                Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.BUILD_TYPE == "debug") "DEBUG · D.MusEnce" else "RELEASE · R.MusEnce"} • Android 14+", color = AccentText, fontSize = 11.sp)
-                                Spacer(Modifier.height(10.dp))
-                                Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
-                                Text(
-                                    text = when {
-                                        installCountLoading -> stringResource(R.string.installations_loading)
-                                        installCount != null -> installCount!!.toString()
-                                        else -> stringResource(R.string.installations_unavailable)
-                                    },
-                                    color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
-                                Text(
-                                    text = when {
-                                        uniqueDeviceCountLoading -> stringResource(R.string.installations_loading)
-                                        uniqueDeviceCount != null -> uniqueDeviceCount!!.toString()
-                                        else -> stringResource(R.string.installations_unavailable)
-                                    },
-                                    color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Panel(stringResource(R.string.diagnostics_title), accent = true) {
-                                Text(
-                                    stringResource(R.string.diagnostics_description),
-                                    color = Muted, fontSize = 11.sp, lineHeight = 16.sp
-                                )
-                                Spacer(Modifier.height(9.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_full_payload)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility()
-                                    diagnosticsExportMessage = if (sent) {
-                                        context.getString(R.string.diagnostics_test_full_payload_success)
-                                    } else {
-                                        context.getString(R.string.diagnostics_test_unavailable_basic)
-                                    }
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_timestamps)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_artwork)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_album)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_button)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "button")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_button_success) else context.getString(R.string.diagnostics_test_button_unavailable)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_minimal)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(
-                                        forcePlayingActivity = false,
-                                        minimalPayload = true
-                                    )
-                                    diagnosticsExportMessage = if (sent) {
-                                        context.getString(R.string.diagnostics_test_minimal_success)
-                                    } else {
-                                        context.getString(R.string.diagnostics_test_unavailable_basic)
-                                    }
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_export)) {
-                                    pendingDiagnosticsText = PresenceDiagnostics.createReport(
-                                        appVersion = BuildConfig.VERSION_NAME,
-                                        versionCode = BuildConfig.VERSION_CODE,
-                                        packageName = context.packageName,
-                                        sdkAvailable = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE,
-                                        presenceEnabled = discordPresenceEnabled,
-                                        hasTrack = track != null,
-                                        isPlaying = track?.isPlaying == true,
-                                        sourcePackage = track?.packageName.orEmpty(),
-                                        lastError = DiscordPresenceRuntime.lastError().orEmpty(),
-                                        nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
-                                        runtimeState = DiscordPresenceRuntime.diagnosticsState(),
-                                        environmentInfo = listOf(
-                                            "Android release: ${android.os.Build.VERSION.RELEASE}",
-                                            "Android API: ${android.os.Build.VERSION.SDK_INT}",
-                                            "Manufacturer: ${android.os.Build.MANUFACTURER}",
-                                            "Device model: ${android.os.Build.MODEL}",
-                                            "Supported ABIs: ${android.os.Build.SUPPORTED_ABIS.joinToString() }",
-                                            "Notification listener access: $listenerAccess"
-                                        ).joinToString("\n")
-                                    )
-                                    pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
-                                    createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
-                                }
-                                if (diagnosticsExportMessage.isNotBlank()) {
-                                    Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
-                                }
-                            }
-                            Panel(stringResource(R.string.legal_documents_title), accent = true) {
-                                Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                Spacer(Modifier.height(8.dp))
-                                GradientButton(stringResource(R.string.legal_privacy_policy)) { openLegalDocument(PRIVACY_POLICY_URL) }
-                                GradientButton(stringResource(R.string.legal_terms_of_use)) { openLegalDocument(TERMS_OF_USE_URL) }
-                                GradientButton(stringResource(R.string.legal_license_copyright)) { openLegalDocument(LICENSE_URL) }
-                            }
-                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
-                                Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                Spacer(Modifier.height(8.dp))
-                                GradientButton(stringResource(R.string.contact_me_telegram)) {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335"))
-                                    context.startActivity(intent)
-                                }
-                                GradientButton(stringResource(R.string.join_community_discord)) {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ"))
-                                    context.startActivity(intent)
-                                }
-                            }
-                        }
+                        "about" -> { page = "settings" }
+                        else -> {}
                     }
                     Spacer(Modifier.height(8.dp))
                     }
