@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.semantics.semantics
@@ -199,6 +200,20 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
     MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme)) {
     var page by remember { mutableStateOf("home") }
+    val pageHistory = remember { mutableStateListOf<String>() }
+    var lastTrackedPage by remember { mutableStateOf("home") }
+    var handlingBack by remember { mutableStateOf(false) }
+    LaunchedEffect(page) {
+        if (handlingBack) handlingBack = false
+        else if (page == "home") pageHistory.clear()
+        else if (page != lastTrackedPage) pageHistory.add(lastTrackedPage)
+        lastTrackedPage = page
+    }
+    BackHandler(enabled = page != "home" && pageHistory.isNotEmpty()) {
+        handlingBack = true
+        page = pageHistory.removeAt(pageHistory.lastIndex)
+        if (page == "home") pageHistory.clear()
+    }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
     var installCountLoading by remember { mutableStateOf(true) }
@@ -216,7 +231,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var accountMessage by remember { mutableStateOf("") }
     LaunchedEffect(accountMessage) {
         if (accountMessage.isNotBlank()) {
-            delay(10_000)
+            delay(3_000)
             accountMessage = ""
         }
     }
@@ -927,23 +942,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             shadowElevation = 18.dp
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.home_tab), color = Foreground, fontWeight = FontWeight.SemiBold) },
-                                onClick = { page = "home"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
                                 text = { Text(stringResource(R.string.editor_tab), color = Foreground) },
                                 onClick = { page = "editor"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.profiles_tab), color = Foreground) },
-                                onClick = { page = "profiles"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.statistics_tab), color = Foreground) },
-                                onClick = { page = "stats"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
@@ -954,11 +954,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.account_title), color = Foreground) },
                                 onClick = { page = "account"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.about_tab), color = Foreground) },
-                                onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_privacy_policy), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
@@ -2100,7 +2095,7 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
         BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
         BottomItem("▥", stringResource(R.string.statistics_tab), "stats", page, Modifier.weight(1f), onSelect)
-        BottomItem("ⓘ", stringResource(R.string.about_tab), "about", page, Modifier.weight(1f), onSelect)
+        BottomItem("♫", stringResource(R.string.library_title), "library", page, Modifier.weight(1f), onSelect)
     }
 }
 
