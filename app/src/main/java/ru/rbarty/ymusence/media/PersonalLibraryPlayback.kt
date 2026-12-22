@@ -64,14 +64,14 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     val state: StateFlow<PersonalLibraryPlaybackState?> = _state.asStateFlow()
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
-        if (change <= AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause()
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause()
     }
 
     fun play(track: PersonalLibraryTrack) {
         stopInternal()
-        requestFocus()
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
         require(file.isFile) { "The audio file is not available on this device." }
+        requestFocus()
         val next = MediaPlayer()
         player = next
         _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L)
@@ -95,8 +95,13 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             stop()
             true
         }
-        next.setDataSource(file.absolutePath)
-        next.prepareAsync()
+        try {
+            next.setDataSource(file.absolutePath)
+            next.prepareAsync()
+        } catch (error: Exception) {
+            stop()
+            throw error
+        }
     }
 
     fun toggle() {
