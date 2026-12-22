@@ -1167,7 +1167,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                                 when (settingsSubpage) {
                                     "personalization" -> {
-, color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.language_setting_title)) {
                                 val languageChoices = listOf(
                                     "system" to stringResource(R.string.language_system),
@@ -1280,7 +1279,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                                     }
                                     "presence" -> {
-, color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.discord_presence_title)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
@@ -1303,7 +1301,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                                     }
                                     "statistics" -> {
-, color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.statistics_tab)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
@@ -1317,7 +1314,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                                     }
                                     "apps" -> {
-, color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.settings_app_allowlist)) {
                                 var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
                                 var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
@@ -1415,7 +1411,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                                     }
                                     "account" -> {
-, color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.settings_notifications)) {
                                 GradientButton(stringResource(R.string.settings_android_notification_settings)) {
                                     context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
@@ -1427,7 +1422,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                                     }
                                     "about" -> {
-, color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
