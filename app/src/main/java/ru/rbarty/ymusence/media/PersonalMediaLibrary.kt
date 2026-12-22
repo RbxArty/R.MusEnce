@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -314,6 +315,8 @@ internal fun PersonalMediaLibraryScreen(
                     } else {
                         onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_local))
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (error: Exception) {
                     onMessage(context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
                     tracks.clear()
@@ -335,7 +338,9 @@ internal fun PersonalMediaLibraryScreen(
                 tracks.clear()
                 tracks.addAll(merged)
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
-            } catch (error: Exception) {
+            } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
             } finally {
                 busy = false
@@ -375,7 +380,9 @@ internal fun PersonalMediaLibraryScreen(
                                 tracks.clear()
                                 tracks.addAll(synced)
                                 onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
-                            } catch (error: Exception) {
+                            } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
                                 onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
                             } finally {
                                 busy = false
@@ -488,7 +495,9 @@ internal fun PersonalMediaLibraryScreen(
                                             accountClient.deletePersonalLibraryTrack(session, track.id, track.storagePath)
                                             PersonalMediaLibraryStore.clearDeleted(context, track.id)
                                         }
-                                    } catch (error: Exception) {
+                                    } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
                                         onMessage(context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
                                     } finally {
                                         deletingTrackIds = deletingTrackIds - track.id
