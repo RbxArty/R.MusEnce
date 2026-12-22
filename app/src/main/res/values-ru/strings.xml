@@ -250,4 +250,11 @@
     <string name="library_unknown_artist">Неизвестный исполнитель</string>
     <string name="player_title">Сейчас играет</string>
     <string name="player_subtitle">Плеер вашей личной медиатеки</string>
+
+    <string name="settings_section_personalization">Персонализация</string>
+    <string name="settings_section_presence">Rich Presence</string>
+    <string name="settings_section_statistics">Статистика</string>
+    <string name="settings_section_apps">Приложения</string>
+    <string name="settings_section_account">Аккаунт и уведомления</string>
+    <string name="settings_section_about">О приложении</string>
 </resources>
