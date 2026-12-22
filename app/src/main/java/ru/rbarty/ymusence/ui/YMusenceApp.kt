@@ -96,8 +96,8 @@ private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
 internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF66666B); "dark" -> Color(0xFFB5B5BB); else -> Color(0xFFB9A6D0) }
 internal val AccentText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF7135C8); "dark" -> Color(0xFFD5A5FF); else -> Color(0xFFE18AFF) }
-internal val SuccessText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF16734D); "dark" -> Color(0xFF8FE5C3); else -> SuccessText }
-internal val WarningText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF925000); "dark" -> Color(0xFFF0C48C); else -> WarningText }
+internal val SuccessText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF16734D); "dark" -> Color(0xFF8FE5C3); else -> Color(0xFF9AF0D1) }
+internal val WarningText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF925000); "dark" -> Color(0xFFF0C48C); else -> Color(0xFFFFC58C) }
 internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF1F1F2); "dark" -> Color(0xFF303034); else -> Color(0xCC171024) }
 @Composable
 private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
