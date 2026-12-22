@@ -137,6 +137,9 @@
     <string name="statistics_favourite_artists">ARTISTES FAVORIS</string>
     <string name="statistics_top_artists_time">TOP 10 ARTISTES · DURÉE</string>
     <string name="statistics_top_tracks_time">TOP 10 MORCEAUX · DURÉE</string>
+    <string name="statistics_top_tracks_title">TOP 10 MORCEAUX</string>
+    <string name="statistics_top_tracks_mode_time">Par durée</string>
+    <string name="statistics_top_tracks_mode_plays">Par écoutes</string>
     <string name="statistics_top_tracks_plays">TOP 10 MORCEAUX · ÉCOUTES</string>
     <string name="statistics_by_apps">ÉCOUTE PAR APPLICATION</string>
     <string name="statistics_less">MOINS</string>
