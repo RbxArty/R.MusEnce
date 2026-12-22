@@ -479,6 +479,19 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     /**
+     * Discord's Android client can expose a paused MediaSession while the user
+     * is connected to a voice channel. That session is communication state,
+     * not music playback, and must never become a paused music Rich Presence.
+     */
+    private fun isDiscordVoiceSession(controller: MediaController): Boolean {
+        val packageName = controller.packageName.lowercase()
+        return packageName == "com.discord" ||
+            packageName == "com.discord.canary" ||
+            packageName == "com.discord.ptb" ||
+            packageName.startsWith("com.discord.")
+    }
+
+    /**
      * Messaging apps expose voice notes through MediaSession just like songs.
      * Android does not provide a universal "voice message" flag, so only
      * explicit voice-message labels are rejected; app/package-wide blocking
@@ -557,6 +570,7 @@ class MusicSessionListener : NotificationListenerService() {
             // Ignore explicitly identified voice notes without blocking music
             // from Telegram, WhatsApp, Discord, Instagram, or their clients.
             title.isNotBlank() && !isVoiceMessageSession(metadata) &&
+                !isDiscordVoiceSession(controller) &&
                 !isNonMusicWebSession(controller, metadata) &&
                 playbackState !in setOf(
                     PlaybackState.STATE_NONE,
