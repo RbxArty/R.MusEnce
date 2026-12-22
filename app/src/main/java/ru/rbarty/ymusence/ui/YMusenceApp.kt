@@ -1223,7 +1223,18 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             EditorField(stringResource(R.string.profile_name_field), profileName, { profileName = it; saved = false })
                             Box {
                                 GradientButton(stringResource(R.string.load_profile)) { profilesExpanded = true }
-                                DropdownMenu(expanded = profilesExpanded, onDismissRequest = { profilesExpanded = false }) {
+                                DropdownMenu(
+                                    expanded = profilesExpanded,
+                                    onDismissRequest = { profilesExpanded = false },
+                                    modifier = Modifier
+                                        .widthIn(min = 190.dp, max = 280.dp)
+                                        .background(Glass, RoundedCornerShape(18.dp))
+                                        .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)),
+                                    shape = RoundedCornerShape(18.dp),
+                                    containerColor = Color.Transparent,
+                                    tonalElevation = 0.dp,
+                                    shadowElevation = 16.dp
+                                ) {
                                     if (profileNames.isEmpty()) DropdownMenuItem(text = { Text(stringResource(R.string.no_profiles)) }, onClick = { profilesExpanded = false })
                                     else profileNames.forEach { name ->
                                         DropdownMenuItem(text = { Text(name) }, onClick = {
