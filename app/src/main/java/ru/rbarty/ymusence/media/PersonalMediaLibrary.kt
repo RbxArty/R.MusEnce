@@ -336,7 +336,7 @@ internal fun PersonalMediaLibraryScreen(
                 tracks.addAll(merged)
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
             } catch (error: Exception) {
-                onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+                if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
             } finally {
                 busy = false
             }
