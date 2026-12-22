@@ -18,6 +18,14 @@ import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import ru.rbarty.ymusence.shared.UserSettingsConflictException
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -1107,7 +1115,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 ) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(15.dp)) {
-                    when (page) {
+                    AnimatedContent(
+                        targetState = page,
+                        transitionSpec = {
+                            (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
+                                (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 18 })
+                        },
+                        label = "main-page-transition"
+                    ) { currentPage ->
+                        when (currentPage) {
                         "library" -> {
                             PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
                             PersonalMediaLibraryScreen(
@@ -1138,8 +1154,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             )
                         }
                         "settings" -> {
-                            var settingsSubpage by remember { mutableStateOf("menu") }
-                            BackHandler(enabled = settingsSubpage != "menu") { settingsSubpage = "menu" }
                             val syncStatusLabel = when (settingsSyncStatus) {
                                 "Synced" -> R.string.sync_status_synced
                                 "Sync unavailable" -> R.string.sync_status_unavailable
@@ -1164,273 +1178,323 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 TextButton(onClick = { settingsSubpage = "menu" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                             }
                             if (settingsSubpage == "personalization") {
-                            Text(stringResource(R.string.settings_section_personalization), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
-                            Panel(stringResource(R.string.language_setting_title)) {
-                                val languageChoices = listOf(
-                                    "system" to stringResource(R.string.language_system),
-                                    "en" to stringResource(R.string.language_english),
-                                    "ru" to stringResource(R.string.language_russian),
-                                    "de" to stringResource(R.string.language_german),
-                                    "fr" to stringResource(R.string.language_french),
-                                    "it" to stringResource(R.string.language_italian)
-                                )
-                                var languageMenuExpanded by remember { mutableStateOf(false) }
-                                Box {
-                                    Row(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                            .background(Glass).clickable { languageMenuExpanded = true }
-                                            .padding(horizontal = 12.dp, vertical = 11.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                            Panel(stringResource(R.string.settings_title), accent = true) {
+                                GradientButton(stringResource(R.string.settings_section_personalization)) { page = "settings_personalization" }
+                                GradientButton(stringResource(R.string.settings_section_presence)) { page = "settings_presence" }
+                                GradientButton(stringResource(R.string.settings_section_statistics)) { page = "settings_statistics" }
+                                GradientButton(stringResource(R.string.settings_section_apps)) { page = "settings_apps" }
+                                GradientButton(stringResource(R.string.settings_section_account)) { page = "settings_account" }
+                                GradientButton(stringResource(R.string.settings_section_about)) { page = "settings_about" }
+                            }
+                        }
+                        "settings_personalization" -> {
+                            PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
+                            TextButton(onClick = { page = "settings" }) {
+                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
+                            }
+                                                        Panel(stringResource(R.string.language_setting_title)) {
+                                                            val languageChoices = listOf(
+                                                                "system" to stringResource(R.string.language_system),
+                                                                "en" to stringResource(R.string.language_english),
+                                                                "ru" to stringResource(R.string.language_russian),
+                                                                "de" to stringResource(R.string.language_german),
+                                                                "fr" to stringResource(R.string.language_french),
+                                                                "it" to stringResource(R.string.language_italian)
+                                                            )
+                                                            var languageMenuExpanded by remember { mutableStateOf(false) }
+                                                            Column(Modifier.animateContentSize()) {
+                                                                Row(
+                                                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                                                        .background(Glass).clickable { languageMenuExpanded = true }
+                                                                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                                ) {
+                                                                    Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
+                                                                    Text("⌄", color = AccentText)
+                                                                }
+                                                                AnimatedVisibility(
+                                        visible = languageMenuExpanded,
+                                        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
+                                        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
                                     ) {
-                                        Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
-                                        Text("⌄", color = AccentText)
-                                    }
-                                    if (languageMenuExpanded) {
-                                        Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
-                                            languageChoices.forEach { (tag, label) ->
-                                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
-                                                    selectedLanguage = tag
-                                                    val tags = if (tag == "system") "" else tag
-                                                    localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                                    languageMenuExpanded = false
-                                                }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(label, color = Foreground, modifier = Modifier.weight(1f))
-                                                    if (tag == selectedLanguage) Text("✓", color = AccentText)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            Panel(stringResource(R.string.settings_appearance)) {
-                                val themes = listOf(
-                                    "light" to stringResource(R.string.theme_light),
-                                    "dark" to stringResource(R.string.theme_dark),
-                                    "cosmic" to "R.MusEnce"
-                                )
-                                var themeMenuExpanded by remember { mutableStateOf(false) }
-                                Box {
-                                    Row(
-                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                            .background(Glass).clickable { themeMenuExpanded = true }
-                                            .padding(horizontal = 12.dp, vertical = 11.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                                    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
+                                                                        languageChoices.forEach { (tag, label) ->
+                                                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
+                                                                                selectedLanguage = tag
+                                                                                val tags = if (tag == "system") "" else tag
+                                                                                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
+                                                                                languageMenuExpanded = false
+                                                                            }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                                Text(label, color = Foreground, modifier = Modifier.weight(1f))
+                                                                                if (tag == selectedLanguage) Text("✓", color = AccentText)
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        Panel(stringResource(R.string.settings_appearance)) {
+                                                            val themes = listOf(
+                                                                "light" to stringResource(R.string.theme_light),
+                                                                "dark" to stringResource(R.string.theme_dark),
+                                                                "cosmic" to "R.MusEnce"
+                                                            )
+                                                            var themeMenuExpanded by remember { mutableStateOf(false) }
+                                                            Column(Modifier.animateContentSize()) {
+                                                                Row(
+                                                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                                                        .background(Glass).clickable { themeMenuExpanded = true }
+                                                                        .padding(horizontal = 12.dp, vertical = 11.dp),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                                ) {
+                                                                    Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
+                                                                    Text("⌄", color = AccentText)
+                                                                }
+                                                                AnimatedVisibility(
+                                        visible = themeMenuExpanded,
+                                        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
+                                        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
                                     ) {
-                                        Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
-                                        Text("⌄", color = AccentText)
-                                    }
-                                    if (themeMenuExpanded) {
-                                        Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
-                                            themes.forEach { (key, label) ->
-                                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
-                                                    selectedTheme = key
-                                                    themePrefs.edit().putString("theme", key).apply()
-                                                    themeMenuExpanded = false
-                                                }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(label, color = Foreground, modifier = Modifier.weight(1f))
-                                                    if (key == selectedTheme) Text("✓", color = AccentText)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                                                    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
+                                                                        themes.forEach { (key, label) ->
+                                                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
+                                                                                selectedTheme = key
+                                                                                themePrefs.edit().putString("theme", key).apply()
+                                                                                themeMenuExpanded = false
+                                                                            }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                                Text(label, color = Foreground, modifier = Modifier.weight(1f))
+                                                                                if (key == selectedTheme) Text("✓", color = AccentText)
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        if (settingsSubpage == "presence") {
+                        }
+                        "settings_presence" -> {
+                            PageHeading(stringResource(R.string.settings_section_presence), stringResource(R.string.settings_title))
+                            TextButton(onClick = { page = "settings" }) {
+                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
                             }
-                            if (settingsSubpage == "presence") {
+                                                        Panel(stringResource(R.string.discord_presence_title)) {
+                                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                                Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
+                                                                Switch(checked = discordPresenceEnabled, onCheckedChange = {
+                                                                    discordPresenceEnabled = it
+                                                                    DiscordPresenceRuntime.setEnabled(it, prefs)
+                                                                })
+                                                            }
+                                                            Text(discordPresenceStatus, color = Muted, fontSize = 11.sp)
+                                                        }
+                                                        Panel(stringResource(R.string.automation)) {
+                                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                                Text(stringResource(R.string.auto_track_draft_description), color = Foreground, modifier = Modifier.weight(1f))
+                                                                Switch(checked = autoTrackDraft, onCheckedChange = {
+                                                                    autoTrackDraft = it
+                                                                    prefs.edit().putBoolean("autoTrackDraft", it).apply()
+                                                                })
+                                                            }
+                                                        }
+                                                        if (settingsSubpage == "statistics") {
+                                                        }
+                        }
+                        "settings_statistics" -> {
+                            PageHeading(stringResource(R.string.settings_section_statistics), stringResource(R.string.settings_title))
+                            TextButton(onClick = { page = "settings" }) {
+                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
                             }
-                            Text(stringResource(R.string.settings_section_presence), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
-                            Panel(stringResource(R.string.discord_presence_title)) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
-                                    Switch(checked = discordPresenceEnabled, onCheckedChange = {
-                                        discordPresenceEnabled = it
-                                        DiscordPresenceRuntime.setEnabled(it, prefs)
-                                    })
-                                }
-                                Text(discordPresenceStatus, color = Muted, fontSize = 11.sp)
+                                                        Panel(stringResource(R.string.statistics_tab)) {
+                                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                                Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
+                                                                Switch(checked = collectStatistics, onCheckedChange = {
+                                                                    collectStatistics = it
+                                                                    prefs.edit().putBoolean("collect_statistics", it).apply()
+                                                                })
+                                                            }
+                                                            GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
+                                                        }
+                                                        if (settingsSubpage == "apps") {
+                                                        }
+                        }
+                        "settings_apps" -> {
+                            PageHeading(stringResource(R.string.settings_section_apps), stringResource(R.string.settings_title))
+                            TextButton(onClick = { page = "settings" }) {
+                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
                             }
-                            Panel(stringResource(R.string.automation)) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.auto_track_draft_description), color = Foreground, modifier = Modifier.weight(1f))
-                                    Switch(checked = autoTrackDraft, onCheckedChange = {
-                                        autoTrackDraft = it
-                                        prefs.edit().putBoolean("autoTrackDraft", it).apply()
-                                    })
-                                }
+                                                        Panel(stringResource(R.string.settings_app_allowlist)) {
+                                                            var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
+                                                            var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
+                                                            var query by remember { mutableStateOf("") }
+                                                            val apps = remember {
+                                                                val pm = context.packageManager
+                                                                pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                                                                    .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+                                                                    .distinctBy { it.first }.sortedBy { it.second.lowercase() }
+                                                            }
+                                                            var appsMenuExpanded by remember { mutableStateOf(false) }
+                                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                                Text(stringResource(R.string.settings_only_selected_apps), color = Foreground, modifier = Modifier.weight(1f))
+                                                                Switch(checked = enabled, onCheckedChange = {
+                                                                    enabled = it
+                                                                    prefs.edit().putBoolean("whitelist_enabled", it).apply()
+                                                                    appsMenuExpanded = it
+                                                                })
+                                                            }
+                                                            if (enabled) {
+                                                                Column(Modifier.animateContentSize()) {
+                                                                    Row(
+                                                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                                                            .background(Glass).clickable { appsMenuExpanded = true }
+                                                                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                                                                        verticalAlignment = Alignment.CenterVertically,
+                                                                        horizontalArrangement = Arrangement.SpaceBetween
+                                                                    ) {
+                                                                        Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
+                                                                        Text("⌄", color = AccentText)
+                                                                    }
+                                                                    AnimatedVisibility(
+                                        visible = appsMenuExpanded,
+                                        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
+                                        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
+                                    ) {
+                                                                        Column(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
+                                                                            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
+                                                                            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                                                                                apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
+                                                                                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
+                                                                                        allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
+                                                                                        prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                                                    }.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                                        Checkbox(checked = pkg in allowed, onCheckedChange = {
+                                                                                            allowed = if (it) allowed + pkg else allowed - pkg
+                                                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                                                        })
+                                                                                        Text(label, color = Foreground, maxLines = 1)
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        if (settingsSubpage == "account") {
+                                                        }
+                        }
+                        "settings_account" -> {
+                            PageHeading(stringResource(R.string.settings_section_account), stringResource(R.string.settings_title))
+                            TextButton(onClick = { page = "settings" }) {
+                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
                             }
-                            if (settingsSubpage == "statistics") {
+                                                        Panel(stringResource(R.string.settings_notifications)) {
+                                                            GradientButton(stringResource(R.string.settings_android_notification_settings)) {
+                                                                context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                                                            }
+                                                        }
+                                                        Panel(stringResource(R.string.account_title)) {
+                                                            GradientButton(stringResource(R.string.account_title)) { page = "account" }
+                                                        }
+                                                        if (settingsSubpage == "about") {
+                                                        }
+                        }
+                        "settings_about" -> {
+                            PageHeading(stringResource(R.string.settings_section_about), stringResource(R.string.settings_title))
+                            TextButton(onClick = { page = "settings" }) {
+                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
                             }
-                            Text(stringResource(R.string.settings_section_statistics), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
-                            Panel(stringResource(R.string.statistics_tab)) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
-                                    Switch(checked = collectStatistics, onCheckedChange = {
-                                        collectStatistics = it
-                                        prefs.edit().putBoolean("collect_statistics", it).apply()
-                                    })
-                                }
-                                GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
-                            }
-                            if (settingsSubpage == "apps") {
-                            }
-                            Text(stringResource(R.string.settings_section_apps), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
-                            Panel(stringResource(R.string.settings_app_allowlist)) {
-                                var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
-                                var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
-                                var query by remember { mutableStateOf("") }
-                                val apps = remember {
-                                    val pm = context.packageManager
-                                    pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-                                        .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
-                                        .distinctBy { it.first }.sortedBy { it.second.lowercase() }
-                                }
-                                var appsMenuExpanded by remember { mutableStateOf(false) }
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.settings_only_selected_apps), color = Foreground, modifier = Modifier.weight(1f))
-                                    Switch(checked = enabled, onCheckedChange = {
-                                        enabled = it
-                                        prefs.edit().putBoolean("whitelist_enabled", it).apply()
-                                        appsMenuExpanded = it
-                                    })
-                                }
-                                if (enabled) {
-                                    Box {
-                                        Row(
-                                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                                .background(Glass).clickable { appsMenuExpanded = true }
-                                                .padding(horizontal = 12.dp, vertical = 11.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
-                                            Text("⌄", color = AccentText)
-                                        }
-                                        if (appsMenuExpanded) {
-                                            Column(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
-                                                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
-                                                Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                                                    apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
-                                                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
-                                                            allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
-                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                        }.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                            Checkbox(checked = pkg in allowed, onCheckedChange = {
-                                                                allowed = if (it) allowed + pkg else allowed - pkg
-                                                                prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                            })
-                                                            Text(label, color = Foreground, maxLines = 1)
+                                                        Panel(stringResource(R.string.about_tab).uppercase()) {
+                                                            Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                                            Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+                                                            Text(BuildConfig.VERSION_NAME + " • " + stringResource(if (BuildConfig.BUILD_TYPE == "debug") R.string.build_type_debug else R.string.build_type_release) + " • Android 14+", color = AccentText, fontSize = 11.sp)
+                                                            Spacer(Modifier.height(10.dp))
+                                                            Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
+                                                            Text(if (installCountLoading) stringResource(R.string.installations_loading) else installCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                                            Spacer(Modifier.height(8.dp))
+                                                            Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
+                                                            Text(if (uniqueDeviceCountLoading) stringResource(R.string.installations_loading) else uniqueDeviceCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                        Panel(stringResource(R.string.diagnostics_title), accent = true) {
+                                                            Text(stringResource(R.string.diagnostics_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                                            Spacer(Modifier.height(9.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_test_full_payload)) {
+                                                                val sent = DiscordPresenceRuntime.testPlayingCompatibility()
+                                                                diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_full_payload_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                                            }
+                                                            Spacer(Modifier.height(7.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_test_timestamps)) {
+                                                                val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
+                                                                diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                                            }
+                                                            Spacer(Modifier.height(7.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_test_artwork)) {
+                                                                val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
+                                                                diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                                            }
+                                                            Spacer(Modifier.height(7.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_test_album)) {
+                                                                val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
+                                                                diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                                            }
+                                                            Spacer(Modifier.height(7.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_test_button)) {
+                                                                val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "button")
+                                                                diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_button_success) else context.getString(R.string.diagnostics_test_button_unavailable)
+                                                            }
+                                                            Spacer(Modifier.height(7.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_test_minimal)) {
+                                                                val sent = DiscordPresenceRuntime.testPlayingCompatibility(forcePlayingActivity = false, minimalPayload = true)
+                                                                diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_minimal_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                                            }
+                                                            Spacer(Modifier.height(7.dp))
+                                                            GradientButton(stringResource(R.string.diagnostics_export)) {
+                                                                pendingDiagnosticsText = PresenceDiagnostics.createReport(
+                                                                    appVersion = BuildConfig.VERSION_NAME,
+                                                                    versionCode = BuildConfig.VERSION_CODE,
+                                                                    packageName = context.packageName,
+                                                                    sdkAvailable = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE,
+                                                                    presenceEnabled = discordPresenceEnabled,
+                                                                    hasTrack = track != null,
+                                                                    isPlaying = track?.isPlaying == true,
+                                                                    sourcePackage = track?.packageName.orEmpty(),
+                                                                    lastError = DiscordPresenceRuntime.lastError().orEmpty(),
+                                                                    nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
+                                                                    runtimeState = DiscordPresenceRuntime.diagnosticsState(),
+                                                                    environmentInfo = listOf(
+                                                                        "Android release: " + android.os.Build.VERSION.RELEASE,
+                                                                        "Android API: " + android.os.Build.VERSION.SDK_INT,
+                                                                        "Manufacturer: " + android.os.Build.MANUFACTURER,
+                                                                        "Device model: " + android.os.Build.MODEL,
+                                                                        "Supported ABIs: " + android.os.Build.SUPPORTED_ABIS.joinToString(),
+                                                                        "Notification listener access: " + listenerAccess
+                                                                    ).joinToString("\n")
+                                                                )
+                                                                pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
+                                                                createDiagnosticsLauncher.launch(appBrandName + "-diagnostics.txt")
+                                                            }
+                                                            if (diagnosticsExportMessage.isNotBlank()) Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
+                                                        }
+                                                        Panel(stringResource(R.string.legal_documents_title), accent = true) {
+                                                            Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                                            Spacer(Modifier.height(8.dp))
+                                                            GradientButton(stringResource(R.string.legal_privacy_policy)) { openLegalDocument(PRIVACY_POLICY_URL) }
+                                                            GradientButton(stringResource(R.string.legal_terms_of_use)) { openLegalDocument(TERMS_OF_USE_URL) }
+                                                            GradientButton(stringResource(R.string.legal_license_copyright)) { openLegalDocument(LICENSE_URL) }
+                                                        }
+                                                        Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
+                                                            Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                                            Spacer(Modifier.height(8.dp))
+                                                            GradientButton(stringResource(R.string.contact_me_telegram)) {
+                                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335")))
+                                                            }
+                                                            GradientButton(stringResource(R.string.join_community_discord)) {
+                                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
+                                                            }
+                                                        }
                                                         }
                                                     }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            if (settingsSubpage == "account") {
-                            }
-                            Text(stringResource(R.string.settings_section_account), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
-                            Panel(stringResource(R.string.settings_notifications)) {
-                                GradientButton(stringResource(R.string.settings_android_notification_settings)) {
-                                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
-                                }
-                            }
-                            Panel(stringResource(R.string.account_title)) {
-                                GradientButton(stringResource(R.string.account_title)) { page = "account" }
-                            }
-                            if (settingsSubpage == "about") {
-                            }
-                            Text(stringResource(R.string.settings_section_about), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
-                            Panel(stringResource(R.string.about_tab).uppercase()) {
-                                Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text(BuildConfig.VERSION_NAME + " • " + stringResource(if (BuildConfig.BUILD_TYPE == "debug") R.string.build_type_debug else R.string.build_type_release) + " • Android 14+", color = AccentText, fontSize = 11.sp)
-                                Spacer(Modifier.height(10.dp))
-                                Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
-                                Text(if (installCountLoading) stringResource(R.string.installations_loading) else installCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(8.dp))
-                                Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
-                                Text(if (uniqueDeviceCountLoading) stringResource(R.string.installations_loading) else uniqueDeviceCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Panel(stringResource(R.string.diagnostics_title), accent = true) {
-                                Text(stringResource(R.string.diagnostics_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
-                                Spacer(Modifier.height(9.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_full_payload)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility()
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_full_payload_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_timestamps)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_artwork)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_album)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_button)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "button")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_button_success) else context.getString(R.string.diagnostics_test_button_unavailable)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_test_minimal)) {
-                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(forcePlayingActivity = false, minimalPayload = true)
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_minimal_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
-                                }
-                                Spacer(Modifier.height(7.dp))
-                                GradientButton(stringResource(R.string.diagnostics_export)) {
-                                    pendingDiagnosticsText = PresenceDiagnostics.createReport(
-                                        appVersion = BuildConfig.VERSION_NAME,
-                                        versionCode = BuildConfig.VERSION_CODE,
-                                        packageName = context.packageName,
-                                        sdkAvailable = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE,
-                                        presenceEnabled = discordPresenceEnabled,
-                                        hasTrack = track != null,
-                                        isPlaying = track?.isPlaying == true,
-                                        sourcePackage = track?.packageName.orEmpty(),
-                                        lastError = DiscordPresenceRuntime.lastError().orEmpty(),
-                                        nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
-                                        runtimeState = DiscordPresenceRuntime.diagnosticsState(),
-                                        environmentInfo = listOf(
-                                            "Android release: " + android.os.Build.VERSION.RELEASE,
-                                            "Android API: " + android.os.Build.VERSION.SDK_INT,
-                                            "Manufacturer: " + android.os.Build.MANUFACTURER,
-                                            "Device model: " + android.os.Build.MODEL,
-                                            "Supported ABIs: " + android.os.Build.SUPPORTED_ABIS.joinToString(),
-                                            "Notification listener access: " + listenerAccess
-                                        ).joinToString("\n")
-                                    )
-                                    pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
-                                    createDiagnosticsLauncher.launch(appBrandName + "-diagnostics.txt")
-                                }
-                                if (diagnosticsExportMessage.isNotBlank()) Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
-                            }
-                            Panel(stringResource(R.string.legal_documents_title), accent = true) {
-                                Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                Spacer(Modifier.height(8.dp))
-                                GradientButton(stringResource(R.string.legal_privacy_policy)) { openLegalDocument(PRIVACY_POLICY_URL) }
-                                GradientButton(stringResource(R.string.legal_terms_of_use)) { openLegalDocument(TERMS_OF_USE_URL) }
-                                GradientButton(stringResource(R.string.legal_license_copyright)) { openLegalDocument(LICENSE_URL) }
-                            }
-                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
-                                Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                Spacer(Modifier.height(8.dp))
-                                GradientButton(stringResource(R.string.contact_me_telegram)) {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335")))
-                                }
-                                GradientButton(stringResource(R.string.join_community_discord)) {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
-                                }
-                            }
-                            }
                         }
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
@@ -1829,6 +1893,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "about" -> { page = "settings" }
                         else -> {}
+                                            }
                     }
                     Spacer(Modifier.height(8.dp))
                     }
