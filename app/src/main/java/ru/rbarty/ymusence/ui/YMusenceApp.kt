@@ -355,6 +355,115 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var profilesExpanded by remember { mutableStateOf(false) }
     var autoTrackDraft by remember { mutableStateOf(prefs.getBoolean("autoTrackDraft", false)) }
     var discordPresenceEnabled by remember { mutableStateOf(prefs.getBoolean("discordPresenceEnabled", false)) }
+
+    var settingsSyncReadyUser by remember { mutableStateOf("") }
+    var applyingCloudSettings by remember { mutableStateOf(false) }
+    var skipNextSettingsPush by remember { mutableStateOf(false) }
+    var settingsSyncStatus by remember { mutableStateOf("") }
+
+    fun portableSettingsJson(): String = org.json.JSONObject()
+        .put("schemaVersion", 1)
+        .put("theme", selectedTheme)
+        .put("discordPresenceEnabled", discordPresenceEnabled)
+        .put("autoTrackDraft", autoTrackDraft)
+        .put("collectStatistics", collectStatistics)
+        .toString()
+
+    fun applyPortableSettings(json: String) {
+        val remote = org.json.JSONObject(json)
+        applyingCloudSettings = true
+        skipNextSettingsPush = true
+        selectedTheme = remote.optString("theme", selectedTheme)
+            .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
+        themePrefs.edit().putString("theme", selectedTheme).apply()
+        discordPresenceEnabled = remote.optBoolean("discordPresenceEnabled", discordPresenceEnabled)
+        prefs.edit().putBoolean("discordPresenceEnabled", discordPresenceEnabled).apply()
+        DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
+        autoTrackDraft = remote.optBoolean("autoTrackDraft", autoTrackDraft)
+        prefs.edit().putBoolean("autoTrackDraft", autoTrackDraft).apply()
+        collectStatistics = remote.optBoolean("collectStatistics", collectStatistics)
+        prefs.edit().putBoolean("collect_statistics", collectStatistics).apply()
+        applyingCloudSettings = false
+    }
+
+    // First sign-in: restore an existing cloud snapshot; if none exists, seed it
+    // from this device without touching local-only permissions or the app allowlist.
+    LaunchedEffect(accountSession?.userId, resumeSignal) {
+        val initialSession = accountSession ?: run {
+            settingsSyncReadyUser = ""
+            return@LaunchedEffect
+        }
+        try {
+            var session = withContext(Dispatchers.IO) {
+                accountClient.refreshIfNeeded(initialSession)
+            }
+            if (session != initialSession) {
+                AndroidAccountSessionStore.save(context, session)
+                accountSession = session
+            }
+            val remote = withContext(Dispatchers.IO) { accountClient.loadUserSettings(session) }
+            if (remote == null) {
+                val seeded = withContext(Dispatchers.IO) {
+                    accountClient.saveUserSettings(session, portableSettingsJson())
+                }
+                prefs.edit().putString("settings_sync_updated_at:${session.userId}", seeded.updatedAt).apply()
+            } else {
+                applyPortableSettings(remote.settingsJson)
+                prefs.edit().putString("settings_sync_updated_at:${session.userId}", remote.updatedAt).apply()
+            }
+            settingsSyncReadyUser = session.userId
+            settingsSyncStatus = "Synced"
+            // Poll while signed in so changes made on another paired account device arrive here.
+            while (accountSession?.userId == session.userId) {
+                delay(45_000L)
+                session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
+                if (session != accountSession) {
+                    AndroidAccountSessionStore.save(context, session)
+                    accountSession = session
+                }
+                val latest = withContext(Dispatchers.IO) { accountClient.loadUserSettings(session) } ?: continue
+                val known = prefs.getString("settings_sync_updated_at:${session.userId}", "").orEmpty()
+                if (latest.updatedAt.isNotBlank() && latest.updatedAt != known) {
+                    applyPortableSettings(latest.settingsJson)
+                    prefs.edit().putString("settings_sync_updated_at:${session.userId}", latest.updatedAt).apply()
+                    settingsSyncStatus = "Synced"
+                }
+            }
+        } catch (error: Exception) {
+            settingsSyncStatus = "Sync unavailable"
+            AppDiagnostics.record("settings_sync", "sync_failed", "exception=${error.javaClass.simpleName}")
+        }
+    }
+
+    // Push preference changes shortly after the user changes them. The allowlist
+    // and Android runtime grants are intentionally absent from this payload.
+    LaunchedEffect(
+        accountSession?.userId, settingsSyncReadyUser, selectedTheme,
+        discordPresenceEnabled, autoTrackDraft, collectStatistics
+    ) {
+        val session = accountSession ?: return@LaunchedEffect
+        if (settingsSyncReadyUser != session.userId || applyingCloudSettings) return@LaunchedEffect
+        if (skipNextSettingsPush) {
+            skipNextSettingsPush = false
+            return@LaunchedEffect
+        }
+        delay(700L)
+        try {
+            val current = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
+            if (current != session) {
+                AndroidAccountSessionStore.save(context, current)
+                accountSession = current
+            }
+            val savedSettings = withContext(Dispatchers.IO) {
+                accountClient.saveUserSettings(current, portableSettingsJson())
+            }
+            prefs.edit().putString("settings_sync_updated_at:${current.userId}", savedSettings.updatedAt).apply()
+            settingsSyncStatus = "Synced"
+        } catch (error: Exception) {
+            settingsSyncStatus = "Sync pending"
+            AppDiagnostics.record("settings_sync", "push_failed", "exception=${error.javaClass.simpleName}")
+        }
+    }
     var discordPresenceStatus by remember { mutableStateOf(context.getString(R.string.discord_presence_disabled)) }
     var transferMessage by remember { mutableStateOf("") }
     var pendingBackupJson by remember { mutableStateOf("") }
