@@ -58,6 +58,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var player: MediaPlayer? = null
+    private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
     private val _state = MutableStateFlow<PersonalLibraryPlaybackState?>(null)
@@ -74,6 +75,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         requestFocus()
         val next = MediaPlayer()
         player = next
+        prepared = false
         _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L)
         next.setAudioAttributes(
             AudioAttributes.Builder()
@@ -82,6 +84,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 .build()
         )
         next.setOnPreparedListener { media ->
+            prepared = true
             media.start()
             _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong())
             startProgressUpdates()
@@ -107,6 +110,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     fun toggle() {
         val current = _state.value ?: return
         val media = player ?: return
+        if (!prepared) return
         if (media.isPlaying) pause() else {
             requestFocus()
             media.start()
@@ -117,6 +121,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
 
     fun seekTo(positionMs: Long) {
         val media = player ?: return
+        if (!prepared) return
         val target = positionMs.coerceIn(0L, media.duration.toLong())
         media.seekTo(target.toInt())
         _state.value = _state.value?.copy(positionMs = target)
@@ -183,6 +188,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
+        prepared = false
         abandonFocus()
     }
 }
