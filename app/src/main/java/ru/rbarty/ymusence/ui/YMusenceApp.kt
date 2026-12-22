@@ -1025,12 +1025,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             DropdownMenu(
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
-                                modifier = Modifier.width(190.dp)
-                                    .background(Glass, RoundedCornerShape(18.dp))
-                                    .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)),
+                                modifier = Modifier.width(210.dp)
+                                    .background(surfaceGradient(listOf(Glass, Deep, Glass)), RoundedCornerShape(18.dp))
+                                    .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp))
+                                    .clip(RoundedCornerShape(18.dp)),
+                                shape = RoundedCornerShape(18.dp),
                                 containerColor = Color.Transparent,
                                 tonalElevation = 0.dp,
-                                shadowElevation = 16.dp
+                                shadowElevation = 18.dp
                             ) {
                                 DropdownMenuItem(
                                     text = { Text(accountSession?.email ?: "Google account", color = Muted, fontSize = 11.sp) },
@@ -1809,6 +1811,7 @@ private fun RMusenceDialog(
                 Modifier
                     .fillMaxWidth(0.92f)
                     .widthIn(max = 440.dp)
+                    .heightIn(max = 640.dp)
                     .clip(RoundedCornerShape(28.dp))
                     .background(
                         surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC24112F))),
@@ -1817,7 +1820,7 @@ private fun RMusenceDialog(
                     .border(1.dp, standardThemeOutline(), RoundedCornerShape(28.dp))
             ) {
                 Column(
-                    Modifier.fillMaxWidth().padding(22.dp),
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Box(
