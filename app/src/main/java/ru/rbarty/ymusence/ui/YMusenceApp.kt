@@ -95,6 +95,7 @@ private val Purple = Color(0xFF6415D9)
 private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
 internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF66666B); "dark" -> Color(0xFFB5B5BB); else -> Color(0xFFB9A6D0) }
+internal val AccentText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF7135C8); "dark" -> Color(0xFFD5A5FF); else -> Color(0xFFE18AFF) }
 internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF1F1F2); "dark" -> Color(0xFF303034); else -> Color(0xCC171024) }
 @Composable
 private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
@@ -1272,7 +1273,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                                             Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
                                             if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
-                                            Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = Color(0xFFE88BFF), fontSize = 11.sp)
+                                            Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = AccentText, fontSize = 11.sp)
                                         }
                                     }
                                     val durationMs = track?.durationMs ?: 0L
@@ -1305,7 +1306,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
                             Panel(stringResource(R.string.presence_preview).uppercase()) {
                                 Text(appName.ifBlank { "Application name" }, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(R.string.playing_status), color = Color(0xFFE18AFF), fontSize = 10.sp)
+                                Text(stringResource(R.string.playing_status), color = AccentText, fontSize = 10.sp)
                                 Spacer(Modifier.height(7.dp))
                                 Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Foreground, fontSize = 13.sp)
                                 Text(state.ifBlank { stringResource(R.string.state_placeholder) }, color = Muted, fontSize = 12.sp)
@@ -1515,10 +1516,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 Spacer(Modifier.height(10.dp))
-                                Text(stringResource(R.string.rule_trigger_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.rule_trigger_label), color = AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.rule_trigger_value), color = Foreground, fontSize = 13.sp)
                                 Spacer(Modifier.height(8.dp))
-                                Text(stringResource(R.string.rule_action_label), color = Color(0xFFE18AFF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.rule_action_label), color = AccentText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.rule_action_value), color = Foreground, fontSize = 13.sp)
                             }
                             Panel(stringResource(R.string.automation_status_title).uppercase()) {
@@ -1616,7 +1617,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-                                Text("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.BUILD_TYPE == "debug") "DEBUG · D.MusEnce" else "RELEASE · R.MusEnce"} • Android 14+", color = Color(0xFFE18AFF), fontSize = 11.sp)
+                                Text("${BuildConfig.VERSION_NAME} • ${if (BuildConfig.BUILD_TYPE == "debug") "DEBUG · D.MusEnce" else "RELEASE · R.MusEnce"} • Android 14+", color = AccentText, fontSize = 11.sp)
                                 Spacer(Modifier.height(10.dp))
                                 Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
                                 Text(
@@ -1625,7 +1626,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         installCount != null -> installCount!!.toString()
                                         else -> stringResource(R.string.installations_unavailable)
                                     },
-                                    color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
+                                    color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
                                 Spacer(Modifier.height(8.dp))
                                 Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
@@ -1635,7 +1636,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         uniqueDeviceCount != null -> uniqueDeviceCount!!.toString()
                                         else -> stringResource(R.string.installations_unavailable)
                                     },
-                                    color = Color(0xFFE18AFF), fontSize = 20.sp, fontWeight = FontWeight.Bold
+                                    color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
                             }
                             Panel("FULL APP DIAGNOSTICS", accent = true) {
@@ -2106,6 +2107,6 @@ private fun FeatureCard(title: String, description: String, symbol: String, tag:
             Spacer(Modifier.height(3.dp))
             Text(description, color = Muted, fontSize = 11.sp)
         }
-        Text("$tag  ›", color = Color(0xFFFF8AE5), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        Text("$tag  ›", color = AccentText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
