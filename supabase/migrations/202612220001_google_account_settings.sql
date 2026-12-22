@@ -34,7 +34,7 @@ returns table(settings jsonb, updated_at timestamptz)
 language plpgsql
 security invoker
 set search_path = pg_catalog, public
-as $
+as $fn$
 declare
     v_user_id uuid := auth.uid();
     v_row public.rmusence_user_settings%rowtype;
@@ -58,7 +58,7 @@ begin
 
     return query select v_row.settings, v_row.updated_at;
 end;
-$;
+$fn$;
 
 revoke all on function public.rmusence_compare_and_set_user_settings(jsonb, timestamptz) from public, anon;
 grant execute on function public.rmusence_compare_and_set_user_settings(jsonb, timestamptz) to authenticated;
