@@ -1,6 +1,8 @@
 package ru.rbarty.ymusence.media
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -146,6 +148,9 @@ private object PersonalMediaLibraryStore {
         val retriever = MediaMetadataRetriever()
         val metadata = runCatching {
             retriever.setDataSource(context, Uri.fromFile(target))
+            retriever.embeddedPicture?.let { art ->
+                FileOutputStream(File(directory(context), "$id.jpg")).use { it.write(art) }
+            }
             Triple(
                 retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),
                 retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),
@@ -174,10 +179,22 @@ private object PersonalMediaLibraryStore {
         save(context, load(context).filterNot { it.id == track.id })
     }
 
+    fun loadArtwork(context: Context, track: PersonalLibraryTrack): Bitmap? =
+        BitmapFactory.decodeFile(File(directory(context), "${track.id}.jpg").absolutePath)
+
     fun storeDownloaded(context: Context, track: SupabaseAccountClient.CloudLibraryTrack, bytes: ByteArray) {
         val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(track.mimeType) ?: "audio"
         val fileName = "${track.id}.$extension"
-        FileOutputStream(File(directory(context), fileName)).use { it.write(bytes) }
+        val audioFile = File(directory(context), fileName)
+        FileOutputStream(audioFile).use { it.write(bytes) }
+        val retriever = MediaMetadataRetriever()
+        runCatching {
+            retriever.setDataSource(audioFile.absolutePath)
+            retriever.embeddedPicture?.let { art ->
+                FileOutputStream(File(directory(context), "${track.id}.jpg")).use { it.write(art) }
+            }
+        }
+        runCatching { retriever.release() }
         val existing = load(context).filterNot { it.id == track.id }
         save(context, existing + PersonalLibraryTrack(
             track.id, track.title, track.artist, track.album, track.mimeType, fileName, track.storagePath
