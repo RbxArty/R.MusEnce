@@ -1656,17 +1656,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 Spacer(Modifier.height(7.dp))
                                 GradientButton(stringResource(R.string.diagnostics_test_timestamps)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else "Test unavailable: enable Rich Presence and start playback first."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 GradientButton(stringResource(R.string.diagnostics_test_artwork)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else "Test unavailable: enable Rich Presence and start playback first."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 GradientButton(stringResource(R.string.diagnostics_test_album)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
-                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else "Test unavailable: enable Rich Presence and start playback first."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
                                 }
                                 Spacer(Modifier.height(7.dp))
                                 GradientButton(stringResource(R.string.diagnostics_test_button)) {
@@ -1682,7 +1682,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     diagnosticsExportMessage = if (sent) {
                                         context.getString(R.string.diagnostics_test_minimal_success)
                                     } else {
-                                        "Test unavailable: enable Rich Presence and start playback first."
+                                        context.getString(R.string.diagnostics_test_unavailable_basic)
                                     }
                                 }
                                 Spacer(Modifier.height(7.dp))
