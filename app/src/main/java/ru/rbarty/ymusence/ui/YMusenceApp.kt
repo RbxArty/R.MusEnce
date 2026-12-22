@@ -760,22 +760,22 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     if (!legalConsentAccepted) {
         RMusenceDialog(
             onDismissRequest = { },
-            title = { Text("Welcome to R.MusEnce", color = Foreground, fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.legal_welcome_title), color = Foreground, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Before using the app, please review and accept both legal documents. Opening a link does not count as acceptance.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    Text(stringResource(R.string.legal_welcome_message), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = acceptPrivacyPolicy, onCheckedChange = { acceptPrivacyPolicy = it })
                         Column(Modifier.weight(1f)) {
-                            Text("I have read and accept the", color = Foreground, fontSize = 12.sp)
-                            TextButton(onClick = { openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(0.dp)) { Text("Privacy Policy ↗", color = Color(0xFFE8B7FF)) }
+                            Text(stringResource(R.string.legal_accept_prefix), color = Foreground, fontSize = 12.sp)
+                            TextButton(onClick = { openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.privacy_policy_link), color = MaterialTheme.colorScheme.primary) }
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = acceptTermsOfUse, onCheckedChange = { acceptTermsOfUse = it })
                         Column(Modifier.weight(1f)) {
                             Text("I have read and accept the", color = Foreground, fontSize = 12.sp)
-                            TextButton(onClick = { openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(0.dp)) { Text("Terms of Use ↗", color = Color(0xFFE8B7FF)) }
+                            TextButton(onClick = { openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.terms_of_use_link), color = MaterialTheme.colorScheme.primary) }
                         }
                     }
                 }
@@ -787,7 +787,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     showGoogleLoginPrompt = accountSession == null
                     legalConsentAccepted = true
                 }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
-                    Text("Accept and continue", color = Foreground)
+                    Text(stringResource(R.string.legal_accept_continue), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
         )
