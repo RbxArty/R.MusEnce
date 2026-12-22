@@ -271,4 +271,5 @@
 
     <string name="build_type_debug">Versione di debug</string>
     <string name="build_type_release">Versione di rilascio</string>
+    <string name="app_badge_beta">Beta</string>
 </resources>
