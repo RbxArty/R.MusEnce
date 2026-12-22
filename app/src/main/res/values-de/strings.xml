@@ -219,4 +219,25 @@
     <string name="legal_privacy_policy">Datenschutzerklärung</string>
     <string name="legal_terms_of_use">Nutzungsbedingungen</string>
     <string name="legal_license_copyright">Lizenz &amp; Urheberrecht</string>
+
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_sync_status">Einstellungssynchronisierung: %1$s</string>
+    <string name="sync_status_synced">Synchronisiert</string>
+    <string name="sync_status_unavailable">Synchronisierung nicht verfügbar</string>
+    <string name="sync_status_pending">Synchronisierung ausstehend</string>
+    <string name="sync_status_not_synced">Nicht synchronisiert</string>
+    <string name="settings_appearance">Darstellung</string>
+    <string name="theme_system">Systemstandard</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="settings_collect_statistics">Hörstatistiken erfassen</string>
+    <string name="settings_app_allowlist">App-Zulassungsliste</string>
+    <string name="settings_only_selected_apps">Nur ausgewählte Apps</string>
+    <string name="search">Suchen</string>
+    <string name="settings_notifications">Benachrichtigungen</string>
+    <string name="settings_android_notification_settings">Android-Benachrichtigungseinstellungen</string>
+    <string name="unknown_track">Unbekannter Titel</string>
+    <string name="unknown_artist">Unbekannter Künstler</string>
+    <string name="application_name">App-Name</string>
+    <string name="google_sign_in_start_failed">Google-Anmeldung konnte nicht gestartet werden.</string>
 </resources>
