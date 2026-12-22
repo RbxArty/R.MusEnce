@@ -79,9 +79,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
-private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF4F2F7); "dark" -> Color(0xFF101012); else -> Color(0xFF07040F) }
-private val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF242428); else -> Color(0xFF10091F) }
-internal val Foreground: Color @Composable get() = if (LocalAppearance.current == "light") Color(0xFF21182D) else Color.White
+private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF7F7F8); "dark" -> Color(0xFF111113); else -> Color(0xFF07040F) }
+private val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF252529); else -> Color(0xFF10091F) }
+internal val Foreground: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF19191B); "dark" -> Color(0xFFF4F4F5); else -> Color.White }
 private val Violet = Color(0xFF842BFF)
 private val Purple = Color(0xFF6415D9)
 private val Magenta = Color(0xFFE000B8)
@@ -620,8 +620,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         Box(Modifier.fillMaxSize().background(
             Brush.linearGradient(
                 colors = when (effectiveTheme) {
-                    "light" -> listOf(Color(0xFFE9E5F0), Color(0xFFD8D1E4), Color(0xFFEFEAF4))
-                    "dark" -> listOf(Color(0xFF18181B), Color(0xFF101012), Color(0xFF202024))
+                    "light" -> listOf(Color(0xFFF7F7F8), Color(0xFFF7F7F8))
+                    "dark" -> listOf(Color(0xFF111113), Color(0xFF111113))
                     else -> listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510))
                 },
                 start = Offset.Zero, end = Offset(1100f, 1800f)
@@ -632,7 +632,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 Row(
                     Modifier.fillMaxWidth()
                         .background(surfaceGradient(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
-                        .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(24.dp))
+                        .border(1.dp, appearanceOutline(), RoundedCornerShape(24.dp))
                         .padding(horizontal = 11.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -649,7 +649,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 .width(232.dp)
                                 .background(
                                     Brush.linearGradient(
-                                        colors = listOf(Color(0xF51D102D), Color(0xF5120B20), Color(0xF5260D2A)),
+                                        colors = if (LocalAppearance.current == "cosmic") listOf(Color(0xF51D102D), Color(0xF5120B20), Color(0xF5260D2A)) else listOf(Glass, Deep, Glass),
                                         start = Offset.Zero,
                                         end = Offset(420f, 900f)
                                     ),
@@ -657,7 +657,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 )
                                 .border(
                                     1.dp,
-                                    Brush.linearGradient(listOf(Violet, Magenta, Red)),
+                                    appearanceOutline(),
                                     RoundedCornerShape(22.dp)
                                 ),
                             shape = RoundedCornerShape(22.dp),
@@ -788,8 +788,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 expanded = accountMenuExpanded,
                                 onDismissRequest = { accountMenuExpanded = false },
                                 modifier = Modifier.width(190.dp)
-                                    .background(Color(0xF51D102D), RoundedCornerShape(18.dp))
-                                    .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(18.dp)),
+                                    .background(Glass, RoundedCornerShape(18.dp))
+                                    .border(1.dp, appearanceOutline(), RoundedCornerShape(18.dp)),
                                 containerColor = Color.Transparent,
                                 tonalElevation = 0.dp,
                                 shadowElevation = 16.dp
@@ -1663,7 +1663,7 @@ private fun PageHeading(title: String, subtitle: String) {
 private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     Row(Modifier.fillMaxWidth()
         .background(surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
-        .border(1.dp, diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(22.dp))
+        .border(1.dp, appearanceOutline(), RoundedCornerShape(22.dp))
         .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
         BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
@@ -1701,7 +1701,7 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()
         .background(if (accent) surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else surfaceGradient(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
-        .border(1.dp, diagonal(listOf(Violet.copy(alpha = .62f), Magenta.copy(alpha = .38f), Red.copy(alpha = .52f))), RoundedCornerShape(24.dp))
+        .border(1.dp, appearanceOutline(), RoundedCornerShape(24.dp))
         .padding(18.dp)) {
         Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(12.dp))
@@ -1735,7 +1735,7 @@ private fun ImageKeyPreview(value: String) {
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().background(surfaceGradient(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
-        .border(1.dp, diagonal(listOf(Violet.copy(alpha = .55f), Magenta.copy(alpha = .35f), Red.copy(alpha = .45f))), RoundedCornerShape(21.dp))
+        .border(1.dp, appearanceOutline(), RoundedCornerShape(21.dp))
         .clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
             Text(symbol, color = Color.White, fontSize = 22.sp)
