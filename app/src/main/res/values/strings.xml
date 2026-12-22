@@ -232,4 +232,20 @@
     <string name="unknown_artist">Unknown artist</string>
     <string name="application_name">Application name</string>
     <string name="google_sign_in_start_failed">Could not start Google sign-in.</string>
+    <string name="library_title">My media library</string>
+    <string name="library_subtitle">Your personal collection, available on your devices</string>
+    <string name="library_description">Add audio files from your device. When you sign in, your collection and audio files are synchronized privately with your account.</string>
+    <string name="library_add_tracks">Add audio</string>
+    <string name="library_imported_synced">Tracks added and synchronized.</string>
+    <string name="library_imported_local">Tracks added to this device.</string>
+    <string name="library_operation_failed">The library operation could not be completed.</string>
+    <string name="library_sync_complete">Your media library is synchronized.</string>
+    <string name="library_sync_failed">Media library synchronization failed.</string>
+    <string name="library_sign_in_required">Sign in to synchronize your library across devices.</string>
+    <string name="library_working">Updating your media library…</string>
+    <string name="library_local_only">You are not signed in. Tracks are stored only on this device until you connect an account.</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_description">Add audio files to start building your collection.</string>
+    <string name="library_track_count">%1$d tracks</string>
+    <string name="library_unknown_artist">Unknown artist</string>
 </resources>
