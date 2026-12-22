@@ -146,13 +146,14 @@ class SupabaseAccountClient(
         val album: String?,
         val mimeType: String,
         val storagePath: String,
-        val updatedAt: String
+        val updatedAt: String,
+        val deletedAt: String? = null
     )
 
     /** Lists only the signed-in user's personal media library metadata. */
     fun loadPersonalLibrary(session: AccountSession): List<CloudLibraryTrack> {
         val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks" +
-            "?select=id,title,artist,album,mime_type,storage_path,updated_at&user_id=eq.${urlEncode(session.userId)}&order=updated_at.desc"
+            "?select=id,title,artist,album,mime_type,storage_path,updated_at,deleted_at&user_id=eq.${urlEncode(session.userId)}&order=updated_at.desc"
         val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
         return rows.map { element ->
             val row = element.asJsonObject
@@ -163,7 +164,8 @@ class SupabaseAccountClient(
                 album = row.get("album")?.takeUnless { it.isJsonNull }?.asString,
                 mimeType = row.get("mime_type").asString,
                 storagePath = row.get("storage_path").asString,
-                updatedAt = row.get("updated_at").asString
+                updatedAt = row.get("updated_at").asString,
+                deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
             )
         }
     }
@@ -193,6 +195,7 @@ class SupabaseAccountClient(
             if (track.album == null) add("album", com.google.gson.JsonNull.INSTANCE) else addProperty("album", track.album)
             addProperty("mime_type", track.mimeType)
             addProperty("storage_path", track.storagePath)
+            add("deleted_at", com.google.gson.JsonNull.INSTANCE)
         }
         request(
             "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks?on_conflict=id",
@@ -202,16 +205,54 @@ class SupabaseAccountClient(
     }
 
     fun deletePersonalLibraryTrack(session: AccountSession, trackId: String, storagePath: String) {
+        // Keep a cloud tombstone so other devices cannot re-upload a deleted local copy.
+        val tombstone = JsonObject().apply {
+            addProperty("deleted_at", java.time.Instant.now().toString())
+        }
         requestRaw(
             "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks?id=eq.${urlEncode(trackId)}&user_id=eq.${urlEncode(session.userId)}",
-            "DELETE", null, session.accessToken
+            "PATCH", tombstone, session.accessToken
         )
-        runCatching {
+        if (storagePath.isNotBlank()) removePersonalLibraryFiles(session, listOf(storagePath))
+    }
+
+    private fun removePersonalLibraryFiles(session: AccountSession, paths: List<String>) {
+        paths.filter { it.isNotBlank() }.distinct().chunked(1000).forEach { batch ->
+            val body = JsonObject().apply {
+                add("prefixes", gson.toJsonTree(batch))
+            }
             storageRequest(
-                "${projectUrl.trimEnd('/')}/storage/v1/object/rmusence-library/${storagePath.split('/').joinToString("/") { urlEncode(it) }}",
-                "DELETE", null, session.accessToken, null, emptyMap()
+                "${projectUrl.trimEnd('/')}/storage/v1/object/rmusence-library",
+                "DELETE", gson.toJson(body).toByteArray(Charsets.UTF_8),
+                session.accessToken, "application/json", emptyMap()
             )
         }
+    }
+
+    private fun listPersonalLibraryStoragePaths(session: AccountSession): List<String> {
+        val paths = mutableListOf<String>()
+        var offset = 0
+        while (true) {
+            val body = JsonObject().apply {
+                addProperty("prefix", session.userId)
+                addProperty("limit", 1000)
+                addProperty("offset", offset)
+                add("sortBy", gson.toJsonTree(mapOf("column" to "name", "order" to "asc")))
+            }
+            val response = storageRequest(
+                "${projectUrl.trimEnd('/')}/storage/v1/object/list/rmusence-library",
+                "POST", gson.toJson(body).toByteArray(Charsets.UTF_8),
+                session.accessToken, "application/json", emptyMap()
+            )
+            val entries = JsonParser.parseString(response.toString(Charsets.UTF_8)).asJsonArray
+            val names = entries.mapNotNull { item ->
+                item.asJsonObject.get("name")?.takeUnless { it.isJsonNull }?.asString
+            }
+            paths += names.map { "${session.userId}/$it" }
+            if (entries.size() < 1000) break
+            offset += entries.size()
+        }
+        return paths
     }
 
     private fun storageRequest(
@@ -267,6 +308,10 @@ class SupabaseAccountClient(
     }
 
     fun deleteMyCloudData(session: AccountSession) {
+        // Supabase explicitly requires Storage API deletion; deleting storage.objects
+        // through SQL only removes metadata and leaves the underlying object orphaned.
+        val objectPaths = listPersonalLibraryStoragePaths(session)
+        removePersonalLibraryFiles(session, objectPaths)
         request(
             "${projectUrl.trimEnd('/')}/rest/v1/rpc/rmusence_delete_my_cloud_data",
             "POST", JsonObject(), session.accessToken
