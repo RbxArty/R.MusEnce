@@ -9,6 +9,7 @@ import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
@@ -402,6 +405,7 @@ internal fun PersonalMediaLibraryScreen(
                 fontWeight = FontWeight.SemiBold
             )
             tracks.forEach { track ->
+                val artwork = remember(track.id) { PersonalMediaLibraryStore.loadArtwork(context, track) }
                 Row(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(19.dp))
@@ -411,13 +415,16 @@ internal fun PersonalMediaLibraryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(
+                    androidx.compose.foundation.layout.Box(
                         Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+                        if (artwork != null) {
+                            Image(artwork.asImageBitmap(), contentDescription = track.title, modifier = Modifier.size(46.dp), contentScale = ContentScale.Crop)
+                        } else {
+                            Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+                        }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
