@@ -1780,7 +1780,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     })
                                 }
                             }
-                            if (accountMessage.isNotBlank()) Text(accountMessage, color = Muted, fontSize = 11.sp)
                             if (accountBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Magenta)
                         }
                         "about" -> { page = "settings" }
