@@ -538,7 +538,11 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
+        val preferences = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+        val whitelistEnabled = preferences.getBoolean("whitelist_enabled", false)
+        val allowedPackages = preferences.getStringSet("whitelist_packages", emptySet()).orEmpty()
         val candidates = sessions.filter { controller ->
+            if (whitelistEnabled && controller.packageName !in allowedPackages) return@filter false
             val metadata = controller.metadata ?: return@filter false
             val title = metadata.firstNonBlankText(
                 MediaMetadata.METADATA_KEY_TITLE,
