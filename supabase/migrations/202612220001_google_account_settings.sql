@@ -24,3 +24,44 @@ create policy "Users can update their own application settings"
     to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 grant select, insert, update on public.rmusence_user_settings to authenticated;
+
+-- Keep the timestamp authoritative for cross-device conflict resolution.
+create or replace function public.rmusence_touch_user_settings_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+    new.updated_at := now();
+    return new;
+end;
+$$;
+
+drop trigger if exists rmusence_user_settings_touch_updated_at
+    on public.rmusence_user_settings;
+create trigger rmusence_user_settings_touch_updated_at
+    before update on public.rmusence_user_settings
+    for each row execute function public.rmusence_touch_user_settings_updated_at();
+
+-- Account data deletion must include the newly added settings row as well.
+create or replace function public.rmusence_delete_my_cloud_data()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+    v_user_id uuid := auth.uid();
+begin
+    if v_user_id is null then
+        raise exception 'authentication_required' using errcode = '28000';
+    end if;
+    delete from public.rmusence_user_settings where user_id = v_user_id;
+    delete from public.rmusence_user_listening_stats where user_id = v_user_id;
+    delete from public.rmusence_global_users where user_id = v_user_id;
+    return jsonb_build_object('deleted', true);
+end;
+$$;
+
+revoke all on function public.rmusence_delete_my_cloud_data() from public, anon;
+grant execute on function public.rmusence_delete_my_cloud_data() to authenticated;
