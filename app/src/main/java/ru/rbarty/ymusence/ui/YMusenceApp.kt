@@ -228,6 +228,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val accountScope = (context as? ComponentActivity)?.lifecycleScope
     var accountSession by remember { mutableStateOf(AndroidAccountSessionStore.load(context)) }
     var accountBusy by remember { mutableStateOf(false) }
+    var cloudSyncFailureNotifiedForUser by remember { mutableStateOf("") }
     var accountMessage by remember { mutableStateOf("") }
     var topNotice by remember { mutableStateOf("") }
     fun showAccountNotice(message: String) { accountMessage = message; topNotice = message }
@@ -407,10 +408,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
                     withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
                     AppDiagnostics.record("cloud_sync", "sync_cycle_succeeded")
+                    cloudSyncFailureNotifiedForUser = ""
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
                     AppDiagnostics.record("cloud_sync", "sync_cycle_failed", "exception=${error.javaClass.simpleName}")
+                    if (cloudSyncFailureNotifiedForUser != session.userId) {
+                        showAccountNotice(context.getString(R.string.account_sync_failed))
+                        cloudSyncFailureNotifiedForUser = session.userId
+                    }
                 }
             }
             delay(60_000L)
