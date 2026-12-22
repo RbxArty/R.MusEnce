@@ -208,4 +208,25 @@
     <string name="legal_privacy_policy">Политика конфиденциальности</string>
     <string name="legal_terms_of_use">Условия использования</string>
     <string name="legal_license_copyright">Лицензия и авторские права</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_sync_status">Синхронизация настроек: %1$s</string>
+    <string name="sync_status_synced">Синхронизировано</string>
+    <string name="sync_status_unavailable">Синхронизация недоступна</string>
+    <string name="sync_status_pending">Ожидает синхронизации</string>
+    <string name="sync_status_not_synced">Не синхронизировано</string>
+    <string name="settings_appearance">Оформление</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="settings_collect_statistics">Собирать статистику прослушивания</string>
+    <string name="settings_app_allowlist">Белый список приложений</string>
+    <string name="settings_only_selected_apps">Только выбранные приложения</string>
+    <string name="search">Поиск</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_android_notification_settings">Настройки уведомлений Android</string>
+    <string name="unknown_track">Неизвестный трек</string>
+    <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="application_name">Название приложения</string>
+    <string name="google_sign_in_start_failed">Не удалось начать вход через Google.</string>
 </resources>
