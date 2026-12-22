@@ -876,7 +876,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 ) {
                     Box {
                         Box(Modifier.size(39.dp).clip(CircleShape)
-                            .background(Color(0xFF32144F)).clickable { menuExpanded = true },
+                            .background(if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass).clickable { menuExpanded = true },
                             contentAlignment = Alignment.Center) {
                             Text("☰", color = Foreground, fontSize = 21.sp)
                         }
@@ -947,7 +947,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     val settingsLabel = stringResource(R.string.settings_tab)
                     Box(
                         Modifier.size(39.dp).clip(CircleShape)
-                            .background(if (page == "settings") Purple else Color(0xFF32144F))
+                            .background(if (page == "settings") Purple else if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
                             .semantics { contentDescription = settingsLabel }
                             .clickable { page = "settings"; menuExpanded = false },
                         contentAlignment = Alignment.Center
