@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,9 +23,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -183,6 +188,8 @@ internal fun PersonalLibraryMiniPlayer(
     onOpen: () -> Unit,
     onToggle: () -> Unit
 ) {
+    val context = LocalContext.current
+    val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     Row(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
@@ -193,13 +200,16 @@ internal fun PersonalLibraryMiniPlayer(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
+        androidx.compose.foundation.layout.Box(
             Modifier.size(42.dp).clip(RoundedCornerShape(11.dp))
                 .background(MaterialTheme.colorScheme.primaryContainer),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            contentAlignment = Alignment.Center
         ) {
-            Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+            if (artwork != null) {
+                Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.size(42.dp), contentScale = ContentScale.Crop)
+            } else {
+                Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+            }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
@@ -225,6 +235,8 @@ internal fun PersonalLibraryFullPlayerScreen(
     onStop: () -> Unit
 ) {
     if (state == null) return
+    val context = LocalContext.current
+    val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
@@ -234,13 +246,16 @@ internal fun PersonalLibraryFullPlayerScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Column(
+        androidx.compose.foundation.layout.Box(
             Modifier.size(210.dp).clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.primaryContainer),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            contentAlignment = Alignment.Center
         ) {
-            Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 82.sp)
+            if (artwork != null) {
+                Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.size(210.dp), contentScale = ContentScale.Crop)
+            } else {
+                Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 82.sp)
+            }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(state.track.title, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
