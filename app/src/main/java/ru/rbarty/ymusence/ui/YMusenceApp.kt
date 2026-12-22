@@ -1030,9 +1030,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     when (page) {
                         "settings" -> {
                             val ru = context.resources.configuration.locales[0].language == "ru"
+                            val syncStatusLabel = when (settingsSyncStatus) {
+                                "Synced" -> if (ru) "Синхронизировано" else "Synced"
+                                "Sync unavailable" -> if (ru) "Синхронизация недоступна" else "Sync unavailable"
+                                "Sync pending" -> if (ru) "Ожидает синхронизации" else "Sync pending"
+                                else -> if (ru) "Не синхронизировано" else "Not synced"
+                            }
                             PageHeading(if (ru) "Настройки" else "Settings", appBrandName)
                             Text(
-                                (if (ru) "Синхронизация настроек: " else "Settings sync: ") + settingsSyncStatus,
+                                (if (ru) "Синхронизация настроек: " else "Settings sync: ") + syncStatusLabel,
                                 color = Muted, fontSize = 11.sp
                             )
                             Panel(if (ru) "Оформление" else "Appearance") {
