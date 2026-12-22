@@ -92,7 +92,7 @@ import kotlinx.coroutines.delay
 
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
 private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF7F7F8); "dark" -> Color(0xFF111113); else -> Color(0xFF07040F) }
-private val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF252529); else -> Color(0xFF10091F) }
+internal val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF252529); else -> Color(0xFF10091F) }
 internal val Foreground: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF19191B); "dark" -> Color(0xFFF4F4F5); else -> Color.White }
 private val Violet = Color(0xFF842BFF)
 private val Purple = Color(0xFF6415D9)
@@ -104,7 +104,7 @@ internal val SuccessText: Color @Composable get() = when (LocalAppearance.curren
 internal val WarningText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF925000); "dark" -> Color(0xFFF0C48C); else -> Color(0xFFFFC58C) }
 internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF1F1F2); "dark" -> Color(0xFF303034); else -> Color(0xCC171024) }
 @Composable
-private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
+internal fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
 @Composable
 internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else {
     val edge = if (LocalAppearance.current == "light") Color(0xFFD8D8DC) else Color(0xFF3B3B40)
