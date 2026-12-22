@@ -109,7 +109,7 @@ jobs:
         if: steps.release_signing.outputs.ready == 'true'
         working-directory: source
         run: |
-          gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.2.${{ github.run_number }}
+          gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName="Beta v0.12.${{ github.run_number }}"
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/R.MusEnce.apk
 
       - name: Record SDK build mode
