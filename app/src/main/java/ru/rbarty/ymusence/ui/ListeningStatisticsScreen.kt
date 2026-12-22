@@ -30,7 +30,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import ru.rbarty.ymusence.media.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR=Color(0xFFFF244D);private val SMuted: Color @Composable get() = Muted
+private val SV: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFF842BFF) else if (LocalAppearance.current == "light") Color(0xFFE4E4E7) else Color(0xFF3A3A3F)
+private val SM: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFE000B8) else if (LocalAppearance.current == "light") Color(0xFF55555B) else Color(0xFFB8B8BE)
+private val SR: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFFF244D) else if (LocalAppearance.current == "light") Color(0xFFD4D4D8) else Color(0xFF55555B)
+private val SMuted: Color @Composable get() = Muted
 private val SGlass: Color @Composable get() = Glass
 @Composable fun ListeningStatisticsScreen(){var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
