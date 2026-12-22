@@ -1726,7 +1726,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             val request = accountClient.createGoogleOAuthRequest(SupabaseAccountClient.REDIRECT_URI)
                                             context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE).edit().putString("pkce_verifier", request.verifier).apply()
                                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
-                                        }.onFailure { accountMessage = it.message ?: context.getString(R.string.google_sign_in_start_failed) }
+                                        }.onFailure { showAccountNotice(context.getString(R.string.google_sign_in_start_failed)) }
                                     })
                                 } else {
                                     Text(accountSession?.email ?: accountSession?.userId.orEmpty(), color = Foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
