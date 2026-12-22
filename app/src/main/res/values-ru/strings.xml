@@ -260,4 +260,5 @@
 
     <string name="build_type_debug">Тестовая сборка</string>
     <string name="build_type_release">Релизная сборка</string>
+    <string name="app_badge_beta">БЕТА</string>
 </resources>
