@@ -1154,21 +1154,27 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     "fr" to stringResource(R.string.language_french),
                                     "it" to stringResource(R.string.language_italian)
                                 )
-                                languageChoices.forEach { (tag, label) ->
-                                    Row(Modifier.fillMaxWidth().clickable {
-                                        selectedLanguage = tag
-                                        val tags = if (tag == "system") "" else tag
-                                        localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                    }, verticalAlignment = Alignment.CenterVertically) {
-                                        androidx.compose.material3.RadioButton(
-                                            selected = selectedLanguage == tag,
-                                            onClick = {
+                                var languageMenuExpanded by remember { mutableStateOf(false) }
+                                Box {
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                            .background(Glass).clickable { languageMenuExpanded = true }
+                                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
+                                        Text("⌄", color = AccentText)
+                                    }
+                                    DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
+                                        languageChoices.forEach { (tag, label) ->
+                                            DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
                                                 selectedLanguage = tag
                                                 val tags = if (tag == "system") "" else tag
                                                 localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                            }
-                                        )
-                                        Text(label, color = Foreground)
+                                                languageMenuExpanded = false
+                                            })
+                                        }
                                     }
                                 }
                             }
@@ -1179,16 +1185,26 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     "dark" to stringResource(R.string.theme_dark),
                                     "cosmic" to "R.MusEnce"
                                 )
-                                themes.forEach { (key, label) ->
-                                    Row(Modifier.fillMaxWidth().clickable {
-                                        selectedTheme = key
-                                        themePrefs.edit().putString("theme", key).apply()
-                                    }, verticalAlignment = Alignment.CenterVertically) {
-                                        androidx.compose.material3.RadioButton(selected = selectedTheme == key, onClick = {
-                                            selectedTheme = key
-                                            themePrefs.edit().putString("theme", key).apply()
-                                        })
-                                        Text(label, color = Foreground)
+                                var themeMenuExpanded by remember { mutableStateOf(false) }
+                                Box {
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                            .background(Glass).clickable { themeMenuExpanded = true }
+                                            .padding(horizontal = 12.dp, vertical = 11.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: stringResource(R.string.theme_system), color = Foreground)
+                                        Text("⌄", color = AccentText)
+                                    }
+                                    DropdownMenu(expanded = themeMenuExpanded, onDismissRequest = { themeMenuExpanded = false }) {
+                                        themes.forEach { (key, label) ->
+                                            DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
+                                                selectedTheme = key
+                                                themePrefs.edit().putString("theme", key).apply()
+                                                themeMenuExpanded = false
+                                            })
+                                        }
                                     }
                                 }
                             }
@@ -1238,15 +1254,47 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         prefs.edit().putBoolean("whitelist_enabled", it).apply()
                                     })
                                 }
+                                var appsMenuExpanded by remember { mutableStateOf(false) }
                                 if (enabled) {
-                                    OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), colors = fieldColors())
-                                    apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
-                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                            Checkbox(checked = pkg in allowed, onCheckedChange = { checked ->
-                                                allowed = if (checked) allowed + pkg else allowed - pkg
-                                                prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                            })
-                                            Text(label, color = Foreground)
+                                    Box {
+                                        Row(
+                                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                                .background(Glass).clickable { appsMenuExpanded = true }
+                                                .padding(horizontal = 12.dp, vertical = 11.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
+                                            Text("⌄", color = AccentText)
+                                        }
+                                        DropdownMenu(
+                                            expanded = appsMenuExpanded,
+                                            onDismissRequest = { appsMenuExpanded = false },
+                                            modifier = Modifier.heightIn(max = 420.dp).widthIn(min = 260.dp, max = 340.dp)
+                                        ) {
+                                            OutlinedTextField(
+                                                value = query,
+                                                onValueChange = { query = it },
+                                                label = { Text(stringResource(R.string.search)) },
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                                                singleLine = true,
+                                                colors = fieldColors()
+                                            )
+                                            apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
+                                                DropdownMenuItem(
+                                                    text = { Text(label, color = Foreground, maxLines = 1) },
+                                                    leadingIcon = {
+                                                        Checkbox(checked = pkg in allowed, onCheckedChange = { checked ->
+                                                            allowed = if (checked) allowed + pkg else allowed - pkg
+                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                        })
+                                                    },
+                                                    onClick = {
+                                                        allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
+                                                        prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                    }
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -1259,9 +1307,93 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.account_title)) {
                                 GradientButton(stringResource(R.string.account_title)) { page = "account" }
                             }
-                            Panel(stringResource(R.string.about_tab)) {
-                                Text(BuildConfig.VERSION_NAME, color = Foreground)
-                                GradientButton(stringResource(R.string.about_tab)) { page = "about" }
+                            Panel(stringResource(R.string.about_tab).uppercase()) {
+                                Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
+                                Text(BuildConfig.VERSION_NAME + " • " + BuildConfig.BUILD_TYPE.uppercase() + " • Android 14+", color = AccentText, fontSize = 11.sp)
+                                Spacer(Modifier.height(10.dp))
+                                Text(stringResource(R.string.installations), color = Muted, fontSize = 11.sp)
+                                Text(if (installCountLoading) stringResource(R.string.installations_loading) else installCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
+                                Text(if (uniqueDeviceCountLoading) stringResource(R.string.installations_loading) else uniqueDeviceCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Panel(stringResource(R.string.diagnostics_title), accent = true) {
+                                Text(stringResource(R.string.diagnostics_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Spacer(Modifier.height(9.dp))
+                                GradientButton(stringResource(R.string.diagnostics_test_full_payload)) {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility()
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_full_payload_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton(stringResource(R.string.diagnostics_test_timestamps)) {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton(stringResource(R.string.diagnostics_test_artwork)) {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton(stringResource(R.string.diagnostics_test_album)) {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton(stringResource(R.string.diagnostics_test_button)) {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "button")
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_button_success) else context.getString(R.string.diagnostics_test_button_unavailable)
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton(stringResource(R.string.diagnostics_test_minimal)) {
+                                    val sent = DiscordPresenceRuntime.testPlayingCompatibility(forcePlayingActivity = false, minimalPayload = true)
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_minimal_success) else context.getString(R.string.diagnostics_test_unavailable_basic)
+                                }
+                                Spacer(Modifier.height(7.dp))
+                                GradientButton(stringResource(R.string.diagnostics_export)) {
+                                    pendingDiagnosticsText = PresenceDiagnostics.createReport(
+                                        appVersion = BuildConfig.VERSION_NAME,
+                                        versionCode = BuildConfig.VERSION_CODE,
+                                        packageName = context.packageName,
+                                        sdkAvailable = BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE,
+                                        presenceEnabled = discordPresenceEnabled,
+                                        hasTrack = track != null,
+                                        isPlaying = track?.isPlaying == true,
+                                        sourcePackage = track?.packageName.orEmpty(),
+                                        lastError = DiscordPresenceRuntime.lastError().orEmpty(),
+                                        nativeSdkResult = DiscordPresenceRuntime.lastNativeResult().orEmpty(),
+                                        runtimeState = DiscordPresenceRuntime.diagnosticsState(),
+                                        environmentInfo = listOf(
+                                            "Android release: " + android.os.Build.VERSION.RELEASE,
+                                            "Android API: " + android.os.Build.VERSION.SDK_INT,
+                                            "Manufacturer: " + android.os.Build.MANUFACTURER,
+                                            "Device model: " + android.os.Build.MODEL,
+                                            "Supported ABIs: " + android.os.Build.SUPPORTED_ABIS.joinToString(),
+                                            "Notification listener access: " + listenerAccess
+                                        ).joinToString("\n")
+                                    )
+                                    pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
+                                    createDiagnosticsLauncher.launch(appBrandName + "-diagnostics.txt")
+                                }
+                                if (diagnosticsExportMessage.isNotBlank()) Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
+                            }
+                            Panel(stringResource(R.string.legal_documents_title), accent = true) {
+                                Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Spacer(Modifier.height(8.dp))
+                                GradientButton(stringResource(R.string.legal_privacy_policy)) { openLegalDocument(PRIVACY_POLICY_URL) }
+                                GradientButton(stringResource(R.string.legal_terms_of_use)) { openLegalDocument(TERMS_OF_USE_URL) }
+                                GradientButton(stringResource(R.string.legal_license_copyright)) { openLegalDocument(LICENSE_URL) }
+                            }
+                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
+                                Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Spacer(Modifier.height(8.dp))
+                                GradientButton(stringResource(R.string.contact_me_telegram)) {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335")))
+                                }
+                                GradientButton(stringResource(R.string.join_community_discord)) {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
+                                }
                             }
                         }
                         "home" -> {
