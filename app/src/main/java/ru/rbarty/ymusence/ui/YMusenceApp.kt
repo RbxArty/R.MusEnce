@@ -521,10 +521,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             settingsSyncStatus = "Synced"
         } catch (_: UserSettingsConflictException) {
             // Another device committed first. Adopt its newer snapshot instead of retrying stale data.
-            val latest = withContext(Dispatchers.IO) { accountClient.loadUserSettings(session) }
+            val conflictSession = accountSession ?: session
+            val latest = withContext(Dispatchers.IO) { accountClient.loadUserSettings(conflictSession) }
             if (latest != null) {
                 applyPortableSettings(latest.settingsJson)
-                prefs.edit().putString("settings_sync_updated_at:${session.userId}", latest.updatedAt).apply()
+                prefs.edit().putString("settings_sync_updated_at:${conflictSession.userId}", latest.updatedAt).apply()
                 settingsSyncStatus = "Synced"
             } else {
                 settingsSyncStatus = "Sync pending"
