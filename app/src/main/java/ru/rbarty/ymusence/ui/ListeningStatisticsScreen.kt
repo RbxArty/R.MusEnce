@@ -35,7 +35,7 @@ private val SM: Color @Composable get() = if (LocalAppearance.current == "cosmic
 private val SR: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFFF244D) else if (LocalAppearance.current == "light") Color(0xFFD4D4D8) else Color(0xFF55555B)
 private val SMuted: Color @Composable get() = Muted
 private val SGlass: Color @Composable get() = Glass
-@Composable fun ListeningStatisticsScreen(){var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
+@Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
    Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Foreground,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -107,10 +107,67 @@ private val SGlass: Color @Composable get() = Glass
    StatPanel(stringResource(R.string.statistics_favourite_artists)){PieChart(stats.artists.associate{it.name to it.timeMs}, stringResource(R.string.statistics_other))}
    StatPanel(stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Foreground,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
  }
- if(stats.topTracksByTime.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_time)){stats.topTracksByTime.take(10).forEachIndexed{i,t->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text(formatTime(t.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={t.timeMs.toFloat()/stats.topTracksByTime.maxOf{it.timeMs}.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
- if(stats.topTracksByPlays.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_plays)){stats.topTracksByPlays.take(10).forEachIndexed{i,t->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text("${t.plays}",color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={t.plays.toFloat()/stats.topTracksByPlays.maxOf{it.plays}.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
+ if(stats.topTracksByTime.isNotEmpty()||stats.topTracksByPlays.isNotEmpty()) {
+   TopTracksPanel(stats,topTracksMode){topTracksMode=it}
+ }
  if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
+
+
+@Composable private fun TopTracksPanel(stats:StatsSnapshot,mode:String,onModeChange:(String)->Unit){
+ val byTime=mode=="time"
+ val tracks=if(byTime) stats.topTracksByTime else stats.topTracksByPlays
+ val maximum=if(byTime) tracks.maxOfOrNull{it.timeMs}?.coerceAtLeast(1L)?:1L else tracks.maxOfOrNull{it.plays}?.coerceAtLeast(1)?:1
+ Column(
+   Modifier.fillMaxWidth()
+     .background(SGlass,RoundedCornerShape(19.dp))
+     .border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp))
+     .padding(14.dp),
+   verticalArrangement=Arrangement.spacedBy(11.dp)
+ ){
+   Text(stringResource(R.string.statistics_top_tracks_title),color=Foreground,fontSize=11.sp,fontWeight=FontWeight.Bold)
+   Row(
+     Modifier.fillMaxWidth().background(Foreground.copy(alpha=.045f),RoundedCornerShape(13.dp)).padding(3.dp),
+     horizontalArrangement=Arrangement.spacedBy(4.dp)
+   ){
+     TrackModeButton(stringResource(R.string.statistics_top_tracks_mode_time),byTime,Modifier.weight(1f)){onModeChange("time")}
+     TrackModeButton(stringResource(R.string.statistics_top_tracks_mode_plays),!byTime,Modifier.weight(1f)){onModeChange("plays")}
+   }
+   if(tracks.isEmpty()){
+     EmptyStats()
+   }else{
+     tracks.take(10).forEachIndexed{i,t->
+       val value=if(byTime) t.timeMs.toFloat()/maximum.toFloat() else t.plays.toFloat()/maximum.toFloat()
+       Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
+         Row(verticalAlignment=Alignment.CenterVertically){
+           Column(Modifier.weight(1f)){
+             Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=1)
+             Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)
+           }
+           Text(if(byTime) formatTime(t.timeMs) else t.plays.toString(),color=SMuted,fontSize=11.sp)
+         }
+         LinearProgressIndicator(
+           progress={value.coerceIn(0f,1f)},
+           modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),
+           color=SM,trackColor=Foreground.copy(alpha=.07f)
+         )
+       }
+     }
+   }
+ }
+}
+@Composable private fun TrackModeButton(label:String,selected:Boolean,modifier:Modifier=Modifier,onClick:()->Unit){
+ val shape=RoundedCornerShape(10.dp)
+ Box(
+   modifier.clip(shape)
+     .then(if(selected) Modifier.background(Brush.linearGradient(listOf(SV.copy(alpha=.42f),SM.copy(alpha=.32f),SR.copy(alpha=.25f)))).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.65f),SM.copy(alpha=.5f),SR.copy(alpha=.4f))),shape) else Modifier)
+     .clickable(onClick=onClick)
+     .padding(horizontal=8.dp,vertical=9.dp),
+   contentAlignment=Alignment.Center
+ ){
+   Text(label,color=if(selected) Foreground else SMuted,fontSize=10.sp,fontWeight=if(selected) FontWeight.Bold else FontWeight.Medium,maxLines=1)
+ }
+}
 
 @Composable private fun ListeningHistoryBackupControls(){
  val context=LocalContext.current
