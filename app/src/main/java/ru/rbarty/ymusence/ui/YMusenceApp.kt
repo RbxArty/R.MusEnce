@@ -972,17 +972,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     ) {
                         Text("⚙", color = if (page == "settings") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 23.sp)
                     }
-                    Spacer(Modifier.width(6.dp))
-                    val libraryLabel = stringResource(R.string.library_title)
-                    Box(
-                        Modifier.size(39.dp).clip(CircleShape)
-                            .background(if (page == "library") MaterialTheme.colorScheme.primaryContainer else if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
-                            .semantics { contentDescription = libraryLabel }
-                            .clickable { page = "library"; menuExpanded = false },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("♫", color = if (page == "library") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 21.sp)
-                    }
                     Spacer(Modifier.width(10.dp))
                     Box(
                         Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
@@ -1194,7 +1183,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: stringResource(R.string.theme_system), color = Foreground)
+                                        Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
                                         Text("⌄", color = AccentText)
                                     }
                                     DropdownMenu(expanded = themeMenuExpanded, onDismissRequest = { themeMenuExpanded = false }) {
