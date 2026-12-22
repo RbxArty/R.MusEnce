@@ -261,4 +261,11 @@
     <string name="library_unknown_artist">Artista sconosciuto</string>
     <string name="player_title">In riproduzione</string>
     <string name="player_subtitle">Lettore della tua raccolta personale</string>
+
+    <string name="settings_section_personalization">Personalizzazione</string>
+    <string name="settings_section_presence">Presenza</string>
+    <string name="settings_section_statistics">Statistiche</string>
+    <string name="settings_section_apps">Applicazioni</string>
+    <string name="settings_section_account">Account e notifiche</string>
+    <string name="settings_section_about">Informazioni sull’app</string>
 </resources>
