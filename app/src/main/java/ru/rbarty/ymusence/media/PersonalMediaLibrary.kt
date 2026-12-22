@@ -339,8 +339,8 @@ internal fun PersonalMediaLibraryScreen(
                 tracks.addAll(merged)
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
             } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
+                throw cancelled
+            } catch (error: Exception) {
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
             } finally {
                 busy = false
@@ -381,8 +381,8 @@ internal fun PersonalMediaLibraryScreen(
                                 tracks.addAll(synced)
                                 onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
                             } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
+                                throw cancelled
+                            } catch (error: Exception) {
                                 onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
                             } finally {
                                 busy = false
@@ -496,8 +496,8 @@ internal fun PersonalMediaLibraryScreen(
                                             PersonalMediaLibraryStore.clearDeleted(context, track.id)
                                         }
                                     } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
+                                        throw cancelled
+                                    } catch (error: Exception) {
                                         onMessage(context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
                                     } finally {
                                         deletingTrackIds = deletingTrackIds - track.id
