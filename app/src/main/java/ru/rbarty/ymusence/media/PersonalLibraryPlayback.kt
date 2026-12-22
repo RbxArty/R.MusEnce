@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -243,7 +244,7 @@ internal fun PersonalLibraryFullPlayerScreen(
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(state.track.title, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(state.track.artist.ifBlank { "Unknown artist" }, color = Muted, fontSize = 14.sp)
+            Text(state.track.artist.ifBlank { stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist) }, color = Muted, fontSize = 14.sp)
             state.track.album?.let { Text(it, color = Muted, fontSize = 11.sp) }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
