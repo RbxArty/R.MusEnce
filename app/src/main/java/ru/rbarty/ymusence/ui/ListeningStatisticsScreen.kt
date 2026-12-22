@@ -62,10 +62,18 @@ private val SGlass: Color @Composable get() = Glass
      DropdownMenu(
        expanded=expanded,
        onDismissRequest={expanded=false},
-       modifier=Modifier.background(SGlass,RoundedCornerShape(16.dp)).border(
-         1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.7f),SM.copy(alpha=.5f),SR.copy(alpha=.45f))),
-         RoundedCornerShape(16.dp)
-       ).clip(RoundedCornerShape(16.dp))
+       modifier=Modifier
+         .widthIn(min=150.dp, max=220.dp)
+         .background(SGlass,RoundedCornerShape(18.dp))
+         .border(
+           1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.7f),SM.copy(alpha=.5f),SR.copy(alpha=.45f))),
+           RoundedCornerShape(18.dp)
+         )
+         .clip(RoundedCornerShape(18.dp)),
+       shape=RoundedCornerShape(18.dp),
+       containerColor=Color.Transparent,
+       tonalElevation=0.dp,
+       shadowElevation=16.dp
      ){
        Column(
          Modifier.background(SGlass,RoundedCornerShape(16.dp)).padding(vertical=5.dp)
