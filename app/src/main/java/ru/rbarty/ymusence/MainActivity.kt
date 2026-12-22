@@ -13,7 +13,6 @@ import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.ui.YMusenceApp
 import ru.rbarty.ymusence.presence.AppDiagnostics
 import ru.rbarty.ymusence.media.ListeningStatsStore
-import ru.rbarty.ymusence.ui.theme.YMusenceTheme
 
 class MainActivity : ComponentActivity() {
     private var listenerAccess by mutableStateOf(false)
@@ -28,15 +27,13 @@ class MainActivity : ComponentActivity() {
         initializeDiscordSocialSdk()
         refreshListenerAccess()
         setContent {
-            YMusenceTheme {
-                YMusenceApp(
-                    listenerAccess = listenerAccess,
-                    authCallbackVersion = authCallbackVersion,
-                    onOpenNotificationSettings = {
-                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                    }
-                )
-            }
+            YMusenceApp(
+                listenerAccess = listenerAccess,
+                authCallbackVersion = authCallbackVersion,
+                onOpenNotificationSettings = {
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
+            )
         }
     }
 
