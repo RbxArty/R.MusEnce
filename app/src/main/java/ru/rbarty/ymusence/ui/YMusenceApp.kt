@@ -78,16 +78,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
-private val LocalAppearance = compositionLocalOf { "cosmic" }
+internal val LocalAppearance = compositionLocalOf { "cosmic" }
 private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF4F2F7); "dark" -> Color(0xFF101012); else -> Color(0xFF07040F) }
 private val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF242428); else -> Color(0xFF10091F) }
-private val Foreground: Color @Composable get() = if (LocalAppearance.current == "light") Color(0xFF21182D) else Color.White
+internal val Foreground: Color @Composable get() = if (LocalAppearance.current == "light") Color(0xFF21182D) else Color.White
 private val Violet = Color(0xFF842BFF)
 private val Purple = Color(0xFF6415D9)
 private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
-private val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF62566F); "dark" -> Color(0xFFB9B9C2); else -> Color(0xFFB9A6D0) }
-private val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFDFBFF); "dark" -> Color(0xFF242428); else -> Color(0xCC171024) }
+internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF62566F); "dark" -> Color(0xFFB9B9C2); else -> Color(0xFFB9A6D0) }
+internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFDFBFF); "dark" -> Color(0xFF242428); else -> Color(0xCC171024) }
 @Composable
 private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Deep, Glass, Deep))
 private const val LEGAL_DOCUMENT_VERSION = "1.0"
