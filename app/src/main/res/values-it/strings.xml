@@ -189,4 +189,11 @@
     <string name="privacy_policy_link">Informativa sulla privacy ↗</string>
     <string name="terms_of_use_link">Termini di utilizzo ↗</string>
     <string name="legal_documents_description">Informazioni su privacy, utilizzo dell’app, licenza del codice sorgente e diritti del marchio.</string>
+    <string name="language_setting_title">Lingua di sistema</string>
+    <string name="language_system">Predefinita del sistema</string>
+    <string name="language_english">Inglese</string>
+    <string name="language_russian">Russo</string>
+    <string name="language_german">Tedesco</string>
+    <string name="language_french">Francese</string>
+    <string name="language_italian">Italiano</string>
 </resources>
