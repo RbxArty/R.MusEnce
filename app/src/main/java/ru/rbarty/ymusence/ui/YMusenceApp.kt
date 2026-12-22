@@ -885,6 +885,36 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                                 GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
                             }
+                            Panel(if (ru) "Белый список приложений" else "App allowlist") {
+                                var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
+                                var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
+                                var query by remember { mutableStateOf("") }
+                                val apps = remember {
+                                    val pm = context.packageManager
+                                    pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+                                        .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+                                        .distinctBy { it.first }.sortedBy { it.second.lowercase() }
+                                }
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (ru) "Только выбранные приложения" else "Only selected apps", color = Color.White, modifier = Modifier.weight(1f))
+                                    Switch(checked = enabled, onCheckedChange = {
+                                        enabled = it
+                                        prefs.edit().putBoolean("whitelist_enabled", it).apply()
+                                    })
+                                }
+                                if (enabled) {
+                                    OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(if (ru) "Поиск" else "Search") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors())
+                                    apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Checkbox(checked = pkg in allowed, onCheckedChange = { checked ->
+                                                allowed = if (checked) allowed + pkg else allowed - pkg
+                                                prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                            })
+                                            Text(label, color = Color.White)
+                                        }
+                                    }
+                                }
+                            }
                             Panel(if (ru) "Уведомления" else "Notifications") {
                                 GradientButton(if (ru) "Настройки уведомлений Android" else "Android notification settings") {
                                     context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
