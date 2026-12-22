@@ -376,7 +376,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         .put("profiles", org.json.JSONArray().apply {
             profileNames.sorted().forEach { name ->
                 val raw = prefs.getString("profile:" + name, null) ?: return@forEach
-                put(org.json.JSONObject().put("name", name).put("data", org.json.JSONObject(raw)))
+                val portableProfile = org.json.JSONObject(raw).apply {
+                    // Device identity is local metadata and must not travel with account settings.
+                    remove("modifiedByDeviceId")
+                }
+                put(org.json.JSONObject().put("name", name).put("data", portableProfile))
             }
         })
         .toString()
@@ -410,6 +414,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 val name = entry.optString("name").trim()
                 val data = entry.optJSONObject("data") ?: continue
                 if (name.isBlank()) continue
+                // Rebind profile ownership metadata to this installation after cloud restore.
+                data.put("modifiedByDeviceId", localDeviceId)
                 editor.putString("profile:" + name, data.toString())
                 restoredNames += name
             }
