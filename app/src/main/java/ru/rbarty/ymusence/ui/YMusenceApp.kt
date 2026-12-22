@@ -1153,7 +1153,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             )
                             if (settingsSubpage == "menu") {
                                 Panel(stringResource(R.string.settings_title), accent = true) {
-                                    Text(stringResource(R.string.settings_section_personalization), color = Muted, fontSize = 11.sp)
                                     GradientButton(stringResource(R.string.settings_section_personalization)) { settingsSubpage = "personalization" }
                                     GradientButton(stringResource(R.string.settings_section_presence)) { settingsSubpage = "presence" }
                                     GradientButton(stringResource(R.string.settings_section_statistics)) { settingsSubpage = "statistics" }
@@ -1162,11 +1161,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     GradientButton(stringResource(R.string.settings_section_about)) { settingsSubpage = "about" }
                                 }
                             } else {
-                                TextButton(onClick = { settingsSubpage = "menu" }) {
-                                    Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                                }
-                                when (settingsSubpage) {
-                                    "personalization" -> {
+                                TextButton(onClick = { settingsSubpage = "menu" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            }
+                            if (settingsSubpage == "personalization") {
+                            Text(stringResource(R.string.settings_section_personalization), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.language_setting_title)) {
                                 val languageChoices = listOf(
                                     "system" to stringResource(R.string.language_system),
@@ -1189,30 +1187,20 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         Text("⌄", color = AccentText)
                                     }
                                     if (languageMenuExpanded) {
-                                        Column(
-                                            Modifier.fillMaxWidth().padding(top = 6.dp)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(Glass)
-                                                .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
-                                                .padding(6.dp)
-                                        ) {
+                                        Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
                                             languageChoices.forEach { (tag, label) ->
-                                                Row(
-                                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
-                                                        .clickable {
-                                                            selectedLanguage = tag
-                                                            val tags = if (tag == "system") "" else tag
-                                                            localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                                            languageMenuExpanded = false
-                                                        }.padding(horizontal = 12.dp, vertical = 12.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
+                                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
+                                                    selectedLanguage = tag
+                                                    val tags = if (tag == "system") "" else tag
+                                                    localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
+                                                    languageMenuExpanded = false
+                                                }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                                     Text(label, color = Foreground, modifier = Modifier.weight(1f))
                                                     if (tag == selectedLanguage) Text("✓", color = AccentText)
                                                 }
                                             }
                                         }
-                                    
+                                    }
                                 }
                             }
                             Panel(stringResource(R.string.settings_appearance)) {
@@ -1234,34 +1222,24 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         Text("⌄", color = AccentText)
                                     }
                                     if (themeMenuExpanded) {
-                                        Column(
-                                            Modifier.fillMaxWidth().padding(top = 6.dp)
-                                                .clip(RoundedCornerShape(16.dp))
-                                                .background(Glass)
-                                                .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
-                                                .padding(6.dp)
-                                        ) {
+                                        Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
                                             themes.forEach { (key, label) ->
-                                                Row(
-                                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp))
-                                                        .clickable {
-                                                            selectedTheme = key
-                                                            themePrefs.edit().putString("theme", key).apply()
-                                                            themeMenuExpanded = false
-                                                        }.padding(horizontal = 12.dp, vertical = 12.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
+                                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
+                                                    selectedTheme = key
+                                                    themePrefs.edit().putString("theme", key).apply()
+                                                    themeMenuExpanded = false
+                                                }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                                     Text(label, color = Foreground, modifier = Modifier.weight(1f))
                                                     if (key == selectedTheme) Text("✓", color = AccentText)
                                                 }
                                             }
                                         }
-                                    
+                                    }
                                 }
                             }
-
-                                    }
-                                    "presence" -> {
+                            if (settingsSubpage == "presence") {
+                            }
+                            Text(stringResource(R.string.settings_section_presence), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.discord_presence_title)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
@@ -1281,9 +1259,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     })
                                 }
                             }
-
-                                    }
-                                    "statistics" -> {
+                            if (settingsSubpage == "statistics") {
+                            }
+                            Text(stringResource(R.string.settings_section_statistics), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.statistics_tab)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
@@ -1294,9 +1272,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                                 GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
                             }
-
-                                    }
-                                    "apps" -> {
+                            if (settingsSubpage == "apps") {
+                            }
+                            Text(stringResource(R.string.settings_section_apps), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.settings_app_allowlist)) {
                                 var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
                                 var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
@@ -1329,32 +1307,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             Text("⌄", color = AccentText)
                                         }
                                         if (appsMenuExpanded) {
-                                            Column(
-                                                Modifier.fillMaxWidth().padding(top = 6.dp)
-                                                    .heightIn(max = 420.dp)
-                                                    .clip(RoundedCornerShape(16.dp))
-                                                    .background(Glass)
-                                                    .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
-                                                    .padding(8.dp)
-                                            ) {
-                                                OutlinedTextField(
-                                                    value = query,
-                                                    onValueChange = { query = it },
-                                                    label = { Text(stringResource(R.string.search)) },
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    singleLine = true,
-                                                    colors = fieldColors()
-                                                )
+                                            Column(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
+                                                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
                                                 Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
                                                     apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
-                                                        Row(
-                                                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                                                                .clickable {
-                                                                    allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
-                                                                    prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                                }.padding(horizontal = 8.dp, vertical = 9.dp),
-                                                            verticalAlignment = Alignment.CenterVertically
-                                                        ) {
+                                                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
+                                                            allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
+                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
+                                                        }.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                                                             Checkbox(checked = pkg in allowed, onCheckedChange = {
                                                                 allowed = if (it) allowed + pkg else allowed - pkg
                                                                 prefs.edit().putStringSet("whitelist_packages", allowed).apply()
@@ -1364,13 +1324,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     }
                                                 }
                                             }
-                                        
+                                        }
                                     }
                                 }
                             }
-
-                                    }
-                                    "account" -> {
+                            if (settingsSubpage == "account") {
+                            }
+                            Text(stringResource(R.string.settings_section_account), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.settings_notifications)) {
                                 GradientButton(stringResource(R.string.settings_android_notification_settings)) {
                                     context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
@@ -1379,9 +1339,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.account_title)) {
                                 GradientButton(stringResource(R.string.account_title)) { page = "account" }
                             }
-
-                                    }
-                                    "about" -> {
+                            if (settingsSubpage == "about") {
+                            }
+                            Text(stringResource(R.string.settings_section_about), color = AccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, top = 5.dp))
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -1470,9 +1430,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
                                 }
                             }
-                                    }
-                                    else -> { settingsSubpage = "menu" }
-                                }
                             }
                         }
                         "home" -> {
