@@ -415,6 +415,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             }
             profileNames = restoredNames.distinct().sorted()
             editor.putStringSet("profiles", profileNames.toSet())
+            editor.apply()
         }
         prefs.edit()
             .putString("appName", appName)
