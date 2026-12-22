@@ -944,7 +944,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                     }
                     Spacer(Modifier.width(6.dp))
-                    val settingsLabel = if (context.resources.configuration.locales[0].language == "ru") "Настройки" else "Settings"
+                    val settingsLabel = stringResource(R.string.settings_tab)
                     Box(
                         Modifier.size(39.dp).clip(CircleShape)
                             .background(if (page == "settings") Purple else Color(0xFF32144F))
