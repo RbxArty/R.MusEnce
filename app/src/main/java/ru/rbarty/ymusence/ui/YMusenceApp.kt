@@ -1814,7 +1814,7 @@ private fun RMusenceDialog(
                     .heightIn(max = 640.dp)
                     .clip(RoundedCornerShape(28.dp))
                     .background(
-                        surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC24112F))),
+                        surfaceGradient(listOf(Glass, Deep, Glass)),
                         RoundedCornerShape(28.dp)
                     )
                     .border(1.dp, standardThemeOutline(), RoundedCornerShape(28.dp))
