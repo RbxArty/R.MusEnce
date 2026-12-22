@@ -44,6 +44,8 @@ import androidx.compose.runtime.*
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -680,11 +682,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
                             DropdownMenuItem(
-                                text = { Text(if (context.resources.configuration.locales[0].language == "ru") "Настройки" else "Settings", color = Color.White) },
-                                onClick = { page = "settings"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
                                 text = { Text(stringResource(R.string.about_tab), color = Color.White) },
                                 onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
@@ -693,6 +690,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             DropdownMenuItem(text = { Text("Terms of Use", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text("License & Copyright", color = Color.White) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                         }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    val settingsLabel = if (context.resources.configuration.locales[0].language == "ru") "Настройки" else "Settings"
+                    Box(
+                        Modifier.size(39.dp).clip(CircleShape)
+                            .background(if (page == "settings") Purple else Color(0xFF32144F))
+                            .semantics { contentDescription = settingsLabel }
+                            .clickable { page = "settings"; menuExpanded = false },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("⚙", color = Color.White, fontSize = 23.sp)
                     }
                     Spacer(Modifier.width(10.dp))
                     Box(
