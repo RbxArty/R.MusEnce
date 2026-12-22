@@ -941,16 +941,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             shadowElevation = 18.dp
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.editor_tab), color = Foreground) },
-                                onClick = { page = "editor"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.automation), color = Foreground) },
-                                onClick = { page = "automation"; menuExpanded = false },
-                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                            )
-                            DropdownMenuItem(
                                 text = { Text(stringResource(R.string.account_title), color = Foreground) },
                                 onClick = { page = "account"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
