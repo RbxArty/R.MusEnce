@@ -137,6 +137,9 @@
     <string name="statistics_favourite_artists">ARTISTI PREFERITI</string>
     <string name="statistics_top_artists_time">TOP 10 ARTISTI · TEMPO</string>
     <string name="statistics_top_tracks_time">TOP 10 BRANI · TEMPO</string>
+    <string name="statistics_top_tracks_title">TOP 10 BRANI</string>
+    <string name="statistics_top_tracks_mode_time">Per tempo</string>
+    <string name="statistics_top_tracks_mode_plays">Per ascolti</string>
     <string name="statistics_top_tracks_plays">TOP 10 BRANI · RIPRODUZIONI</string>
     <string name="statistics_by_apps">ASCOLTI PER APP</string>
     <string name="statistics_less">MENO</string>
