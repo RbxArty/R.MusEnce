@@ -774,7 +774,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = acceptTermsOfUse, onCheckedChange = { acceptTermsOfUse = it })
                         Column(Modifier.weight(1f)) {
-                            Text("I have read and accept the", color = Foreground, fontSize = 12.sp)
+                            Text(stringResource(R.string.legal_accept_prefix), color = Foreground, fontSize = 12.sp)
                             TextButton(onClick = { openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(0.dp)) { Text(stringResource(R.string.terms_of_use_link), color = MaterialTheme.colorScheme.primary) }
                         }
                     }
@@ -1035,7 +1035,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 shadowElevation = 18.dp
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text(accountSession?.email ?: "Google account", color = Muted, fontSize = 11.sp) },
+                                    text = { Text(accountSession?.email ?: stringResource(R.string.account_google_title), color = Muted, fontSize = 11.sp) },
                                     onClick = { accountMenuExpanded = false },
                                     enabled = false
                                 )
@@ -1285,7 +1285,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     onDismissRequest = { profilesExpanded = false },
                                     modifier = Modifier
                                         .widthIn(min = 190.dp, max = 280.dp)
-                                        .background(Glass, RoundedCornerShape(18.dp))
+                                        .background(surfaceGradient(listOf(Glass, Deep, Glass)), RoundedCornerShape(18.dp))
                                         .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)),
                                     shape = RoundedCornerShape(18.dp),
                                     containerColor = Color.Transparent,
