@@ -64,7 +64,7 @@ internal data class PersonalLibraryTrack(
     val storagePath: String = ""
 )
 
-private object PersonalMediaLibraryStore {
+internal object PersonalMediaLibraryStore {
     private fun prefs(context: Context) =
         context.getSharedPreferences(LIBRARY_PREFS, Context.MODE_PRIVATE)
 
@@ -175,6 +175,7 @@ private object PersonalMediaLibraryStore {
 
     fun remove(context: Context, track: PersonalLibraryTrack) {
         File(directory(context), track.localFileName).delete()
+        File(directory(context), "${track.id}.jpg").delete()
         markDeleted(context, track.id)
         save(context, load(context).filterNot { it.id == track.id })
     }
