@@ -358,7 +358,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
     var settingsSyncReadyUser by remember { mutableStateOf("") }
     var applyingCloudSettings by remember { mutableStateOf(false) }
-    var skipNextSettingsPush by remember { mutableStateOf(false) }
     var settingsSyncStatus by remember { mutableStateOf("") }
 
     fun portableSettingsJson(): String = org.json.JSONObject()
@@ -372,7 +371,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     fun applyPortableSettings(json: String) {
         val remote = org.json.JSONObject(json)
         applyingCloudSettings = true
-        skipNextSettingsPush = true
         selectedTheme = remote.optString("theme", selectedTheme)
             .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
         themePrefs.edit().putString("theme", selectedTheme).apply()
@@ -443,10 +441,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     ) {
         val session = accountSession ?: return@LaunchedEffect
         if (settingsSyncReadyUser != session.userId || applyingCloudSettings) return@LaunchedEffect
-        if (skipNextSettingsPush) {
-            skipNextSettingsPush = false
-            return@LaunchedEffect
-        }
         delay(700L)
         try {
             val current = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
@@ -960,6 +954,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         "settings" -> {
                             val ru = context.resources.configuration.locales[0].language == "ru"
                             PageHeading(if (ru) "Настройки" else "Settings", appBrandName)
+                            Text(
+                                (if (ru) "Синхронизация настроек: " else "Settings sync: ") + settingsSyncStatus,
+                                color = Muted, fontSize = 11.sp
+                            )
                             Panel(if (ru) "Оформление" else "Appearance") {
                                 val themes = listOf("system" to (if (ru) "Системная" else "System"), "light" to (if (ru) "Светлая" else "Light"), "dark" to (if (ru) "Тёмная" else "Dark"), "cosmic" to "R.MusEnce")
                                 themes.forEach { (key, label) ->
