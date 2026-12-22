@@ -786,7 +786,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     showBackgroundDialog = false
                     showGoogleLoginPrompt = accountSession == null
                     legalConsentAccepted = true
-                }, colors = ButtonDefaults.buttonColors(containerColor = Violet, disabledContainerColor = Color(0xFF393044))) {
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Text(stringResource(R.string.legal_accept_continue), color = MaterialTheme.colorScheme.onPrimary)
                 }
             },
@@ -812,7 +812,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
                         }.onFailure { accountMessage = it.message ?: context.getString(R.string.account_sign_in_failed) }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Violet)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Foreground) }
             },
             dismissButton = {
@@ -843,7 +843,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.parse("package:" + context.packageName)))
                     }
-                }) { Text(stringResource(R.string.background_activity_open), color = Magenta) }
+                }) { Text(stringResource(R.string.background_activity_open), color = MaterialTheme.colorScheme.primary) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -1425,14 +1425,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     .putStringSet("profiles", updated.toSet()).apply()
                                                 profileNames = updated
                                             }
-                                        }) { Text(stringResource(R.string.duplicate_profile), color = Color(0xFFE8B7FF)) }
+                                        }) { Text(stringResource(R.string.duplicate_profile), color = MaterialTheme.colorScheme.primary) }
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                         TextButton(onClick = { renameTarget = name; renameValue = name }) {
-                                            Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF))
+                                            Text(stringResource(R.string.rename_profile), color = MaterialTheme.colorScheme.primary)
                                         }
                                         TextButton(onClick = { deleteTarget = name }) {
-                                            Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A))
+                                            Text(stringResource(R.string.delete_profile), color = MaterialTheme.colorScheme.error)
                                         }
                                     }
                                 }
@@ -1728,7 +1728,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                     deleteTarget = null
                 }) {
-                    Text(stringResource(R.string.delete_profile), color = Color(0xFFFF8A9A))
+                    Text(stringResource(R.string.delete_profile), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
@@ -1771,7 +1771,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                     }
                     renameTarget = null
-                }) { Text(stringResource(R.string.rename_profile), color = Color(0xFFE8B7FF)) }
+                }) { Text(stringResource(R.string.rename_profile), color = MaterialTheme.colorScheme.primary) }
             },
             dismissButton = {
                 TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.cancel), color = Muted) }
@@ -1893,7 +1893,7 @@ private fun ReleaseUpdatePrompt() {
                         )
                     }
                 }) {
-                    Text(stringResource(R.string.update_now), color = Color(0xFFE8B7FF))
+                    Text(stringResource(R.string.update_now), color = MaterialTheme.colorScheme.primary)
                 }
             },
             dismissButton = {
