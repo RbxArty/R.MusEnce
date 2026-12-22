@@ -11,7 +11,9 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /** Supabase Auth + owner-only listening-history storage. */
-data class UserSettingsSnapshot(val settingsJson: String, val updatedAt: String)\n\nclass SupabaseAccountClient(
+data class UserSettingsSnapshot(val settingsJson: String, val updatedAt: String)
+
+class SupabaseAccountClient(
     private val projectUrl: String = PROJECT_URL,
     private val publishableKey: String = PUBLISHABLE_KEY,
     private val connectTimeoutMs: Int = 12_000,
