@@ -170,8 +170,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
     // The local statistics store is initialized synchronously by MainActivity
     // before Compose starts, so tracking never depends on Google sign-in or tab navigation.
-    LaunchedEffect(track) {
-        ListeningStatsStore.record(track)
+    var collectStatistics by remember { mutableStateOf(prefs.getBoolean("collect_statistics", true)) }
+    LaunchedEffect(track, collectStatistics) {
+        if (collectStatistics) ListeningStatsStore.record(track)
     }
 
     LaunchedEffect(legalConsentAccepted, accountSession) {
@@ -852,7 +853,19 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                             }
                             Panel(stringResource(R.string.statistics_tab)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (ru) "Сбор статистики" else "Collect listening statistics", color = Color.White, modifier = Modifier.weight(1f))
+                                    Switch(checked = collectStatistics, onCheckedChange = {
+                                        collectStatistics = it
+                                        prefs.edit().putBoolean("collect_statistics", it).apply()
+                                    })
+                                }
                                 GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
+                            }
+                            Panel(if (ru) "Уведомления" else "Notifications") {
+                                GradientButton(if (ru) "Настройки уведомлений Android" else "Android notification settings") {
+                                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                                }
                             }
                             Panel(stringResource(R.string.account_title)) {
                                 GradientButton(stringResource(R.string.account_title)) { page = "account" }
