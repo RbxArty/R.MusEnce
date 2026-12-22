@@ -482,7 +482,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val remote = org.json.JSONObject(json)
         applyingCloudSettings = true
         selectedTheme = remote.optString("theme", selectedTheme).takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic"
-            .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
         themePrefs.edit().putString("theme", selectedTheme).apply()
         selectedLanguage = remote.optString("language", selectedLanguage)
             .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
