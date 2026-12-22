@@ -18,9 +18,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -30,7 +32,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -698,7 +703,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
 
     if (!legalConsentAccepted) {
-        AlertDialog(
+        RMusenceDialog(
             onDismissRequest = { },
             title = { Text("Welcome to R.MusEnce", color = Foreground, fontWeight = FontWeight.Bold) },
             text = {
@@ -730,14 +735,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Text("Accept and continue", color = Foreground)
                 }
             },
-            containerColor = Deep,
-            titleContentColor = Foreground,
-            textContentColor = Muted
         )
     }
 
     if (showGoogleLoginPrompt && legalConsentAccepted && accountSession == null) {
-        AlertDialog(
+        RMusenceDialog(
             onDismissRequest = {
                 showGoogleLoginPrompt = false
                 showBackgroundDialog = !prefs.getBoolean("background_permission_prompt_shown", false)
@@ -766,14 +768,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Text(stringResource(R.string.google_login_prompt_later), color = Muted)
                 }
             },
-            containerColor = Deep,
-            titleContentColor = Foreground,
-            textContentColor = Muted
         )
     }
 
     if (showBackgroundDialog) {
-        AlertDialog(
+        RMusenceDialog(
             onDismissRequest = {
                 showBackgroundDialog = false
                 prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
@@ -797,7 +796,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
                 }) { Text(stringResource(R.string.later), color = Muted) }
             },
-            containerColor = Deep
         )
     }
 
@@ -1642,7 +1640,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
     if (deleteTarget != null) {
         val target = deleteTarget!!
-        AlertDialog(
+        RMusenceDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text(stringResource(R.string.delete_profile), color = Foreground) },
             text = { Text(stringResource(R.string.delete_profile_confirmation, target), color = Muted) },
@@ -1670,13 +1668,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Text(stringResource(R.string.cancel), color = Muted)
                 }
             },
-            containerColor = Deep,
-            titleContentColor = Foreground,
-            textContentColor = Muted
         )
     }
     if (renameTarget != null) {
-        AlertDialog(
+        RMusenceDialog(
             onDismissRequest = { renameTarget = null },
             title = { Text(stringResource(R.string.rename_profile), color = Foreground) },
             text = {
@@ -1713,9 +1708,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             dismissButton = {
                 TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.cancel), color = Muted) }
             },
-            containerColor = Deep,
-            titleContentColor = Foreground,
-            textContentColor = Muted
         )
     }
     }
@@ -1728,6 +1720,75 @@ private data class AvailableRelease(
     val versionCode: Int,
     val pageUrl: String
 )
+
+
+@Composable
+private fun RMusenceDialog(
+    onDismissRequest: () -> Unit,
+    title: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null
+) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        AnimatedVisibility(
+            visible = true,
+            enter = fadeIn() + scaleIn(initialScale = 0.94f)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(0.92f)
+                    .widthIn(max = 440.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(
+                        surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC24112F))),
+                        RoundedCornerShape(28.dp)
+                    )
+                    .border(1.dp, standardThemeOutline(), RoundedCornerShape(28.dp))
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(0.22f)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red))
+                                else standardThemeOutline()
+                            )
+                    )
+                    ProvideTextStyle(
+                        MaterialTheme.typography.titleLarge.copy(
+                            color = Foreground,
+                            fontWeight = FontWeight.Bold
+                        )
+                    ) { title() }
+                    ProvideTextStyle(
+                        MaterialTheme.typography.bodyMedium.copy(
+                            color = Muted,
+                            lineHeight = 20.sp
+                        )
+                    ) { text() }
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        dismissButton?.invoke()
+                        Spacer(Modifier.width(8.dp))
+                        confirmButton()
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun ReleaseUpdatePrompt() {
@@ -1744,7 +1805,7 @@ private fun ReleaseUpdatePrompt() {
     }
 
     availableRelease?.let { release ->
-        AlertDialog(
+        RMusenceDialog(
             onDismissRequest = { availableRelease = null },
             title = { Text(stringResource(R.string.update_available_title), color = Foreground) },
             text = {
@@ -1770,9 +1831,6 @@ private fun ReleaseUpdatePrompt() {
                     Text(stringResource(R.string.update_later), color = Muted)
                 }
             },
-            containerColor = Deep,
-            titleContentColor = Foreground,
-            textContentColor = Muted
         )
     }
 }
