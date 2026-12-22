@@ -268,4 +268,7 @@
     <string name="settings_section_apps">Applicazioni</string>
     <string name="settings_section_account">Account e notifiche</string>
     <string name="settings_section_about">Informazioni sull’app</string>
+
+    <string name="build_type_debug">Versione di debug</string>
+    <string name="build_type_release">Versione di rilascio</string>
 </resources>
