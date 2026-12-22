@@ -22,7 +22,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -1007,8 +1006,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         Text(
                             accountMessage,
                             modifier = Modifier.fillMaxWidth()
-                                .background(Glass, RoundedCornerShape(13.dp))
-                                .border(1.dp, Magenta.copy(alpha = .35f), RoundedCornerShape(13.dp))
+                                .background(surfaceGradient(listOf(Glass, Deep, Glass)), RoundedCornerShape(16.dp))
+                                .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
                                 .padding(horizontal = 12.dp, vertical = 9.dp),
                             color = Foreground,
                             fontSize = 11.sp,
