@@ -91,7 +91,7 @@ internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "
 @Composable
 private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
 @Composable
-private fun appearanceOutline(): Brush = if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else {
+internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else {
     val edge = if (LocalAppearance.current == "light") Color(0xFFD8D8DC) else Color(0xFF3B3B40)
     Brush.linearGradient(listOf(edge, edge))
 }
@@ -637,7 +637,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 Row(
                     Modifier.fillMaxWidth()
                         .background(surfaceGradient(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
-                        .border(1.dp, appearanceOutline(), RoundedCornerShape(24.dp))
+                        .border(1.dp, standardThemeOutline(), RoundedCornerShape(24.dp))
                         .padding(horizontal = 11.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
