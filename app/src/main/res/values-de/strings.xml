@@ -196,4 +196,27 @@
     <string name="language_german">Deutsch</string>
     <string name="language_french">Französisch</string>
     <string name="language_italian">Italienisch</string>
+
+    <string name="about_tagline">Deine Präsenz. Deine Atmosphäre.</string>
+    <string name="diagnostics_title">VOLLSTÄNDIGE APP-DIAGNOSE</string>
+    <string name="diagnostics_description">Diagnosedaten zur App, zu Android, Geräteressourcen, Berechtigungen, Hintergrundausführung, Netzwerk, Discord, Medien, Konto und Cloud-Synchronisierung exportieren. Titelnamen, Künstlernamen, OAuth-Tokens, E-Mail-Adressen und Konto-IDs werden nicht aufgenommen.</string>
+    <string name="diagnostics_test_full_payload">Vollständige Aktivität ohne Plattformdaten testen (Playing)</string>
+    <string name="diagnostics_test_full_payload_success">Vollständige Musikaktivität als Playing ohne Android-Plattformdaten für 10 Sekunden gesendet. Enthält Zeitstempel, Cover und die Schaltfläche „Open in“. Prüfe dein Profil mit einem zweiten Discord-Konto.</string>
+    <string name="diagnostics_test_unavailable_basic">Test nicht verfügbar: Aktiviere zuerst Rich Presence und starte die Wiedergabe.</string>
+    <string name="diagnostics_test_timestamps">Nur Zeitstempel testen (Playing)</string>
+    <string name="diagnostics_test_timestamps_success">Der Zeitstempel-Test wurde für 10 Sekunden gesendet. Prüfe Discord mit einem anderen Konto.</string>
+    <string name="diagnostics_test_artwork">Nur Cover testen (Playing)</string>
+    <string name="diagnostics_test_artwork_success">Der Cover-Test wurde für 10 Sekunden gesendet. Prüfe Discord mit einem anderen Konto.</string>
+    <string name="diagnostics_test_album">Nur Albumtext testen (Playing)</string>
+    <string name="diagnostics_test_album_success">Der Albumtext-Test wurde für 10 Sekunden gesendet. Prüfe Discord mit einem anderen Konto.</string>
+    <string name="diagnostics_test_button">Nur die Schaltfläche „Open in“ testen (Playing)</string>
+    <string name="diagnostics_test_button_success">Der Schaltflächen-Test wurde für 10 Sekunden gesendet. Prüfe Discord mit einem anderen Konto.</string>
+    <string name="diagnostics_test_button_unavailable">Test nicht verfügbar: Aktiviere Rich Presence, starte die Wiedergabe und verwende eine Quelle mit Medien-URL.</string>
+    <string name="diagnostics_test_minimal">Minimale standardisierte Playing-Aktivität testen</string>
+    <string name="diagnostics_test_minimal_success">Minimale standardisierte Playing-Aktivität ohne App-Namensüberschreibung, Plattformdaten oder optionale Felder gesendet. Prüfe Discord mit einem anderen Konto.</string>
+    <string name="diagnostics_export">Diagnose exportieren</string>
+    <string name="legal_documents_title">RECHTLICHE DOKUMENTE</string>
+    <string name="legal_privacy_policy">Datenschutzerklärung</string>
+    <string name="legal_terms_of_use">Nutzungsbedingungen</string>
+    <string name="legal_license_copyright">Lizenz &amp; Urheberrecht</string>
 </resources>
