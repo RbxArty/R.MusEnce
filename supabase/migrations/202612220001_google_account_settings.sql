@@ -25,6 +25,44 @@ create policy "Users can update their own application settings"
 
 grant select, insert, update on public.rmusence_user_settings to authenticated;
 
+-- Atomic compare-and-set prevents an older device snapshot from replacing a newer one.
+create or replace function public.rmusence_compare_and_set_user_settings(
+    p_settings jsonb,
+    p_expected_updated_at timestamptz
+)
+returns table(settings jsonb, updated_at timestamptz)
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $
+declare
+    v_user_id uuid := auth.uid();
+    v_row public.rmusence_user_settings%rowtype;
+begin
+    if v_user_id is null then
+        raise exception 'authentication_required' using errcode = '28000';
+    end if;
+    if p_settings is null or jsonb_typeof(p_settings) <> 'object' then
+        raise exception 'settings_must_be_json_object' using errcode = '22023';
+    end if;
+
+    update public.rmusence_user_settings as target
+       set settings = p_settings
+     where target.user_id = v_user_id
+       and target.updated_at = p_expected_updated_at
+    returning target.* into v_row;
+
+    if not found then
+        return;
+    end if;
+
+    return query select v_row.settings, v_row.updated_at;
+end;
+$;
+
+revoke all on function public.rmusence_compare_and_set_user_settings(jsonb, timestamptz) from public, anon;
+grant execute on function public.rmusence_compare_and_set_user_settings(jsonb, timestamptz) to authenticated;
+
 -- Keep the timestamp authoritative for cross-device conflict resolution.
 create or replace function public.rmusence_touch_user_settings_updated_at()
 returns trigger
