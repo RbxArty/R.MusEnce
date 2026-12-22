@@ -1,0 +1,282 @@
+package ru.rbarty.ymusence.media
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.File
+
+internal data class PersonalLibraryPlaybackState(
+    val track: PersonalLibraryTrack,
+    val isPlaying: Boolean,
+    val positionMs: Long,
+    val durationMs: Long
+)
+
+internal class PersonalLibraryPlaybackController(context: Context) {
+    private val appContext = context.applicationContext
+    private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var player: MediaPlayer? = null
+    private var progressJob: Job? = null
+    private var focusRequest: AudioFocusRequest? = null
+    private val _state = MutableStateFlow<PersonalLibraryPlaybackState?>(null)
+    val state: StateFlow<PersonalLibraryPlaybackState?> = _state.asStateFlow()
+
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change <= AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause()
+    }
+
+    fun play(track: PersonalLibraryTrack) {
+        stopInternal()
+        requestFocus()
+        val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
+        require(file.isFile) { "The audio file is not available on this device." }
+        val next = MediaPlayer()
+        player = next
+        _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L)
+        next.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+        )
+        next.setOnPreparedListener { media ->
+            media.start()
+            _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong())
+            startProgressUpdates()
+        }
+        next.setOnCompletionListener { media ->
+            progressJob?.cancel()
+            _state.value = PersonalLibraryPlaybackState(track, false, media.duration.toLong(), media.duration.toLong())
+            abandonFocus()
+        }
+        next.setOnErrorListener { _, _, _ ->
+            stop()
+            true
+        }
+        next.setDataSource(file.absolutePath)
+        next.prepareAsync()
+    }
+
+    fun toggle() {
+        val current = _state.value ?: return
+        val media = player ?: return
+        if (media.isPlaying) pause() else {
+            requestFocus()
+            media.start()
+            _state.value = current.copy(isPlaying = true)
+            startProgressUpdates()
+        }
+    }
+
+    fun seekTo(positionMs: Long) {
+        val media = player ?: return
+        val target = positionMs.coerceIn(0L, media.duration.toLong())
+        media.seekTo(target.toInt())
+        _state.value = _state.value?.copy(positionMs = target)
+    }
+
+    fun stop() {
+        stopInternal()
+        _state.value = null
+    }
+
+    fun release() {
+        stopInternal()
+        scope.coroutineContext[Job]?.cancel()
+    }
+
+    private fun pause() {
+        val media = player ?: return
+        if (runCatching { media.isPlaying }.getOrDefault(false)) {
+            media.pause()
+            progressJob?.cancel()
+            _state.value = _state.value?.copy(isPlaying = false, positionMs = media.currentPosition.toLong())
+        }
+        abandonFocus()
+    }
+
+    private fun startProgressUpdates() {
+        progressJob?.cancel()
+        progressJob = scope.launch {
+            while (isActive) {
+                val media = player ?: break
+                val current = _state.value ?: break
+                _state.value = current.copy(
+                    positionMs = runCatching { media.currentPosition.toLong() }.getOrDefault(current.positionMs),
+                    durationMs = runCatching { media.duration.toLong() }.getOrDefault(current.durationMs)
+                )
+                delay(500)
+            }
+        }
+    }
+
+    private fun requestFocus() {
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener(focusListener)
+            .setWillPauseWhenDucked(true)
+            .build()
+        focusRequest = request
+        val result = audioManager.requestAudioFocus(request)
+        check(result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { "Audio focus is currently unavailable." }
+    }
+
+    private fun abandonFocus() {
+        focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+        focusRequest = null
+    }
+
+    private fun stopInternal() {
+        progressJob?.cancel()
+        progressJob = null
+        runCatching { player?.stop() }
+        runCatching { player?.release() }
+        player = null
+        abandonFocus()
+    }
+}
+
+@Composable
+internal fun PersonalLibraryMiniPlayer(
+    state: PersonalLibraryPlaybackState,
+    onOpen: () -> Unit,
+    onToggle: () -> Unit
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+            .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp))
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(
+            Modifier.size(42.dp).clip(RoundedCornerShape(11.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
+            Text(state.track.artist.ifBlank { " " }, color = Muted, fontSize = 10.sp, maxLines = 1)
+        }
+        Text(
+            if (state.isPlaying) "Ⅱ" else "▶",
+            modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                .clickable(onClick = onToggle)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            color = Foreground,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+internal fun PersonalLibraryFullPlayerScreen(
+    state: PersonalLibraryPlaybackState?,
+    onToggle: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onStop: () -> Unit
+) {
+    if (state == null) return
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(26.dp))
+            .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+            .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
+            .padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Column(
+            Modifier.size(210.dp).clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 82.sp)
+        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(state.track.title, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(state.track.artist.ifBlank { "Unknown artist" }, color = Muted, fontSize = 14.sp)
+            state.track.album?.let { Text(it, color = Muted, fontSize = 11.sp) }
+        }
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Slider(
+                value = state.positionMs.coerceAtMost(state.durationMs.coerceAtLeast(1L)).toFloat(),
+                onValueChange = { onSeek(it.toLong()) },
+                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat()
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(formatLibraryTime(state.positionMs), color = Muted, fontSize = 10.sp)
+                Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 10.sp)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = onToggle,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text(if (state.isPlaying) "Ⅱ" else "▶", color = MaterialTheme.colorScheme.onPrimary, fontSize = 20.sp)
+            }
+            Button(
+                onClick = onStop,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Text("×", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 20.sp)
+            }
+        }
+    }
+}
+
+private fun formatLibraryTime(milliseconds: Long): String {
+    val seconds = milliseconds.coerceAtLeast(0L) / 1000L
+    return "%d:%02d".format(seconds / 60L, seconds % 60L)
+}
