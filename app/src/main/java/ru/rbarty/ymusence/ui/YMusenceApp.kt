@@ -1445,7 +1445,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                         }
                                                     }
                                                 }
-                    }
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
