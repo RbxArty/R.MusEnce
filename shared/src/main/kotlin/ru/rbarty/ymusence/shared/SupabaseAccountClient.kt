@@ -113,21 +113,23 @@ class SupabaseAccountClient(
         }
         val baseUrl = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_settings"
         val url: String
-        val method: String
+        val requestBody: JsonObject
         val headers: Map<String, String>
         if (expectedUpdatedAt.isNullOrBlank()) {
             // Initial seed. Keep upsert semantics for accounts with no snapshot yet.
             url = "$baseUrl?on_conflict=user_id"
-            method = "POST"
+            requestBody = body
             headers = mapOf("Prefer" to "resolution=merge-duplicates,return=representation")
         } else {
-            // Optimistic concurrency: never overwrite a cloud version we have not read.
-            url = "$baseUrl?user_id=eq.${urlEncode(session.userId)}" +
-                "&updated_at=eq.${urlEncode(expectedUpdatedAt)}"
-            method = "PATCH"
-            headers = mapOf("Prefer" to "return=representation")
+            // Use an atomic server-side compare-and-set; do not rely on client clock ordering.
+            url = "${projectUrl.trimEnd('/')}/rest/v1/rpc/rmusence_compare_and_set_user_settings"
+            requestBody = JsonObject().apply {
+                add("p_settings", settings)
+                addProperty("p_expected_updated_at", expectedUpdatedAt)
+            }
+            headers = emptyMap()
         }
-        val response = request(url, method, body, session.accessToken, extraHeaders = headers)
+        val response = request(url, "POST", requestBody, session.accessToken, extraHeaders = headers)
         val row = response.asJsonArray.firstOrNull()?.asJsonObject
             ?: if (expectedUpdatedAt.isNullOrBlank()) {
                 throw IllegalStateException("Settings save returned no row.")
