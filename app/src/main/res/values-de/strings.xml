@@ -137,6 +137,9 @@
     <string name="statistics_favourite_artists">BEVORZUGTE KÜNSTLER</string>
     <string name="statistics_top_artists_time">TOP 10 KÜNSTLER · HÖRZEIT</string>
     <string name="statistics_top_tracks_time">TOP 10 TITEL · HÖRZEIT</string>
+    <string name="statistics_top_tracks_title">TOP 10 TITEL</string>
+    <string name="statistics_top_tracks_mode_time">Nach Hörzeit</string>
+    <string name="statistics_top_tracks_mode_plays">Nach Wiedergaben</string>
     <string name="statistics_top_tracks_plays">TOP 10 TITEL · WIEDERGABEN</string>
     <string name="statistics_by_apps">HÖREN NACH APPS</string>
     <string name="statistics_less">WENIGER</string>
