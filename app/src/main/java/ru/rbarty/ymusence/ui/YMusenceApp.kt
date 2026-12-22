@@ -12,6 +12,9 @@ import ru.rbarty.ymusence.InstallCounter
 import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
 import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.media.PersonalMediaLibraryScreen
+import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
+import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
+import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import ru.rbarty.ymusence.shared.UserSettingsConflictException
 import androidx.compose.animation.AnimatedVisibility
@@ -219,6 +222,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
     var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
+    val libraryPlayback = remember(context) { PersonalLibraryPlaybackController(context) }
+    val libraryPlaybackState by libraryPlayback.state.collectAsState()
+    DisposableEffect(libraryPlayback) {
+        onDispose { libraryPlayback.release() }
+    }
     val appBrandName = BuildConfig.APP_DISPLAY_NAME
     val activity = context as? Activity
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
@@ -1114,7 +1122,20 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             PersonalMediaLibraryScreen(
                                 accountSession = accountSession,
                                 accountClient = accountClient,
-                                onMessage = { accountMessage = it }
+                                onMessage = { accountMessage = it },
+                                onPlay = { selected ->
+                                    runCatching { libraryPlayback.play(selected); page = "player" }
+                                        .onFailure { accountMessage = it.message ?: context.getString(R.string.library_operation_failed) }
+                                }
+                            )
+                        }
+                        "player" -> {
+                            PageHeading(stringResource(R.string.player_title), stringResource(R.string.player_subtitle))
+                            PersonalLibraryFullPlayerScreen(
+                                state = libraryPlaybackState,
+                                onToggle = { libraryPlayback.toggle() },
+                                onSeek = { libraryPlayback.seekTo(it) },
+                                onStop = { libraryPlayback.stop(); page = "library" }
                             )
                         }
                         "settings" -> {
@@ -1763,6 +1784,16 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                     }
                     Spacer(Modifier.height(8.dp))
+                    }
+                }
+                if (page != "player") {
+                    libraryPlaybackState?.let { playback ->
+                        PersonalLibraryMiniPlayer(
+                            state = playback,
+                            onOpen = { page = "player" },
+                            onToggle = { libraryPlayback.toggle() }
+                        )
+                        Spacer(Modifier.height(8.dp))
                     }
                 }
                 BottomNavigation(page = page, onSelect = { page = it })
