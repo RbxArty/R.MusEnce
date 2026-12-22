@@ -1165,19 +1165,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 stringResource(R.string.settings_sync_status, stringResource(syncStatusLabel)),
                                 color = Muted, fontSize = 11.sp
                             )
-                            if (settingsSubpage == "menu") {
-                                Panel(stringResource(R.string.settings_title), accent = true) {
-                                    GradientButton(stringResource(R.string.settings_section_personalization)) { settingsSubpage = "personalization" }
-                                    GradientButton(stringResource(R.string.settings_section_presence)) { settingsSubpage = "presence" }
-                                    GradientButton(stringResource(R.string.settings_section_statistics)) { settingsSubpage = "statistics" }
-                                    GradientButton(stringResource(R.string.settings_section_apps)) { settingsSubpage = "apps" }
-                                    GradientButton(stringResource(R.string.settings_section_account)) { settingsSubpage = "account" }
-                                    GradientButton(stringResource(R.string.settings_section_about)) { settingsSubpage = "about" }
-                                }
-                            } else {
-                                TextButton(onClick = { settingsSubpage = "menu" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
-                            }
-                            if (settingsSubpage == "personalization") {
                             Panel(stringResource(R.string.settings_title), accent = true) {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { page = "settings_personalization" }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { page = "settings_presence" }
@@ -1202,7 +1189,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 "it" to stringResource(R.string.language_italian)
                                                             )
                                                             var languageMenuExpanded by remember { mutableStateOf(false) }
-                                                            Column(Modifier.animateContentSize()) {
+                                                            Box {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                         .background(Glass).clickable { languageMenuExpanded = true }
@@ -1213,23 +1200,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                AnimatedVisibility(
-                                        visible = languageMenuExpanded,
-                                        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
-                                        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
-                                    ) {
-                                                                    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
-                                                                        languageChoices.forEach { (tag, label) ->
-                                                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
-                                                                                selectedLanguage = tag
-                                                                                val tags = if (tag == "system") "" else tag
-                                                                                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                                                                languageMenuExpanded = false
-                                                                            }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                                                Text(label, color = Foreground, modifier = Modifier.weight(1f))
-                                                                                if (tag == selectedLanguage) Text("✓", color = AccentText)
-                                                                            }
-                                                                        }
+                                                                DropdownMenu(expanded = languageMenuExpanded, onDismissRequest = { languageMenuExpanded = false }) {
+                                                                    languageChoices.forEach { (tag, label) ->
+                                                                        DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
+                                                                            selectedLanguage = tag
+                                                                            val tags = if (tag == "system") "" else tag
+                                                                            localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
+                                                                            languageMenuExpanded = false
+                                                                        })
                                                                     }
                                                                 }
                                                             }
@@ -1241,7 +1219,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 "cosmic" to "R.MusEnce"
                                                             )
                                                             var themeMenuExpanded by remember { mutableStateOf(false) }
-                                                            Column(Modifier.animateContentSize()) {
+                                                            Box {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                         .background(Glass).clickable { themeMenuExpanded = true }
@@ -1252,27 +1230,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                AnimatedVisibility(
-                                        visible = themeMenuExpanded,
-                                        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
-                                        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
-                                    ) {
-                                                                    Column(Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
-                                                                        themes.forEach { (key, label) ->
-                                                                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
-                                                                                selectedTheme = key
-                                                                                themePrefs.edit().putString("theme", key).apply()
-                                                                                themeMenuExpanded = false
-                                                                            }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                                                Text(label, color = Foreground, modifier = Modifier.weight(1f))
-                                                                                if (key == selectedTheme) Text("✓", color = AccentText)
-                                                                            }
-                                                                        }
+                                                                DropdownMenu(expanded = themeMenuExpanded, onDismissRequest = { themeMenuExpanded = false }) {
+                                                                    themes.forEach { (key, label) ->
+                                                                        DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
+                                                                            selectedTheme = key
+                                                                            themePrefs.edit().putString("theme", key).apply()
+                                                                            themeMenuExpanded = false
+                                                                        })
                                                                     }
                                                                 }
                                                             }
                                                         }
-                                                        if (settingsSubpage == "presence") {
                         }
                         "settings_presence" -> {
                             PageHeading(stringResource(R.string.settings_section_presence), stringResource(R.string.settings_title))
@@ -1298,8 +1266,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 })
                                                             }
                                                         }
-                                                        if (settingsSubpage == "statistics") {
-                                                        }
                         }
                         "settings_statistics" -> {
                             PageHeading(stringResource(R.string.settings_section_statistics), stringResource(R.string.settings_title))
@@ -1315,8 +1281,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 })
                                                             }
                                                             GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
-                                                        }
-                                                        if (settingsSubpage == "apps") {
                                                         }
                         }
                         "settings_apps" -> {
@@ -1344,7 +1308,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 })
                                                             }
                                                             if (enabled) {
-                                                                Column(Modifier.animateContentSize()) {
+                                                                Box {
                                                                     Row(
                                                                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                             .background(Glass).clickable { appsMenuExpanded = true }
@@ -1355,33 +1319,34 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                         Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
                                                                         Text("⌄", color = AccentText)
                                                                     }
-                                                                    AnimatedVisibility(
-                                        visible = appsMenuExpanded,
-                                        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
-                                        exit = fadeOut(tween(120)) + shrinkVertically(tween(180))
-                                    ) {
-                                                                        Column(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
-                                                                            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
-                                                                            Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
-                                                                                apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
-                                                                                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable {
-                                                                                        allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
-                                                                                        prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                                                    }.padding(horizontal = 8.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                                                        Checkbox(checked = pkg in allowed, onCheckedChange = {
-                                                                                            allowed = if (it) allowed + pkg else allowed - pkg
-                                                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                                                        })
-                                                                                        Text(label, color = Foreground, maxLines = 1)
-                                                                                    }
+                                                                    DropdownMenu(
+                                                                        expanded = appsMenuExpanded,
+                                                                        onDismissRequest = { appsMenuExpanded = false },
+                                                                        modifier = Modifier.heightIn(max = 420.dp).widthIn(min = 260.dp, max = 340.dp)
+                                                                    ) {
+                                                                        OutlinedTextField(
+                                                                            value = query,
+                                                                            onValueChange = { query = it },
+                                                                            label = { Text(stringResource(R.string.search)) },
+                                                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                                                                            singleLine = true,
+                                                                            colors = fieldColors()
+                                                                        )
+                                                                        apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
+                                                                            DropdownMenuItem(
+                                                                                text = { Text(label, color = Foreground, maxLines = 1) },
+                                                                                leadingIcon = {
+                                                                                    Checkbox(checked = pkg in allowed, onCheckedChange = null)
+                                                                                },
+                                                                                onClick = {
+                                                                                    allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
+                                                                                    prefs.edit().putStringSet("whitelist_packages", allowed).apply()
                                                                                 }
-                                                                            }
+                                                                            )
                                                                         }
                                                                     }
                                                                 }
                                                             }
-                                                        }
-                                                        if (settingsSubpage == "account") {
                                                         }
                         }
                         "settings_account" -> {
@@ -1396,8 +1361,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                         }
                                                         Panel(stringResource(R.string.account_title)) {
                                                             GradientButton(stringResource(R.string.account_title)) { page = "account" }
-                                                        }
-                                                        if (settingsSubpage == "about") {
                                                         }
                         }
                         "settings_about" -> {
@@ -1493,9 +1456,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
                                                             }
                                                         }
-                                                        }
                                                     }
-                        }
+                                                }
+                    }
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
@@ -1893,7 +1856,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "about" -> { page = "settings" }
                         else -> {}
-                                            }
                     }
                     Spacer(Modifier.height(8.dp))
                     }
