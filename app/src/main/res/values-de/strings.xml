@@ -256,4 +256,6 @@
     <string name="library_empty_description">Füge Audiodateien hinzu, um deine Sammlung aufzubauen.</string>
     <string name="library_track_count">%1$d Titel</string>
     <string name="library_unknown_artist">Unbekannter Interpret</string>
+    <string name="player_title">Wiedergabe</string>
+    <string name="player_subtitle">Player für deine persönliche Mediathek</string>
 </resources>
