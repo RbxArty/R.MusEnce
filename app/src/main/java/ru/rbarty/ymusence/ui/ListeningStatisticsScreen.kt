@@ -30,11 +30,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import ru.rbarty.ymusence.media.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR=Color(0xFFFF244D);private val SMuted=Color(0xFFB9A6D0);private val SGlass=Color(0xCC171024)
+private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR=Color(0xFFFF244D);private val SMuted: Color @Composable get() = Muted
+private val SGlass: Color @Composable get() = Glass
 @Composable fun ListeningStatisticsScreen(){var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-   Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Color.White,fontWeight=FontWeight.Bold,fontSize=12.sp)
+   Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Foreground,fontWeight=FontWeight.Bold,fontSize=12.sp)
    var expanded by remember{mutableStateOf(false)}
    Box{
      Row(
@@ -48,11 +49,11 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
        horizontalArrangement=Arrangement.spacedBy(8.dp)
      ){
        Box(Modifier.size(29.dp).background(Brush.linearGradient(listOf(SV,SM,SR)),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
-         Text("◷",color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
+         Text("◷",color=Foreground,fontSize=17.sp,fontWeight=FontWeight.Bold)
        }
        Column(verticalArrangement=Arrangement.spacedBy(1.dp)){
-         Text(selectedDateLabel ?: periodName(period),color=Color.White,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
-         Text("⌄",color=Color(0xFFE8B7FF),fontSize=10.sp)
+         Text(selectedDateLabel ?: periodName(period),color=Foreground,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
+         Text("⌄",color=(if(LocalAppearance.current == "light") Color(0xFF7135A0) else Color(0xFFE8B7FF)),fontSize=10.sp)
        }
      }
      DropdownMenu(
@@ -70,7 +71,7 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
            DropdownMenuItem(
              text={
                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
-                 Text(periodName(option),color=if(period==option) Color(0xFFFFB1EF) else Color.White,fontSize=12.sp,fontWeight=if(period==option) FontWeight.Bold else FontWeight.Normal)
+                 Text(periodName(option),color=if(period==option) (if(LocalAppearance.current == "light") Color(0xFF8A176E) else Color(0xFFFFB1EF)) else Foreground,fontSize=12.sp,fontWeight=if(period==option) FontWeight.Bold else FontWeight.Normal)
                  if(period==option) Text("✓",color=SM,fontSize=13.sp,fontWeight=FontWeight.Bold)
                }
              },
@@ -93,10 +94,10 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
  }
  if(stats.artists.isNotEmpty()){
    StatPanel(stringResource(R.string.statistics_favourite_artists)){PieChart(stats.artists.associate{it.name to it.timeMs}, stringResource(R.string.statistics_other))}
-   StatPanel(stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Color.White,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Color.White.copy(alpha=.07f))}}}
+   StatPanel(stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Foreground,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
  }
- if(stats.topTracksByTime.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_time)){stats.topTracksByTime.take(10).forEachIndexed{i,t->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text(formatTime(t.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={t.timeMs.toFloat()/stats.topTracksByTime.maxOf{it.timeMs}.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Color.White.copy(alpha=.07f))}}}
- if(stats.topTracksByPlays.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_plays)){stats.topTracksByPlays.take(10).forEachIndexed{i,t->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Color.White,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text("${t.plays}",color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={t.plays.toFloat()/stats.topTracksByPlays.maxOf{it.plays}.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Color.White.copy(alpha=.07f))}}}
+ if(stats.topTracksByTime.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_time)){stats.topTracksByTime.take(10).forEachIndexed{i,t->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text(formatTime(t.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={t.timeMs.toFloat()/stats.topTracksByTime.maxOf{it.timeMs}.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
+ if(stats.topTracksByPlays.isNotEmpty()) StatPanel(stringResource(R.string.statistics_top_tracks_plays)){stats.topTracksByPlays.take(10).forEachIndexed{i,t->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=1);Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)};Text("${t.plays}",color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={t.plays.toFloat()/stats.topTracksByPlays.maxOf{it.plays}.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
  if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
 
@@ -132,20 +133,20 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
        backupJson=ListeningStatsStore.exportHistoryJson()
        exportLauncher.launch("R.MusEnce-listening-history.json")
      },modifier=Modifier.weight(1f)){
-       Text(stringResource(R.string.statistics_export),color=Color(0xFFFFB1EF),fontSize=11.sp)
+       Text(stringResource(R.string.statistics_export),color=(if(LocalAppearance.current == "light") Color(0xFF8A176E) else Color(0xFFFFB1EF)),fontSize=11.sp)
      }
      TextButton(onClick={importLauncher.launch(arrayOf("application/json","text/*"))},modifier=Modifier.weight(1f)){
-       Text(stringResource(R.string.statistics_import),color=Color(0xFFFFB1EF),fontSize=11.sp)
+       Text(stringResource(R.string.statistics_import),color=(if(LocalAppearance.current == "light") Color(0xFF8A176E) else Color(0xFFFFB1EF)),fontSize=11.sp)
      }
    }
    if(message.isNotBlank()) Text(message,color=SMuted,fontSize=10.sp)
  }
 }
 
-@Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,Color.White.copy(alpha=.09f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Bold)}
-@Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Color.White,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
+@Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,Foreground.copy(alpha=.09f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Foreground,fontSize=20.sp,fontWeight=FontWeight.Bold)}
+@Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Foreground,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
 @Composable private fun EmptyStats()=Text(stringResource(R.string.statistics_empty),color=SMuted,fontSize=12.sp)
-@Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70));val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Color.White,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=1);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
+@Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70));val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Foreground,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=1);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
 @Composable private fun ActivityCalendar(days:List<DayStat>,selectedDate:String?,onDateSelected:(String)->Unit){
  val values=days.associate{it.date to it.timeMs}
  val today=LocalDate.now()
@@ -187,8 +188,8 @@ private val SV=Color(0xFF842BFF);private val SM=Color(0xFFE000B8);private val SR
              val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
              val alpha=if(ms==0L) 0f else (.08f+.92f*ms.toFloat()/max).coerceIn(.08f,1f)
              Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
-               if(ms==0L) Modifier.background(Color.Transparent).border(if(selectedDate==date.toString()) 1.5.dp else .7.dp,if(selectedDate==date.toString()) Color.White else Color.White.copy(alpha=.28f),RoundedCornerShape(2.dp))
-               else Modifier.background(Brush.linearGradient(listOf(SV.copy(alpha=alpha),SM.copy(alpha=alpha),SR.copy(alpha=alpha)))).then(if(selectedDate==date.toString()) Modifier.border(1.5.dp,Color.White,RoundedCornerShape(2.dp)) else Modifier)
+               if(ms==0L) Modifier.background(Color.Transparent).border(if(selectedDate==date.toString()) 1.5.dp else .7.dp,if(selectedDate==date.toString()) Foreground else Foreground.copy(alpha=.28f),RoundedCornerShape(2.dp))
+               else Modifier.background(Brush.linearGradient(listOf(SV.copy(alpha=alpha),SM.copy(alpha=alpha),SR.copy(alpha=alpha)))).then(if(selectedDate==date.toString()) Modifier.border(1.5.dp,Foreground,RoundedCornerShape(2.dp)) else Modifier)
              ))
            }
          }
