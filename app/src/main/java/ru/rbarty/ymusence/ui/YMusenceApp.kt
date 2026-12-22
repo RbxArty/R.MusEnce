@@ -1115,14 +1115,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 ) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(15.dp)) {
-                    AnimatedContent(
-                        targetState = page,
-                        transitionSpec = {
-                            (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
-                                (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 18 })
-                        },
-                        label = "main-page-transition"
-                    ) { currentPage ->
+                    AnimatedContent(targetState = page, transitionSpec = {
+                        (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
+                            (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 18 })
+                    }, label = "main-page-transition") { currentPage ->
                         when (currentPage) {
                         "library" -> {
                             PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
@@ -1176,9 +1172,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_personalization" -> {
                             PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) {
-                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                            }
+                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.language_setting_title)) {
                                                             val languageChoices = listOf(
                                                                 "system" to stringResource(R.string.language_system),
@@ -1214,15 +1208,6 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                             }
                                                                         }
                                                                     }
-                                                                }) {
-                                                                    languageChoices.forEach { (tag, label) ->
-                                                                        DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
-                                                                            selectedLanguage = tag
-                                                                            val tags = if (tag == "system") "" else tag
-                                                                            localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                                                            languageMenuExpanded = false
-                                                                        })
-                                                                    }
                                                                 }
                                                             }
                                                         }
@@ -1257,23 +1242,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                             }
                                                                         }
                                                                     }
-                                                                }) {
-                                                                    themes.forEach { (key, label) ->
-                                                                        DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
-                                                                            selectedTheme = key
-                                                                            themePrefs.edit().putString("theme", key).apply()
-                                                                            themeMenuExpanded = false
-                                                                        })
-                                                                    }
                                                                 }
                                                             }
                                                         }
                         }
                         "settings_presence" -> {
                             PageHeading(stringResource(R.string.settings_section_presence), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) {
-                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                            }
+                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.discord_presence_title)) {
                                                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                                                 Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
@@ -1296,9 +1271,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_statistics" -> {
                             PageHeading(stringResource(R.string.settings_section_statistics), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) {
-                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                            }
+                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.statistics_tab)) {
                                                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                                                 Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
@@ -1312,9 +1285,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_apps" -> {
                             PageHeading(stringResource(R.string.settings_section_apps), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) {
-                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                            }
+                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.settings_app_allowlist)) {
                                                             var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
                                                             var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
@@ -1371,9 +1342,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_account" -> {
                             PageHeading(stringResource(R.string.settings_section_account), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) {
-                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                            }
+                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.settings_notifications)) {
                                                             GradientButton(stringResource(R.string.settings_android_notification_settings)) {
                                                                 context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
@@ -1385,9 +1354,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_about" -> {
                             PageHeading(stringResource(R.string.settings_section_about), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) {
-                                Text("‹  " + stringResource(R.string.settings_title), color = AccentText)
-                            }
+                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.about_tab).uppercase()) {
                                                             Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                                             Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
