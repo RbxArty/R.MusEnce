@@ -96,6 +96,8 @@ private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
 internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF66666B); "dark" -> Color(0xFFB5B5BB); else -> Color(0xFFB9A6D0) }
 internal val AccentText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF7135C8); "dark" -> Color(0xFFD5A5FF); else -> Color(0xFFE18AFF) }
+internal val SuccessText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF16734D); "dark" -> Color(0xFF8FE5C3); else -> SuccessText }
+internal val WarningText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF925000); "dark" -> Color(0xFFF0C48C); else -> WarningText }
 internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF1F1F2); "dark" -> Color(0xFF303034); else -> Color(0xCC171024) }
 @Composable
 private fun surfaceGradient(colors: List<Color>): Brush = if (LocalAppearance.current == "cosmic") diagonal(colors) else diagonal(listOf(Glass, Deep, Glass))
@@ -1235,7 +1237,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel(stringResource(R.string.music_access_title).uppercase(), accent = true) {
                                 Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
-                                    color = if (listenerAccess) Color(0xFF9AF0D1) else Color(0xFFFFC58C), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                    color = if (listenerAccess) SuccessText else WarningText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(6.dp))
                                 Text(stringResource(R.string.music_access_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
                                 Spacer(Modifier.height(14.dp))
@@ -1244,7 +1246,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.background_activity_title).uppercase(), accent = true) {
                                 Text(
                                     stringResource(if (batteryOptimizationIgnored) R.string.background_activity_enabled else R.string.background_activity_limited),
-                                    color = if (batteryOptimizationIgnored) Color(0xFF9AF0D1) else Color(0xFFFFC58C),
+                                    color = if (batteryOptimizationIgnored) SuccessText else WarningText,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -1417,7 +1419,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     openBackupLauncher.launch(arrayOf("application/json", "text/*"))
                                 }
                                 if (transferMessage.isNotBlank()) {
-                                    Text(transferMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                    Text(transferMessage, color = SuccessText, fontSize = 11.sp)
                                 }
                             }
                             if (profileNames.isEmpty()) Panel(stringResource(R.string.profiles_tab).uppercase()) {
@@ -1428,7 +1430,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 Panel(name, accent = isActive) {
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text(stringResource(R.string.saved_profile_local), color = Muted, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                                        if (isActive) Text(stringResource(R.string.active_profile), color = Color(0xFF9AF0D1), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        if (isActive) Text(stringResource(R.string.active_profile), color = SuccessText, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Spacer(Modifier.height(10.dp))
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -1515,7 +1517,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         }
                                     )
                                 }
-                                Text(discordPresenceStatus, color = if (discordPresenceEnabled) Color(0xFF9AF0D1) else Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                                Text(discordPresenceStatus, color = if (discordPresenceEnabled) SuccessText else Muted, fontSize = 11.sp, lineHeight = 16.sp)
                             }
                             Panel(stringResource(R.string.rule_behavior_title).uppercase()) {
                                 Text(stringResource(R.string.rule_behavior_description), color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
@@ -1529,7 +1531,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.automation_status_title).uppercase()) {
                                 Text(
                                     stringResource(if (autoTrackDraft) R.string.automation_enabled else R.string.automation_disabled),
-                                    color = if (autoTrackDraft) Color(0xFF9AF0D1) else Muted,
+                                    color = if (autoTrackDraft) SuccessText else Muted,
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -1555,7 +1557,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     })
                                 } else {
                                     Text(accountSession?.email ?: accountSession?.userId.orEmpty(), color = Foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(stringResource(R.string.account_connected), color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                    Text(stringResource(R.string.account_connected), color = SuccessText, fontSize = 11.sp)
                                     Spacer(Modifier.height(10.dp))
                                     GradientButton(stringResource(R.string.account_upload_history), onClick = {
                                         if (!accountBusy) {
@@ -1716,7 +1718,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     createDiagnosticsLauncher.launch("$appBrandName-diagnostics.txt")
                                 }
                                 if (diagnosticsExportMessage.isNotBlank()) {
-                                    Text(diagnosticsExportMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
+                                    Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
                                 }
                             }
                             Panel(stringResource(R.string.legal_documents_title), accent = true) {
