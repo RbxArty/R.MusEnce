@@ -162,7 +162,7 @@ private fun appearanceColorScheme(appearance: String): ColorScheme = when (appea
     )
 }
 
-private const val LEGAL_DOCUMENT_VERSION = "1.0"
+private const val LEGAL_DOCUMENT_VERSION = "1.1"
 private const val GOOGLE_LOGIN_PROMPT_VERSION = "2"
 private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/privacy.html"
 private const val TERMS_OF_USE_URL = "https://rbxarty.github.io/R.MusEnce/terms.html"
