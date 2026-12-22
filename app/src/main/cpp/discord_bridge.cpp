@@ -157,7 +157,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetSupportedPlatforms(discordpp::ActivityGamePlatforms::Android);
     }
     const std::string artworkUrlText = ToUtf8(env, artworkUrl);
-    (void)buttonUrl;
+    const std::string buttonUrlText = ToUtf8(env, buttonUrl);
     if (!detailsText.empty()) activity.SetDetails(detailsText);
     if (!stateText.empty()) activity.SetState(stateText);
 
@@ -180,6 +180,15 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     }
 
     int localButtonCount = 0;
+    if (buttonUrlText.rfind("https://", 0) == 0) {
+        discordpp::ActivityButton button{};
+        std::string label = "Open in " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText);
+        if (label.size() > 32) label = "Open";
+        button.SetLabel(label);
+        button.SetUrl(buttonUrlText);
+        activity.AddButton(std::move(button));
+        localButtonCount = 1;
+    }
 
     {
         std::lock_guard<std::mutex> resultLock(gResultMutex);
