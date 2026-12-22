@@ -93,6 +93,37 @@ class SupabaseAccountClient(
         return gson.toJson(rows[0].asJsonObject.get("history"))
     }
 
+    /**
+     * Stores account-level application preferences. Device permissions and
+     * per-device app allowlists must never be included in this JSON object.
+     */
+    fun saveUserSettings(session: AccountSession, settingsJson: String) {
+        val settings = JsonParser.parseString(settingsJson).asJsonObject
+        val body = JsonObject().apply {
+            addProperty("user_id", session.userId)
+            add("settings", settings)
+        }
+        request(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_settings?on_conflict=user_id",
+            "POST", body, session.accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+        )
+    }
+
+    /** Returns null when this account has not synchronized preferences yet. */
+    fun loadUserSettings(session: AccountSession): String? {
+        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_settings" +
+            "?select=settings&user_id=eq.${urlEncode(session.userId)}&limit=1"
+        val response = requestRaw(url, "GET", null, session.accessToken)
+        val rows = JsonParser.parseString(response).asJsonArray
+        if (rows.size() == 0) return null
+        val settings = rows[0].asJsonObject.get("settings")
+        if (settings == null || settings.isJsonNull || !settings.isJsonObject) {
+            throw IllegalStateException("Account settings are malformed.")
+        }
+        return gson.toJson(settings)
+    }
+
     fun registerGlobalUser(session: AccountSession): Long {
         val response = request(
             "${projectUrl.trimEnd('/')}/rest/v1/rpc/rmusence_register_global_user",
