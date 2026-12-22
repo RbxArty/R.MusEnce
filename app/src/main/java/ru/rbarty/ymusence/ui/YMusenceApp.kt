@@ -786,8 +786,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         if (!legalConsentAccepted) return@LaunchedEffect
         if (activity == null || !DiscordPresenceRuntime.initialize(activity, prefs)) {
             if (discordPresenceEnabled) {
-                discordPresenceStatus = DiscordPresenceRuntime.lastError()
-                    ?: context.getString(R.string.discord_presence_unavailable)
+                discordPresenceStatus = context.getString(R.string.discord_presence_unavailable)
             } else {
                 discordPresenceStatus = context.getString(R.string.discord_presence_disabled)
             }
