@@ -256,4 +256,6 @@
     <string name="library_empty_description">Ajoutez des fichiers audio pour créer votre collection.</string>
     <string name="library_track_count">%1$d titres</string>
     <string name="library_unknown_artist">Artiste inconnu</string>
+    <string name="player_title">Lecture en cours</string>
+    <string name="player_subtitle">Lecteur de votre bibliothèque personnelle</string>
 </resources>
