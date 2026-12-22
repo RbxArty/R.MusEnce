@@ -196,4 +196,27 @@
     <string name="language_german">Allemand</string>
     <string name="language_french">Français</string>
     <string name="language_italian">Italien</string>
+
+    <string name="about_tagline">Ta présence. Ton atmosphère.</string>
+    <string name="diagnostics_title">DIAGNOSTIC COMPLET DE L’APPLICATION</string>
+    <string name="diagnostics_description">Exporter les diagnostics de l’application, d’Android, des ressources de l’appareil, des autorisations, de l’exécution en arrière-plan, du réseau, de Discord, des médias, du compte et de la synchronisation cloud. Aucun titre de morceau, nom d’artiste, jeton OAuth, adresse e-mail ni identifiant de compte n’est inclus.</string>
+    <string name="diagnostics_test_full_payload">Tester l’activité complète sans métadonnées de plateforme (Playing)</string>
+    <string name="diagnostics_test_full_payload_success">Activité musicale complète Playing envoyée pendant 10 secondes sans métadonnées de plateforme Android. Elle inclut les horodatages, la pochette et le bouton Open in. Vérifie ton profil depuis un second compte Discord.</string>
+    <string name="diagnostics_test_unavailable_basic">Test indisponible : active d’abord Rich Presence et lance la lecture.</string>
+    <string name="diagnostics_test_timestamps">Tester uniquement les horodatages (Playing)</string>
+    <string name="diagnostics_test_timestamps_success">Le test des horodatages a été envoyé pendant 10 secondes. Vérifie Discord depuis un autre compte.</string>
+    <string name="diagnostics_test_artwork">Tester uniquement la pochette (Playing)</string>
+    <string name="diagnostics_test_artwork_success">Le test de la pochette a été envoyé pendant 10 secondes. Vérifie Discord depuis un autre compte.</string>
+    <string name="diagnostics_test_album">Tester uniquement le texte de l’album (Playing)</string>
+    <string name="diagnostics_test_album_success">Le test du texte de l’album a été envoyé pendant 10 secondes. Vérifie Discord depuis un autre compte.</string>
+    <string name="diagnostics_test_button">Tester uniquement le bouton Open in (Playing)</string>
+    <string name="diagnostics_test_button_success">Le test du bouton a été envoyé pendant 10 secondes. Vérifie Discord depuis un autre compte.</string>
+    <string name="diagnostics_test_button_unavailable">Test indisponible : active Rich Presence, lance la lecture et utilise une source avec une URL multimédia.</string>
+    <string name="diagnostics_test_minimal">Tester l’activité Playing minimale standard</string>
+    <string name="diagnostics_test_minimal_success">Activité Playing minimale standard envoyée sans remplacement du nom de l’application, métadonnées de plateforme ni champs facultatifs. Vérifie Discord depuis un autre compte.</string>
+    <string name="diagnostics_export">Exporter les diagnostics</string>
+    <string name="legal_documents_title">DOCUMENTS JURIDIQUES</string>
+    <string name="legal_privacy_policy">Politique de confidentialité</string>
+    <string name="legal_terms_of_use">Conditions d’utilisation</string>
+    <string name="legal_license_copyright">Licence et droits d’auteur</string>
 </resources>
