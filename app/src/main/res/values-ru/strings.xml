@@ -170,4 +170,8 @@
     <string name="privacy_policy_link">Политику конфиденциальности ↗</string>
     <string name="terms_of_use_link">Условия использования ↗</string>
     <string name="legal_accept_continue">Принять и продолжить</string>
+    <string name="menu_privacy_policy">Политика конфиденциальности</string>
+    <string name="menu_terms_of_use">Условия использования</string>
+    <string name="menu_license_copyright">Лицензия и авторские права</string>
+    <string name="legal_documents_description">Ознакомься с политикой конфиденциальности, правилами использования приложения, лицензией исходного кода и правами на бренд.</string>
 </resources>
