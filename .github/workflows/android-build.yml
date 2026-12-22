@@ -156,3 +156,5 @@ jobs:
 # Trigger build for neutral light and dark theme palette update.
 
 # Trigger build for final grayscale statistics theme polish.
+
+# Trigger build after theme helper compile fix.
