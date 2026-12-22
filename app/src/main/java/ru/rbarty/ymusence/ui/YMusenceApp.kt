@@ -366,6 +366,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         .put("discordPresenceEnabled", discordPresenceEnabled)
         .put("autoTrackDraft", autoTrackDraft)
         .put("collectStatistics", collectStatistics)
+        .put("appName", appName)
+        .put("details", details)
+        .put("state", state)
+        .put("largeImage", largeImage)
+        .put("smallImage", smallImage)
+        .put("activeProfile", activeProfile)
         .toString()
 
     fun applyPortableSettings(json: String) {
@@ -381,6 +387,20 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         prefs.edit().putBoolean("autoTrackDraft", autoTrackDraft).apply()
         collectStatistics = remote.optBoolean("collectStatistics", collectStatistics)
         prefs.edit().putBoolean("collect_statistics", collectStatistics).apply()
+        appName = remote.optString("appName", appName)
+        details = remote.optString("details", details)
+        state = remote.optString("state", state)
+        largeImage = remote.optString("largeImage", largeImage)
+        smallImage = remote.optString("smallImage", smallImage)
+        activeProfile = remote.optString("activeProfile", activeProfile)
+        prefs.edit()
+            .putString("appName", appName)
+            .putString("details", details)
+            .putString("state", state)
+            .putString("largeImage", largeImage)
+            .putString("smallImage", smallImage)
+            .putString("activeProfile", activeProfile)
+            .apply()
         applyingCloudSettings = false
     }
 
