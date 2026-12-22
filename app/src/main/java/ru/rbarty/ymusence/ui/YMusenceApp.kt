@@ -1279,10 +1279,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                 DropdownMenuItem(
                                                     text = { Text(label, color = Foreground, maxLines = 1) },
                                                     leadingIcon = {
-                                                        Checkbox(checked = pkg in allowed, onCheckedChange = { checked ->
-                                                            allowed = if (checked) allowed + pkg else allowed - pkg
-                                                            prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                        })
+                                                        Checkbox(checked = pkg in allowed, onCheckedChange = null)
                                                     },
                                                     onClick = {
                                                         allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
