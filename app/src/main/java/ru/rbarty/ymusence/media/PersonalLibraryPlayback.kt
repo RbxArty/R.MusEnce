@@ -201,6 +201,7 @@ internal fun PersonalLibraryMiniPlayer(
 ) {
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
+    val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
     Row(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
@@ -224,7 +225,7 @@ internal fun PersonalLibraryMiniPlayer(
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
-            Text(state.track.artist.ifBlank { " " }, color = Muted, fontSize = 10.sp, maxLines = 1)
+            Text(state.track.artist.ifBlank { unknownArtist }, color = Muted, fontSize = 10.sp, maxLines = 1)
         }
         Text(
             if (state.isPlaying) "Ⅱ" else "▶",
