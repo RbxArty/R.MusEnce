@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
@@ -297,16 +298,21 @@ internal fun PersonalMediaLibraryScreen(
 
     LaunchedEffect(accountSession?.userId) {
         val session = accountSession ?: return@LaunchedEffect
-        busy = true
-        try {
-            val merged = syncPersonalMediaLibrary(context, accountClient, session)
-            tracks.clear()
-            tracks.addAll(merged)
-            onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
-        } catch (error: Exception) {
-            onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
-        } finally {
-            busy = false
+        var firstSync = true
+        while (true) {
+            busy = true
+            try {
+                val merged = syncPersonalMediaLibrary(context, accountClient, session)
+                tracks.clear()
+                tracks.addAll(merged)
+                if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
+            } catch (error: Exception) {
+                onMessage(error.message ?: context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+            } finally {
+                busy = false
+            }
+            firstSync = false
+            delay(45_000)
         }
     }
 
