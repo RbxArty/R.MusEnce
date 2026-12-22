@@ -12,6 +12,7 @@ import ru.rbarty.ymusence.InstallCounter
 import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
 import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
+import ru.rbarty.ymusence.shared.UserSettingsConflictException
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -503,12 +504,23 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 AndroidAccountSessionStore.save(context, current)
                 accountSession = current
             }
+            val knownUpdatedAt = prefs.getString("settings_sync_updated_at:${current.userId}", "").orEmpty()
             val savedSettings = withContext(Dispatchers.IO) {
-                accountClient.saveUserSettings(current, settingsJson)
+                accountClient.saveUserSettings(current, settingsJson, knownUpdatedAt.takeIf { it.isNotBlank() })
             }
             prefs.edit().putString("settings_sync_updated_at:${current.userId}", savedSettings.updatedAt).apply()
             lastAppliedCloudSettingsJson = settingsJson
             settingsSyncStatus = "Synced"
+        } catch (_: UserSettingsConflictException) {
+            // Another device committed first. Adopt its newer snapshot instead of retrying stale data.
+            val latest = withContext(Dispatchers.IO) { accountClient.loadUserSettings(session) }
+            if (latest != null) {
+                applyPortableSettings(latest.settingsJson)
+                prefs.edit().putString("settings_sync_updated_at:${session.userId}", latest.updatedAt).apply()
+                settingsSyncStatus = "Synced"
+            } else {
+                settingsSyncStatus = "Sync pending"
+            }
         } catch (error: Exception) {
             settingsSyncStatus = "Sync pending"
             AppDiagnostics.record("settings_sync", "push_failed", "exception=${error.javaClass.simpleName}")
