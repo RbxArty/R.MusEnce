@@ -1613,7 +1613,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             if (accountBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Magenta)
                         }
                         else -> {
-                            PageHeading(stringResource(R.string.about_tab), "Your presence. Your atmosphere.")
+                            PageHeading(stringResource(R.string.about_tab), stringResource(R.string.about_tagline))
                             Panel(stringResource(R.string.about_tab).uppercase()) {
                                 Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -1639,54 +1639,54 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold
                                 )
                             }
-                            Panel("FULL APP DIAGNOSTICS", accent = true) {
+                            Panel(stringResource(R.string.diagnostics_title), accent = true) {
                                 Text(
-                                    "Export diagnostics for the app, Android, device resources, permissions, background execution, network, Discord, media, account and cloud sync. No track titles, artist names, OAuth tokens, email addresses or account IDs are included.",
+                                    stringResource(R.string.diagnostics_description),
                                     color = Muted, fontSize = 11.sp, lineHeight = 16.sp
                                 )
                                 Spacer(Modifier.height(9.dp))
-                                GradientButton("Test full payload without platform (Playing)") {
+                                GradientButton(stringResource(R.string.diagnostics_test_full_payload)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility()
                                     diagnosticsExportMessage = if (sent) {
-                                        "Full music payload as Playing without Android platform metadata, for 10 seconds. Includes timestamps, artwork and Open in button. Check your profile from a second Discord account."
+                                        context.getString(R.string.diagnostics_test_full_payload_success)
                                     } else {
-                                        "Test unavailable: enable Rich Presence and start playback first."
+                                        context.getString(R.string.diagnostics_test_unavailable_basic)
                                     }
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Test timestamps only (Playing)") {
+                                GradientButton(stringResource(R.string.diagnostics_test_timestamps)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "timestamps")
-                                    diagnosticsExportMessage = if (sent) "Timestamps-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence and start playback first."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_timestamps_success) else "Test unavailable: enable Rich Presence and start playback first."
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Test artwork only (Playing)") {
+                                GradientButton(stringResource(R.string.diagnostics_test_artwork)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "artwork")
-                                    diagnosticsExportMessage = if (sent) "Artwork-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence and start playback first."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_artwork_success) else "Test unavailable: enable Rich Presence and start playback first."
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Test album text only (Playing)") {
+                                GradientButton(stringResource(R.string.diagnostics_test_album)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "album")
-                                    diagnosticsExportMessage = if (sent) "Album-text-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence and start playback first."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_album_success) else "Test unavailable: enable Rich Presence and start playback first."
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Test Open in button only (Playing)") {
+                                GradientButton(stringResource(R.string.diagnostics_test_button)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(diagnosticField = "button")
-                                    diagnosticsExportMessage = if (sent) "Button-only test sent for 10 seconds. Check Discord from another account." else "Test unavailable: enable Rich Presence, start playback and use a source with a media URL."
+                                    diagnosticsExportMessage = if (sent) context.getString(R.string.diagnostics_test_button_success) else context.getString(R.string.diagnostics_test_button_unavailable)
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Test canonical minimal Playing activity") {
+                                GradientButton(stringResource(R.string.diagnostics_test_minimal)) {
                                     val sent = DiscordPresenceRuntime.testPlayingCompatibility(
                                         forcePlayingActivity = false,
                                         minimalPayload = true
                                     )
                                     diagnosticsExportMessage = if (sent) {
-                                        "Canonical minimal Playing activity sent without app-name override, platform metadata or optional fields. Check Discord from another account."
+                                        context.getString(R.string.diagnostics_test_minimal_success)
                                     } else {
                                         "Test unavailable: enable Rich Presence and start playback first."
                                     }
                                 }
                                 Spacer(Modifier.height(7.dp))
-                                GradientButton("Export diagnostics") {
+                                GradientButton(stringResource(R.string.diagnostics_export)) {
                                     pendingDiagnosticsText = PresenceDiagnostics.createReport(
                                         appVersion = BuildConfig.VERSION_NAME,
                                         versionCode = BuildConfig.VERSION_CODE,
@@ -1715,12 +1715,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     Text(diagnosticsExportMessage, color = Color(0xFF9AF0D1), fontSize = 11.sp)
                                 }
                             }
-                            Panel("LEGAL DOCUMENTS", accent = true) {
+                            Panel(stringResource(R.string.legal_documents_title), accent = true) {
                                 Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                                 Spacer(Modifier.height(8.dp))
-                                GradientButton("Privacy Policy") { openLegalDocument(PRIVACY_POLICY_URL) }
-                                GradientButton("Terms of Use") { openLegalDocument(TERMS_OF_USE_URL) }
-                                GradientButton("License & Copyright") { openLegalDocument(LICENSE_URL) }
+                                GradientButton(stringResource(R.string.legal_privacy_policy)) { openLegalDocument(PRIVACY_POLICY_URL) }
+                                GradientButton(stringResource(R.string.legal_terms_of_use)) { openLegalDocument(TERMS_OF_USE_URL) }
+                                GradientButton(stringResource(R.string.legal_license_copyright)) { openLegalDocument(LICENSE_URL) }
                             }
                             Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
                                 Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
