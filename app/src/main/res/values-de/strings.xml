@@ -189,7 +189,7 @@
     <string name="privacy_policy_link">Datenschutzerklärung ↗</string>
     <string name="terms_of_use_link">Nutzungsbedingungen ↗</string>
     <string name="legal_documents_description">Informationen zu Datenschutz, App-Nutzung, Quellcode-Lizenz und Markenrechten.</string>
-    <string name="language_setting_title">Systemsprache</string>
+    <string name="language_setting_title">Sprache</string>
     <string name="language_system">Systemstandard</string>
     <string name="language_english">Englisch</string>
     <string name="language_russian">Russisch</string>
