@@ -11,7 +11,7 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /** Supabase Auth + owner-only listening-history storage. */
-class SupabaseAccountClient(
+data class UserSettingsSnapshot(val settingsJson: String, val updatedAt: String)\n\nclass SupabaseAccountClient(
     private val projectUrl: String = PROJECT_URL,
     private val publishableKey: String = PUBLISHABLE_KEY,
     private val connectTimeoutMs: Int = 12_000,
@@ -97,31 +97,41 @@ class SupabaseAccountClient(
      * Stores account-level application preferences. Device permissions and
      * per-device app allowlists must never be included in this JSON object.
      */
-    fun saveUserSettings(session: AccountSession, settingsJson: String) {
+    fun saveUserSettings(session: AccountSession, settingsJson: String): UserSettingsSnapshot {
         val settings = JsonParser.parseString(settingsJson).asJsonObject
         val body = JsonObject().apply {
             addProperty("user_id", session.userId)
             add("settings", settings)
         }
-        request(
+        val response = request(
             "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_settings?on_conflict=user_id",
             "POST", body, session.accessToken,
-            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=representation")
+        )
+        val row = response.asJsonArray.firstOrNull()?.asJsonObject
+            ?: throw IllegalStateException("Settings save returned no row.")
+        return UserSettingsSnapshot(
+            settingsJson = gson.toJson(row.get("settings")),
+            updatedAt = row.get("updated_at")?.asString.orEmpty()
         )
     }
 
     /** Returns null when this account has not synchronized preferences yet. */
-    fun loadUserSettings(session: AccountSession): String? {
+    fun loadUserSettings(session: AccountSession): UserSettingsSnapshot? {
         val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_settings" +
-            "?select=settings&user_id=eq.${urlEncode(session.userId)}&limit=1"
+            "?select=settings,updated_at&user_id=eq.${urlEncode(session.userId)}&limit=1"
         val response = requestRaw(url, "GET", null, session.accessToken)
         val rows = JsonParser.parseString(response).asJsonArray
         if (rows.size() == 0) return null
-        val settings = rows[0].asJsonObject.get("settings")
+        val row = rows[0].asJsonObject
+        val settings = row.get("settings")
         if (settings == null || settings.isJsonNull || !settings.isJsonObject) {
             throw IllegalStateException("Account settings are malformed.")
         }
-        return gson.toJson(settings)
+        return UserSettingsSnapshot(
+            settingsJson = gson.toJson(settings),
+            updatedAt = row.get("updated_at")?.asString.orEmpty()
+        )
     }
 
     fun registerGlobalUser(session: AccountSession): Long {
