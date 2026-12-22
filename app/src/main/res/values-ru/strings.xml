@@ -257,4 +257,7 @@
     <string name="settings_section_apps">Приложения</string>
     <string name="settings_section_account">Аккаунт и уведомления</string>
     <string name="settings_section_about">О приложении</string>
+
+    <string name="build_type_debug">Тестовая сборка</string>
+    <string name="build_type_release">Релизная сборка</string>
 </resources>
