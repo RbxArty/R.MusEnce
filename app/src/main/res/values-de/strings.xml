@@ -240,4 +240,20 @@
     <string name="unknown_artist">Unbekannter Künstler</string>
     <string name="application_name">App-Name</string>
     <string name="google_sign_in_start_failed">Google-Anmeldung konnte nicht gestartet werden.</string>
+    <string name="library_title">Meine Mediathek</string>
+    <string name="library_subtitle">Deine persönliche Sammlung auf allen Geräten</string>
+    <string name="library_description">Füge Audiodateien von deinem Gerät hinzu. Nach der Anmeldung werden Sammlung und Audiodateien privat mit deinem Konto synchronisiert.</string>
+    <string name="library_add_tracks">Audio hinzufügen</string>
+    <string name="library_imported_synced">Titel hinzugefügt und synchronisiert.</string>
+    <string name="library_imported_local">Titel zu diesem Gerät hinzugefügt.</string>
+    <string name="library_operation_failed">Die Mediathek-Aktion konnte nicht abgeschlossen werden.</string>
+    <string name="library_sync_complete">Deine Mediathek ist synchronisiert.</string>
+    <string name="library_sync_failed">Die Synchronisierung der Mediathek ist fehlgeschlagen.</string>
+    <string name="library_sign_in_required">Melde dich an, um deine Mediathek geräteübergreifend zu synchronisieren.</string>
+    <string name="library_working">Mediathek wird aktualisiert…</string>
+    <string name="library_local_only">Du bist nicht angemeldet. Titel werden bis zur Kontoanmeldung nur auf diesem Gerät gespeichert.</string>
+    <string name="library_empty_title">Deine Mediathek ist leer</string>
+    <string name="library_empty_description">Füge Audiodateien hinzu, um deine Sammlung aufzubauen.</string>
+    <string name="library_track_count">%1$d Titel</string>
+    <string name="library_unknown_artist">Unbekannter Interpret</string>
 </resources>
