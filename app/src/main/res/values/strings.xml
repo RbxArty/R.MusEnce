@@ -253,4 +253,11 @@
     <string name="library_unknown_artist">Unknown artist</string>
     <string name="player_title">Now playing</string>
     <string name="player_subtitle">Your personal library player</string>
+
+    <string name="settings_section_personalization">Personalization</string>
+    <string name="settings_section_presence">Presence</string>
+    <string name="settings_section_statistics">Statistics</string>
+    <string name="settings_section_apps">Applications</string>
+    <string name="settings_section_account">Account &amp; notifications</string>
+    <string name="settings_section_about">About the app</string>
 </resources>
