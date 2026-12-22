@@ -11,6 +11,7 @@ import android.provider.Settings
 import ru.rbarty.ymusence.InstallCounter
 import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
 import ru.rbarty.ymusence.media.ListeningStatsStore
+import ru.rbarty.ymusence.media.PersonalMediaLibraryScreen
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import ru.rbarty.ymusence.shared.UserSettingsConflictException
 import androidx.compose.animation.AnimatedVisibility
@@ -968,6 +969,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     ) {
                         Text("⚙", color = if (page == "settings") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 23.sp)
                     }
+                    Spacer(Modifier.width(6.dp))
+                    val libraryLabel = stringResource(R.string.library_title)
+                    Box(
+                        Modifier.size(39.dp).clip(CircleShape)
+                            .background(if (page == "library") MaterialTheme.colorScheme.primaryContainer else if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
+                            .semantics { contentDescription = libraryLabel }
+                            .clickable { page = "library"; menuExpanded = false },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("♫", color = if (page == "library") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 21.sp)
+                    }
                     Spacer(Modifier.width(10.dp))
                     Box(
                         Modifier.size(43.dp).clip(RoundedCornerShape(13.dp))
@@ -1097,6 +1109,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(15.dp)) {
                     when (page) {
+                        "library" -> {
+                            PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
+                            PersonalMediaLibraryScreen(
+                                accountSession = accountSession,
+                                accountClient = accountClient,
+                                onMessage = { accountMessage = it }
+                            )
+                        }
                         "settings" -> {
                             val syncStatusLabel = when (settingsSyncStatus) {
                                 "Synced" -> R.string.sync_status_synced
