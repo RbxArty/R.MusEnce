@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">R.MusEnce</string>
-    <string name="home_tab">Accueil</string>
+<resources><string name="home_tab">Accueil</string>
     <string name="editor_tab">Éditeur</string>
     <string name="profiles_tab">Profils</string>
     <string name="statistics_tab">Statistiques</string>
