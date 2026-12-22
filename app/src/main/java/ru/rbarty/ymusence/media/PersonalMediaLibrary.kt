@@ -215,6 +215,8 @@ private suspend fun syncPersonalMediaLibrary(
         require(bytes.size.toLong() <= MAX_TRACK_BYTES) { "A cloud audio file exceeds the 50 MB device limit." }
         PersonalMediaLibraryStore.storeDownloaded(context, remote, bytes)
     }
+    // Include tracks restored from cloud before persisting the merged library.
+    local = PersonalMediaLibraryStore.load(context)
     local.filter { it.id !in cloudById }.forEach { item ->
         val extension = item.localFileName.substringAfterLast('.', "audio")
         val storagePath = "${session.userId}/${item.id}.$extension"
