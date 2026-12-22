@@ -1188,7 +1188,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
                                         Text("⌄", color = AccentText)
                                     }
-                                    AnimatedVisibility(visible = languageMenuExpanded) {
+                                    if (languageMenuExpanded) {
                                         Column(
                                             Modifier.fillMaxWidth().padding(top = 6.dp)
                                                 .clip(RoundedCornerShape(16.dp))
@@ -1212,16 +1212,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                 }
                                             }
                                         }
-                                    }) {
-                                        languageChoices.forEach { (tag, label) ->
-                                            DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
-                                                selectedLanguage = tag
-                                                val tags = if (tag == "system") "" else tag
-                                                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
-                                                languageMenuExpanded = false
-                                            })
-                                        }
-                                    }
+                                    
                                 }
                             }
                             Panel(stringResource(R.string.settings_appearance)) {
@@ -1242,7 +1233,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
                                         Text("⌄", color = AccentText)
                                     }
-                                    AnimatedVisibility(visible = themeMenuExpanded) {
+                                    if (themeMenuExpanded) {
                                         Column(
                                             Modifier.fillMaxWidth().padding(top = 6.dp)
                                                 .clip(RoundedCornerShape(16.dp))
@@ -1265,15 +1256,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                 }
                                             }
                                         }
-                                    }) {
-                                        themes.forEach { (key, label) ->
-                                            DropdownMenuItem(text = { Text(label, color = Foreground) }, onClick = {
-                                                selectedTheme = key
-                                                themePrefs.edit().putString("theme", key).apply()
-                                                themeMenuExpanded = false
-                                            })
-                                        }
-                                    }
+                                    
                                 }
                             }
 
@@ -1345,7 +1328,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
                                             Text("⌄", color = AccentText)
                                         }
-                                        AnimatedVisibility(visible = appsMenuExpanded) {
+                                        if (appsMenuExpanded) {
                                             Column(
                                                 Modifier.fillMaxWidth().padding(top = 6.dp)
                                                     .heightIn(max = 420.dp)
@@ -1381,30 +1364,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     }
                                                 }
                                             }
-                                        },
-                                            modifier = Modifier.heightIn(max = 420.dp).widthIn(min = 260.dp, max = 340.dp)
-                                        ) {
-                                            OutlinedTextField(
-                                                value = query,
-                                                onValueChange = { query = it },
-                                                label = { Text(stringResource(R.string.search)) },
-                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                                                singleLine = true,
-                                                colors = fieldColors()
-                                            )
-                                            apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
-                                                DropdownMenuItem(
-                                                    text = { Text(label, color = Foreground, maxLines = 1) },
-                                                    leadingIcon = {
-                                                        Checkbox(checked = pkg in allowed, onCheckedChange = null)
-                                                    },
-                                                    onClick = {
-                                                        allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
-                                                        prefs.edit().putStringSet("whitelist_packages", allowed).apply()
-                                                    }
-                                                )
-                                            }
-                                        }
+                                        
                                     }
                                 }
                             }
