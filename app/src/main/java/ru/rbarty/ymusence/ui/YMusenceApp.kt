@@ -453,11 +453,19 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             }
             val remote = withContext(Dispatchers.IO) { accountClient.loadUserSettings(session) }
             if (remote == null) {
-                val seeded = withContext(Dispatchers.IO) {
-                    accountClient.saveUserSettings(session, portableSettingsJson())
+                try {
+                    val seeded = withContext(Dispatchers.IO) {
+                        accountClient.saveUserSettings(session, portableSettingsJson())
+                    }
+                    prefs.edit().putString("settings_sync_updated_at:${session.userId}", seeded.updatedAt).apply()
+                    lastAppliedCloudSettingsJson = portableSettingsJson()
+                } catch (_: UserSettingsConflictException) {
+                    // A second device seeded first. Adopt that canonical initial snapshot.
+                    val seededElsewhere = withContext(Dispatchers.IO) { accountClient.loadUserSettings(session) }
+                        ?: throw IllegalStateException("Initial settings snapshot could not be loaded.")
+                    applyPortableSettings(seededElsewhere.settingsJson)
+                    prefs.edit().putString("settings_sync_updated_at:${session.userId}", seededElsewhere.updatedAt).apply()
                 }
-                prefs.edit().putString("settings_sync_updated_at:${session.userId}", seeded.updatedAt).apply()
-                lastAppliedCloudSettingsJson = portableSettingsJson()
             } else {
                 applyPortableSettings(remote.settingsJson)
                 prefs.edit().putString("settings_sync_updated_at:${session.userId}", remote.updatedAt).apply()
