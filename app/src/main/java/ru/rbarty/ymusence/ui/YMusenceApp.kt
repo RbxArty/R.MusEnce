@@ -1001,7 +1001,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
                                             .edit().putString("pkce_verifier", request.verifier).apply()
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
-                                    }.onFailure { accountMessage = it.message ?: "Could not start Google sign-in." }
+                                    }.onFailure { accountMessage = it.message ?: context.getString(R.string.google_sign_in_start_failed) }
                                 }
                                 .padding(horizontal = 13.dp, vertical = 9.dp),
                             contentAlignment = Alignment.Center
@@ -1096,16 +1096,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         verticalArrangement = Arrangement.spacedBy(15.dp)) {
                     when (page) {
                         "settings" -> {
-                            val ru = context.resources.configuration.locales[0].language == "ru"
                             val syncStatusLabel = when (settingsSyncStatus) {
-                                "Synced" -> if (ru) "Синхронизировано" else "Synced"
-                                "Sync unavailable" -> if (ru) "Синхронизация недоступна" else "Sync unavailable"
-                                "Sync pending" -> if (ru) "Ожидает синхронизации" else "Sync pending"
-                                else -> if (ru) "Не синхронизировано" else "Not synced"
+                                "Synced" -> R.string.sync_status_synced
+                                "Sync unavailable" -> R.string.sync_status_unavailable
+                                "Sync pending" -> R.string.sync_status_pending
+                                else -> R.string.sync_status_not_synced
                             }
-                            PageHeading(if (ru) "Настройки" else "Settings", appBrandName)
+                            PageHeading(stringResource(R.string.settings_title), appBrandName)
                             Text(
-                                (if (ru) "Синхронизация настроек: " else "Settings sync: ") + syncStatusLabel,
+                                stringResource(R.string.settings_sync_status, stringResource(syncStatusLabel)),
                                 color = Muted, fontSize = 11.sp
                             )
                             Panel(stringResource(R.string.language_setting_title)) {
@@ -1135,8 +1134,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     }
                                 }
                             }
-                            Panel(if (ru) "Оформление" else "Appearance") {
-                                val themes = listOf("system" to (if (ru) "Системная" else "System"), "light" to (if (ru) "Светлая" else "Light"), "dark" to (if (ru) "Тёмная" else "Dark"), "cosmic" to "R.MusEnce")
+                            Panel(stringResource(R.string.settings_appearance)) {
+                                val themes = listOf(
+                                    "system" to stringResource(R.string.theme_system),
+                                    "light" to stringResource(R.string.theme_light),
+                                    "dark" to stringResource(R.string.theme_dark),
+                                    "cosmic" to "R.MusEnce"
+                                )
                                 themes.forEach { (key, label) ->
                                     Row(Modifier.fillMaxWidth().clickable {
                                         selectedTheme = key
@@ -1171,7 +1175,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             Panel(stringResource(R.string.statistics_tab)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(if (ru) "Сбор статистики" else "Collect listening statistics", color = Foreground, modifier = Modifier.weight(1f))
+                                    Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = collectStatistics, onCheckedChange = {
                                         collectStatistics = it
                                         prefs.edit().putBoolean("collect_statistics", it).apply()
@@ -1179,7 +1183,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                                 GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
                             }
-                            Panel(if (ru) "Белый список приложений" else "App allowlist") {
+                            Panel(stringResource(R.string.settings_app_allowlist)) {
                                 var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
                                 var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
                                 var query by remember { mutableStateOf("") }
@@ -1190,14 +1194,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         .distinctBy { it.first }.sortedBy { it.second.lowercase() }
                                 }
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(if (ru) "Только выбранные приложения" else "Only selected apps", color = Foreground, modifier = Modifier.weight(1f))
+                                    Text(stringResource(R.string.settings_only_selected_apps), color = Foreground, modifier = Modifier.weight(1f))
                                     Switch(checked = enabled, onCheckedChange = {
                                         enabled = it
                                         prefs.edit().putBoolean("whitelist_enabled", it).apply()
                                     })
                                 }
                                 if (enabled) {
-                                    OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(if (ru) "Поиск" else "Search") }, modifier = Modifier.fillMaxWidth(), colors = fieldColors())
+                                    OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), colors = fieldColors())
                                     apps.filter { it.second.contains(query, true) || it.first.contains(query, true) }.forEach { (pkg, label) ->
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                             Checkbox(checked = pkg in allowed, onCheckedChange = { checked ->
@@ -1209,8 +1213,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     }
                                 }
                             }
-                            Panel(if (ru) "Уведомления" else "Notifications") {
-                                GradientButton(if (ru) "Настройки уведомлений Android" else "Android notification settings") {
+                            Panel(stringResource(R.string.settings_notifications)) {
+                                GradientButton(stringResource(R.string.settings_android_notification_settings)) {
                                     context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                                 }
                             }
@@ -1223,7 +1227,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                         }
                         "home" -> {
-                            PageHeading(stringResource(R.string.home_tab), "Your presence. Your atmosphere.")
+                            PageHeading(stringResource(R.string.home_tab), stringResource(R.string.home_tagline))
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
                                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
                                 PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { page = "home" }
@@ -1270,8 +1274,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                             )
                                         }
                                         Column(Modifier.weight(1f)) {
-                                            Text(track?.title?.ifBlank { "Unknown track" } ?: "", color = Foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                                            Text(track?.artist?.ifBlank { "Unknown artist" } ?: "", color = Muted, fontSize = 13.sp)
+                                            Text(track?.title?.ifBlank { context.getString(R.string.unknown_track) } ?: "", color = Foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(track?.artist?.ifBlank { context.getString(R.string.unknown_artist) } ?: "", color = Muted, fontSize = 13.sp)
                                             if (!track?.album.isNullOrBlank()) Text(track?.album.orEmpty(), color = Muted, fontSize = 11.sp)
                                             Text(stringResource(if (track?.isPlaying == true) R.string.playing else R.string.paused), color = AccentText, fontSize = 11.sp)
                                         }
@@ -1305,7 +1309,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         "editor" -> {
                             PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
                             Panel(stringResource(R.string.presence_preview).uppercase()) {
-                                Text(appName.ifBlank { "Application name" }, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(appName.ifBlank { stringResource(R.string.application_name) }, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Text(stringResource(R.string.playing_status), color = AccentText, fontSize = 10.sp)
                                 Spacer(Modifier.height(7.dp))
                                 Text(details.ifBlank { stringResource(R.string.details_placeholder) }, color = Foreground, fontSize = 13.sp)
