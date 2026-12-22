@@ -938,9 +938,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 onClick = { page = "about"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
-                            DropdownMenuItem(text = { Text("Privacy Policy", color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
-                            DropdownMenuItem(text = { Text("Terms of Use", color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
-                            DropdownMenuItem(text = { Text("License & Copyright", color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text(stringResource(R.string.menu_privacy_policy), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text(stringResource(R.string.menu_terms_of_use), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text(stringResource(R.string.menu_license_copyright), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                         }
                     }
                     Spacer(Modifier.width(6.dp))
@@ -1677,7 +1677,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                             }
                             Panel("LEGAL DOCUMENTS", accent = true) {
-                                Text("Review privacy, app usage, source-code licensing and brand rights.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                                 Spacer(Modifier.height(8.dp))
                                 GradientButton("Privacy Policy") { openLegalDocument(PRIVACY_POLICY_URL) }
                                 GradientButton("Terms of Use") { openLegalDocument(TERMS_OF_USE_URL) }
