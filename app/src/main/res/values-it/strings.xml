@@ -256,4 +256,6 @@
     <string name="library_empty_description">Aggiungi file audio per creare la tua raccolta.</string>
     <string name="library_track_count">%1$d brani</string>
     <string name="library_unknown_artist">Artista sconosciuto</string>
+    <string name="player_title">In riproduzione</string>
+    <string name="player_subtitle">Lettore della tua raccolta personale</string>
 </resources>
