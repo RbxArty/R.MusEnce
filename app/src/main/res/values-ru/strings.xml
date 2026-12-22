@@ -229,4 +229,20 @@
     <string name="unknown_artist">Неизвестный исполнитель</string>
     <string name="application_name">Название приложения</string>
     <string name="google_sign_in_start_failed">Не удалось начать вход через Google.</string>
+    <string name="library_title">Моя медиатека</string>
+    <string name="library_subtitle">Ваша личная коллекция на всех устройствах</string>
+    <string name="library_description">Добавляйте аудиофайлы с устройства. После входа в аккаунт коллекция и аудиофайлы будут приватно синхронизироваться с ним.</string>
+    <string name="library_add_tracks">Добавить аудио</string>
+    <string name="library_imported_synced">Треки добавлены и синхронизированы.</string>
+    <string name="library_imported_local">Треки добавлены на это устройство.</string>
+    <string name="library_operation_failed">Не удалось выполнить операцию с медиатекой.</string>
+    <string name="library_sync_complete">Медиатека синхронизирована.</string>
+    <string name="library_sync_failed">Не удалось синхронизировать медиатеку.</string>
+    <string name="library_sign_in_required">Войдите в аккаунт, чтобы синхронизировать медиатеку между устройствами.</string>
+    <string name="library_working">Обновляем медиатеку…</string>
+    <string name="library_local_only">Вы не вошли в аккаунт. Пока треки хранятся только на этом устройстве.</string>
+    <string name="library_empty_title">Медиатека пуста</string>
+    <string name="library_empty_description">Добавьте аудиофайлы, чтобы собрать свою коллекцию.</string>
+    <string name="library_track_count">Треков: %1$d</string>
+    <string name="library_unknown_artist">Неизвестный исполнитель</string>
 </resources>
