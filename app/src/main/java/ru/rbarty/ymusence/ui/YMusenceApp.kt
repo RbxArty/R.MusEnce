@@ -359,6 +359,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var settingsSyncReadyUser by remember { mutableStateOf("") }
     var applyingCloudSettings by remember { mutableStateOf(false) }
     var settingsSyncStatus by remember { mutableStateOf("") }
+    var lastAppliedCloudSettingsJson by remember { mutableStateOf("") }
 
     fun portableSettingsJson(): String = org.json.JSONObject()
         .put("schemaVersion", 1)
@@ -372,6 +373,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         .put("largeImage", largeImage)
         .put("smallImage", smallImage)
         .put("activeProfile", activeProfile)
+        .put("profiles", org.json.JSONArray().apply {
+            profileNames.sorted().forEach { name ->
+                val raw = prefs.getString("profile:" + name, null) ?: return@forEach
+                put(org.json.JSONObject().put("name", name).put("data", org.json.JSONObject(raw)))
+            }
+        })
         .toString()
 
     fun applyPortableSettings(json: String) {
@@ -393,6 +400,22 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         largeImage = remote.optString("largeImage", largeImage)
         smallImage = remote.optString("smallImage", smallImage)
         activeProfile = remote.optString("activeProfile", activeProfile)
+        val remoteProfiles = remote.optJSONArray("profiles")
+        if (remoteProfiles != null) {
+            val editor = prefs.edit()
+            prefs.all.keys.filter { it.startsWith("profile:") }.forEach(editor::remove)
+            val restoredNames = mutableListOf<String>()
+            for (index in 0 until remoteProfiles.length()) {
+                val entry = remoteProfiles.optJSONObject(index) ?: continue
+                val name = entry.optString("name").trim()
+                val data = entry.optJSONObject("data") ?: continue
+                if (name.isBlank()) continue
+                editor.putString("profile:" + name, data.toString())
+                restoredNames += name
+            }
+            profileNames = restoredNames.distinct().sorted()
+            editor.putStringSet("profiles", profileNames.toSet())
+        }
         prefs.edit()
             .putString("appName", appName)
             .putString("details", details)
@@ -402,6 +425,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             .putString("activeProfile", activeProfile)
             .apply()
         applyingCloudSettings = false
+        lastAppliedCloudSettingsJson = portableSettingsJson()
     }
 
     // First sign-in: restore an existing cloud snapshot; if none exists, seed it
@@ -425,6 +449,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     accountClient.saveUserSettings(session, portableSettingsJson())
                 }
                 prefs.edit().putString("settings_sync_updated_at:${session.userId}", seeded.updatedAt).apply()
+                lastAppliedCloudSettingsJson = portableSettingsJson()
             } else {
                 applyPortableSettings(remote.settingsJson)
                 prefs.edit().putString("settings_sync_updated_at:${session.userId}", remote.updatedAt).apply()
@@ -457,11 +482,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // and Android runtime grants are intentionally absent from this payload.
     LaunchedEffect(
         accountSession?.userId, settingsSyncReadyUser, selectedTheme,
-        discordPresenceEnabled, autoTrackDraft, collectStatistics
+        discordPresenceEnabled, autoTrackDraft, collectStatistics,
+        appName, details, state, largeImage, smallImage, activeProfile, profileNames
     ) {
         val session = accountSession ?: return@LaunchedEffect
         if (settingsSyncReadyUser != session.userId || applyingCloudSettings) return@LaunchedEffect
         delay(700L)
+        val settingsJson = portableSettingsJson()
+        if (settingsJson == lastAppliedCloudSettingsJson) return@LaunchedEffect
         try {
             val current = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
             if (current != session) {
@@ -469,9 +497,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 accountSession = current
             }
             val savedSettings = withContext(Dispatchers.IO) {
-                accountClient.saveUserSettings(current, portableSettingsJson())
+                accountClient.saveUserSettings(current, settingsJson)
             }
             prefs.edit().putString("settings_sync_updated_at:${current.userId}", savedSettings.updatedAt).apply()
+            lastAppliedCloudSettingsJson = settingsJson
             settingsSyncStatus = "Synced"
         } catch (error: Exception) {
             settingsSyncStatus = "Sync pending"
