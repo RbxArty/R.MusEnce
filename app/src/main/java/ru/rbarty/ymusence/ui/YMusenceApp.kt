@@ -182,6 +182,10 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
     val context = LocalContext.current
     val themePrefs = remember(context) { context.getSharedPreferences("appearance", Context.MODE_PRIVATE) }
+    val localeManager = remember(context) { context.getSystemService(android.app.LocaleManager::class.java) }
+    var selectedLanguage by remember {
+        mutableStateOf(localeManager.applicationLocales.toLanguageTags().ifBlank { "system" })
+    }
     var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "system") ?: "system") }
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val effectiveTheme = if (selectedTheme == "system") { if (systemDark) "dark" else "light" } else selectedTheme
@@ -423,8 +427,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var lastAppliedCloudSettingsJson by remember { mutableStateOf("") }
 
     fun portableSettingsJson(): String = org.json.JSONObject()
-        .put("schemaVersion", 1)
+        .put("schemaVersion", 2)
         .put("theme", selectedTheme)
+        .put("language", selectedLanguage)
         .put("discordPresenceEnabled", discordPresenceEnabled)
         .put("autoTrackDraft", autoTrackDraft)
         .put("collectStatistics", collectStatistics)
@@ -452,6 +457,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         selectedTheme = remote.optString("theme", selectedTheme)
             .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
         themePrefs.edit().putString("theme", selectedTheme).apply()
+        selectedLanguage = remote.optString("language", selectedLanguage)
+            .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
+        val languageTags = if (selectedLanguage == "system") "" else selectedLanguage
+        if (localeManager.applicationLocales.toLanguageTags() != languageTags) {
+            localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(languageTags)
+        }
         discordPresenceEnabled = remote.optBoolean("discordPresenceEnabled", discordPresenceEnabled)
         prefs.edit().putBoolean("discordPresenceEnabled", discordPresenceEnabled).apply()
         DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
@@ -557,7 +568,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // Push preference changes shortly after the user changes them. The allowlist
     // and Android runtime grants are intentionally absent from this payload.
     LaunchedEffect(
-        accountSession?.userId, settingsSyncReadyUser, selectedTheme,
+        accountSession?.userId, settingsSyncReadyUser, selectedTheme, selectedLanguage,
         discordPresenceEnabled, autoTrackDraft, collectStatistics,
         appName, details, state, largeImage, smallImage, activeProfile, profileNames
     ) {
@@ -1096,6 +1107,33 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 (if (ru) "Синхронизация настроек: " else "Settings sync: ") + syncStatusLabel,
                                 color = Muted, fontSize = 11.sp
                             )
+                            Panel(stringResource(R.string.language_setting_title)) {
+                                val languageChoices = listOf(
+                                    "system" to stringResource(R.string.language_system),
+                                    "en" to stringResource(R.string.language_english),
+                                    "ru" to stringResource(R.string.language_russian),
+                                    "de" to stringResource(R.string.language_german),
+                                    "fr" to stringResource(R.string.language_french),
+                                    "it" to stringResource(R.string.language_italian)
+                                )
+                                languageChoices.forEach { (tag, label) ->
+                                    Row(Modifier.fillMaxWidth().clickable {
+                                        selectedLanguage = tag
+                                        val tags = if (tag == "system") "" else tag
+                                        localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
+                                    }, verticalAlignment = Alignment.CenterVertically) {
+                                        androidx.compose.material3.RadioButton(
+                                            selected = selectedLanguage == tag,
+                                            onClick = {
+                                                selectedLanguage = tag
+                                                val tags = if (tag == "system") "" else tag
+                                                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(tags)
+                                            }
+                                        )
+                                        Text(label, color = Foreground)
+                                    }
+                                }
+                            }
                             Panel(if (ru) "Оформление" else "Appearance") {
                                 val themes = listOf("system" to (if (ru) "Системная" else "System"), "light" to (if (ru) "Светлая" else "Light"), "dark" to (if (ru) "Тёмная" else "Dark"), "cosmic" to "R.MusEnce")
                                 themes.forEach { (key, label) ->
