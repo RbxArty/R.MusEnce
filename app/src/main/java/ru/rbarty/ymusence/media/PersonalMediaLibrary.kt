@@ -178,9 +178,14 @@ internal object PersonalMediaLibraryStore {
     }
 
     fun remove(context: Context, track: PersonalLibraryTrack) {
+        purge(context, track)
+        markDeleted(context, track.id)
+    }
+
+    /** Removes a cloud-deleted copy locally without creating a new deletion request. */
+    fun purge(context: Context, track: PersonalLibraryTrack) {
         File(directory(context), track.localFileName).delete()
         File(directory(context), "${track.id}.jpg").delete()
-        markDeleted(context, track.id)
         save(context, load(context).filterNot { it.id == track.id })
     }
 
@@ -219,9 +224,19 @@ private suspend fun syncPersonalMediaLibrary(
         client.deletePersonalLibraryTrack(session, remote.id, remote.storagePath)
         PersonalMediaLibraryStore.clearDeleted(context, remote.id)
     }
-    val activeCloud = cloud.filterNot { it.id in deleted }
+    // A locally removed track that never reached the cloud needs no tombstone.
+    deleted.filter { id -> cloud.none { it.id == id } }
+        .forEach { PersonalMediaLibraryStore.clearDeleted(context, it) }
+
+    val remotelyDeletedIds = cloud.filter { !it.deletedAt.isNullOrBlank() }
+        .map { it.id }.toSet()
+    local.filter { it.id in remotelyDeletedIds }.forEach {
+        PersonalMediaLibraryStore.purge(context, it)
+    }
+
+    val activeCloud = cloud.filter { it.deletedAt.isNullOrBlank() && it.id !in deleted }
     val cloudById = activeCloud.associateBy { it.id }
-    local = local.filterNot { it.id in deleted }.map { item ->
+    local = local.filterNot { it.id in deleted || it.id in remotelyDeletedIds }.map { item ->
         val remote = cloudById[item.id]
         if (remote != null) item.copy(
             title = remote.title,
@@ -239,7 +254,8 @@ private suspend fun syncPersonalMediaLibrary(
     }
     // Include tracks restored from cloud before persisting the merged library.
     local = PersonalMediaLibraryStore.load(context)
-    local.filter { it.id !in cloudById }.forEach { item ->
+    val knownCloudIds = cloud.map { it.id }.toSet()
+    local.filter { it.id !in knownCloudIds }.forEach { item ->
         val extension = item.localFileName.substringAfterLast('.', "audio")
         val storagePath = "${session.userId}/${item.id}.$extension"
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
