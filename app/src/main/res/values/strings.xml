@@ -178,7 +178,7 @@
     
     <string name="menu_privacy_policy">Privacy Policy</string>
     <string name="menu_terms_of_use">Terms of Use</string>
-    <string name="menu_license_copyright">License & Copyright</string>
+    <string name="menu_license_copyright">License &amp; Copyright</string>
     <string name="legal_documents_description">Review privacy, app usage, source-code licensing and brand rights.</string>
     <string name="settings_tab">Settings</string>
 </resources>
