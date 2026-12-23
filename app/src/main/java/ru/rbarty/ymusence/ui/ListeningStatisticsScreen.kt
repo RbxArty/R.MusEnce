@@ -141,7 +141,7 @@ private val SGlass: Color @Composable get() = Glass
        Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
          Row(verticalAlignment=Alignment.CenterVertically){
            Column(Modifier.weight(1f)){
-             Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=1)
+             Text("${i+1}. ${t.title}",color=Foreground,fontSize=12.sp,maxLines=2)
              Text(t.artist,color=SMuted,fontSize=10.sp,maxLines=1)
            }
            Text(if(byTime) formatTime(t.timeMs) else t.plays.toString(),color=SMuted,fontSize=11.sp)
