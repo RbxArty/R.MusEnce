@@ -196,10 +196,9 @@ object DiscordPresenceRuntime {
 
         val includeTimestamps = !minimalPayload && diagnosticField in setOf("full", "timestamps")
         val includeArtwork = !minimalPayload && diagnosticField in setOf("full", "artwork")
-        val includeAlbum = !minimalPayload && diagnosticField in setOf("full", "album")
         val includeButton = !minimalPayload && diagnosticField in setOf("full", "button")
         // This must be a genuinely minimal SDK request: no Activity::SetName,
-        // supported-platform metadata, timestamps, assets, album tooltip or buttons.
+        // supported-platform metadata, timestamps, assets or buttons.
         // Previously the "minimal" test still went through publish(), which always
         // overrode the activity name and therefore was not the documented smoke test.
         val queued = if (minimalPayload) {
@@ -212,7 +211,6 @@ object DiscordPresenceRuntime {
                 startTimestampSeconds = if (includeTimestamps) payload.startTimestampSeconds else null,
                 endTimestampSeconds = if (includeTimestamps) payload.endTimestampSeconds else null,
                 artworkUrl = if (includeArtwork) payload.artworkUrl else null,
-                album = if (includeAlbum) payload.album else "",
                 buttonUrl = if (includeButton) payload.buttonUrl else null,
                 forcePlayingActivity = forcePlayingActivity,
                 includeSupportedPlatforms = false,
@@ -340,7 +338,6 @@ object DiscordPresenceRuntime {
             startTimestampSeconds = payload.startTimestampSeconds,
             endTimestampSeconds = payload.endTimestampSeconds,
             artworkUrl = payload.artworkUrl,
-            album = payload.album,
             buttonUrl = payload.buttonUrl,
             forcePlayingActivity = forcePlaying,
             includeSupportedPlatforms = true,
