@@ -1123,6 +1123,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         },
                         label = "main-page-transition"
                     ) { currentPage ->
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(15.dp)) {
                         when (currentPage) {
                         "library" -> {
                             PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
@@ -1845,7 +1846,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "about" -> { page = "settings" }
                         else -> {}
-                                            }
+                        }
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     }
