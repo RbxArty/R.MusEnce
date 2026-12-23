@@ -250,6 +250,7 @@
     <string name="library_imported_synced">Titres ajoutés et synchronisés.</string>
     <string name="library_imported_local">Titres ajoutés à cet appareil.</string>
     <string name="library_operation_failed">Impossible de terminer l’opération sur la bibliothèque.</string>
+    <string name="library_pending_sync">Enregistré sur cet appareil. La synchronisation reprendra lorsque vous serez en ligne.</string>
     <string name="library_sync_complete">Votre bibliothèque est synchronisée.</string>
     <string name="library_sync_failed">La synchronisation de la bibliothèque a échoué.</string>
     <string name="library_sign_in_required">Connectez-vous pour synchroniser votre bibliothèque entre vos appareils.</string>
