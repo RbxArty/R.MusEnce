@@ -16,6 +16,7 @@ import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
 import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
 import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
+import ru.rbarty.ymusence.shared.SupabaseRequestException
 import ru.rbarty.ymusence.shared.UserSettingsConflictException
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.togetherWith
@@ -242,6 +243,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var accountMessage by remember { mutableStateOf("") }
     var topNotice by remember { mutableStateOf("") }
     fun showAccountNotice(message: String) { accountMessage = message; topNotice = message }
+    fun showAccountFailure(fallback: String, error: Exception) {
+        val technicalDetails = (error as? SupabaseRequestException)?.message
+            ?: "${error.javaClass.simpleName}: ${error.message.orEmpty().take(240)}"
+        val safeDetails = technicalDetails
+            .replace(Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+=*"), "$1[redacted]")
+            .replace(Regex("(?i)(apikey|access_token|refresh_token|authorization)[=: ]+[^\\s,;]+"), "$1=[redacted]")
+            .take(700)
+        showAccountNotice("$fallback\\n$safeDetails")
+    }
     LaunchedEffect(accountMessage) {
         if (accountMessage.isNotBlank()) { delay(3_000); accountMessage = "" }
     }
@@ -395,7 +405,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     throw cancelled
                 } catch (error: Exception) {
             AppDiagnostics.record("auth", "session_refresh_failed", "exception=${error.javaClass.simpleName}")
-            showAccountNotice(context.getString(R.string.account_sync_failed))
+            showAccountFailure(context.getString(R.string.account_sync_failed), error)
         }
     }
 
@@ -424,7 +434,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 } catch (error: Exception) {
                     AppDiagnostics.record("cloud_sync", "sync_cycle_failed", "exception=${error.javaClass.simpleName}")
                     if (cloudSyncFailureNotifiedForUser != session.userId) {
-                        showAccountNotice(context.getString(R.string.account_sync_failed))
+                        showAccountFailure(context.getString(R.string.account_sync_failed), error)
                         cloudSyncFailureNotifiedForUser = session.userId
                     }
                 }
@@ -612,7 +622,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     throw cancelled
                 } catch (error: Exception) {
             settingsSyncStatus = "Sync unavailable"
-            showAccountNotice(context.getString(R.string.account_sync_failed))
+            showAccountFailure(context.getString(R.string.account_sync_failed), error)
             AppDiagnostics.record("settings_sync", "sync_failed", "exception=${error.javaClass.simpleName}")
         }
     }
@@ -657,7 +667,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     throw cancelled
                 } catch (error: Exception) {
             settingsSyncStatus = "Sync pending"
-            showAccountNotice(context.getString(R.string.account_sync_failed))
+            showAccountFailure(context.getString(R.string.account_sync_failed), error)
             AppDiagnostics.record("settings_sync", "push_failed", "exception=${error.javaClass.simpleName}")
         }
     }
@@ -1803,7 +1813,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     showAccountNotice(context.getString(R.string.account_uploaded))
                                                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
+                } catch (error: Exception) { showAccountFailure(context.getString(R.string.account_sync_failed), error) }
                                                 finally { accountBusy = false }
                                             }
                                         }
@@ -1821,7 +1831,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                     showAccountNotice(if (restored) context.getString(R.string.account_restored) else context.getString(R.string.account_no_cloud_history))
                                                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (error: Exception) { showAccountNotice(context.getString(R.string.account_sync_failed)) }
+                } catch (error: Exception) { showAccountFailure(context.getString(R.string.account_sync_failed), error) }
                                                 finally { accountBusy = false }
                                             }
                                         }
