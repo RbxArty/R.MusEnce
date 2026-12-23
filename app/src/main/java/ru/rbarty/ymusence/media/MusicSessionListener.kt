@@ -289,7 +289,12 @@ class MusicSessionListener : NotificationListenerService() {
             PersonalLibraryPlaybackController.stopForExternalPlayback()
         }
 
-        val selected = selectPreferredSession(visibleSessions)
+        val selectionPool = if (externalPlaybackActive) {
+            visibleSessions.filterNot { it.packageName == packageName }
+        } else {
+            visibleSessions
+        }
+        val selected = selectPreferredSession(selectionPool)
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
             updateProgressTicker(isPlaying = false)
