@@ -270,6 +270,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val prefs = remember(context) { context.getSharedPreferences("presence_draft", Context.MODE_PRIVATE) }
     var legalConsentAccepted by remember { mutableStateOf(prefs.getString("legal_consent_version", "") == LEGAL_DOCUMENT_VERSION) }
     var showGoogleLoginPrompt by remember { mutableStateOf(false) }
+    var showMusicAccessDialog by remember { mutableStateOf(false) }
+    var musicAccessPromptDismissedThisSession by remember { mutableStateOf(false) }
     var acceptPrivacyPolicy by remember { mutableStateOf(false) }
     var acceptTermsOfUse by remember { mutableStateOf(false) }
     val openLegalDocument: (String) -> Unit = { url ->
@@ -315,6 +317,21 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         } else if (!backgroundPromptShown && !showGoogleLoginPrompt) {
             showBackgroundDialog = true
         }
+    }
+
+    // Ask for Android media-session access after the legal, account, and battery prompts.
+    // Notification-listener access is a special system setting, not a runtime permission.
+    LaunchedEffect(legalConsentAccepted, listenerAccess, accountSession, showGoogleLoginPrompt, showBackgroundDialog) {
+        if (listenerAccess) {
+            showMusicAccessDialog = false
+            return@LaunchedEffect
+        }
+        if (!legalConsentAccepted || musicAccessPromptDismissedThisSession ||
+            showGoogleLoginPrompt || showBackgroundDialog) return@LaunchedEffect
+        val loginPromptHandled = accountSession != null ||
+            prefs.getString("google_login_prompt_version", "") == GOOGLE_LOGIN_PROMPT_VERSION
+        val backgroundPromptHandled = prefs.getBoolean("background_permission_prompt_shown", false)
+        if (loginPromptHandled && backgroundPromptHandled) showMusicAccessDialog = true
     }
 
     LaunchedEffect(resumeSignal, authCallbackVersion) {
@@ -924,6 +941,33 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 TextButton(onClick = {
                     showBackgroundDialog = false
                     prefs.edit().putBoolean("background_permission_prompt_shown", true).apply()
+                }) { Text(stringResource(R.string.later), color = Muted) }
+            },
+        )
+    }
+
+    if (showMusicAccessDialog && !listenerAccess) {
+        RMusenceDialog(
+            onDismissRequest = {
+                showMusicAccessDialog = false
+                musicAccessPromptDismissedThisSession = true
+            },
+            title = { Text(stringResource(R.string.music_access_title), color = Foreground, fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.music_access_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showMusicAccessDialog = false
+                        musicAccessPromptDismissedThisSession = true
+                        onOpenNotificationSettings()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                ) { Text(stringResource(R.string.grant_access), color = MaterialTheme.colorScheme.onPrimary) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showMusicAccessDialog = false
+                    musicAccessPromptDismissedThisSession = true
                 }) { Text(stringResource(R.string.later), color = Muted) }
             },
         )
