@@ -57,6 +57,7 @@ class MusicSessionListener : NotificationListenerService() {
     // position from being republished on the next callback/refresh.
     private var completedTrackKey: String? = null
     private var lastProgressDiagnosticAtMs = 0L
+    private var lastSessionSelectionDiagnosticAtMs = 0L
     // MediaSession can briefly disappear or publish null metadata during a track
     // transition. Avoid clearing Discord immediately for a transient gap.
     private var pendingSessionClear: Runnable? = null
@@ -326,6 +327,23 @@ class MusicSessionListener : NotificationListenerService() {
         }
         val selected = selectPreferredSession(selectionPool)
         val metadata = selected?.metadata
+        val selectionNow = SystemClock.elapsedRealtime()
+        if (selectionNow - lastSessionSelectionDiagnosticAtMs >= 10_000L) {
+            lastSessionSelectionDiagnosticAtMs = selectionNow
+            val sessionSummary = selectionPool.take(8).joinToString(",") { controller ->
+                val state = controller.playbackState?.state?.toString() ?: "null"
+                val hasTitle = controller.metadata?.firstNonBlankText(
+                    MediaMetadata.METADATA_KEY_TITLE,
+                    MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+                ).orEmpty().isNotBlank()
+                "${controller.packageName}:state=$state:title=$hasTitle"
+            }.ifBlank { "none" }
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "MediaSession selection: visible=${visibleSessions.size}; pool=${selectionPool.size}; " +
+                    "externalPlaybackActive=$externalPlaybackActive; selected=${selected?.packageName ?: "none"}; " +
+                    "selectedState=${selected?.playbackState?.state ?: "none"}; candidates=$sessionSummary"
+            )
+        }
         if (selected == null || metadata == null) {
             updateProgressTicker(isPlaying = false)
 
