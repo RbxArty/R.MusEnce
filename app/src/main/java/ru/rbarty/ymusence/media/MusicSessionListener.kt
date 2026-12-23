@@ -165,7 +165,7 @@ class MusicSessionListener : NotificationListenerService() {
             ).filter { controller ->
                 controller.packageName != packageName &&
                     controller.playbackState?.state == PlaybackState.STATE_PLAYING &&
-                    !isVideoSession(controller)
+                    isEligibleExternalMusicSession(controller)
             }
             externalSessions.forEach { controller ->
                 runCatching { controller.transportControls.pause() }
@@ -306,10 +306,7 @@ class MusicSessionListener : NotificationListenerService() {
         val externalPlaybackActive = visibleSessions.any { controller ->
             controller.packageName != packageName &&
                 controller.playbackState?.state == PlaybackState.STATE_PLAYING &&
-                controller.metadata?.firstNonBlankText(
-                    MediaMetadata.METADATA_KEY_TITLE,
-                    MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-                ).orEmpty().isNotBlank()
+                isEligibleExternalMusicSession(controller)
         }
         if (externalPlaybackActive) {
             PersonalLibraryPlaybackController.stopForExternalPlayback()
@@ -533,6 +530,19 @@ class MusicSessionListener : NotificationListenerService() {
                 }
             }
         }
+    }
+
+    private fun isEligibleExternalMusicSession(controller: MediaController): Boolean {
+        val metadata = controller.metadata ?: return false
+        val title = metadata.firstNonBlankText(
+            MediaMetadata.METADATA_KEY_TITLE,
+            MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+        )
+        return title.isNotBlank() &&
+            !isVideoSession(controller) &&
+            !isDiscordVoiceSession(controller) &&
+            !isVoiceMessageSession(metadata) &&
+            !isNonMusicWebSession(controller, metadata)
     }
 
     private fun isVideoSession(controller: MediaController): Boolean {
