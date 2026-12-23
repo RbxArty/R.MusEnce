@@ -250,6 +250,7 @@
     <string name="library_imported_synced">Brani aggiunti e sincronizzati.</string>
     <string name="library_imported_local">Brani aggiunti a questo dispositivo.</string>
     <string name="library_operation_failed">Impossibile completare l’operazione sulla raccolta.</string>
+    <string name="library_pending_sync">Salvato su questo dispositivo. La sincronizzazione riprenderà quando tornerai online.</string>
     <string name="library_sync_complete">La raccolta è sincronizzata.</string>
     <string name="library_sync_failed">Sincronizzazione della raccolta non riuscita.</string>
     <string name="library_sign_in_required">Accedi per sincronizzare la raccolta tra i dispositivi.</string>
