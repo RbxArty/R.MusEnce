@@ -128,6 +128,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
         require(file.isFile) { "The audio file is not available on this device." }
         requestFocus()
+        // Audio focus asks well-behaved players to yield. Explicitly pause any
+        // remaining active music sessions as a fallback for players that ignore it.
+        MusicSessionListener.pauseExternalSessionsForBuiltInPlayback()
         mediaSession.isActive = true
         // Promote playback to a foreground media service while the user is still
         // in the app; async preparation may finish after the Activity is backgrounded.
