@@ -9,7 +9,6 @@ import java.net.URI
 data class PresenceTrack(
     val title: String = "",
     val artist: String = "",
-    val album: String = "",
     val packageName: String = "",
     val sourceAppName: String = "",
     val isPlaying: Boolean = false,
@@ -27,7 +26,6 @@ data class PresencePayload(
     val startTimestampSeconds: Long?,
     val endTimestampSeconds: Long?,
     val artworkUrl: String?,
-    val album: String,
     val buttonUrl: String?
 )
 
@@ -63,9 +61,6 @@ object PresenceMapper {
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
             artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl),
-            album = track.album.trim()
-                .takeIf { it.isNotBlank() && !it.equals(title, true) && !it.equals(artist, true) }
-                ?.take(128).orEmpty(),
             buttonUrl = track.mediaUrl?.let(::validatedHttpsUrl) ?: serviceLandingPage(track.packageName)
         )
     }
