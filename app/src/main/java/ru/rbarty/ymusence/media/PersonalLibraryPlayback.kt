@@ -137,6 +137,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             media.start()
             _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong())
             publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = media.duration.toLong())
+            PersonalLibraryMediaNotificationService.start(appContext, mediaSession.sessionToken)
             startProgressUpdates()
         }
         next.setOnCompletionListener { media ->
@@ -145,6 +146,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             publishMediaSession(track, isPlaying = false, positionMs = media.duration.toLong(), durationMs = media.duration.toLong())
             MusicSessionState.publish(null)
             mediaSession.isActive = false
+            PersonalLibraryMediaNotificationService.stop(appContext)
             abandonFocus()
         }
         next.setOnErrorListener { _, _, _ ->
@@ -291,6 +293,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private fun stopInternal() {
         progressJob?.cancel()
         progressJob = null
+        mediaSession.isActive = false
+        PersonalLibraryMediaNotificationService.stop(appContext)
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
