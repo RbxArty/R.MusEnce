@@ -123,6 +123,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         require(file.isFile) { "The audio file is not available on this device." }
         requestFocus()
         mediaSession.isActive = true
+        // Promote playback to a foreground media service while the user is still
+        // in the app; async preparation may finish after the Activity is backgrounded.
+        PersonalLibraryMediaNotificationService.start(appContext, mediaSession.sessionToken)
         val next = MediaPlayer()
         player = next
         prepared = false
@@ -138,7 +141,6 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             media.start()
             _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong())
             publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = media.duration.toLong())
-            PersonalLibraryMediaNotificationService.start(appContext, mediaSession.sessionToken)
             startProgressUpdates()
         }
         next.setOnCompletionListener { media ->
