@@ -98,6 +98,7 @@ class MusicSessionListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        activeInstance = this
         ListeningStatsStore.initialize(applicationContext)
         mainHandler.post { setupTracking() }
     }
@@ -133,6 +134,7 @@ class MusicSessionListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         stopTracking()
+        if (activeInstance === this) activeInstance = null
         super.onListenerDisconnected()
         // Android may temporarily disconnect notification listeners while
         // recreating the service. Explicitly request a rebind instead of
@@ -151,7 +153,31 @@ class MusicSessionListener : NotificationListenerService() {
 
     override fun onDestroy() {
         stopTracking()
+        if (activeInstance === this) activeInstance = null
         super.onDestroy()
+    }
+
+    private fun pauseExternalMusicSessionsForBuiltInPlayback() {
+        if (!::sessionManager.isInitialized) return
+        runCatching {
+            val externalSessions = sessionManager.getActiveSessions(
+                ComponentName(this, MusicSessionListener::class.java)
+            ).filter { controller ->
+                controller.packageName != packageName &&
+                    controller.playbackState?.state == PlaybackState.STATE_PLAYING &&
+                    !isVideoSession(controller)
+            }
+            externalSessions.forEach { controller ->
+                runCatching { controller.transportControls.pause() }
+            }
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Built-in player requested takeover; paused ${externalSessions.size} active external music session(s)"
+            )
+        }.onFailure { error ->
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Built-in playback takeover could not pause external sessions: ${error.javaClass.simpleName}"
+            )
+        }
     }
 
     private fun stopTracking() {
@@ -634,9 +660,16 @@ class MusicSessionListener : NotificationListenerService() {
         return source.downscaledForPreview(maxDimension = 512)
     }
 
-    private companion object {
-        const val PAUSED_PRESENCE_TIMEOUT_MS = 10 * 60 * 1000L
-        const val SESSION_REFRESH_RETRY_MS = 1_500L
+    companion object {
+        @Volatile
+        private var activeInstance: MusicSessionListener? = null
+
+        internal fun pauseExternalSessionsForBuiltInPlayback() {
+            activeInstance?.pauseExternalMusicSessionsForBuiltInPlayback()
+        }
+
+        private const val PAUSED_PRESENCE_TIMEOUT_MS = 10 * 60 * 1000L
+        private const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
     private fun clearControllers() {
