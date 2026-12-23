@@ -41,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,6 +58,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.math.abs
 
 internal data class PersonalLibraryPlaybackState(
     val track: PersonalLibraryTrack,
@@ -270,13 +273,15 @@ internal class PersonalLibraryPlaybackController(context: Context) {
 internal fun PersonalLibraryMiniPlayer(
     state: PersonalLibraryPlaybackState,
     onOpen: () -> Unit,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
     Row(
         Modifier.fillMaxWidth()
+            .dismissOnHorizontalSwipe(onDismiss)
             .clip(RoundedCornerShape(18.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp))
@@ -324,6 +329,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     Column(
         Modifier.fillMaxWidth()
+            .dismissOnHorizontalSwipe(onStop)
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
@@ -381,3 +387,20 @@ private fun formatLibraryTime(milliseconds: Long): String {
     val seconds = milliseconds.coerceAtLeast(0L) / 1000L
     return "%d:%02d".format(seconds / 60L, seconds % 60L)
 }
+
+
+private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
+    pointerInput(onDismiss) {
+        var horizontalDrag = 0f
+        detectHorizontalDragGestures(
+            onHorizontalDrag = { change, dragAmount ->
+                horizontalDrag += dragAmount
+                change.consume()
+            },
+            onDragEnd = {
+                if (abs(horizontalDrag) >= 100.dp.toPx()) onDismiss()
+                horizontalDrag = 0f
+            },
+            onDragCancel = { horizontalDrag = 0f }
+        )
+    }
