@@ -939,7 +939,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 ) {
                     Box {
                         Box(Modifier.size(39.dp).clip(CircleShape)
-                            .background(if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass).clickable { menuExpanded = true },
+                            .background(if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass).clickable { menuExpanded = !menuExpanded },
                             contentAlignment = Alignment.Center) {
                             Text("☰", color = Foreground, fontSize = 21.sp)
                         }
@@ -971,6 +971,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 onClick = { page = "account"; menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
+                            DropdownMenuItem(text = { Text(stringResource(R.string.connect_with_us), color = Foreground) }, onClick = { menuExpanded = false; page = "contact" }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_privacy_policy), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_terms_of_use), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_license_copyright), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
@@ -1035,7 +1036,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 Modifier.size(38.dp).clip(CircleShape)
                                     .background(diagonal(listOf(Violet, Magenta, Red)))
                                     .border(1.5.dp, Color.White.copy(alpha = .8f), CircleShape)
-                                    .clickable { accountMenuExpanded = true },
+                                    .clickable { accountMenuExpanded = !accountMenuExpanded },
                                 contentAlignment = Alignment.Center
                             ) {
                                 val avatar = googleAvatar
@@ -1191,7 +1192,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                             Column(Modifier.animateContentSize()) {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                                                        .background(Glass).clickable { languageMenuExpanded = true }
+                                                                        .background(Glass).clickable { languageMenuExpanded = !languageMenuExpanded }
                                                                         .padding(horizontal = 12.dp, vertical = 11.dp),
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1226,7 +1227,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                             Column(Modifier.animateContentSize()) {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                                                        .background(Glass).clickable { themeMenuExpanded = true }
+                                                                        .background(Glass).clickable { themeMenuExpanded = !themeMenuExpanded }
                                                                         .padding(horizontal = 12.dp, vertical = 11.dp),
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                     horizontalArrangement = Arrangement.SpaceBetween
@@ -1314,7 +1315,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 Column(Modifier.animateContentSize()) {
                                                                     Row(
                                                                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                                                            .background(Glass).clickable { appsMenuExpanded = true }
+                                                                            .background(Glass).clickable { appsMenuExpanded = !appsMenuExpanded }
                                                                             .padding(horizontal = 12.dp, vertical = 11.dp),
                                                                         verticalAlignment = Alignment.CenterVertically,
                                                                         horizontalArrangement = Arrangement.SpaceBetween
@@ -1438,16 +1439,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                             GradientButton(stringResource(R.string.legal_terms_of_use)) { openLegalDocument(TERMS_OF_USE_URL) }
                                                             GradientButton(stringResource(R.string.legal_license_copyright)) { openLegalDocument(LICENSE_URL) }
                                                         }
-                                                        Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
-                                                            Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                                            Spacer(Modifier.height(8.dp))
-                                                            GradientButton(stringResource(R.string.contact_me_telegram)) {
-                                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335")))
-                                                            }
-                                                            GradientButton(stringResource(R.string.join_community_discord)) {
-                                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
-                                                            }
-                                                        }
+
                         }
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
@@ -1528,6 +1520,20 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { page = "editor" }
                             FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { page = "automation" }
+                            GradientButton(stringResource(R.string.connect_with_us)) { page = "contact" }
+                        }
+                        "contact" -> {
+                            PageHeading(stringResource(R.string.connect_with_us), stringResource(R.string.connect_with_us_description))
+                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true) {
+                                                            Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                                            Spacer(Modifier.height(8.dp))
+                                                            GradientButton(stringResource(R.string.contact_me_telegram)) {
+                                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/+79871360335")))
+                                                            }
+                                                            GradientButton(stringResource(R.string.join_community_discord)) {
+                                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/rYqGXWRbfJ")))
+                                                            }
+                                                        }
                         }
                         "editor" -> {
                             PageHeading(stringResource(R.string.editor_title), stringResource(R.string.editor_description))
@@ -1545,7 +1551,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             EditorField(stringResource(R.string.profile_name_field), profileName, { profileName = it; saved = false })
                             Box {
-                                GradientButton(stringResource(R.string.load_profile)) { profilesExpanded = true }
+                                GradientButton(stringResource(R.string.load_profile)) { profilesExpanded = !profilesExpanded }
                                 DropdownMenu(
                                     expanded = profilesExpanded,
                                     onDismissRequest = { profilesExpanded = false },
