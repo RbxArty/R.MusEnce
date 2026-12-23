@@ -49,14 +49,14 @@ object PresenceDiagnostics {
             "Rich Presence enabled: ${presenceEnabled}",
             "Active media session: ${hasTrack}",
             "Media playing: ${isPlaying}",
-            "Source package: ${sourcePackage.ifBlank { "unknown" }}",
+            "Source package: ${sanitize(sourcePackage).ifBlank { "unknown" }}",
             "Last bridge error: ${sanitize(lastError).ifBlank { "none" }}",
             "Last native SDK result: ${sanitize(nativeSdkResult).ifBlank { "unavailable" }}",
             "Runtime state:",
-            runtimeState.ifBlank { "unavailable" },
+            sanitize(runtimeState).ifBlank { "unavailable" },
             "",
             "Device and Android environment:",
-            environmentInfo.ifBlank { "unavailable" },
+            sanitize(environmentInfo).ifBlank { "unavailable" },
             "",
             "Recent diagnostic events:"
         )
