@@ -599,10 +599,14 @@ class MusicSessionListener : NotificationListenerService() {
                 (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification || controller.packageName == packageName)
         }
 
-        // Keep Android's MediaSessionManager priority order. Never force our
-        // own library session ahead of an external player: doing so leaves stale
-        // built-in metadata in Rich Presence after the user switches players.
+        // Preserve the known-good R.MusEnce library-session priority from build 819.
+        // An active built-in player is authoritative while it owns playback,
+        // including paused state; external takeover is handled before selection
+        // by stopForExternalPlayback(), which releases this session.
         return candidates.firstOrNull {
+            it.packageName == packageName &&
+                it.playbackState?.state in setOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_PAUSED)
+        } ?: candidates.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: candidates.firstOrNull()
     }
