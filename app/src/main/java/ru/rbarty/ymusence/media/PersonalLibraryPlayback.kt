@@ -12,10 +12,6 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
@@ -28,6 +24,7 @@ import android.media.MediaPlayer
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -433,30 +430,34 @@ private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
 
     this.graphicsLayer { translationX = dragOffset }
         .pointerInput(onDismiss, dismissThreshold) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                var initialOverSlop = 0f
-                val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
-                    initialOverSlop = overSlop
-                    change.consume()
+            val containerWidth = size.width.toFloat()
+            var accumulatedDrag = 0f
+
+            fun animateBack() {
+                val start = dragOffset
+                animationScope.launch {
+                    androidx.compose.animation.core.animate(
+                        initialValue = start,
+                        targetValue = 0f,
+                        animationSpec = spring()
+                    ) { value, _ -> dragOffset = value }
                 }
+            }
 
-                if (drag != null) {
-                    dragOffset = initialOverSlop
-                    horizontalDrag(drag.id) { change ->
-                        val delta = change.position.x - change.previousPosition.x
-                        if (delta != 0f) {
-                            change.consume()
-                            dragOffset += delta
-                        }
-                    }
-
-                    if (kotlin.math.abs(dragOffset) >= dismissThreshold) {
-                        val direction = if (dragOffset >= 0f) 1f else -1f
-                        val target = direction * size.width.toFloat()
+            detectHorizontalDragGestures(
+                onHorizontalDrag = { change, dragAmount ->
+                    accumulatedDrag += dragAmount
+                    dragOffset = accumulatedDrag
+                    change.consume()
+                },
+                onDragEnd = {
+                    val finalOffset = dragOffset
+                    if (kotlin.math.abs(finalOffset) >= dismissThreshold) {
+                        val direction = if (finalOffset >= 0f) 1f else -1f
+                        val target = direction * containerWidth
                         animationScope.launch {
                             androidx.compose.animation.core.animate(
-                                initialValue = dragOffset,
+                                initialValue = finalOffset,
                                 targetValue = target,
                                 animationSpec = tween(durationMillis = 180)
                             ) { value, _ -> dragOffset = value }
@@ -464,15 +465,14 @@ private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
                             dragOffset = 0f
                         }
                     } else {
-                        animationScope.launch {
-                            androidx.compose.animation.core.animate(
-                                initialValue = dragOffset,
-                                targetValue = 0f,
-                                animationSpec = spring()
-                            ) { value, _ -> dragOffset = value }
-                        }
+                        animateBack()
                     }
+                    accumulatedDrag = 0f
+                },
+                onDragCancel = {
+                    animateBack()
+                    accumulatedDrag = 0f
                 }
-            }
+            )
         }
 }
