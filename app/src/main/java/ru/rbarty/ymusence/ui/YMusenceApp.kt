@@ -199,7 +199,7 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 @Composable
 fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
     val context = LocalContext.current
-    val largeFontScale = LocalDensity.current.fontScale >= 1.2f
+    val largeFontScale = LocalDensity.current.fontScale >= 1.1f
     val themePrefs = remember(context) { context.getSharedPreferences("appearance", Context.MODE_PRIVATE) }
     val localeManager = remember(context) { context.getSystemService(android.app.LocaleManager::class.java) }
     var selectedLanguage by remember {
@@ -930,13 +930,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 start = Offset.Zero, end = Offset(1100f, 1800f)
             )
         )) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 9.dp)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = if (largeFontScale) 10.dp else 16.dp, vertical = if (largeFontScale) 6.dp else 9.dp)) {
                 // Persistent Quello-inspired glass header.
                 Row(
                     Modifier.fillMaxWidth()
                         .background(surfaceGradient(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
                         .border(1.dp, standardThemeOutline(), RoundedCornerShape(24.dp))
-                        .padding(horizontal = 11.dp, vertical = 10.dp),
+                         .padding(horizontal = if (largeFontScale) 8.dp else 11.dp, vertical = if (largeFontScale) 8.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {
@@ -1006,7 +1006,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(appBrandName, color = Foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                        Text(appBrandName, color = Foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         if (!largeFontScale) Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
                     }
                     if (!largeFontScale) {
@@ -1029,10 +1029,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url)))
                                     }.onFailure { showAccountNotice(context.getString(R.string.google_sign_in_start_failed)) }
                                 }
-                                .padding(horizontal = 13.dp, vertical = 9.dp),
+                                 .padding(horizontal = if (largeFontScale) 10.dp else 13.dp, vertical = 9.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(stringResource(R.string.top_login), color = Foreground, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(if (largeFontScale) "G" else stringResource(R.string.top_login), color = Foreground, fontSize = if (largeFontScale) 16.sp else 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
                     } else {
                         Box {
@@ -2168,7 +2168,7 @@ private fun ensureProfileMetadata(
 @Composable
 private fun PageHeading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, color = Foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = Foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
         Text(subtitle, color = Muted, fontSize = 12.sp)
     }
 }
@@ -2216,7 +2216,7 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
     Column(Modifier.fillMaxWidth()
         .background(if (accent) surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else surfaceGradient(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
         .border(1.dp, standardThemeOutline(), RoundedCornerShape(24.dp))
-        .padding(18.dp)) {
+         .padding(if (LocalDensity.current.fontScale >= 1.1f) 14.dp else 18.dp)) {
         Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
         Spacer(Modifier.height(12.dp))
         content()
