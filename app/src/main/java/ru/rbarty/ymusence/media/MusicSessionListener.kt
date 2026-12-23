@@ -275,6 +275,20 @@ class MusicSessionListener : NotificationListenerService() {
             }
         }
 
+        // An external music player taking over must terminate our own MediaPlayer,
+        // MediaSession and notification before its metadata is published to Rich Presence.
+        val externalPlaybackActive = visibleSessions.any { controller ->
+            controller.packageName != packageName &&
+                controller.playbackState?.state == PlaybackState.STATE_PLAYING &&
+                controller.metadata?.firstNonBlankText(
+                    MediaMetadata.METADATA_KEY_TITLE,
+                    MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+                ).orEmpty().isNotBlank()
+        }
+        if (externalPlaybackActive) {
+            PersonalLibraryPlaybackController.stopForExternalPlayback()
+        }
+
         val selected = selectPreferredSession(visibleSessions)
         val metadata = selected?.metadata
         if (selected == null || metadata == null) {
@@ -580,16 +594,10 @@ class MusicSessionListener : NotificationListenerService() {
                 (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification || controller.packageName == packageName)
         }
 
-        // MediaSessionManager already returns sessions in Android's priority
-        // order (most important first). lastPositionUpdateTime is not a reliable
-        // "most recently active" signal: it can remain old while playback continues.
-        // Preserve system priority and prefer the first actively playing candidate.
-        // The app's own library player is the authoritative source while it
-        // owns playback, including paused state (it has no media notification).
+        // Keep Android's MediaSessionManager priority order. Never force our
+        // own library session ahead of an external player: doing so leaves stale
+        // built-in metadata in Rich Presence after the user switches players.
         return candidates.firstOrNull {
-            it.packageName == packageName &&
-                it.playbackState?.state in setOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_PAUSED)
-        } ?: candidates.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: candidates.firstOrNull()
     }
