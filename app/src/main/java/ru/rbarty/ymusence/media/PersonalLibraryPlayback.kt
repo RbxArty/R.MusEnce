@@ -359,7 +359,7 @@ internal fun PersonalLibraryMiniPlayer(
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 1)
+            Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
             Text(state.track.artist.ifBlank { unknownArtist }, color = Muted, fontSize = 10.sp, maxLines = 1)
         }
         Text(
