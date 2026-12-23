@@ -15,25 +15,24 @@ class DesktopMediaMonitor {
         val candidates = players.mapNotNull { player ->
             val output = runCommand(
                 listOf("playerctl", "--player", player, "metadata", "--format",
-                    "{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{mpris:length}}\t{{position}}\t{{xesam:url}}\t{{mpris:artUrl}}"),
+                    "{{status}}\t{{title}}\t{{artist}}\t{{mpris:length}}\t{{position}}\t{{xesam:url}}\t{{mpris:artUrl}}"),
                 2
             ) ?: return@mapNotNull null
             val fields = output.trim().split('\t')
-            if (fields.size < 8) return@mapNotNull null
+            if (fields.size < 7) return@mapNotNull null
             val title = fields[1].trim()
             val status = fields[0].trim()
             if (title.isBlank() || !(status.equals("Playing", true) || status.equals("Paused", true))) return@mapNotNull null
             PresenceTrack(
                 title = title,
                 artist = fields[2].trim(),
-                album = fields[3].trim(),
                 packageName = player,
                 sourceAppName = displayName(player),
                 isPlaying = status.equals("Playing", true),
-                durationMs = fields[4].toLongOrNull()?.div(1_000L) ?: 0L,
-                positionMs = fields[5].toDoubleOrNull()?.let { (it * 1_000.0).toLong() } ?: 0L,
-                mediaUrl = fields[6].takeIf { it.startsWith("https://", true) },
-                artworkUrl = fields[7].takeIf { it.startsWith("https://", true) }
+                durationMs = fields[3].toLongOrNull()?.div(1_000L) ?: 0L,
+                positionMs = fields[4].toDoubleOrNull()?.let { (it * 1_000.0).toLong() } ?: 0L,
+                mediaUrl = fields[5].takeIf { it.startsWith("https://", true) },
+                artworkUrl = fields[6].takeIf { it.startsWith("https://", true) }
             )
         }
         return candidates.firstOrNull { it.isPlaying } ?: candidates.firstOrNull()
@@ -63,7 +62,7 @@ class DesktopMediaMonitor {
             ${dollar}timeline = ${dollar}session.GetTimelineProperties()
             ${dollar}duration = [long]([TimeSpan]${dollar}timeline.EndTime - [TimeSpan]${dollar}timeline.StartTime).TotalMilliseconds
             ${dollar}position = [long]([TimeSpan]${dollar}timeline.Position).TotalMilliseconds
-            @{ title = ${dollar}properties.Title; artist = ${dollar}properties.Artist; album = ${dollar}properties.AlbumTitle; app = ${dollar}session.SourceAppUserModelId; status = ${dollar}playback.PlaybackStatus.ToString(); duration = ${dollar}duration; position = ${dollar}position } | ConvertTo-Json -Compress
+            @{ title = ${dollar}properties.Title; artist = ${dollar}properties.Artist; app = ${dollar}session.SourceAppUserModelId; status = ${dollar}playback.PlaybackStatus.ToString(); duration = ${dollar}duration; position = ${dollar}position } | ConvertTo-Json -Compress
         """.trimIndent()
         val output = runCommand(listOf("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script), 7) ?: return null
         val title = jsonString(output, "title").orEmpty().trim()
@@ -74,7 +73,6 @@ class DesktopMediaMonitor {
         return PresenceTrack(
             title = title,
             artist = jsonString(output, "artist").orEmpty(),
-            album = jsonString(output, "album").orEmpty(),
             packageName = app,
             sourceAppName = displayName(app),
             isPlaying = status.equals("Playing", true),
