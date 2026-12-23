@@ -95,7 +95,7 @@ internal object TrackArtworkResolver {
                 }
                 output.toByteArray()
             }
-            bytes.toString(StandardCharsets.UTF_8.name())
+            bytes.toString(StandardCharsets.UTF_8)
         } catch (_: Exception) {
             null
         } finally {
