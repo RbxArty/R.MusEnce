@@ -250,13 +250,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             .replace(Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+=*"), "$1[redacted]")
             .replace(Regex("(?i)(apikey|access_token|refresh_token|authorization)[=: ]+[^\\s,;]+"), "$1=[redacted]")
             .take(700)
-        showAccountNotice("$fallback\\n$safeDetails")
+        showAccountNotice("$fallback\n$safeDetails")
     }
     LaunchedEffect(accountMessage) {
-        if (accountMessage.isNotBlank()) { delay(3_000); accountMessage = "" }
+        if (accountMessage.isNotBlank()) { delay(10_000); accountMessage = "" }
     }
     LaunchedEffect(topNotice) {
-        if (topNotice.isNotBlank()) { delay(3_000); topNotice = "" }
+        if (topNotice.isNotBlank()) { delay(10_000); topNotice = "" }
     }
     var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
