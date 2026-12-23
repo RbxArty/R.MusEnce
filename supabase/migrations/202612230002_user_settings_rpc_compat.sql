@@ -12,8 +12,8 @@ set search_path = pg_catalog, public
 as $fn$
     select *
       from public.rmusence_compare_and_set_user_settings(
-          null::timestamptz,
-          p_settings
+          p_settings => p_settings,
+          p_expected_updated_at => null::timestamptz
       );
 $fn$;
 
