@@ -171,6 +171,21 @@ internal object PersonalMediaLibraryStore {
             )
         }.getOrNull()
         runCatching { retriever.release() }
+        val resolvedTitle = metadata?.first?.takeIf { it.isNotBlank() } ?: displayName.substringBeforeLast('.')
+        val resolvedArtist = metadata?.second.orEmpty()
+        val resolvedAlbum = metadata?.third?.takeIf { it.isNotBlank() }
+        if (resolvedArtist.isNotBlank()) {
+            runCatching {
+                TrackArtworkResolver.resolve(
+                    context,
+                    resolvedTitle,
+                    resolvedArtist,
+                    resolvedAlbum,
+                    null,
+                    File(directory(context), "$id.jpg")
+                )
+            }
+        }
         val rawMime = resolver.getType(uri)?.lowercase()
         val mime = rawMime?.takeIf {
             it in setOf("audio/mpeg", "audio/mp4", "audio/aac", "audio/flac", "audio/wav",
@@ -178,9 +193,9 @@ internal object PersonalMediaLibraryStore {
         } ?: "application/octet-stream"
         return PersonalLibraryTrack(
             id = id,
-            title = metadata?.first?.takeIf { it.isNotBlank() } ?: displayName.substringBeforeLast('.'),
-            artist = metadata?.second.orEmpty(),
-            album = metadata?.third?.takeIf { it.isNotBlank() },
+            title = resolvedTitle,
+            artist = resolvedArtist,
+            album = resolvedAlbum,
             mimeType = mime,
             localFileName = localName
         )
@@ -215,6 +230,14 @@ internal object PersonalMediaLibraryStore {
             }
         }
         runCatching { retriever.release() }
+        if (!File(directory(context), "${track.id}.jpg").isFile && track.artist.isNotBlank()) {
+            runCatching {
+                TrackArtworkResolver.resolve(
+                    context, track.title, track.artist, track.album, null,
+                    File(directory(context), "${track.id}.jpg")
+                )
+            }
+        }
         val existing = load(context).filterNot { it.id == track.id }
         save(context, existing + PersonalLibraryTrack(
             track.id, track.title, track.artist, track.album, track.mimeType, fileName, track.storagePath
