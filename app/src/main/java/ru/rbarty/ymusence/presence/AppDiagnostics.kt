@@ -15,6 +15,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Persistent, privacy-conscious app diagnostics. Events contain only fixed subsystem
@@ -27,23 +28,65 @@ object AppDiagnostics {
     private const val MAX_EVENTS = 350
     @Volatile private var appContext: Context? = null
     private val lock = Any()
+    private val crashHandlerInstalled = AtomicBoolean(false)
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
+        installUncaughtExceptionHandler()
         record("app", "process_started", "version_code=${runCatching { context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode }.getOrDefault(0L)}")
     }
 
+    /**
+     * Records a failure without persisting exception messages, stack traces, request
+     * bodies, URLs, media metadata, or credentials.
+     */
+    fun recordFailure(category: String, operation: String, error: Throwable) {
+        if (error is kotlinx.coroutines.CancellationException) return
+        record(category, operation, "exception=${error.javaClass.simpleName}")
+    }
+
+    private fun installUncaughtExceptionHandler() {
+        if (!crashHandlerInstalled.compareAndSet(false, true)) return
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            recordInternal(
+                "crash",
+                "uncaught_exception",
+                "exception=${error.javaClass.simpleName}; thread=${thread.name}",
+                forceCommit = true
+            )
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
     fun record(category: String, event: String, detail: String = "") {
+        recordInternal(category, event, detail, forceCommit = false)
+    }
+
+    private fun recordInternal(category: String, event: String, detail: String, forceCommit: Boolean) {
         val context = appContext ?: return
         val safeCategory = category.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.take(32)
         val safeEvent = event.filter { it.isLetterOrDigit() || it == '_' || it == '-' }.take(64)
-        // Details are restricted to technical tokens; redact anything resembling
-        // URLs, email addresses, bearer material, long identifiers or free text.
-        val safeDetail = detail
-            .replace(Regex("(?i)(token|secret|authorization|code|email|user_id)=[^; ,]+"), "$1=[redacted]")
-            .replace(Regex("https?://\\S+"), "[url]")
-            .replace(Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"), "[email]")
-            .take(180)
+        // Persist only explicitly approved key/value diagnostics. Unknown keys,
+        // free-form text, URLs, IDs and arbitrary exception messages are discarded.
+        val allowedKeys = setOf("version_code", "exception", "thread", "changing_configurations",
+            "state", "positionMs", "durationMs", "package", "buffered")
+        val safeDetail = detail.split(';').mapNotNull { part ->
+            val separator = part.indexOf('=')
+            if (separator <= 0) return@mapNotNull null
+            val key = part.substring(0, separator).trim()
+            if (key !in allowedKeys) return@mapNotNull null
+            val raw = part.substring(separator + 1).trim()
+            val valid = when (key) {
+                "version_code", "positionMs", "durationMs" -> raw.toLongOrNull()?.toString()
+                "changing_configurations", "buffered" -> raw.lowercase().takeIf { it == "true" || it == "false" }
+                "exception", "thread" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_.$-]{1,80}")) }
+                "package" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_.]{1,180}")) }
+                "state" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,40}")) }
+                else -> null
+            } ?: return@mapNotNull null
+            "$key=$valid"
+        }.take(8).joinToString("; ").take(180)
         synchronized(lock) {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val old = runCatching { JSONArray(prefs.getString(EVENTS_KEY, "[]")) }.getOrDefault(JSONArray())
@@ -52,7 +95,8 @@ object AppDiagnostics {
             for (i in start until old.length()) next.put(old.optJSONObject(i))
             next.put(JSONObject().put("time", System.currentTimeMillis())
                 .put("category", safeCategory).put("event", safeEvent).put("detail", safeDetail))
-            prefs.edit().putString(EVENTS_KEY, next.toString()).apply()
+            val editor = prefs.edit().putString(EVENTS_KEY, next.toString())
+            if (forceCommit) editor.commit() else editor.apply()
         }
     }
 
