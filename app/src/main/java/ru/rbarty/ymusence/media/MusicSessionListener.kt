@@ -577,14 +577,19 @@ class MusicSessionListener : NotificationListenerService() {
                     PlaybackState.STATE_STOPPED,
                     PlaybackState.STATE_ERROR
                 ) &&
-                (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification)
+                (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification || controller.packageName == packageName)
         }
 
         // MediaSessionManager already returns sessions in Android's priority
         // order (most important first). lastPositionUpdateTime is not a reliable
         // "most recently active" signal: it can remain old while playback continues.
         // Preserve system priority and prefer the first actively playing candidate.
+        // The app's own library player is the authoritative source while it
+        // owns playback, including paused state (it has no media notification).
         return candidates.firstOrNull {
+            it.packageName == packageName &&
+                it.playbackState?.state in setOf(PlaybackState.STATE_PLAYING, PlaybackState.STATE_PAUSED)
+        } ?: candidates.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: candidates.firstOrNull()
     }
