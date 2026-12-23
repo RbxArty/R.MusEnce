@@ -125,7 +125,7 @@ internal class PersonalLibraryMediaNotificationService : Service() {
         val state = mediaController.playbackState?.state
         val isPlaying = state == PlaybackState.STATE_PLAYING
         val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
-            ?.takeIf(String::isNotBlank) ?: getString(ru.rbarty.ymusence.R.string.library_player_title)
+            ?.takeIf(String::isNotBlank) ?: getString(ru.rbarty.ymusence.R.string.player_title)
         val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
         val artwork: Bitmap? = runCatching {
             metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
@@ -134,8 +134,8 @@ internal class PersonalLibraryMediaNotificationService : Service() {
 
         val playPauseAction = if (isPlaying) ACTION_PAUSE else ACTION_PLAY
         val playPauseIcon = if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
-        val playPauseLabel = if (isPlaying) getString(ru.rbarty.ymusence.R.string.library_pause)
-            else getString(ru.rbarty.ymusence.R.string.library_play)
+        val playPauseLabel = if (isPlaying) getString(ru.rbarty.ymusence.R.string.library_notification_pause)
+            else getString(ru.rbarty.ymusence.R.string.library_notification_play)
 
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_media_play)
@@ -159,7 +159,7 @@ internal class PersonalLibraryMediaNotificationService : Service() {
             .addAction(
                 Notification.Action.Builder(
                     android.R.drawable.ic_menu_close_clear_cancel,
-                    getString(ru.rbarty.ymusence.R.string.library_stop),
+                    getString(ru.rbarty.ymusence.R.string.library_notification_stop),
                     actionPendingIntent(ACTION_STOP, mediaController)
                 ).build()
             )
@@ -219,6 +219,7 @@ internal class PersonalLibraryMediaNotificationService : Service() {
         private const val CHANNEL_ID = "personal_library_playback"
         private const val NOTIFICATION_ID = 4307
         private const val EXTRA_SESSION_TOKEN = "media_session_token"
+        private const val ACTION_UPDATE = "ru.rbarty.ymusence.library.UPDATE"
         private const val ACTION_PLAY = "ru.rbarty.ymusence.library.PLAY"
         private const val ACTION_PAUSE = "ru.rbarty.ymusence.library.PAUSE"
         private const val ACTION_TOGGLE = "ru.rbarty.ymusence.library.TOGGLE"
@@ -226,7 +227,7 @@ internal class PersonalLibraryMediaNotificationService : Service() {
 
         fun start(context: Context, token: MediaSession.Token) {
             val intent = Intent(context, PersonalLibraryMediaNotificationService::class.java)
-                .setAction(ACTION_TOGGLE + ".UPDATE")
+                .setAction(ACTION_UPDATE)
                 .putExtra(EXTRA_SESSION_TOKEN, token)
             androidx.core.content.ContextCompat.startForegroundService(context, intent)
         }
