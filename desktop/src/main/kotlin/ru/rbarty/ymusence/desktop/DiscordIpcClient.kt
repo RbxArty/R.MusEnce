@@ -69,9 +69,6 @@ class DiscordIpcClient : AutoCloseable {
             artworkUrl?.let { imageUrl ->
                 append(",\"assets\":{\"large_image\":\"")
                     .append(jsonEscape(imageUrl)).append("\"")
-                if (payload.album.isNotBlank()) {
-                    append(",\"large_text\":\"").append(jsonEscape(payload.album)).append("\"")
-                }
                 append("}")
             }
             buttonUrl?.let { trackUrl ->
