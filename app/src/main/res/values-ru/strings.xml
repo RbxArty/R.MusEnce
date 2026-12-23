@@ -261,4 +261,7 @@
     <string name="build_type_debug">Тестовая сборка</string>
     <string name="build_type_release">Релизная сборка</string>
     <string name="app_badge_beta">БЕТА</string>
+    <string name="library_notification_play">Воспроизвести</string>
+    <string name="library_notification_pause">Пауза</string>
+    <string name="library_notification_stop">Остановить</string>
 </resources>
