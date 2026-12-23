@@ -69,6 +69,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
+import java.lang.ref.WeakReference
 
 internal data class PersonalLibraryPlaybackState(
     val track: PersonalLibraryTrack,
@@ -78,6 +79,10 @@ internal data class PersonalLibraryPlaybackState(
 )
 
 internal class PersonalLibraryPlaybackController(context: Context) {
+    init {
+        activeController = WeakReference(this)
+    }
+
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -111,7 +116,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     val state: StateFlow<PersonalLibraryPlaybackState?> = _state.asStateFlow()
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause()
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS -> stop()
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> pause()
+        }
     }
 
     fun play(track: PersonalLibraryTrack) {
@@ -300,6 +309,20 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         player = null
         prepared = false
         abandonFocus()
+    }
+
+    companion object {
+        @Volatile
+        private var activeController: WeakReference<PersonalLibraryPlaybackController>? = null
+
+        /** Stop the local player as soon as another app becomes the active music source. */
+        fun stopForExternalPlayback() {
+            activeController?.get()?.let { controller ->
+                if (controller._state.value != null || controller.player != null) {
+                    controller.stop()
+                }
+            }
+        }
     }
 }
 
