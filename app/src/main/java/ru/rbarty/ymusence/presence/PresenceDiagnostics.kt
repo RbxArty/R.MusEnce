@@ -63,4 +63,11 @@ object PresenceDiagnostics {
         return (header + if (recentEntries.isEmpty()) listOf("No diagnostic events recorded in this process.") else recentEntries)
             .joinToString("\n")
     }
+    private fun sanitize(value: String): String = value
+        .replace(Regex("(?i)(bearer\\\\s+)[^\\\\s,;]+"), "$1[redacted]")
+        .replace(Regex("(?i)(access_token|refresh_token|authorization|secret|password|client_secret)\\\\s*[:=]\\\\s*[^\\\\s,;]+"), "$1=[redacted]")
+        .replace(Regex("https?://\\\\S+"), "[url]")
+        .replace(Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}"), "[email]")
+        .take(500)
+
 }
