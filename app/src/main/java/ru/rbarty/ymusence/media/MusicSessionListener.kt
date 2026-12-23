@@ -461,40 +461,78 @@ class MusicSessionListener : NotificationListenerService() {
             return
         }
 
-        MusicSessionState.publish(
-            MusicTrack(
-                title = metadata.firstNonBlankText(
-                    MediaMetadata.METADATA_KEY_TITLE,
-                    MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-                ),
-                artist = metadata.firstNonBlankText(
-                    MediaMetadata.METADATA_KEY_ARTIST,
-                    MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
-                    MediaMetadata.METADATA_KEY_AUTHOR
-                ),
-                album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
-                packageName = selected.packageName,
-                sourceAppName = MediaAppNames.displayName(
-                    selected.packageName,
-                    runCatching {
-                        packageManager.getApplicationLabel(
-                            packageManager.getApplicationInfo(selected.packageName, 0)
-                        ).toString()
-                    }.getOrDefault(selected.packageName)
-                ),
-                isPlaying = isPlaying,
-                isBuffering = isBuffering,
-                positionMs = positionMs,
-                durationMs = durationMs,
-                artwork = metadata.firstArtwork(),
-                artworkUrl = metadata.firstExternalUri(
-                    MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
-                    MediaMetadata.METADATA_KEY_ART_URI
-                ),
-                mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
-            )
+        val publishedTrack = MusicTrack(
+            title = metadata.firstNonBlankText(
+                MediaMetadata.METADATA_KEY_TITLE,
+                MediaMetadata.METADATA_KEY_DISPLAY_TITLE
+            ),
+            artist = metadata.firstNonBlankText(
+                MediaMetadata.METADATA_KEY_ARTIST,
+                MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
+                MediaMetadata.METADATA_KEY_AUTHOR
+            ),
+            album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
+            packageName = selected.packageName,
+            sourceAppName = MediaAppNames.displayName(
+                selected.packageName,
+                runCatching {
+                    packageManager.getApplicationLabel(
+                        packageManager.getApplicationInfo(selected.packageName, 0)
+                    ).toString()
+                }.getOrDefault(selected.packageName)
+            ),
+            isPlaying = isPlaying,
+            isBuffering = isBuffering,
+            positionMs = positionMs,
+            durationMs = durationMs,
+            artwork = metadata.firstArtwork(),
+            artworkUrl = metadata.firstExternalUri(
+                MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
+                MediaMetadata.METADATA_KEY_ART_URI
+            ),
+            mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
         )
+        MusicSessionState.publish(publishedTrack)
+        if (publishedTrack.artwork == null && publishedTrack.title.isNotBlank()) {
+            resolveMissingArtwork(publishedTrack)
+        }
         updateProgressTicker(isPlaying)
+    }
+
+    private fun resolveMissingArtwork(track: MusicTrack) {
+        val key = "${track.packageName}|${track.title}|${track.artist}"
+        if (!artworkLookupStarted.add(key)) return
+        artworkExecutor.execute {
+            val destination = TrackArtworkResolver.cacheFile(
+                applicationContext, track.packageName, track.title, track.artist
+            )
+            val artwork = runCatching {
+                TrackArtworkResolver.resolve(
+                    applicationContext,
+                    track.title,
+                    track.artist,
+                    track.album,
+                    track.artworkUrl,
+                    destination
+                )
+            }.getOrNull()
+            if (artwork != null) {
+                mainHandler.post {
+                    val current = MusicSessionState.track.value
+                    if (current != null &&
+                        current.packageName == track.packageName &&
+                        current.title == track.title &&
+                        current.artist == track.artist &&
+                        current.artwork == null
+                    ) {
+                        MusicSessionState.publish(current.copy(artwork = artwork))
+                        ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                            "Track artwork resolved and cached for ${track.packageName}"
+                        )
+                    }
+                }
+            }
+        }
     }
 
     private fun isVideoSession(controller: MediaController): Boolean {
@@ -663,6 +701,8 @@ class MusicSessionListener : NotificationListenerService() {
     companion object {
         @Volatile
         private var activeInstance: MusicSessionListener? = null
+        private val artworkExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        private val artworkLookupStarted = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
         internal fun pauseExternalSessionsForBuiltInPlayback() {
             activeInstance?.pauseExternalMusicSessionsForBuiltInPlayback()
