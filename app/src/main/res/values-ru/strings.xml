@@ -239,6 +239,7 @@
     <string name="library_imported_synced">Треки добавлены и синхронизированы.</string>
     <string name="library_imported_local">Треки добавлены на это устройство.</string>
     <string name="library_operation_failed">Не удалось выполнить операцию с медиатекой.</string>
+    <string name="library_pending_sync">Сохранено на устройстве. Синхронизация выполнится при подключении к интернету.</string>
     <string name="library_sync_complete">Медиатека синхронизирована.</string>
     <string name="library_sync_failed">Не удалось синхронизировать медиатеку.</string>
     <string name="library_sign_in_required">Войдите в аккаунт, чтобы синхронизировать медиатеку между устройствами.</string>
