@@ -8,6 +8,19 @@ import ru.rbarty.ymusence.ui.Muted
 import ru.rbarty.ymusence.ui.standardThemeOutline
 import ru.rbarty.ymusence.ui.surfaceGradient
 
+import android.app.PendingIntent
+import android.content.Intent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -42,7 +55,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -76,9 +88,23 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
     private val mediaSession = MediaSession(appContext, "R.MusEnce.PersonalLibrary").apply {
+        setFlags(
+            MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
+                MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
+        )
+        setSessionActivity(
+            PendingIntent.getActivity(
+                appContext,
+                1001,
+                Intent(appContext, ru.rbarty.ymusence.MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        )
         setCallback(object : MediaSession.Callback() {
-            override fun onPlay() = toggle()
-            override fun onPause() = toggle()
+            override fun onPlay() = resume()
+            override fun onPause() = pause()
             override fun onStop() = stop()
             override fun onSeekTo(pos: Long) = seekTo(pos)
         }, android.os.Handler(android.os.Looper.getMainLooper()))
@@ -135,16 +161,20 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     }
 
     fun toggle() {
-        val current = _state.value ?: return
         val media = player ?: return
         if (!prepared) return
-        if (media.isPlaying) pause() else {
-            requestFocus()
-            media.start()
-            _state.value = current.copy(isPlaying = true)
-            publishMediaSession(current.track, true, current.positionMs, current.durationMs)
-            startProgressUpdates()
-        }
+        if (media.isPlaying) pause() else resume()
+    }
+
+    private fun resume() {
+        val current = _state.value ?: return
+        val media = player ?: return
+        if (!prepared || runCatching { media.isPlaying }.getOrDefault(false)) return
+        requestFocus()
+        media.start()
+        _state.value = current.copy(isPlaying = true)
+        publishMediaSession(current.track, true, current.positionMs, current.durationMs)
+        startProgressUpdates()
     }
 
     fun seekTo(positionMs: Long) {
@@ -329,7 +359,6 @@ internal fun PersonalLibraryFullPlayerScreen(
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     Column(
         Modifier.fillMaxWidth()
-            .dismissOnHorizontalSwipe(onStop)
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
@@ -338,7 +367,9 @@ internal fun PersonalLibraryFullPlayerScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         androidx.compose.foundation.layout.Box(
-            Modifier.size(210.dp).clip(RoundedCornerShape(28.dp))
+            Modifier.size(210.dp)
+                .dismissOnHorizontalSwipe(onStop)
+                .clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
@@ -389,18 +420,43 @@ private fun formatLibraryTime(milliseconds: Long): String {
 }
 
 
-private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
-    pointerInput(onDismiss) {
-        var horizontalDrag = 0f
-        detectHorizontalDragGestures(
-            onHorizontalDrag = { change, dragAmount ->
-                horizontalDrag += dragAmount
-                change.consume()
-            },
-            onDragEnd = {
-                if (abs(horizontalDrag) >= 100.dp.toPx()) onDismiss()
-                horizontalDrag = 0f
-            },
-            onDragCancel = { horizontalDrag = 0f }
-        )
-    }
+private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier = composed {
+    val offset = remember { Animatable(0f) }
+    val density = LocalDensity.current
+    val dismissThreshold = with(density) { 100.dp.toPx() }
+
+    this.graphicsLayer { translationX = offset.value }
+        .pointerInput(onDismiss, dismissThreshold) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                var initialOverSlop = 0f
+                val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                    initialOverSlop = overSlop
+                    change.consume()
+                }
+
+                if (drag != null) {
+                    offset.snapTo(initialOverSlop)
+                    horizontalDrag(drag.id) { change ->
+                        val delta = change.positionChange().x
+                        if (delta != 0f) {
+                            change.consume()
+                            offset.snapTo(offset.value + delta)
+                        }
+                    }
+
+                    if (kotlin.math.abs(offset.value) >= dismissThreshold) {
+                        val direction = if (offset.value >= 0f) 1f else -1f
+                        offset.animateTo(
+                            targetValue = direction * size.width.toFloat(),
+                            animationSpec = tween(durationMillis = 180)
+                        )
+                        onDismiss()
+                        offset.snapTo(0f)
+                    } else {
+                        offset.animateTo(0f, animationSpec = spring())
+                    }
+                }
+            }
+        }
+}
