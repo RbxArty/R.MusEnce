@@ -369,7 +369,50 @@ internal fun PersonalMediaLibraryScreen(
             fontSize = 12.sp,
             lineHeight = 18.sp
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val largeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.2f
+        if (largeFontScale) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { picker.launch(arrayOf("audio/*")) },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_add_tracks), color = MaterialTheme.colorScheme.onPrimary)
+            }
+            Button(
+                onClick = {
+                    val session = accountSession
+                    if (session == null) {
+                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sign_in_required))
+                    } else if (!busy) {
+                        scope.launch {
+                            busy = true
+                            try {
+                                val synced = syncPersonalMediaLibrary(context, accountClient, session)
+                                tracks.clear()
+                                tracks.addAll(synced)
+                                onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }
+                },
+                enabled = !busy,
+                shape = RoundedCornerShape(15.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+            ) {
+                Text("↻", color = MaterialTheme.colorScheme.onSecondary, fontSize = 18.sp)
+            }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(
                 onClick = { picker.launch(arrayOf("audio/*")) },
                 enabled = !busy,
@@ -407,6 +450,7 @@ internal fun PersonalMediaLibraryScreen(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
             ) {
                 Text("↻", color = MaterialTheme.colorScheme.onSecondary, fontSize = 18.sp)
+            }
             }
         }
         if (busy) {
@@ -472,7 +516,7 @@ internal fun PersonalMediaLibraryScreen(
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                        Text(track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2)
                         Text(
                             listOf(track.artist, track.album).filter { !it.isNullOrBlank() }.joinToString(" • ")
                                 .ifBlank { androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist) },
