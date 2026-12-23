@@ -369,7 +369,7 @@ internal fun PersonalMediaLibraryScreen(
             fontSize = 12.sp,
             lineHeight = 18.sp
         )
-        val largeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.2f
+        val largeFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.1f
         if (largeFontScale) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
