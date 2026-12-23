@@ -14,7 +14,6 @@ object DiscordPresenceMapper {
             PresenceTrack(
                 title = track.title,
                 artist = track.artist,
-                album = track.album,
                 packageName = track.packageName,
                 sourceAppName = track.sourceAppName,
                 isPlaying = track.isPlaying,
