@@ -125,14 +125,12 @@ class DiscordPresenceMapperTest {
             MusicTrack(
                 title = "  " + "T".repeat(200) + "  ",
                 artist = "  " + "A".repeat(200) + "  ",
-                album = "  " + "B".repeat(200) + "  "
             ),
             1_000L
         )
         assertNotNull(payload)
         assertEquals(128, payload!!.details.length)
         assertEquals(128, payload.state.length)
-        assertEquals(128, payload.album.length)
     }
 
     @Test
