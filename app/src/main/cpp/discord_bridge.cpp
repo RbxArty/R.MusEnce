@@ -134,7 +134,6 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     jlong startTimestampSeconds,
     jlong endTimestampSeconds,
     jstring artworkUrl,
-    jstring album,
     jstring buttonUrl,
     jboolean forcePlayingActivity,
     jboolean includeSupportedPlatforms,
@@ -172,7 +171,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
         activity.SetTimestamps(std::move(timestamps));
     }
 
-    // Preserve artwork without exposing the album name in Discord.
+    // Preserve artwork without adding any album metadata.
     if (artworkUrlText.rfind("https://", 0) == 0) {
         discordpp::ActivityAssets assets{};
         assets.SetLargeImage(artworkUrlText);
