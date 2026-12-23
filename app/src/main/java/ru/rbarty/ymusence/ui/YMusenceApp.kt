@@ -1863,7 +1863,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         PersonalLibraryMiniPlayer(
                             state = playback,
                             onOpen = { page = "player" },
-                            onToggle = { libraryPlayback.toggle() }
+                            onToggle = { libraryPlayback.toggle() },
+                            onDismiss = {
+                                libraryPlayback.stop()
+                                if (pageHistory.lastOrNull() == "library") pageHistory.removeAt(pageHistory.lastIndex)
+                                handlingBack = true
+                                page = "library"
+                            }
                         )
                         Spacer(Modifier.height(8.dp))
                     }
