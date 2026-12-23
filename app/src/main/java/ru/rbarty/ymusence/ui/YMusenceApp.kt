@@ -1865,10 +1865,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             onOpen = { page = "player" },
                             onToggle = { libraryPlayback.toggle() },
                             onDismiss = {
+                                // Dismissing the mini-player must not navigate or mutate
+                                // the page history: it is a global overlay, not a page.
                                 libraryPlayback.stop()
-                                if (pageHistory.lastOrNull() == "library") pageHistory.removeAt(pageHistory.lastIndex)
-                                handlingBack = true
-                                page = "library"
                             }
                         )
                         Spacer(Modifier.height(8.dp))
