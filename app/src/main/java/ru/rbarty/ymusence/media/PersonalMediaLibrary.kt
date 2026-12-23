@@ -308,10 +308,22 @@ internal fun PersonalMediaLibraryScreen(
                     tracks.clear()
                     tracks.addAll(merged)
                     if (accountSession != null) {
-                        withContext(Dispatchers.IO) { syncPersonalMediaLibrary(context, accountClient, accountSession) }
-                        tracks.clear()
-                        tracks.addAll(withContext(Dispatchers.IO) { PersonalMediaLibraryStore.load(context) })
-                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_synced))
+                        try {
+                            withContext(Dispatchers.IO) {
+                                syncPersonalMediaLibrary(context, accountClient, accountSession)
+                            }
+                            tracks.clear()
+                            tracks.addAll(withContext(Dispatchers.IO) {
+                                PersonalMediaLibraryStore.load(context)
+                            })
+                            onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_synced))
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            // The import is already persisted locally. Keep it available
+                            // offline and let the next background/manual sync upload it.
+                            onMessage(context.getString(ru.rbarty.ymusence.R.string.library_pending_sync))
+                        }
                     } else {
                         onMessage(context.getString(ru.rbarty.ymusence.R.string.library_imported_local))
                     }
@@ -498,7 +510,9 @@ internal fun PersonalMediaLibraryScreen(
                                     } catch (cancelled: CancellationException) {
                                         throw cancelled
                                     } catch (error: Exception) {
-                                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_operation_failed))
+                                        // The local file is already removed and its tombstone
+                                        // remains queued for the next successful sync.
+                                        onMessage(context.getString(ru.rbarty.ymusence.R.string.library_pending_sync))
                                     } finally {
                                         deletingTrackIds = deletingTrackIds - track.id
                                     }
