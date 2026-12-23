@@ -1,5 +1,7 @@
 package ru.rbarty.ymusence.media
 
+import ru.rbarty.ymusence.presence.AppDiagnostics
+
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -124,6 +126,7 @@ class MusicSessionListener : NotificationListenerService() {
                 "Notification Listener connected; media tracking active"
             )
         }.onFailure { error ->
+            AppDiagnostics.recordFailure("media_session", "listener_setup_failed", error)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Notification Listener setup failed: ${error.javaClass.simpleName}"
             )
@@ -145,6 +148,7 @@ class MusicSessionListener : NotificationListenerService() {
                 "Notification Listener disconnected; rebind requested"
             )
         }.onFailure { error ->
+            AppDiagnostics.recordFailure("media_session", "listener_rebind_failed", error)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Notification Listener rebind request failed: ${error.javaClass.simpleName}"
             )
@@ -174,6 +178,7 @@ class MusicSessionListener : NotificationListenerService() {
                 "Built-in player requested takeover; paused ${externalSessions.size} active external music session(s)"
             )
         }.onFailure { error ->
+            AppDiagnostics.recordFailure("media_session", "external_takeover_failed", error)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Built-in playback takeover could not pause external sessions: ${error.javaClass.simpleName}"
             )
@@ -254,6 +259,7 @@ class MusicSessionListener : NotificationListenerService() {
                 ComponentName(this, MusicSessionListener::class.java)
             )
         } catch (error: Exception) {
+            AppDiagnostics.recordFailure("media_session", "session_query_failed", error)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "MediaSession query temporarily failed: ${error.javaClass.simpleName}"
             )
@@ -276,6 +282,7 @@ class MusicSessionListener : NotificationListenerService() {
         } catch (error: Exception) {
             // A controller can die between getActiveSessions() and reading its
             // metadata/state. Keep the last known presence and retry the snapshot.
+            AppDiagnostics.recordFailure("media_session", "session_snapshot_failed", error)
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "MediaSession snapshot temporarily failed: ${error.javaClass.simpleName}"
             )
