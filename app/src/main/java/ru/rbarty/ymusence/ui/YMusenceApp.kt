@@ -1976,6 +1976,7 @@ private fun RMusenceDialog(
     confirmButton: @Composable () -> Unit,
     dismissButton: (@Composable () -> Unit)? = null
 ) {
+    val largeFontScale = LocalDensity.current.fontScale >= 1.2f
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -2023,7 +2024,7 @@ private fun RMusenceDialog(
                         )
                     ) { text() }
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        if (maxWidth < 340.dp) {
+                        if (maxWidth < 340.dp || largeFontScale) {
                             Column(
                                 Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.End,
