@@ -10,6 +10,49 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 
+/**
+ * Structured, user-safe diagnostic for failed Supabase requests.
+ * Never includes request headers, access tokens, API keys, or request bodies.
+ */
+class SupabaseRequestException(
+    val method: String,
+    val endpoint: String,
+    val httpStatus: Int,
+    val serverCode: String?,
+    val serverDetails: String?,
+    val serverHint: String?,
+    message: String
+) : IllegalStateException(
+    buildString {
+        append(message)
+        append(" (HTTP ").append(httpStatus).append(")")
+        serverCode?.takeIf { it.isNotBlank() }?.let { append("\\nCode: ").append(it) }
+        serverDetails?.takeIf { it.isNotBlank() }?.let { append("\\nDetails: ").append(it) }
+        serverHint?.takeIf { it.isNotBlank() }?.let { append("\\nHint: ").append(it) }
+        append("\\nRequest: ").append(method).append(" ").append(endpoint)
+    }
+) {
+    companion object {
+        fun fromResponse(
+            method: String,
+            endpoint: String,
+            status: Int,
+            responseBody: String,
+            fallback: String
+        ): SupabaseRequestException {
+            val json = runCatching { JsonParser.parseString(responseBody).asJsonObject }.getOrNull()
+            fun field(name: String): String? = json?.get(name)
+                ?.takeUnless { it.isJsonNull }?.let { runCatching { it.asString }.getOrNull() }
+            val message = field("message") ?: field("error_description")
+                ?: field("error") ?: fallback
+            return SupabaseRequestException(
+                method, endpoint, status,
+                field("code"), field("details"), field("hint"), message
+            )
+        }
+    }
+}
+
 /** Supabase Auth + owner-only listening-history storage. */
 data class UserSettingsSnapshot(val settingsJson: String, val updatedAt: String)
 
@@ -282,10 +325,13 @@ class SupabaseAccountClient(
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val bytes = stream?.use { it.readBytes() } ?: ByteArray(0)
             if (status !in 200..299) {
-                val detail = runCatching {
-                    JsonParser.parseString(bytes.toString(Charsets.UTF_8)).asJsonObject.get("message")?.asString
-                }.getOrNull()
-                throw IllegalStateException(detail ?: "Media library request failed (HTTP $status).")
+                throw SupabaseRequestException.fromResponse(
+                    method = method,
+                    endpoint = URL(url).path,
+                    status = status,
+                    responseBody = bytes.toString(Charsets.UTF_8),
+                    fallback = "Media library request failed"
+                )
             }
             return bytes
         } finally {
@@ -369,8 +415,13 @@ class SupabaseAccountClient(
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             if (status !in 200..299) {
-                val detail = runCatching { JsonParser.parseString(response).asJsonObject.get("message")?.asString }.getOrNull()
-                throw IllegalStateException(detail ?: "Account request failed (HTTP $status).")
+                throw SupabaseRequestException.fromResponse(
+                    method = method,
+                    endpoint = URL(url).path,
+                    status = status,
+                    responseBody = response,
+                    fallback = "Account request failed"
+                )
             }
             return response
         } finally {
