@@ -13,6 +13,9 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.MediaMetadata
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,6 +72,14 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
+    private val mediaSession = MediaSession(appContext, "R.MusEnce.PersonalLibrary").apply {
+        setCallback(object : MediaSession.Callback() {
+            override fun onPlay() = toggle()
+            override fun onPause() = toggle()
+            override fun onStop() = stop()
+            override fun onSeekTo(pos: Long) = seekTo(pos)
+        }, android.os.Handler(android.os.Looper.getMainLooper()))
+    }
     private val _state = MutableStateFlow<PersonalLibraryPlaybackState?>(null)
     val state: StateFlow<PersonalLibraryPlaybackState?> = _state.asStateFlow()
 
@@ -81,6 +92,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
         require(file.isFile) { "The audio file is not available on this device." }
         requestFocus()
+        mediaSession.isActive = true
         val next = MediaPlayer()
         player = next
         prepared = false
@@ -95,11 +107,15 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             prepared = true
             media.start()
             _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong())
+            publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = media.duration.toLong())
             startProgressUpdates()
         }
         next.setOnCompletionListener { media ->
             progressJob?.cancel()
             _state.value = PersonalLibraryPlaybackState(track, false, media.duration.toLong(), media.duration.toLong())
+            publishMediaSession(track, isPlaying = false, positionMs = media.duration.toLong(), durationMs = media.duration.toLong())
+            MusicSessionState.publish(null)
+            mediaSession.isActive = false
             abandonFocus()
         }
         next.setOnErrorListener { _, _, _ ->
@@ -123,6 +139,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             requestFocus()
             media.start()
             _state.value = current.copy(isPlaying = true)
+            publishMediaSession(current.track, true, current.positionMs, current.durationMs)
             startProgressUpdates()
         }
     }
@@ -132,16 +149,22 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         if (!prepared) return
         val target = positionMs.coerceIn(0L, media.duration.toLong())
         media.seekTo(target.toInt())
-        _state.value = _state.value?.copy(positionMs = target)
+        _state.value = _state.value?.copy(positionMs = target)?.also {
+            publishMediaSession(it.track, it.isPlaying, target, it.durationMs)
+        }
     }
 
     fun stop() {
         stopInternal()
         _state.value = null
+        MusicSessionState.publish(null)
+        mediaSession.isActive = false
     }
 
     fun release() {
         stopInternal()
+        mediaSession.isActive = false
+        mediaSession.release()
         scope.coroutineContext[Job]?.cancel()
     }
 
@@ -150,7 +173,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         if (runCatching { media.isPlaying }.getOrDefault(false)) {
             media.pause()
             progressJob?.cancel()
-            _state.value = _state.value?.copy(isPlaying = false, positionMs = media.currentPosition.toLong())
+            _state.value = _state.value?.copy(isPlaying = false, positionMs = media.currentPosition.toLong())?.also {
+                publishMediaSession(it.track, false, it.positionMs, it.durationMs)
+            }
         }
         abandonFocus()
     }
@@ -161,13 +186,53 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             while (isActive) {
                 val media = player ?: break
                 val current = _state.value ?: break
-                _state.value = current.copy(
-                    positionMs = runCatching { media.currentPosition.toLong() }.getOrDefault(current.positionMs),
-                    durationMs = runCatching { media.duration.toLong() }.getOrDefault(current.durationMs)
-                )
+                val position = runCatching { media.currentPosition.toLong() }.getOrDefault(current.positionMs)
+                val duration = runCatching { media.duration.toLong() }.getOrDefault(current.durationMs)
+                _state.value = current.copy(positionMs = position, durationMs = duration)
+                publishMediaSession(current.track, current.isPlaying, position, duration)
                 delay(500)
             }
         }
+    }
+
+
+    private fun publishMediaSession(track: PersonalLibraryTrack, isPlaying: Boolean, positionMs: Long, durationMs: Long) {
+        val artwork = PersonalMediaLibraryStore.loadArtwork(appContext, track)
+        val metadata = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, track.id)
+            .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist)
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, track.album.orEmpty())
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs.coerceAtLeast(0L))
+            .apply { if (artwork != null) putBitmap(MediaMetadata.METADATA_KEY_ART, artwork) }
+            .build()
+        mediaSession.setMetadata(metadata)
+        val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
+            PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or PlaybackState.ACTION_SEEK_TO
+        mediaSession.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(actions)
+                .setState(
+                    if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                    positionMs.coerceAtLeast(0L),
+                    if (isPlaying) 1f else 0f,
+                    android.os.SystemClock.elapsedRealtime()
+                )
+                .build()
+        )
+        MusicSessionState.publish(
+            MusicTrack(
+                title = track.title,
+                artist = track.artist,
+                album = track.album.orEmpty(),
+                packageName = appContext.packageName,
+                sourceAppName = appContext.applicationInfo.loadLabel(appContext.packageManager).toString(),
+                isPlaying = isPlaying,
+                positionMs = positionMs.coerceAtLeast(0L),
+                durationMs = durationMs.coerceAtLeast(0L),
+                artwork = artwork
+            )
+        )
     }
 
     private fun requestFocus() {
