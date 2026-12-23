@@ -10,7 +10,6 @@ import ru.rbarty.ymusence.ui.surfaceGradient
 
 import android.app.PendingIntent
 import android.content.Intent
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -48,13 +47,13 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +70,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
-import kotlin.math.abs
 
 internal data class PersonalLibraryPlaybackState(
     val track: PersonalLibraryTrack,
@@ -428,11 +426,12 @@ private fun formatLibraryTime(milliseconds: Long): String {
 
 
 private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier = composed {
-    val offset = remember { Animatable(0f) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val animationScope = rememberCoroutineScope()
     val density = LocalDensity.current
     val dismissThreshold = with(density) { 100.dp.toPx() }
 
-    this.graphicsLayer { translationX = offset.value }
+    this.graphicsLayer { translationX = dragOffset }
         .pointerInput(onDismiss, dismissThreshold) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -443,25 +442,35 @@ private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
                 }
 
                 if (drag != null) {
-                    offset.snapTo(initialOverSlop)
+                    dragOffset = initialOverSlop
                     horizontalDrag(drag.id) { change ->
-                        val delta = change.positionChange().x
+                        val delta = change.position.x - change.previousPosition.x
                         if (delta != 0f) {
                             change.consume()
-                            offset.snapTo(offset.value + delta)
+                            dragOffset += delta
                         }
                     }
 
-                    if (kotlin.math.abs(offset.value) >= dismissThreshold) {
-                        val direction = if (offset.value >= 0f) 1f else -1f
-                        offset.animateTo(
-                            targetValue = direction * size.width.toFloat(),
-                            animationSpec = tween(durationMillis = 180)
-                        )
-                        onDismiss()
-                        offset.snapTo(0f)
+                    if (kotlin.math.abs(dragOffset) >= dismissThreshold) {
+                        val direction = if (dragOffset >= 0f) 1f else -1f
+                        val target = direction * size.width.toFloat()
+                        animationScope.launch {
+                            androidx.compose.animation.core.animate(
+                                initialValue = dragOffset,
+                                targetValue = target,
+                                animationSpec = tween(durationMillis = 180)
+                            ) { value, _ -> dragOffset = value }
+                            onDismiss()
+                            dragOffset = 0f
+                        }
                     } else {
-                        offset.animateTo(0f, animationSpec = spring())
+                        animationScope.launch {
+                            androidx.compose.animation.core.animate(
+                                initialValue = dragOffset,
+                                targetValue = 0f,
+                                animationSpec = spring()
+                            ) { value, _ -> dragOffset = value }
+                        }
                     }
                 }
             }
