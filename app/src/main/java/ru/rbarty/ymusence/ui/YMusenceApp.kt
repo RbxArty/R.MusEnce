@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.LifecycleEventObserver
@@ -198,6 +199,7 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 @Composable
 fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
     val context = LocalContext.current
+    val largeFontScale = LocalDensity.current.fontScale >= 1.2f
     val themePrefs = remember(context) { context.getSharedPreferences("appearance", Context.MODE_PRIVATE) }
     val localeManager = remember(context) { context.getSystemService(android.app.LocaleManager::class.java) }
     var selectedLanguage by remember {
@@ -1005,13 +1007,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(appBrandName, color = Foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
+                        if (!largeFontScale) Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
                     }
-                    Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
-                        .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
-                        Text(stringResource(R.string.app_badge_beta), color = Foreground, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    if (!largeFontScale) {
+                        Box(Modifier.background(diagonal(listOf(Violet.copy(alpha = .35f), Magenta.copy(alpha = .25f), Red.copy(alpha = .25f))), CircleShape)
+                            .border(1.dp, Magenta.copy(alpha = .55f), CircleShape).padding(horizontal = 11.dp, vertical = 8.dp)) {
+                            Text(stringResource(R.string.app_badge_beta), color = Foreground, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        }
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(if (largeFontScale) 4.dp else 8.dp))
                     if (accountSession == null) {
                         Box(
                             Modifier.clip(RoundedCornerShape(13.dp))
@@ -1336,7 +1340,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                                             allowed = if (it) allowed + pkg else allowed - pkg
                                                                                             prefs.edit().putStringSet("whitelist_packages", allowed).apply()
                                                                                         })
-                                                                                        Text(label, color = Foreground, maxLines = 1)
+                                                                                        Text(label, color = Foreground)
                                                                                     }
                                                                                 }
                                                                             }
@@ -2188,7 +2192,7 @@ private fun BottomItem(icon: String, label: String, target: String, page: String
         .clickable { onSelect(target) }.padding(vertical = 7.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(icon, color = if (page == target && LocalAppearance.current != "cosmic") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = if (page == target) { if (LocalAppearance.current == "cosmic") Foreground else MaterialTheme.colorScheme.onPrimaryContainer } else Muted, fontSize = 9.sp)
+        Text(label, color = if (page == target) { if (LocalAppearance.current == "cosmic") Foreground else MaterialTheme.colorScheme.onPrimaryContainer } else Muted, fontSize = 9.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -2243,17 +2247,35 @@ private fun ImageKeyPreview(value: String) {
 
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().background(surfaceGradient(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
+    val largeFontScale = LocalDensity.current.fontScale >= 1.2f
+    val cardModifier = Modifier.fillMaxWidth()
+        .background(surfaceGradient(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
         .border(1.dp, standardThemeOutline(), RoundedCornerShape(21.dp))
-        .clickable(onClick = onClick).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
-            Text(symbol, color = Color.White, fontSize = 22.sp)
-        }
-        Column(Modifier.weight(1f).padding(start = 14.dp)) {
-            Text(title, color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(3.dp))
+        .clickable(onClick = onClick)
+        .padding(16.dp)
+
+    if (largeFontScale) {
+        Column(cardModifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
+                    Text(symbol, color = Color.White, fontSize = 22.sp)
+                }
+                Text(title, color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            }
             Text(description, color = Muted, fontSize = 11.sp)
+            Text("$tag  ›", color = AccentText, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.End))
         }
-        Text("$tag  ›", color = AccentText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+    } else {
+        Row(cardModifier, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.background(diagonal(listOf(Violet, Magenta, Red)), RoundedCornerShape(15.dp)).padding(13.dp)) {
+                Text(symbol, color = Color.White, fontSize = 22.sp)
+            }
+            Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                Text(title, color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(3.dp))
+                Text(description, color = Muted, fontSize = 11.sp)
+            }
+            Text("$tag  ›", color = AccentText, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
