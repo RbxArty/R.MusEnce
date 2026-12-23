@@ -272,4 +272,7 @@
     <string name="build_type_debug">Debug-Version</string>
     <string name="build_type_release">Release-Version</string>
     <string name="app_badge_beta">Beta</string>
+    <string name="library_notification_play">Wiedergeben</string>
+    <string name="library_notification_pause">Pause</string>
+    <string name="library_notification_stop">Stopp</string>
 </resources>
