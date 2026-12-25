@@ -253,10 +253,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         showAccountNotice("$fallback\n$safeDetails")
     }
     LaunchedEffect(accountMessage) {
-        if (accountMessage.isNotBlank()) { delay(10_000); accountMessage = "" }
+        if (accountMessage.isNotBlank()) { delay(3_000); accountMessage = "" }
     }
     LaunchedEffect(topNotice) {
-        if (topNotice.isNotBlank()) { delay(10_000); topNotice = "" }
+        if (topNotice.isNotBlank()) { delay(3_000); topNotice = "" }
     }
     var resumeSignal by remember { mutableIntStateOf(0) }
     val track by MusicSessionState.track.collectAsState()
