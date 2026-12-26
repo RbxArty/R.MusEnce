@@ -35,6 +35,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 
+private val LocalDesktopAppearance = compositionLocalOf { "cosmic" }
+private val Violet = Color(0xFF842BFF)
+private val Magenta = Color(0xFFE000B8)
+private val Red = Color(0xFFFF244D)
+private fun cosmicGradient() = Brush.linearGradient(listOf(Violet, Magenta, Red))
+private fun cosmicPanelGradient() = Brush.linearGradient(listOf(Color(0xCC30104F), Color(0xCC171024), Color(0xCC4A1238)))
 private val Background: Color @Composable get() = MaterialTheme.colorScheme.background
 private val Panel: Color @Composable get() = MaterialTheme.colorScheme.surface
 private val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
@@ -76,7 +82,8 @@ private fun DesktopApp() {
         onBackground = Color.White, onSurface = Color.White,
         onSurfaceVariant = if (selectedTheme == "cosmic") Color(0xFFB9A6D0) else Color(0xFFAAA0B8)
     )
-    MaterialTheme(colorScheme = scheme) {
+    CompositionLocalProvider(LocalDesktopAppearance provides selectedTheme) {
+      MaterialTheme(colorScheme = scheme) {
         DesktopAppContent(
             selectedTheme,
             { value -> selectedTheme = value; appearancePrefs.put("theme", value) },
@@ -86,6 +93,7 @@ private fun DesktopApp() {
                 else { darkAccent = value; appearancePrefs.putLong("darkAccent", value) }
             }
         )
+      }
     }
 }
 
@@ -317,9 +325,12 @@ private fun DesktopAppContent(
             applyDesktopSyncSnapshot(snapshot)
         }.onFailure { syncStatus = it.message ?: "Could not load cloud data." }
     }
-    Row(Modifier.fillMaxSize().background(Background)) {
+    val cosmic = selectedTheme == "cosmic"
+    Row(Modifier.fillMaxSize().background(if (cosmic) Brush.linearGradient(listOf(Color(0xFF07040F), Color(0xFF12091F), Color(0xFF1B0820))) else Brush.linearGradient(listOf(Background, Background)))) {
         Column(
-            Modifier.width(238.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
+            Modifier.width(238.dp).fillMaxHeight()
+                .background(if (cosmic) Brush.linearGradient(listOf(Color(0xFF241039), Color(0xFF170D28), Color(0xFF35102F))) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant)))
+                .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("R.MusEnce", fontSize = 25.sp, fontWeight = FontWeight.Black,
@@ -621,10 +632,13 @@ private fun DesktopAppContent(
 
 @Composable
 private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    val cosmic = LocalDesktopAppearance.current == "cosmic"
+    Surface(onClick = onClick, color = if (selected && !cosmic) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().then(
+            if (selected && cosmic) Modifier.background(cosmicGradient(), RoundedCornerShape(12.dp)) else Modifier
+        )) {
         Text(label, Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
-            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Muted, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            color = if (selected && cosmic) Color.White else if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Muted, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
     }
 }
 
@@ -635,8 +649,11 @@ private fun InfoCard(label: String, value: String, modifier: Modifier = Modifier
 
 @Composable
 private fun GlassPanel(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp))
-        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp)).padding(20.dp),
+    val cosmic = LocalDesktopAppearance.current == "cosmic"
+    Column(modifier.fillMaxWidth()
+        .background(if (cosmic) cosmicPanelGradient() else Brush.linearGradient(listOf(Panel, Panel)), RoundedCornerShape(18.dp))
+        .border(1.dp, if (cosmic) cosmicGradient() else Brush.linearGradient(listOf(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.outline)), RoundedCornerShape(18.dp))
+        .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
         content()
@@ -653,7 +670,13 @@ private fun LabeledField(label: String, value: String, onValueChange: (String) -
 
 @Composable
 private fun GradientButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)) {
-        Text(label)
-    }
+    val cosmic = LocalDesktopAppearance.current == "cosmic"
+    Button(
+        onClick = onClick,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (cosmic) Color.Transparent else MaterialTheme.colorScheme.primary,
+            contentColor = Color.White
+        ),
+        modifier = if (cosmic) Modifier.background(cosmicGradient(), RoundedCornerShape(50)) else Modifier
+    ) { Text(label) }
 }
