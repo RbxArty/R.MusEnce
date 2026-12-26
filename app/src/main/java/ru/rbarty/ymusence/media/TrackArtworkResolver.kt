@@ -30,16 +30,18 @@ internal object TrackArtworkResolver {
         artworkUri: String?,
         destination: File
     ): Bitmap? {
-        val safeTitle = title.trim()
-        val safeArtist = artist.trim()
+        val cleanedTitle = clean(title)
+        val parts = cleanedTitle.split(" - ", limit = 2)
+        val safeTitle = if (parts.size == 2) parts[1].trim() else cleanedTitle
+        val safeArtist = if (parts.size == 2) parts[0].trim() else clean(artist)
         if (safeTitle.isBlank() || safeArtist.isBlank()) return null
 
         if (!destination.isFile && !artworkUri.isNullOrBlank()) {
             downloadImage(artworkUri, destination)?.let { return it }
         }
-        if (destination.isFile) return decode(destination)
+        if (destination.isFile) decode(destination)?.let { return it }
 
-        val query = listOfNotNull(safeTitle, safeArtist, album?.trim()?.takeIf(String::isNotBlank))
+        val query = listOf(safeTitle, safeArtist)
             .joinToString(" ")
         val encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         val endpoint = "https://itunes.apple.com/search?term=$encoded&entity=song&limit=15"
@@ -57,18 +59,29 @@ internal object TrackArtworkResolver {
             val candidateTitle = normalize(item.optString("trackName"))
             val candidateArtist = normalize(item.optString("artistName"))
             val candidateAlbum = normalize(item.optString("collectionName"))
-            if (candidateTitle != wantedTitle || candidateArtist != wantedArtist) continue
-            val score = 4 + if (wantedAlbum.isNotBlank() && candidateAlbum == wantedAlbum) 2 else 0
+            if (candidateTitle != wantedTitle || candidateArtist.isBlank()) continue
+            if (candidateArtist != wantedArtist &&
+                !wantedArtist.contains(candidateArtist) &&
+                !candidateArtist.contains(wantedArtist)) continue
+            val score = (if (candidateArtist == wantedArtist) 8 else 4) + if (wantedAlbum.isNotBlank() && candidateAlbum == wantedAlbum) 2 else 0
             if (score > bestScore) {
                 bestScore = score
                 bestUrl = item.optString("artworkUrl600")
                     .ifBlank { item.optString("artworkUrl100") }
-                    .replace("100x100bb", "600x600bb")
+                    
             }
         }
         val url = bestUrl ?: return null
-        return downloadImage(url, destination)
+        return downloadImage(url.replace("100x100bb", "600x600bb"), destination)
+            ?: downloadImage(url, destination)
     }
+
+    private fun clean(value: String): String = value
+        .replace('_', ' ')
+        .replace(Regex("(?i)\\s*\\(\\s*[a-z0-9-]+\\.[a-z]{2,}\\s*\\)\\s*$"), "")
+        .replace(Regex("(?i)\\.(mp3|flac|m4a|wav|ogg)$"), "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
 
     private fun normalize(value: String): String = value.lowercase()
         .replace(Regex("[^\\p{L}\\p{N}]"), "")
