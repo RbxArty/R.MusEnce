@@ -38,7 +38,7 @@ import androidx.compose.ui.window.application
 private val Background: Color @Composable get() = MaterialTheme.colorScheme.background
 private val Panel: Color @Composable get() = MaterialTheme.colorScheme.surface
 private val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
-private val AccentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFFB7791FL, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
+private val AccentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
 
 private val AppVersion = System.getProperty("rmusence.version", "Beta v0.12.0")
 
@@ -62,8 +62,8 @@ private fun DesktopApp() {
         background = Color(0xFFF7F7F8), surface = Color.White, onBackground = Color(0xFF19191B),
         onSurface = Color(0xFF19191B), onSurfaceVariant = Color(0xFF66666B)
     ) else darkColorScheme(
-        primary = accent, onPrimary = Color(0xFF160D20), primaryContainer = accent.copy(alpha = 0.28f),
-        onPrimaryContainer = accent, secondary = accent, onSecondary = Color(0xFF160D20),
+        primary = accent, onPrimary = Color.White, primaryContainer = accent.copy(alpha = 0.28f),
+        onPrimaryContainer = accent, secondary = accent, onSecondary = Color.White,
         background = Color(0xFF090711), surface = Color(0xFF171020), onBackground = Color.White,
         onSurface = Color.White, onSurfaceVariant = Color(0xFFAAA0B8)
     )

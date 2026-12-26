@@ -142,13 +142,13 @@ private fun appearanceColorScheme(appearance: String, accent: Color): ColorSchem
     )
     "dark" -> darkColorScheme(
         primary = accent,
-        onPrimary = Color(0xFF160D20),
+        onPrimary = Color.White,
         primaryContainer = accent.copy(alpha = 0.28f),
         onPrimaryContainer = accent,
         secondary = accent,
-        onSecondary = Color(0xFF160D20),
+        onSecondary = Color.White,
         tertiary = accent,
-        onTertiary = Color(0xFF160D20),
+        onTertiary = Color.White,
         background = Color(0xFF111113),
         surface = Color(0xFF252529),
         surfaceVariant = Color(0xFF303034),
@@ -209,7 +209,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "cosmic")?.takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic") }
     var lightAccent by remember { mutableLongStateOf(themePrefs.getLong("lightAccent", 0xFF7135C8L)) }
     var darkAccent by remember { mutableLongStateOf(themePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
-    val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFFB7791FL, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
+    val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
     val effectiveTheme = selectedTheme
     val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent); "dark" -> Color(darkAccent); else -> Color(0xFF9A35FF) }
     CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
