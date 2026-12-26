@@ -548,7 +548,7 @@ class MusicSessionListener : NotificationListenerService() {
                         current.artist == track.artist &&
                         current.artwork == null
                     ) {
-                        MusicSessionState.publish(current.copy(artwork = artwork))
+                        MusicSessionState.publish(current.copy(artwork = artwork, artworkUrl = TrackArtworkResolver.cachedArtworkUrl(destination) ?: current.artworkUrl))
                         ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                             "Track artwork resolved and cached for ${track.packageName}"
                         )
