@@ -2,7 +2,7 @@ name: Desktop build
 
 on:
   push:
-    branches: [main]
+    branches: [main, diagnostics/discord-callback-telemetry]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -33,17 +33,17 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -OutFile source.zip
+          Invoke-WebRequest -Uri "https://codeload.github.com/RbxArty/R.MusEnce/zip/${{ github.sha }}" -OutFile source.zip
           Expand-Archive -Path source.zip -DestinationPath .
-          Rename-Item -Path R.MusEnce-main -NewName source
+          Rename-Item -Path R.MusEnce-${{ github.sha }} -NewName source
 
       - name: Download source archive (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/main" -o source.zip
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/${{ github.sha }}" -o source.zip
           unzip -q source.zip
-          mv R.MusEnce-main source
+          mv R.MusEnce-${{ github.sha }} source
 
       - uses: actions/setup-java@v4
         with:
