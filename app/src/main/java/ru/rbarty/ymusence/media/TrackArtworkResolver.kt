@@ -140,6 +140,10 @@ internal object TrackArtworkResolver {
         }
     }
 
+    fun cachedArtworkUrl(destination: File): String? = runCatching {
+        File(destination.path + ".url").readText().trim().takeIf { it.startsWith("https://") }
+    }.getOrNull()
+
     private fun downloadImage(address: String, destination: File): Bitmap? {
         val uri = runCatching { Uri.parse(address) }.getOrNull() ?: return null
         if (uri.scheme != "https") return null
@@ -169,6 +173,7 @@ internal object TrackArtworkResolver {
             destination.outputStream().use { output ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output)
             }
+            runCatching { File(destination.path + ".url").writeText(address) }
             bitmap
         } catch (_: Exception) {
             null
