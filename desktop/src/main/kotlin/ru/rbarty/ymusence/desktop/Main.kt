@@ -95,6 +95,17 @@ private fun DesktopAppContent(
         runCatching { if (Desktop.isDesktopSupported()) Desktop.getDesktop().browse(URI(url)) }
     }
     var page by remember { mutableStateOf("Home") }
+    val pageHistory = remember { mutableStateListOf<String>() }
+    fun navigateToPage(target: String) {
+        if (target == page) return
+        if (target == "Home") pageHistory.clear() else pageHistory.add(page)
+        page = target
+    }
+    fun navigateBack() {
+        if (pageHistory.isEmpty()) return
+        page = pageHistory.removeAt(pageHistory.lastIndex)
+        if (page == "Home") pageHistory.clear()
+    }
     var activity by remember { mutableStateOf(editorPrefs.get("sourceApp", "Desktop player")) }
     var details by remember { mutableStateOf(editorPrefs.get("details", "Track title")) }
     var state by remember { mutableStateOf(editorPrefs.get("state", "Artist name")) }
@@ -307,7 +318,7 @@ private fun DesktopAppContent(
             Text("MUSIC • PRESENCE", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
             Spacer(Modifier.height(18.dp))
             listOf("Home", "Profiles", "Automation", "Settings").forEach { item ->
-                NavigationItem(item, page == item) { page = item }
+                NavigationItem(item, page == item) { navigateToPage(item) }
             }
             Spacer(Modifier.weight(1f))
             Text(AppVersion, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp)
@@ -320,12 +331,17 @@ private fun DesktopAppContent(
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(34.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Text(when(page) {
-                "Home" -> "Welcome back"
-                "Profiles" -> "Presence editor"
-                "Automation" -> "Automation"
-                else -> "Settings"
-            }, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (pageHistory.isNotEmpty()) {
+                    OutlinedButton(onClick = { navigateBack() }) { Text("← Back") }
+                }
+                Text(when(page) {
+                    "Home" -> "Welcome back"
+                    "Profiles" -> "Presence editor"
+                    "Automation" -> "Automation"
+                    else -> "Settings"
+                }, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            }
             Text(when(page) {
                 "Home" -> "Your music activity, profiles and automation in one place."
                 "Profiles" -> "Edit a local Rich Presence draft."
@@ -340,7 +356,7 @@ private fun DesktopAppContent(
                     }
                     GlassPanel("GET STARTED") {
                         Text("Add your Discord Application ID in Settings, then connect to the running Discord desktop app.", color = Muted)
-                        GradientButton("Open settings") { page = "Settings" }
+                        GradientButton("Open settings") { navigateToPage("Settings") }
                     }
                 }
                 "Profiles" -> {
