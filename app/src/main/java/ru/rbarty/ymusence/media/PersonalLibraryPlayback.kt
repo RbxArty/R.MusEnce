@@ -110,6 +110,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             override fun onPause() = pause()
             override fun onStop() = stop()
             override fun onSeekTo(pos: Long) = seekTo(pos)
+            override fun onSkipToNext() = nextTrack()
+            override fun onSkipToPrevious() = previousTrack()
         }, android.os.Handler(android.os.Looper.getMainLooper()))
     }
     private val _state = MutableStateFlow<PersonalLibraryPlaybackState?>(null)
@@ -172,6 +174,21 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             stop()
             throw error
         }
+    }
+
+    fun nextTrack() = skipTrack(1)
+
+    fun previousTrack() {
+        val position = runCatching { player?.currentPosition?.toLong() }.getOrNull() ?: _state.value?.positionMs ?: 0L
+        if (position >= 5000L) seekTo(0L) else skipTrack(-1)
+    }
+
+    private fun skipTrack(offset: Int) {
+        val current = _state.value ?: return
+        val tracks = PersonalMediaLibraryStore.load(appContext)
+        val index = tracks.indexOfFirst { it.id == current.track.id }
+        if (index < 0) return
+        tracks.getOrNull(index + offset)?.let { play(it) }
     }
 
     fun toggle() {
@@ -245,17 +262,22 @@ internal class PersonalLibraryPlaybackController(context: Context) {
 
     private fun publishMediaSession(track: PersonalLibraryTrack, isPlaying: Boolean, positionMs: Long, durationMs: Long) {
         val artwork = PersonalMediaLibraryStore.loadArtwork(appContext, track)
+        val artworkUrl = TrackArtworkResolver.cachedArtworkUrl(File(File(appContext.filesDir, "personal_media_library"), "${track.id}.jpg"))
         val metadata = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, track.id)
             .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, track.album.orEmpty())
             .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs.coerceAtLeast(0L))
-            .apply { if (artwork != null) putBitmap(MediaMetadata.METADATA_KEY_ART, artwork) }
+            .apply {
+                if (artwork != null) putBitmap(MediaMetadata.METADATA_KEY_ART, artwork)
+                artworkUrl?.let { putString(MediaMetadata.METADATA_KEY_ART_URI, it) }
+            }
             .build()
         mediaSession.setMetadata(metadata)
         val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
-            PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or PlaybackState.ACTION_SEEK_TO
+            PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or PlaybackState.ACTION_SEEK_TO or
+            PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
         mediaSession.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(actions)
@@ -277,7 +299,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 isPlaying = isPlaying,
                 positionMs = positionMs.coerceAtLeast(0L),
                 durationMs = durationMs.coerceAtLeast(0L),
-                artwork = artwork
+                artwork = artwork,
+                artworkUrl = artworkUrl
             )
         )
     }
@@ -319,6 +342,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         private var activeController: WeakReference<PersonalLibraryPlaybackController>? = null
 
         /** Stop the local player as soon as another app becomes the active music source. */
+        fun skipNext() { activeController?.get()?.nextTrack() }
+        fun skipPrevious() { activeController?.get()?.previousTrack() }
+
         fun stopForExternalPlayback() {
             activeController?.get()?.let { controller ->
                 if (controller._state.value != null || controller.player != null) {
@@ -425,7 +451,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                 Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 10.sp)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { Text("⏮") }
             Button(
                 onClick = onToggle,
                 shape = RoundedCornerShape(18.dp),
@@ -433,6 +460,7 @@ internal fun PersonalLibraryFullPlayerScreen(
             ) {
                 Text(if (state.isPlaying) "Ⅱ" else "▶", color = MaterialTheme.colorScheme.onPrimary, fontSize = 20.sp)
             }
+            Button(onClick = { PersonalLibraryPlaybackController.skipNext() }) { Text("⏭") }
             Button(
                 onClick = onStop,
                 shape = RoundedCornerShape(18.dp),
