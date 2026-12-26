@@ -118,6 +118,13 @@ jobs:
           gradle assembleRelease -PappVersionCode=${{ github.run_number }} -PappVersionName="Beta v0.12.${{ github.run_number }}"
           cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/R.MusEnce.apk
 
+      - name: Rename APK files
+        run: |
+          mv source/app/build/outputs/apk/debug/app-debug.apk "source/app/build/outputs/apk/debug/R.MusEnce-debug-Beta-v0.12.${{ github.run_number }}.apk"
+          if [ -f source/app/build/outputs/apk/release/R.MusEnce.apk ]; then
+            mv source/app/build/outputs/apk/release/R.MusEnce.apk "source/app/build/outputs/apk/release/R.MusEnce-Beta-v0.12.${{ github.run_number }}.apk"
+          fi
+
       - name: Record SDK build mode
         run: |
           mkdir -p source/build-info
@@ -139,7 +146,7 @@ jobs:
         with:
           name: R.MusEnce-release
           path: |
-            source/app/build/outputs/apk/release/R.MusEnce.apk
+            source/app/build/outputs/apk/release/R.MusEnce-Beta-v0.12.${{ github.run_number }}.apk
             source/build-info/discord-sdk-mode.txt
           if-no-files-found: error
           retention-days: 30
@@ -213,10 +220,18 @@ jobs:
         working-directory: source
         run: gradle :desktop:${{ matrix.package_task }} --rerun-tasks -PappVersionCode=${{ github.run_number }}
 
+      - name: Rename desktop installer
+        shell: bash
+        run: |
+          mkdir -p installers
+          for file in source/desktop/build/compose/binaries/main/${{ matrix.package_dir }}/*.${{ matrix.package_ext }}; do
+            cp "$file" "installers/R.MusEnce-${{ matrix.platform }}-Beta-v0.12.${{ github.run_number }}.${{ matrix.package_ext }}"
+          done
+
       - name: Upload desktop installer
         uses: actions/upload-artifact@v4
         with:
           name: R.MusEnce-${{ matrix.platform }}-installer
-          path: source/desktop/build/compose/binaries/main/${{ matrix.package_dir }}/*.${{ matrix.package_ext }}
+          path: installers/*.${{ matrix.package_ext }}
           if-no-files-found: error
           retention-days: 30
