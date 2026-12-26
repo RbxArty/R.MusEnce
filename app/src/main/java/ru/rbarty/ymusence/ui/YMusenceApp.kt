@@ -2272,10 +2272,12 @@ private fun PageHeading(title: String, subtitle: String) {
 
 @Composable
 private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
+    val cosmic = LocalAppearance.current == "cosmic"
+    val shape = RoundedCornerShape(20.dp)
     Row(Modifier.fillMaxWidth()
-        .background(surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))), RoundedCornerShape(22.dp))
-        .border(1.dp, standardThemeOutline(), RoundedCornerShape(22.dp))
-        .padding(horizontal = 3.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        .background(if (cosmic) surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))) else Glass, shape)
+        .border(1.dp, standardThemeOutline(), shape)
+        .padding(horizontal = 4.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
         BottomItem("▣", stringResource(R.string.profiles_tab), "profiles", page, Modifier.weight(1f), onSelect)
         BottomItem("▥", stringResource(R.string.statistics_tab), "stats", page, Modifier.weight(1f), onSelect)
@@ -2285,12 +2287,19 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
 
 @Composable
 private fun BottomItem(icon: String, label: String, target: String, page: String, modifier: Modifier, onSelect: (String) -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(16.dp))
-         .background(if (page == target) { if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer)) } else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-        .clickable { onSelect(target) }.padding(vertical = 7.dp),
+    val selected = page == target
+    val cosmic = LocalAppearance.current == "cosmic"
+    val shape = RoundedCornerShape(15.dp)
+    Column(modifier.clip(shape)
+        .background(if (selected) {
+            if (cosmic) diagonal(listOf(Violet, Magenta, Red))
+            else Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary))
+        } else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+        .clickable { onSelect(target) }
+        .padding(horizontal = 3.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(icon, color = if (page == target && LocalAppearance.current != "cosmic") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = if (page == target) { if (LocalAppearance.current == "cosmic") Foreground else MaterialTheme.colorScheme.onPrimaryContainer } else Muted, fontSize = 9.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(icon, color = if (selected) Color.White else Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (selected) Color.White else Muted, fontSize = 9.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
