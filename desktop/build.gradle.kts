@@ -20,6 +20,7 @@ kotlin {
 compose.desktop {
     application {
         mainClass = "ru.rbarty.ymusence.desktop.MainKt"
+        jvmArgs += "-Drmusence.version=Beta v0.12.${providers.gradleProperty("appVersionCode").orElse("0").get()}"
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "R.MusEnce"
