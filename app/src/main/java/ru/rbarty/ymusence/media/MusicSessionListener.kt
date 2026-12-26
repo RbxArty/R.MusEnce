@@ -510,7 +510,8 @@ class MusicSessionListener : NotificationListenerService() {
             artwork = metadata.firstArtwork(),
             artworkUrl = metadata.firstExternalUri(
                 MediaMetadata.METADATA_KEY_ALBUM_ART_URI,
-                MediaMetadata.METADATA_KEY_ART_URI
+                MediaMetadata.METADATA_KEY_ART_URI,
+                MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI
             ),
             mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
         )
