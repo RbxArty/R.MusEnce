@@ -1,4 +1,4 @@
-name: Android build
+name: R.MusEnce build
 
 on:
   push:
@@ -6,12 +6,18 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [all, android, desktop]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
   assemble:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform == 'all' || inputs.platform == 'android'
     runs-on: ubuntu-24.04
     env:
       DISCORD_SDK_REPO_TOKEN: ${{ secrets.DISCORD_SDK_REPO_TOKEN }}
@@ -22,8 +28,8 @@ jobs:
     steps:
       - name: Download source archive
         run: |
-          SOURCE_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/refs/heads/${SOURCE_REF}" -o source.zip
+          SOURCE_REF="${{ github.event.pull_request.head.sha || github.sha }}"
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/${SOURCE_REF}" -o source.zip
           SOURCE_DIR="$(unzip -Z1 source.zip | head -n 1 | cut -d/ -f1)"
           unzip -q source.zip
           mv "$SOURCE_DIR" source
@@ -103,7 +109,7 @@ jobs:
 
       - name: Assemble debug APK
         working-directory: source
-        run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName=v.0.1.${{ github.run_number }}
+        run: gradle assembleDebug -PappVersionCode=${{ github.run_number }} -PappVersionName="Beta v0.12.${{ github.run_number }}"
 
       - name: Assemble signed release APK
         if: steps.release_signing.outputs.ready == 'true'
@@ -158,3 +164,59 @@ jobs:
 # Trigger build for final grayscale statistics theme polish.
 
 # Trigger build after theme helper compile fix.
+
+  desktop:
+    if: github.event_name != 'workflow_dispatch' || inputs.platform != 'android'
+    name: Build ${{ matrix.platform }} package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-latest
+            package_task: packageMsi
+            package_dir: msi
+            package_ext: msi
+          - platform: Linux
+            runner: ubuntu-24.04
+            package_task: packageDeb
+            package_dir: deb
+            package_ext: deb
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Download source archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://codeload.github.com/RbxArty/R.MusEnce/zip/${{ github.event.pull_request.head.sha || github.sha }}" -OutFile source.zip
+          Expand-Archive -Path source.zip -DestinationPath .
+          Rename-Item -Path R.MusEnce-${{ github.event.pull_request.head.sha || github.sha }} -NewName source
+
+      - name: Download source archive (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          curl -fL "https://codeload.github.com/RbxArty/R.MusEnce/zip/${{ github.event.pull_request.head.sha || github.sha }}" -o source.zip
+          unzip -q source.zip
+          mv R.MusEnce-${{ github.event.pull_request.head.sha || github.sha }} source
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Build native desktop package
+        working-directory: source
+        run: gradle :desktop:${{ matrix.package_task }} --rerun-tasks -PappVersionCode=${{ github.run_number }}
+
+      - name: Upload desktop installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: R.MusEnce-${{ matrix.platform }}-installer
+          path: source/desktop/build/compose/binaries/main/${{ matrix.package_dir }}/*.${{ matrix.package_ext }}
+          if-no-files-found: error
+          retention-days: 30

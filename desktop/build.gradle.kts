@@ -23,7 +23,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "R.MusEnce"
-            packageVersion = "0.1.0"
+            packageVersion = "0.12.${providers.gradleProperty("appVersionCode").orElse("0").get()}"
             description = "R.MusEnce — Discord Rich Presence and music activity"
             vendor = "RbxArty"
         }
