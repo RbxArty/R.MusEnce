@@ -38,8 +38,10 @@ private val Panel = Color(0xFF171020)
 private val Muted = Color(0xFFAAA0B8)
 private val Accent = Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFFE040B8), Color(0xFFE43D55)))
 
+private val AppVersion = System.getProperty("rmusence.version", "Beta v0.12.0")
+
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "Y.MusEnce") {
+    Window(onCloseRequest = ::exitApplication, title = "R.MusEnce $AppVersion") {
         MaterialTheme(colorScheme = darkColorScheme(
             background = Background, surface = Panel, primary = Color(0xFFD58AFF),
             onBackground = Color.White, onSurface = Color.White
@@ -274,7 +276,7 @@ private fun DesktopApp() {
                 NavigationItem(item, page == item) { page = item }
             }
             Spacer(Modifier.weight(1f))
-            Text("DESKTOP • PREVIEW", color = Color(0xFFD58AFF), fontSize = 10.sp)
+            Text(AppVersion, color = Color(0xFFD58AFF), fontSize = 10.sp)
             Text("Profiles sync through a one-time device code.", color = Muted, fontSize = 11.sp)
             TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/privacy.html") }) { Text("Privacy Policy", color = Color(0xFFD58AFF)) }
             TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/terms.html") }) { Text("Terms of Use", color = Color(0xFFD58AFF)) }
