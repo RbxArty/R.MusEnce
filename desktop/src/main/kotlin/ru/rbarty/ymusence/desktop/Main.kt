@@ -299,7 +299,7 @@ private fun DesktopAppContent(
     }
     Row(Modifier.fillMaxSize().background(Background)) {
         Column(
-            Modifier.width(238.dp).fillMaxHeight().background(Color(0xFF100B19)).padding(20.dp),
+            Modifier.width(238.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("Y.MusEnce", fontSize = 25.sp, fontWeight = FontWeight.Black,
@@ -310,11 +310,11 @@ private fun DesktopAppContent(
                 NavigationItem(item, page == item) { page = item }
             }
             Spacer(Modifier.weight(1f))
-            Text(AppVersion, color = Color(0xFFD58AFF), fontSize = 10.sp)
+            Text(AppVersion, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp)
             Text("Profiles sync through a one-time device code.", color = Muted, fontSize = 11.sp)
-            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/privacy.html") }) { Text("Privacy Policy", color = Color(0xFFD58AFF)) }
-            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/terms.html") }) { Text("Terms of Use", color = Color(0xFFD58AFF)) }
-            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/license.html") }) { Text("License & Copyright", color = Color(0xFFD58AFF)) }
+            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/privacy.html") }) { Text("Privacy Policy", color = MaterialTheme.colorScheme.primary) }
+            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/terms.html") }) { Text("Terms of Use", color = MaterialTheme.colorScheme.primary) }
+            TextButton(onClick = { openLegalDocument("https://rbxarty.github.io/R.MusEnce/license.html") }) { Text("License & Copyright", color = MaterialTheme.colorScheme.primary) }
         }
         Column(
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(34.dp),
@@ -371,7 +371,7 @@ private fun DesktopAppContent(
                         }
                         Column(Modifier.weight(1f)) {
                             GlassPanel("DISCORD PREVIEW") {
-                                Text("Y.MusEnce", color = Color(0xFFD58AFF), fontWeight = FontWeight.Bold)
+                                Text("Y.MusEnce", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                 Text("Listening to $activity", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                                 Text(details, color = Muted)
                                 Text(state, color = Muted)
@@ -383,7 +383,7 @@ private fun DesktopAppContent(
                 }
                 "Automation" -> GlassPanel("AUTOMATIC MUSIC PRESENCE") {
                     Text("Automatic detection starts when Discord is connected. Windows uses system media sessions; Linux uses MPRIS through playerctl.", color = Muted)
-                    Text(currentActivity, color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
+                    Text(currentActivity, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Text("Track changes are checked every 1.5 seconds. Paused activity clears after five minutes; stopped players clear after a short session-disconnect grace period.", color = Muted, fontSize = 12.sp)
                 }
                 else -> {
@@ -445,8 +445,8 @@ private fun DesktopAppContent(
                     }
                     GlassPanel("DEVICE SYNC") {
                         Text("Pair Android, Windows and Linux with a one-time code. Discord account data is not used.", color = Muted)
-                        Text("Cloud profiles available: $syncedProfileCount", color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
-                        Text(if (syncToken == null) "This device is not paired yet." else "This device is linked to a sync group. Revision: $syncRevision", color = Color(0xFFD58AFF), fontWeight = FontWeight.SemiBold)
+                        Text("Cloud profiles available: $syncedProfileCount", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                        Text(if (syncToken == null) "This device is not paired yet." else "This device is linked to a sync group. Revision: $syncRevision", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                         if (syncToken == null) {
                             GradientButton(if (syncBusy) "Please wait…" else "Create sync group") {
                                 val initialPayload = buildDesktopSyncPayload(syncPayload)
@@ -540,7 +540,7 @@ private fun DesktopAppContent(
                             }
                             if (pairingCode.isNotBlank()) {
                                 Text("PAIRING CODE", color = Muted, fontSize = 11.sp)
-                                Text(pairingCode.chunked(4).joinToString("-"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(pairingCode.chunked(4).joinToString("-"), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                 Text("Valid for five minutes. Generate a new code if it expires.", color = Muted, fontSize = 11.sp)
                             }
                             OutlinedButton(onClick = {
@@ -612,9 +612,9 @@ private fun InfoCard(label: String, value: String, modifier: Modifier = Modifier
 @Composable
 private fun GlassPanel(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp))
-        .border(1.dp, Color(0xFF493257), RoundedCornerShape(18.dp)).padding(20.dp),
+        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, color = Color(0xFFD58AFF), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+        Text(title, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
         content()
     }
 }
@@ -629,7 +629,7 @@ private fun LabeledField(label: String, value: String, onValueChange: (String) -
 
 @Composable
 private fun GradientButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7135A7))) {
+    Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)) {
         Text(label)
     }
 }
