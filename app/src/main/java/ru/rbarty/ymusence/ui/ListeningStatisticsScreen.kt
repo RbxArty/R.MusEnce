@@ -31,8 +31,8 @@ import ru.rbarty.ymusence.media.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 private val SV: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFF842BFF) else MaterialTheme.colorScheme.primary
-private val SM: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFE000B8) else MaterialTheme.colorScheme.primary.copy(alpha = .82f)
-private val SR: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFFF244D) else MaterialTheme.colorScheme.primary.copy(alpha = .62f)
+private val SM: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFE000B8) else MaterialTheme.colorScheme.primary.copy(alpha = .78f)
+private val SR: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFFF244D) else MaterialTheme.colorScheme.primary.copy(alpha = .56f)
 private val SMuted: Color @Composable get() = Muted
 private val SGlass: Color @Composable get() = Glass
 @Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
@@ -211,7 +211,7 @@ private val SGlass: Color @Composable get() = Glass
  }
 }
 
-@Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,Foreground.copy(alpha=.09f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Foreground,fontSize=20.sp,fontWeight=FontWeight.Bold)}
+@Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,SV.copy(alpha=if(LocalAppearance.current=="cosmic") .22f else .30f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Foreground,fontSize=20.sp,fontWeight=FontWeight.Bold)}
 @Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Foreground,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
 @Composable private fun EmptyStats()=Text(stringResource(R.string.statistics_empty),color=SMuted,fontSize=12.sp)
 @Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=if(LocalAppearance.current=="cosmic") listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70)) else { val accent=MaterialTheme.colorScheme.primary; listOf(accent,accent.copy(alpha=.86f),accent.copy(alpha=.72f),accent.copy(alpha=.60f),accent.copy(alpha=.48f),accent.copy(alpha=.36f)) };val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Foreground,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=2);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
@@ -254,10 +254,10 @@ private val SGlass: Color @Composable get() = Glass
          Column(verticalArrangement=Arrangement.spacedBy(gap)){
            week.forEach{date->
              val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
-             val alpha=if(ms==0L) 0f else (.08f+.92f*ms.toFloat()/max).coerceIn(.08f,1f)
+             val alpha=if(ms==0L) 0f else (.14f+.86f*kotlin.math.sqrt(ms.toFloat()/max)).coerceIn(.14f,1f)
              Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
-               if(ms==0L) Modifier.background(Color.Transparent).border(if(selectedDate==date.toString()) 1.5.dp else .7.dp,if(selectedDate==date.toString()) Foreground else Foreground.copy(alpha=.28f),RoundedCornerShape(2.dp))
-               else Modifier.background(Brush.linearGradient(listOf(SV.copy(alpha=alpha),SM.copy(alpha=alpha),SR.copy(alpha=alpha)))).then(if(selectedDate==date.toString()) Modifier.border(1.5.dp,Foreground,RoundedCornerShape(2.dp)) else Modifier)
+               if(ms==0L) Modifier.background(Color.Transparent).border(if(selectedDate==date.toString()) 1.5.dp else .7.dp,if(selectedDate==date.toString()) SV else SV.copy(alpha=.34f),RoundedCornerShape(2.dp))
+               else Modifier.background(SV.copy(alpha=alpha)).then(if(selectedDate==date.toString()) Modifier.border(1.5.dp,SV,RoundedCornerShape(2.dp)) else Modifier)
              ))
            }
          }
@@ -268,7 +268,7 @@ private val SGlass: Color @Composable get() = Glass
      Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp)
      Spacer(Modifier.width(4.dp))
      listOf(.08f,.25f,.5f,.75f,1f).forEach{alpha->
-       Box(Modifier.size(10.dp).background(Brush.linearGradient(listOf(SV.copy(alpha=alpha),SM.copy(alpha=alpha),SR.copy(alpha=alpha))),RoundedCornerShape(1.dp)))
+       Box(Modifier.size(10.dp).background(SV.copy(alpha=alpha),RoundedCornerShape(1.dp)))
        Spacer(Modifier.width(3.dp))
      }
      Text(stringResource(R.string.statistics_more),color=SMuted,fontSize=9.sp)
