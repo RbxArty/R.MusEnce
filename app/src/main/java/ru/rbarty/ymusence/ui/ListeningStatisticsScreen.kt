@@ -257,9 +257,17 @@ private val SGlass: Color @Composable get() = Glass
            week.forEach{date->
              val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
              val alpha=if(ms==0L) 0f else (.14f+.86f*kotlin.math.sqrt(ms.toFloat()/max)).coerceIn(.14f,1f)
+             val isSelected = selectedDate == date.toString()
              Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
-               if(ms==0L) Modifier.background(Color.Transparent).border(if(selectedDate==date.toString()) 1.5.dp else .7.dp,activityHeatBrush(if(selectedDate==date.toString()) 1f else .34f),RoundedCornerShape(2.dp))
-               else Modifier.background(activityHeatBrush(alpha)).then(if(selectedDate==date.toString()) Modifier.border(1.5.dp,activityHeatBrush(1f),RoundedCornerShape(2.dp)) else Modifier)
+               when {
+                 isSelected -> Modifier
+                   .background(activityHeatBrush(1f))
+                   .border(1.5.dp, Color.Gray, RoundedCornerShape(2.dp))
+                 ms == 0L -> Modifier
+                   .background(Color.Transparent)
+                   .border(1.dp, Color.Gray.copy(alpha = .7f), RoundedCornerShape(2.dp))
+                 else -> Modifier.background(activityHeatBrush(alpha))
+               }
              ))
            }
          }
