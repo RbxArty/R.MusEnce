@@ -515,9 +515,18 @@ class MusicSessionListener : NotificationListenerService() {
             ),
             mediaUrl = metadata.firstExternalUri(MediaMetadata.METADATA_KEY_MEDIA_URI)
         )
-        MusicSessionState.publish(publishedTrack)
-        if (publishedTrack.artwork == null && publishedTrack.title.isNotBlank()) {
-            resolveMissingArtwork(publishedTrack)
+        val artworkCache = TrackArtworkResolver.cacheFile(
+            applicationContext, publishedTrack.packageName, publishedTrack.title, publishedTrack.artist
+        )
+        val cachedArtworkUrl = TrackArtworkResolver.cachedArtworkUrl(artworkCache)
+        val trackWithCachedUrl = if (publishedTrack.artworkUrl.isNullOrBlank() && !cachedArtworkUrl.isNullOrBlank()) {
+            publishedTrack.copy(artworkUrl = cachedArtworkUrl)
+        } else publishedTrack
+        MusicSessionState.publish(trackWithCachedUrl)
+        // A local MediaSession bitmap is not a public image URL. Discord needs
+        // a remotely reachable URL even when Android already supplied a bitmap.
+        if (trackWithCachedUrl.artworkUrl.isNullOrBlank() && trackWithCachedUrl.title.isNotBlank()) {
+            resolveMissingArtwork(trackWithCachedUrl)
         }
         updateProgressTicker(isPlaying)
     }
@@ -539,18 +548,24 @@ class MusicSessionListener : NotificationListenerService() {
                     destination
                 )
             }.getOrNull()
-            if (artwork != null) {
+            val resolvedUrl = TrackArtworkResolver.cachedArtworkUrl(destination)
+            if (artwork != null || !resolvedUrl.isNullOrBlank()) {
                 mainHandler.post {
                     val current = MusicSessionState.track.value
                     if (current != null &&
                         current.packageName == track.packageName &&
                         current.title == track.title &&
                         current.artist == track.artist &&
-                        current.artwork == null
+                        (current.artworkUrl.isNullOrBlank() || current.artwork == null)
                     ) {
-                        MusicSessionState.publish(current.copy(artwork = artwork, artworkUrl = TrackArtworkResolver.cachedArtworkUrl(destination) ?: current.artworkUrl))
+                        MusicSessionState.publish(
+                            current.copy(
+                                artwork = current.artwork ?: artwork,
+                                artworkUrl = resolvedUrl ?: current.artworkUrl
+                            )
+                        )
                         ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                            "Track artwork resolved and cached for ${track.packageName}"
+                            "Track artwork URL resolved for ${track.packageName}; bitmapAvailable=${current.artwork != null || artwork != null}"
                         )
                     }
                 }
