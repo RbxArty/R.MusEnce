@@ -216,19 +216,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme, effectiveAccent)) {
     var page by remember { mutableStateOf("home") }
     val pageHistory = remember { mutableStateListOf<String>() }
-    var lastTrackedPage by remember { mutableStateOf("home") }
-    var handlingBack by remember { mutableStateOf(false) }
-    LaunchedEffect(page) {
-        if (handlingBack) handlingBack = false
-        else if (page == "home") pageHistory.clear()
-        else if (page != lastTrackedPage) pageHistory.add(lastTrackedPage)
-        lastTrackedPage = page
+    fun navigateToPage(target: String) {
+        if (target == page) return
+        if (target == "home") pageHistory.clear() else pageHistory.add(page)
+        page = target
     }
-    BackHandler(enabled = page != "home" && pageHistory.isNotEmpty()) {
-        handlingBack = true
+    fun navigateBack() {
+        if (pageHistory.isEmpty()) { page = "home"; return }
         page = pageHistory.removeAt(pageHistory.lastIndex)
         if (page == "home") pageHistory.clear()
     }
+    BackHandler(enabled = page != "home") { navigateBack() }
     var installCount by remember { mutableStateOf<Long?>(null) }
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
     var installCountLoading by remember { mutableStateOf(true) }
@@ -1036,10 +1034,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         ) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.account_title), color = Foreground) },
-                                onClick = { page = "account"; menuExpanded = false },
+                                onClick = { navigateToPage("account"); menuExpanded = false },
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             )
-                            DropdownMenuItem(text = { Text(stringResource(R.string.connect_with_us), color = Foreground) }, onClick = { menuExpanded = false; page = "contact" }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
+                            DropdownMenuItem(text = { Text(stringResource(R.string.connect_with_us), color = Foreground) }, onClick = { menuExpanded = false; navigateToPage("contact") }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_privacy_policy), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(PRIVACY_POLICY_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_terms_of_use), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(TERMS_OF_USE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
                             DropdownMenuItem(text = { Text(stringResource(R.string.menu_license_copyright), color = Foreground) }, onClick = { menuExpanded = false; openLegalDocument(LICENSE_URL) }, contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp))
@@ -1051,7 +1049,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         Modifier.size(39.dp).clip(CircleShape)
                             .background(if (page == "settings") MaterialTheme.colorScheme.primaryContainer else if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
                             .semantics { contentDescription = settingsLabel }
-                            .clickable { page = "settings"; menuExpanded = false },
+                            .clickable { navigateToPage("settings"); menuExpanded = false },
                         contentAlignment = Alignment.Center
                     ) {
                         Text("⚙", color = if (page == "settings") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 23.sp)
@@ -1206,7 +1204,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     else showAccountNotice(message)
                                 },
                                 onPlay = { selected ->
-                                    runCatching { libraryPlayback.play(selected); page = "player" }
+                                    runCatching { libraryPlayback.play(selected); navigateToPage("player") }
                                         .onFailure { accountMessage = it.message ?: context.getString(R.string.library_operation_failed) }
                                 }
                             )
@@ -1221,7 +1219,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     libraryPlayback.stop()
                                     if (pageHistory.lastOrNull() == "library") pageHistory.removeAt(pageHistory.lastIndex)
                                     handlingBack = true
-                                    page = "library"
+                                    navigateToPage("library")
                                 }
                             )
                         }
@@ -1238,17 +1236,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 color = Muted, fontSize = 11.sp
                             )
                             Panel(stringResource(R.string.settings_title), accent = true) {
-                                GradientButton(stringResource(R.string.settings_section_personalization)) { page = "settings_personalization" }
-                                GradientButton(stringResource(R.string.settings_section_presence)) { page = "settings_presence" }
-                                GradientButton(stringResource(R.string.settings_section_statistics)) { page = "settings_statistics" }
-                                GradientButton(stringResource(R.string.settings_section_apps)) { page = "settings_apps" }
-                                GradientButton(stringResource(R.string.settings_section_account)) { page = "settings_account" }
-                                GradientButton(stringResource(R.string.settings_section_about)) { page = "settings_about" }
+                                GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
+                                GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
+                                GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
+                                GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
+                                GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
+                                GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
                             }
                         }
                         "settings_personalization" -> {
                             PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TextButton(onClick = { navigateToPage("settings") }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.language_setting_title)) {
                                                             val languageChoices = listOf(
                                                                 "system" to stringResource(R.string.language_system),
@@ -1355,7 +1353,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_presence" -> {
                             PageHeading(stringResource(R.string.settings_section_presence), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TextButton(onClick = { navigateToPage("settings") }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.discord_presence_title)) {
                                                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                                                 Text(stringResource(R.string.discord_presence_enable), color = Foreground, modifier = Modifier.weight(1f))
@@ -1378,7 +1376,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_statistics" -> {
                             PageHeading(stringResource(R.string.settings_section_statistics), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TextButton(onClick = { navigateToPage("settings") }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.statistics_tab)) {
                                                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                                                 Text(stringResource(R.string.settings_collect_statistics), color = Foreground, modifier = Modifier.weight(1f))
@@ -1387,12 +1385,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     prefs.edit().putBoolean("collect_statistics", it).apply()
                                                                 })
                                                             }
-                                                            GradientButton(stringResource(R.string.statistics_tab)) { page = "stats" }
+                                                            GradientButton(stringResource(R.string.statistics_tab)) { navigateToPage("stats") }
                                                         }
                         }
                         "settings_apps" -> {
                             PageHeading(stringResource(R.string.settings_section_apps), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TextButton(onClick = { navigateToPage("settings") }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.settings_app_allowlist)) {
                                                             var enabled by remember { mutableStateOf(prefs.getBoolean("whitelist_enabled", false)) }
                                                             var allowed by remember { mutableStateOf(prefs.getStringSet("whitelist_packages", emptySet()).orEmpty().toSet()) }
@@ -1449,19 +1447,19 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "settings_account" -> {
                             PageHeading(stringResource(R.string.settings_section_account), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TextButton(onClick = { navigateToPage("settings") }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.settings_notifications)) {
                                                             GradientButton(stringResource(R.string.settings_android_notification_settings)) {
                                                                 context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
                                                             }
                                                         }
                                                         Panel(stringResource(R.string.account_title)) {
-                                                            GradientButton(stringResource(R.string.account_title)) { page = "account" }
+                                                            GradientButton(stringResource(R.string.account_title)) { navigateToPage("account") }
                                                         }
                         }
                         "settings_about" -> {
                             PageHeading(stringResource(R.string.settings_section_about), stringResource(R.string.settings_title))
-                            TextButton(onClick = { page = "settings" }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TextButton(onClick = { navigateToPage("settings") }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         Panel(stringResource(R.string.about_tab).uppercase()) {
                                                             Text(appBrandName, color = Foreground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                                             Text(stringResource(R.string.about_description), color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -1547,7 +1545,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
                                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
                                 PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { page = "home" }
-                                PageButton(stringResource(R.string.editor_tab), false, Modifier.weight(1f)) { page = "editor" }
+                                PageButton(stringResource(R.string.editor_tab), false, Modifier.weight(1f)) { navigateToPage("editor") }
                             }
                             Panel(stringResource(R.string.music_access_title).uppercase(), accent = true) {
                                 Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
@@ -1617,11 +1615,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA") {
                                 discordPresenceEnabled = true
                                 DiscordPresenceRuntime.setEnabled(true, prefs)
-                                page = "automation"
+                                navigateToPage("automation")
                             }
-                            FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { page = "editor" }
-                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { page = "automation" }
-                            GradientButton(stringResource(R.string.connect_with_us)) { page = "contact" }
+                            FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { navigateToPage("editor") }
+                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { navigateToPage("automation") }
+                            GradientButton(stringResource(R.string.connect_with_us)) { navigateToPage("contact") }
                         }
                         "contact" -> {
                             PageHeading(stringResource(R.string.connect_with_us), stringResource(R.string.connect_with_us_description))
@@ -1752,7 +1750,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             if (profileNames.isEmpty()) Panel(stringResource(R.string.profiles_tab).uppercase()) {
                                 Text(stringResource(R.string.no_profiles), color = Muted, fontSize = 13.sp)
-                                GradientButton(stringResource(R.string.editor_tab)) { page = "editor" }
+                                GradientButton(stringResource(R.string.editor_tab)) { navigateToPage("editor") }
                             } else profileNames.forEach { name ->
                                 val isActive = name == activeProfile
                                 Panel(name, accent = isActive) {
@@ -1775,7 +1773,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                 largeImage = data.optString("largeImage", "")
                                                 smallImage = data.optString("smallImage", "")
                                                 saved = true
-                                                page = "editor"
+                                                navigateToPage("editor")
                                             }
                                         }) { Text(stringResource(R.string.open_profile), color = Foreground) }
                                         TextButton(onClick = {
@@ -1810,7 +1808,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                     }
                                 }
                             }
-                            GradientButton(stringResource(R.string.editor_tab)) { page = "editor" }
+                            GradientButton(stringResource(R.string.editor_tab)) { navigateToPage("editor") }
                         }
                         "automation" -> {
                             PageHeading(stringResource(R.string.automation), stringResource(R.string.automation_screen_description))
@@ -1951,7 +1949,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             if (accountBusy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = Magenta)
                         }
-                        "about" -> { page = "settings" }
+                        "about" -> { navigateToPage("settings") }
                         else -> {}
                         }
                         }
@@ -1963,7 +1961,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     libraryPlaybackState?.let { playback ->
                         PersonalLibraryMiniPlayer(
                             state = playback,
-                            onOpen = { page = "player" },
+                            onOpen = { navigateToPage("player") },
                             onToggle = { libraryPlayback.toggle() },
                             onDismiss = {
                                 // Dismissing the mini-player must not navigate or mutate
