@@ -322,7 +322,7 @@ private fun DesktopAppContent(
             Modifier.width(238.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Y.MusEnce", fontSize = 25.sp, fontWeight = FontWeight.Black,
+            Text("R.MusEnce", fontSize = 25.sp, fontWeight = FontWeight.Black,
                 modifier = Modifier.padding(vertical = 12.dp))
             Text("MUSIC • PRESENCE", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
             Spacer(Modifier.height(18.dp))
@@ -355,7 +355,7 @@ private fun DesktopAppContent(
                 "Home" -> "Your music activity, profiles and automation in one place."
                 "Profiles" -> "Edit a local Rich Presence draft."
                 "Automation" -> "Desktop automation will be added after the music-source integration."
-                else -> "Y.MusEnce desktop preferences."
+                else -> "R.MusEnce desktop preferences."
             }, color = Muted, fontSize = 14.sp)
             when(page) {
                 "Home" -> {
@@ -396,7 +396,7 @@ private fun DesktopAppContent(
                         }
                         Column(Modifier.weight(1f)) {
                             GlassPanel("DISCORD PREVIEW") {
-                                Text("Y.MusEnce", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                Text("R.MusEnce", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                 Text("Listening to $activity", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                                 Text(details, color = Muted)
                                 Text(state, color = Muted)
