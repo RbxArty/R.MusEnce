@@ -131,7 +131,7 @@ private fun DesktopApp() {
                             currentActivity = "Paused for 5 minutes — activity cleared"
                         }
                     } else {
-                        val key = listOf(track.packageName, track.title, track.artist, track.album, track.isPlaying).joinToString("|")
+                        val key = listOf(track.packageName, track.title, track.artist, track.isPlaying).joinToString("|")
                         val payload = PresenceMapper.fromTrack(track, now / 1_000L)
                         if (payload != null && (key != lastKey || now - lastPublishAt >= 15_000L)) {
                             withContext(Dispatchers.IO) { client.publish(payload) }
