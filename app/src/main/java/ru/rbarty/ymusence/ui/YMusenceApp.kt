@@ -1544,7 +1544,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
                                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
-                                PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { page = "home" }
+                                PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { navigateToPage("home") }
                                 PageButton(stringResource(R.string.editor_tab), false, Modifier.weight(1f)) { navigateToPage("editor") }
                             }
                             Panel(stringResource(R.string.music_access_title).uppercase(), accent = true) {
@@ -1972,7 +1972,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         Spacer(Modifier.height(8.dp))
                     }
                 }
-                BottomNavigation(page = page, onSelect = { page = it })
+                BottomNavigation(page = page, onSelect = { navigateToPage(it) })
             }
         }
     }
