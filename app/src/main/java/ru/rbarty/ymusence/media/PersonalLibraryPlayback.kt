@@ -159,7 +159,16 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             _state.value = PersonalLibraryPlaybackState(track, false, media.duration.toLong(), media.duration.toLong())
             publishMediaSession(track, isPlaying = false, positionMs = media.duration.toLong(), durationMs = media.duration.toLong())
             MusicSessionState.publish(null)
+            mediaSession.setPlaybackState(
+                PlaybackState.Builder()
+                    .setActions(0L)
+                    .setState(PlaybackState.STATE_STOPPED, media.duration.toLong(), 0f)
+                    .build()
+            )
+            mediaSession.setMetadata(null)
             mediaSession.isActive = false
+            _state.value = null
+            MusicSessionState.publish(null)
             PersonalLibraryMediaNotificationService.stop(appContext)
             abandonFocus()
         }
@@ -221,8 +230,18 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     fun stop() {
         stopInternal()
         _state.value = null
-        MusicSessionState.publish(null)
+        // Explicitly terminate the Android MediaSession before deactivating it.
+        // Otherwise Android may keep its last PAUSED metadata in the session list,
+        // allowing the notification listener to republish the previous track.
+        mediaSession.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(0L)
+                .setState(PlaybackState.STATE_STOPPED, 0L, 0f)
+                .build()
+        )
+        mediaSession.setMetadata(null)
         mediaSession.isActive = false
+        MusicSessionState.publish(null)
     }
 
     fun release() {
