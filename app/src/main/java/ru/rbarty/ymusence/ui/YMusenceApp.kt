@@ -1217,9 +1217,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 onSeek = { libraryPlayback.seekTo(it) },
                                 onStop = {
                                     libraryPlayback.stop()
-                                    if (pageHistory.lastOrNull() == "library") pageHistory.removeAt(pageHistory.lastIndex)
-                                    handlingBack = true
-                                    navigateToPage("library")
+                                    if (pageHistory.lastOrNull() == "library") navigateBack()
+                                    else navigateToPage("library")
                                 }
                             )
                         }
