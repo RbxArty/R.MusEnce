@@ -2322,10 +2322,11 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
 
 @Composable
 private fun GradientButton(label: String, onClick: () -> Unit) {
+    val cosmic = LocalAppearance.current == "cosmic"
     Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
         shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-             .background(if (LocalAppearance.current == "cosmic") diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(Glass, Glass)), RoundedCornerShape(15.dp))) {
-        Text(label, color = if (LocalAppearance.current == "cosmic") Color.White else Foreground, fontWeight = FontWeight.SemiBold)
+             .background(if (cosmic) diagonal(listOf(Violet, Magenta, Red)) else Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primary)), RoundedCornerShape(15.dp))) {
+        Text(label, color = if (cosmic) Color.White else MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
     }
 }
 
