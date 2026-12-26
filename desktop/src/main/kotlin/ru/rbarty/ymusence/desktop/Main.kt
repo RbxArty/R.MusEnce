@@ -41,6 +41,7 @@ private val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurface
 private val AccentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
 
 private val AppVersion = System.getProperty("rmusence.version", "Beta v0.12.0")
+private const val DiscordApplicationId = "1581426478522966089"
 
 fun main() = application {
     Window(onCloseRequest = ::exitApplication, title = "R.MusEnce $AppVersion") {
@@ -51,7 +52,7 @@ fun main() = application {
 @Composable
 private fun DesktopApp() {
     val appearancePrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("appearance") }
-    var selectedTheme by remember { mutableStateOf(appearancePrefs.get("theme", "dark").takeIf { it == "light" || it == "dark" } ?: "dark") }
+    var selectedTheme by remember { mutableStateOf(appearancePrefs.get("theme", "cosmic").takeIf { it == "light" || it == "dark" || it == "cosmic" } ?: "cosmic") }
     var lightAccent by remember { mutableLongStateOf(appearancePrefs.getLong("lightAccent", 0xFF7135C8L)) }
     var darkAccent by remember { mutableLongStateOf(appearancePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
     val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
@@ -62,10 +63,18 @@ private fun DesktopApp() {
         background = Color(0xFFF7F7F8), surface = Color.White, onBackground = Color(0xFF19191B),
         onSurface = Color(0xFF19191B), onSurfaceVariant = Color(0xFF66666B)
     ) else darkColorScheme(
-        primary = accent, onPrimary = Color.White, primaryContainer = accent.copy(alpha = 0.28f),
-        onPrimaryContainer = accent, secondary = accent, onSecondary = Color.White,
-        background = Color(0xFF090711), surface = Color(0xFF171020), onBackground = Color.White,
-        onSurface = Color.White, onSurfaceVariant = Color(0xFFAAA0B8)
+        primary = if (selectedTheme == "cosmic") Color(0xFFB65CFF) else accent,
+        onPrimary = Color.White,
+        primaryContainer = if (selectedTheme == "cosmic") Color(0xFF42136F) else accent.copy(alpha = 0.28f),
+        onPrimaryContainer = if (selectedTheme == "cosmic") Color(0xFFF2DFFF) else accent,
+        secondary = if (selectedTheme == "cosmic") Color(0xFFE000B8) else accent,
+        onSecondary = Color.White,
+        tertiary = if (selectedTheme == "cosmic") Color(0xFFFF244D) else accent,
+        background = if (selectedTheme == "cosmic") Color(0xFF07040F) else Color(0xFF090711),
+        surface = if (selectedTheme == "cosmic") Color(0xFF171024) else Color(0xFF171020),
+        surfaceVariant = if (selectedTheme == "cosmic") Color(0xFF2A1739) else Color(0xFF211A2B),
+        onBackground = Color.White, onSurface = Color.White,
+        onSurfaceVariant = if (selectedTheme == "cosmic") Color(0xFFB9A6D0) else Color(0xFFAAA0B8)
     )
     MaterialTheme(colorScheme = scheme) {
         DesktopAppContent(
@@ -120,7 +129,7 @@ private fun DesktopAppContent(
         }.getOrDefault(JsonObject()))
     }
     var syncedProfileCount by remember { mutableIntStateOf(syncPayload.getAsJsonArray("profiles")?.size() ?: 0) }
-    var applicationId by remember { mutableStateOf("") }
+    
     var connectionStatus by remember { mutableStateOf("Not connected") }
     var discordPresenceEnabled by remember { mutableStateOf(editorPrefs.getBoolean("discordPresenceEnabled", true)) }
     var currentActivity by remember { mutableStateOf("Waiting for a music player") }
@@ -355,7 +364,7 @@ private fun DesktopAppContent(
                         InfoCard("CURRENT ACTIVITY", currentActivity, Modifier.weight(1f))
                     }
                     GlassPanel("GET STARTED") {
-                        Text("Add your Discord Application ID in Settings, then connect to the running Discord desktop app.", color = Muted)
+                        Text("Connect to the Discord desktop app to enable automatic music Rich Presence.", color = Muted)
                         GradientButton("Open settings") { navigateToPage("Settings") }
                     }
                 }
@@ -406,7 +415,7 @@ private fun DesktopAppContent(
                     GlassPanel("APPEARANCE") {
                         Text("Theme", color = Muted, fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("light" to "Light", "dark" to "Dark").forEach { (key, label) ->
+                            listOf("light" to "Light", "dark" to "Dark", "cosmic" to "R.MusEnce").forEach { (key, label) ->
                                 OutlinedButton(onClick = { onThemeChange(key) }) {
                                     Text(if (selectedTheme == key) "✓ $label" else label)
                                 }
@@ -426,13 +435,12 @@ private fun DesktopAppContent(
                                 }
                             }
                         }
-                        Text("Light and dark accents are saved independently on this computer.", color = Muted, fontSize = 11.sp)
+                        Text("Light and dark accents are saved independently on this computer. The R.MusEnce theme uses its built-in purple gradient.", color = Muted, fontSize = 11.sp)
                     }
                     GlassPanel("ACCOUNT & CLOUD") {
-                        Text("Application ID", color = Muted, fontSize = 12.sp)
-                        OutlinedTextField(applicationId, { applicationId = it.filter(Char::isDigit).take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("17–20 digit Application ID") })
+                        Text("Discord application is configured by R.MusEnce.", color = Muted, fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GradientButton(if (busy) "Please wait…" else "Connect Discord") { runDiscordAction { client.connect(applicationId) } }
+                            GradientButton(if (busy) "Please wait…" else "Connect Discord") { runDiscordAction { client.connect(DiscordApplicationId) } }
                             OutlinedButton(onClick = { client.close(); connectionStatus = "Disconnected" }, enabled = !busy) { Text("Disconnect") }
                         }
                         Text(connectionStatus, color = if (connectionStatus.startsWith("Connected") || connectionStatus.contains("published")) Color(0xFF8FE3B0) else Muted)
