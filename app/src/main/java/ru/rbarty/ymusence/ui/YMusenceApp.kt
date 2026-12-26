@@ -2301,10 +2301,34 @@ private fun formatTrackTime(milliseconds: Long): String {
 
 @Composable
 private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(15.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (selected) { if (LocalAppearance.current == "cosmic") Violet else MaterialTheme.colorScheme.primaryContainer } else Color.Transparent),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 4.dp else 0.dp)) {
-        Text(label, color = if (selected && LocalAppearance.current != "cosmic") MaterialTheme.colorScheme.onPrimaryContainer else Foreground, fontSize = 12.sp)
+    val cosmic = LocalAppearance.current == "cosmic"
+    val shape = RoundedCornerShape(15.dp)
+    Box(
+        modifier = modifier
+            .heightIn(min = 44.dp)
+            .clip(shape)
+            .background(
+                when {
+                    !selected -> Color.Transparent
+                    cosmic -> diagonal(listOf(Violet, Magenta, Red))
+                    else -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer))
+                }
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 11.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            color = when {
+                !selected -> Muted
+                cosmic -> Color.White
+                else -> MaterialTheme.colorScheme.primary
+            },
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1
+        )
     }
 }
 
