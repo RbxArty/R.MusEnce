@@ -111,7 +111,7 @@ private val Purple = Color(0xFF6415D9)
 private val Magenta = Color(0xFFE000B8)
 private val Red = Color(0xFFFF244D)
 internal val Muted: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF66666B); "dark" -> Color(0xFFB5B5BB); else -> Color(0xFFB9A6D0) }
-internal val AccentText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF7135C8); "dark" -> Color(0xFFD5A5FF); else -> Color(0xFFE18AFF) }
+internal val AccentText: Color @Composable get() = MaterialTheme.colorScheme.primary
 internal val SuccessText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF16734D); "dark" -> Color(0xFF8FE5C3); else -> Color(0xFF9AF0D1) }
 internal val WarningText: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF925000); "dark" -> Color(0xFFF0C48C); else -> Color(0xFFFFC58C) }
 internal val Glass: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF1F1F2); "dark" -> Color(0xFF303034); else -> Color(0xCC171024) }
@@ -123,15 +123,15 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
     Brush.linearGradient(listOf(edge, edge))
 }
 
-private fun appearanceColorScheme(appearance: String): ColorScheme = when (appearance) {
+private fun appearanceColorScheme(appearance: String, accent: Color): ColorScheme = when (appearance) {
     "light" -> lightColorScheme(
-        primary = Color(0xFF7135C8),
+        primary = accent,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFE9D9FF),
-        onPrimaryContainer = Color(0xFF32105E),
-        secondary = Color(0xFFAD168D),
+        primaryContainer = accent.copy(alpha = 0.16f),
+        onPrimaryContainer = accent,
+        secondary = accent,
         onSecondary = Color.White,
-        tertiary = Color(0xFFD52B4D),
+        tertiary = accent,
         onTertiary = Color.White,
         background = Color(0xFFF7F7F8),
         surface = Color.White,
@@ -141,14 +141,14 @@ private fun appearanceColorScheme(appearance: String): ColorScheme = when (appea
         onSurfaceVariant = Color(0xFF66666B)
     )
     "dark" -> darkColorScheme(
-        primary = Color(0xFFB38AFF),
-        onPrimary = Color(0xFF23004C),
-        primaryContainer = Color(0xFF4B2780),
-        onPrimaryContainer = Color(0xFFF0E2FF),
-        secondary = Color(0xFFFF7CE8),
-        onSecondary = Color(0xFF3B0031),
-        tertiary = Color(0xFFFF718A),
-        onTertiary = Color(0xFF4A0010),
+        primary = accent,
+        onPrimary = Color(0xFF160D20),
+        primaryContainer = accent.copy(alpha = 0.28f),
+        onPrimaryContainer = accent,
+        secondary = accent,
+        onSecondary = Color(0xFF160D20),
+        tertiary = accent,
+        onTertiary = Color(0xFF160D20),
         background = Color(0xFF111113),
         surface = Color(0xFF252529),
         surfaceVariant = Color(0xFF303034),
@@ -207,9 +207,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         mutableStateOf(localeManager.applicationLocales.toLanguageTags().ifBlank { "system" })
     }
     var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "cosmic")?.takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic") }
+    var lightAccent by remember { mutableLongStateOf(themePrefs.getLong("lightAccent", 0xFF7135C8L)) }
+    var darkAccent by remember { mutableLongStateOf(themePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
+    val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFFB7791FL, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
     val effectiveTheme = selectedTheme
+    val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent); "dark" -> Color(darkAccent); else -> Color(0xFF9A35FF) }
     CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
-    MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme)) {
+    MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme, effectiveAccent)) {
     var page by remember { mutableStateOf("home") }
     val pageHistory = remember { mutableStateListOf<String>() }
     var lastTrackedPage by remember { mutableStateOf("home") }
@@ -1303,6 +1307,37 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                             }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                                                                 Text(label, color = Foreground, modifier = Modifier.weight(1f))
                                                                                 if (key == selectedTheme) Text("✓", color = AccentText)
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                            if (selectedTheme == "light" || selectedTheme == "dark") {
+                                                                Spacer(Modifier.height(12.dp))
+                                                                Text("Акцентный цвет", color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                                                val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
+                                                                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                                                                    accentPalette.chunked(4).forEach { rowColors ->
+                                                                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                                            rowColors.forEach { colorValue ->
+                                                                                Box(
+                                                                                    Modifier.size(34.dp).clip(CircleShape)
+                                                                                        .background(Color(colorValue))
+                                                                                        .border(if (selectedAccent == colorValue) 3.dp else 1.dp,
+                                                                                            if (selectedAccent == colorValue) Foreground else Color.White.copy(alpha = 0.35f), CircleShape)
+                                                                                        .clickable {
+                                                                                            if (selectedTheme == "light") {
+                                                                                                lightAccent = colorValue
+                                                                                                themePrefs.edit().putLong("lightAccent", colorValue).apply()
+                                                                                            } else {
+                                                                                                darkAccent = colorValue
+                                                                                                themePrefs.edit().putLong("darkAccent", colorValue).apply()
+                                                                                            }
+                                                                                        },
+                                                                                    contentAlignment = Alignment.Center
+                                                                                ) {
+                                                                                    if (selectedAccent == colorValue) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                                                                                }
                                                                             }
                                                                         }
                                                                     }

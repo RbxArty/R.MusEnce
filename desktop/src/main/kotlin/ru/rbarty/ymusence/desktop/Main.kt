@@ -2,8 +2,10 @@ package ru.rbarty.ymusence.desktop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -33,26 +35,58 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 
-private val Background = Color(0xFF090711)
-private val Panel = Color(0xFF171020)
-private val Muted = Color(0xFFAAA0B8)
-private val Accent = Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFFE040B8), Color(0xFFE43D55)))
+private val Background: Color @Composable get() = MaterialTheme.colorScheme.background
+private val Panel: Color @Composable get() = MaterialTheme.colorScheme.surface
+private val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val AccentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFFB7791FL, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
 
 private val AppVersion = System.getProperty("rmusence.version", "Beta v0.12.0")
 
 fun main() = application {
     Window(onCloseRequest = ::exitApplication, title = "R.MusEnce $AppVersion") {
-        MaterialTheme(colorScheme = darkColorScheme(
-            background = Background, surface = Panel, primary = Color(0xFFD58AFF),
-            onBackground = Color.White, onSurface = Color.White
-        )) {
-            DesktopApp()
-        }
+        DesktopApp()
     }
 }
 
 @Composable
 private fun DesktopApp() {
+    val appearancePrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("appearance") }
+    var selectedTheme by remember { mutableStateOf(appearancePrefs.get("theme", "dark").takeIf { it == "light" || it == "dark" } ?: "dark") }
+    var lightAccent by remember { mutableLongStateOf(appearancePrefs.getLong("lightAccent", 0xFF7135C8L)) }
+    var darkAccent by remember { mutableLongStateOf(appearancePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
+    val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
+    val accent = Color(selectedAccent)
+    val scheme = if (selectedTheme == "light") lightColorScheme(
+        primary = accent, onPrimary = Color.White, primaryContainer = accent.copy(alpha = 0.16f),
+        onPrimaryContainer = accent, secondary = accent, onSecondary = Color.White,
+        background = Color(0xFFF7F7F8), surface = Color.White, onBackground = Color(0xFF19191B),
+        onSurface = Color(0xFF19191B), onSurfaceVariant = Color(0xFF66666B)
+    ) else darkColorScheme(
+        primary = accent, onPrimary = Color(0xFF160D20), primaryContainer = accent.copy(alpha = 0.28f),
+        onPrimaryContainer = accent, secondary = accent, onSecondary = Color(0xFF160D20),
+        background = Color(0xFF090711), surface = Color(0xFF171020), onBackground = Color.White,
+        onSurface = Color.White, onSurfaceVariant = Color(0xFFAAA0B8)
+    )
+    MaterialTheme(colorScheme = scheme) {
+        DesktopAppContent(
+            selectedTheme,
+            { value -> selectedTheme = value; appearancePrefs.put("theme", value) },
+            selectedAccent,
+            { value ->
+                if (selectedTheme == "light") { lightAccent = value; appearancePrefs.putLong("lightAccent", value) }
+                else { darkAccent = value; appearancePrefs.putLong("darkAccent", value) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun DesktopAppContent(
+    selectedTheme: String,
+    onThemeChange: (String) -> Unit,
+    selectedAccent: Long,
+    onAccentChange: (Long) -> Unit
+) {
     val editorPrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("presence-editor") }
     var legalConsentAccepted by remember { mutableStateOf(editorPrefs.get("legalConsentVersion", "") == "1.0") }
     var acceptPrivacyPolicy by remember { mutableStateOf(false) }
@@ -353,6 +387,31 @@ private fun DesktopApp() {
                     Text("Track changes are checked every 1.5 seconds. Paused activity clears after five minutes; stopped players clear after a short session-disconnect grace period.", color = Muted, fontSize = 12.sp)
                 }
                 else -> {
+                    GlassPanel("APPEARANCE") {
+                        Text("Theme", color = Muted, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("light" to "Light", "dark" to "Dark").forEach { (key, label) ->
+                                OutlinedButton(onClick = { onThemeChange(key) }) {
+                                    Text(if (selectedTheme == key) "✓ $label" else label)
+                                }
+                            }
+                        }
+                        Text("Accent color", color = Muted, fontSize = 12.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                            AccentPalette.forEach { colorValue ->
+                                Box(
+                                    Modifier.size(28.dp).background(Color(colorValue), CircleShape)
+                                        .border(if (selectedAccent == colorValue) 3.dp else 1.dp,
+                                            if (selectedAccent == colorValue) MaterialTheme.colorScheme.onSurface else Color.White.copy(alpha = 0.35f), CircleShape)
+                                        .clickable { onAccentChange(colorValue) },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    if (selectedAccent == colorValue) Text("✓", color = Color.White, fontSize = 11.sp)
+                                }
+                            }
+                        }
+                        Text("Light and dark accents are saved independently on this computer.", color = Muted, fontSize = 11.sp)
+                    }
                     GlassPanel("ACCOUNT & CLOUD") {
                         Text("Application ID", color = Muted, fontSize = 12.sp)
                         OutlinedTextField(applicationId, { applicationId = it.filter(Char::isDigit).take(20) }, modifier = Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("17–20 digit Application ID") })
@@ -538,10 +597,10 @@ private fun DesktopApp() {
 
 @Composable
 private fun NavigationItem(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, color = if (selected) Color(0xFF352044) else Color.Transparent,
+    Surface(onClick = onClick, color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
         shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Text(label, Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
-            color = if (selected) Color.White else Muted, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
+            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Muted, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
     }
 }
 
