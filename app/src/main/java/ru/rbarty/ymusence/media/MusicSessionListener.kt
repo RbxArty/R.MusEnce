@@ -711,7 +711,7 @@ class MusicSessionListener : NotificationListenerService() {
                     PlaybackState.STATE_STOPPED,
                     PlaybackState.STATE_ERROR
                 ) &&
-                (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification || controller.packageName == packageName)
+                (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification)
         }
 
         // Preserve the known-good R.MusEnce library-session priority from build 819.
