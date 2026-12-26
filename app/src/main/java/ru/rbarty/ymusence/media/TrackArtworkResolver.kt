@@ -36,18 +36,24 @@ internal object TrackArtworkResolver {
         val safeArtist = if (parts.size == 2) parts[0].trim() else clean(artist)
         if (safeTitle.isBlank()) return null
 
-        if (!destination.isFile && !artworkUri.isNullOrBlank()) {
+        val cachedBitmap = if (destination.isFile) decode(destination) else null
+        val cachedUrl = cachedArtworkUrl(destination)
+        if (cachedBitmap != null && !cachedUrl.isNullOrBlank()) return cachedBitmap
+
+        // Prefer the provider's own public URL, but still search for a shareable
+        // URL when Android supplied only a local bitmap or a non-public URI.
+        if (!artworkUri.isNullOrBlank()) {
             downloadImage(artworkUri, destination)?.let { return it }
         }
-        if (destination.isFile) decode(destination)?.let { return it }
 
         val query = listOf(safeTitle, safeArtist)
             .joinToString(" ")
         val encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         val endpoint = "https://itunes.apple.com/search?term=$encoded&entity=song&limit=15"
-        val response = readHttps(endpoint, 1_000_000) ?: return resolveDeezer(safeTitle, safeArtist, destination)
+        val response = readHttps(endpoint, 1_000_000)
+            ?: return resolveDeezer(safeTitle, safeArtist, destination) ?: cachedBitmap
         val results = runCatching { JSONObject(response).optJSONArray("results") }.getOrNull()
-            ?: return resolveDeezer(safeTitle, safeArtist, destination)
+            ?: return resolveDeezer(safeTitle, safeArtist, destination) ?: cachedBitmap
 
         val wantedTitle = normalize(safeTitle)
         val wantedArtist = normalize(safeArtist)
@@ -71,10 +77,12 @@ internal object TrackArtworkResolver {
                     
             }
         }
-        val url = bestUrl?.takeIf { it.isNotBlank() } ?: return resolveDeezer(safeTitle, safeArtist, destination)
+        val url = bestUrl?.takeIf { it.isNotBlank() }
+            ?: return resolveDeezer(safeTitle, safeArtist, destination) ?: cachedBitmap
         return downloadImage(url.replace("100x100bb", "600x600bb"), destination)
             ?: downloadImage(url, destination)
             ?: resolveDeezer(safeTitle, safeArtist, destination)
+            ?: cachedBitmap
     }
 
     private fun resolveDeezer(title: String, artist: String, destination: File): Bitmap? {
