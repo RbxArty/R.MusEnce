@@ -34,7 +34,7 @@ internal object TrackArtworkResolver {
         val parts = cleanedTitle.split(" - ", limit = 2)
         val safeTitle = if (parts.size == 2) parts[1].trim() else cleanedTitle
         val safeArtist = if (parts.size == 2) parts[0].trim() else clean(artist)
-        if (safeTitle.isBlank() || safeArtist.isBlank()) return null
+        if (safeTitle.isBlank()) return null
 
         if (!destination.isFile && !artworkUri.isNullOrBlank()) {
             downloadImage(artworkUri, destination)?.let { return it }
@@ -45,9 +45,9 @@ internal object TrackArtworkResolver {
             .joinToString(" ")
         val encoded = URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         val endpoint = "https://itunes.apple.com/search?term=$encoded&entity=song&limit=15"
-        val response = readHttps(endpoint, 1_000_000) ?: return null
+        val response = readHttps(endpoint, 1_000_000) ?: return resolveDeezer(safeTitle, safeArtist, destination)
         val results = runCatching { JSONObject(response).optJSONArray("results") }.getOrNull()
-            ?: return null
+            ?: return resolveDeezer(safeTitle, safeArtist, destination)
 
         val wantedTitle = normalize(safeTitle)
         val wantedArtist = normalize(safeArtist)
@@ -71,9 +71,33 @@ internal object TrackArtworkResolver {
                     
             }
         }
-        val url = bestUrl ?: return null
+        val url = bestUrl?.takeIf { it.isNotBlank() } ?: return resolveDeezer(safeTitle, safeArtist, destination)
         return downloadImage(url.replace("100x100bb", "600x600bb"), destination)
             ?: downloadImage(url, destination)
+            ?: resolveDeezer(safeTitle, safeArtist, destination)
+    }
+
+    private fun resolveDeezer(title: String, artist: String, destination: File): Bitmap? {
+        val query = URLEncoder.encode("$title $artist", StandardCharsets.UTF_8.name())
+        val response = readHttps("https://api.deezer.com/search?q=$query&limit=25", 1_000_000) ?: return null
+        val results = runCatching { JSONObject(response).optJSONArray("data") }.getOrNull() ?: return null
+        val wantedTitle = normalize(title)
+        val wantedArtist = normalize(artist)
+        for (index in 0 until results.length()) {
+            val item = results.optJSONObject(index) ?: continue
+            if (normalize(item.optString("title")) != wantedTitle &&
+                normalize(item.optString("title_short")) != wantedTitle) continue
+            val performer = item.optJSONObject("artist") ?: continue
+            val candidate = normalize(performer.optString("name"))
+            if (candidate.isBlank() || wantedArtist.isBlank() ||
+                !(wantedArtist.contains(candidate) || candidate.contains(wantedArtist))) continue
+            val album = item.optJSONObject("album") ?: continue
+            for (key in listOf("cover_xl", "cover_big", "cover_medium")) {
+                downloadImage(album.optString(key), destination)?.let { return it }
+            }
+            downloadImage(performer.optString("picture_xl"), destination)?.let { return it }
+        }
+        return null
     }
 
     private fun clean(value: String): String = value
