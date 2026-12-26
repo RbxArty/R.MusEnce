@@ -510,6 +510,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     fun portableSettingsJson(): String = org.json.JSONObject()
         .put("schemaVersion", 2)
         .put("theme", selectedTheme)
+        .put("lightAccent", lightAccent)
+        .put("darkAccent", darkAccent)
         .put("language", selectedLanguage)
         .put("discordPresenceEnabled", discordPresenceEnabled)
         .put("autoTrackDraft", autoTrackDraft)
@@ -536,7 +538,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val remote = org.json.JSONObject(json)
         applyingCloudSettings = true
         selectedTheme = remote.optString("theme", selectedTheme).takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic"
-        themePrefs.edit().putString("theme", selectedTheme).apply()
+        lightAccent = remote.optLong("lightAccent", lightAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: lightAccent
+        darkAccent = remote.optLong("darkAccent", darkAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: darkAccent
+        themePrefs.edit()
+            .putString("theme", selectedTheme)
+            .putLong("lightAccent", lightAccent)
+            .putLong("darkAccent", darkAccent)
+            .apply()
         selectedLanguage = remote.optString("language", selectedLanguage)
             .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
         val languageTags = if (selectedLanguage == "system") "" else selectedLanguage
@@ -651,7 +659,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // Push preference changes shortly after the user changes them. The allowlist
     // and Android runtime grants are intentionally absent from this payload.
     LaunchedEffect(
-        accountSession?.userId, settingsSyncReadyUser, selectedTheme, selectedLanguage,
+        accountSession?.userId, settingsSyncReadyUser, selectedTheme, lightAccent, darkAccent, selectedLanguage,
         discordPresenceEnabled, autoTrackDraft, collectStatistics,
         appName, details, state, largeImage, smallImage, activeProfile, profileNames
     ) {
