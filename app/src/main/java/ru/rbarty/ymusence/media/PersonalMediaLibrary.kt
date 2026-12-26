@@ -133,6 +133,32 @@ internal object PersonalMediaLibraryStore {
         prefs(context).edit().putStringSet(LIBRARY_DELETED_KEY, updated).apply()
     }
 
+    private fun cleanTrackName(value: String): String = value
+        .replace(Regex("(?i)\\.(mp3|flac|m4a|wav|ogg|opus|aac|wma|webm)$"), "")
+        .replace('_', ' ')
+        .replace(Regex("(?i)\\s*\\(\\s*[a-z0-9-]+\\.[a-z]{2,}\\s*\\)\\s*$"), "")
+        .replace(Regex("\\s+"), " ")
+        .trim()
+
+    private fun parseTrackName(title: String, artist: String, filename: String): Pair<String, String> {
+        val cleanTitle = cleanTrackName(title)
+        val cleanArtist = cleanTrackName(artist)
+        val cleanFile = cleanTrackName(filename)
+        val parts = cleanTitle.ifBlank { cleanFile }.split(Regex("\\s+[-–—]\\s+"), limit = 2)
+        val fileParts = cleanFile.split(Regex("\\s+[-–—]\\s+"), limit = 2)
+        val parsedTitle = if (parts.size == 2 && cleanArtist.isBlank()) parts[1] else cleanTitle.ifBlank {
+            if (fileParts.size == 2) fileParts[1] else cleanFile
+        }
+        val parsedArtist = cleanArtist.ifBlank {
+            when {
+                parts.size == 2 -> parts[0]
+                fileParts.size == 2 -> fileParts[0]
+                else -> ""
+            }
+        }
+        return parsedTitle.ifBlank { "Unknown track" } to parsedArtist
+    }
+
     fun import(context: Context, uri: Uri): PersonalLibraryTrack {
         val resolver = context.contentResolver
         val displayName = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -171,8 +197,9 @@ internal object PersonalMediaLibraryStore {
             )
         }.getOrNull()
         runCatching { retriever.release() }
-        val resolvedTitle = metadata?.first?.takeIf { it.isNotBlank() } ?: displayName.substringBeforeLast('.')
-        val resolvedArtist = metadata?.second.orEmpty()
+        val (resolvedTitle, resolvedArtist) = parseTrackName(
+            metadata?.first.orEmpty(), metadata?.second.orEmpty(), displayName
+        )
         val resolvedAlbum = metadata?.third?.takeIf { it.isNotBlank() }
         if (resolvedArtist.isNotBlank()) {
             runCatching {
