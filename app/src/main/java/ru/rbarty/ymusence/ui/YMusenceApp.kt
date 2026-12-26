@@ -2275,7 +2275,7 @@ private fun BottomNavigation(page: String, onSelect: (String) -> Unit) {
     val cosmic = LocalAppearance.current == "cosmic"
     val shape = RoundedCornerShape(20.dp)
     Row(Modifier.fillMaxWidth()
-        .background(if (cosmic) surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))) else Glass, shape)
+        .background(if (cosmic) surfaceGradient(listOf(Color(0xFF27103E), Color(0xFF1A102B), Color(0xFF3B102E))) else Brush.linearGradient(listOf(Glass, Glass)), shape)
         .border(1.dp, standardThemeOutline(), shape)
         .padding(horizontal = 4.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         BottomItem("⌂", stringResource(R.string.home_tab), "home", page, Modifier.weight(1f), onSelect)
@@ -2318,7 +2318,7 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
             .clip(shape)
             .background(
                 when {
-                    !selected -> Color.Transparent
+                    !selected -> Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
                     cosmic -> diagonal(listOf(Violet, Magenta, Red))
                     else -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primaryContainer))
                 }
