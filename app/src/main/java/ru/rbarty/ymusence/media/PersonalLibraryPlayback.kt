@@ -607,6 +607,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                             track = displayTrack,
                             positionMs = state.positionMs,
                             durationMs = state.durationMs,
+                            isPlaying = state.isPlaying,
                             modifier = Modifier.fillMaxWidth().size(250.dp)
                         )
                     } else if (displayArtwork != null) {
