@@ -150,7 +150,10 @@ object DiscordPresenceRuntime {
     }
 
     fun onTrackChanged(track: MusicTrack?) {
-        if (taskDismissed) return
+        if (taskDismissed) {
+            PresenceDiagnostics.record("Track update ignored because the app task was marked dismissed")
+            return
+        }
         publishTrack(track)
     }
 
@@ -585,6 +588,7 @@ object DiscordPresenceRuntime {
             "Network callback registered: ${networkCallback != null}",
             "Network available: ${activeNetwork != null}",
             "Music enabled: $musicEnabled",
+            "App task dismissed: $taskDismissed",
             "Desired update pending: ${desiredPayload != null}",
             "SDK request in flight: ${inFlightPayload != null}",
             "Current request ID: $inFlightRequestId",
