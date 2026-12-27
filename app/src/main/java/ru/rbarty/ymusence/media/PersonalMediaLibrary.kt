@@ -67,7 +67,7 @@ private const val LIBRARY_ITEMS_KEY = "items"
 private const val LIBRARY_DELETED_KEY = "deleted_ids"
 private const val MAX_TRACK_BYTES = 50L * 1024L * 1024L
 
-private fun cleanOptionalTrackMetadata(value: String?): String? =
+internal fun cleanOptionalTrackMetadata(value: String?): String? =
     value?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
 
 internal data class PersonalLibraryTrack(
@@ -203,7 +203,7 @@ internal object PersonalMediaLibraryStore {
         val (resolvedTitle, resolvedArtist) = parseTrackName(
             metadata?.first.orEmpty(), metadata?.second.orEmpty(), displayName
         )
-        val resolvedAlbum = metadata?.third?.takeIf { it.isNotBlank() }
+        val resolvedAlbum = cleanOptionalTrackMetadata(metadata?.third)
         if (resolvedArtist.isNotBlank()) {
             runCatching {
                 TrackArtworkResolver.resolve(
@@ -571,7 +571,7 @@ internal fun PersonalMediaLibraryScreen(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 2)
                         Text(
-                            listOf(track.artist, track.album).filter { !it.isNullOrBlank() }.joinToString(" • ")
+                            listOfNotNull(track.artist.takeIf { it.isNotBlank() }, cleanOptionalTrackMetadata(track.album)).joinToString(" • ")
                                 .ifBlank { androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist) },
                             color = Muted,
                             fontSize = 11.sp,
