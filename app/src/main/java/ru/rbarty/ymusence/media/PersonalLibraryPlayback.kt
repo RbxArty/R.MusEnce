@@ -611,9 +611,3 @@ internal fun MusicArtworkPlaceholder(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun thirtySp(modifier: Modifier): androidx.compose.ui.unit.TextUnit {
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val px = if (modifier == Modifier) 64f else 64f
-    return with(density) { px.toSp() }
-}
