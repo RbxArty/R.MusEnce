@@ -32,8 +32,12 @@ internal object TrackArtworkResolver {
     ): Bitmap? {
         val cleanedTitle = clean(title)
         val parts = cleanedTitle.split(" - ", limit = 2)
-        val safeTitle = if (parts.size == 2) parts[1].trim() else cleanedTitle
-        val safeArtist = if (parts.size == 2) parts[0].trim() else clean(artist)
+        val safeTitle = TrackMetadataSanitizer.cleanTitle(
+            if (parts.size == 2) parts[1].trim() else cleanedTitle
+        )
+        val safeArtist = TrackMetadataSanitizer.cleanArtist(
+            if (parts.size == 2) parts[0].trim() else clean(artist)
+        )
         if (safeTitle.isBlank()) return null
 
         val cachedBitmap = if (destination.isFile) decode(destination) else null
@@ -97,8 +101,10 @@ internal object TrackArtworkResolver {
                 normalize(item.optString("title_short")) != wantedTitle) continue
             val performer = item.optJSONObject("artist") ?: continue
             val candidate = normalize(performer.optString("name"))
-            if (candidate.isBlank() || wantedArtist.isBlank() ||
-                !(wantedArtist.contains(candidate) || candidate.contains(wantedArtist))) continue
+            if (candidate.isBlank()) continue
+            if (wantedArtist.isNotBlank() &&
+                !(wantedArtist.contains(candidate) || candidate.contains(wantedArtist))
+            ) continue
             val album = item.optJSONObject("album") ?: continue
             for (key in listOf("cover_xl", "cover_big", "cover_medium")) {
                 downloadImage(album.optString(key), destination)?.let { return it }
@@ -108,12 +114,12 @@ internal object TrackArtworkResolver {
         return null
     }
 
-    private fun clean(value: String): String = value
-        .replace('_', ' ')
-        .replace(Regex("(?i)\\s*\\(\\s*[a-z0-9-]+\\.[a-z]{2,}\\s*\\)\\s*$"), "")
-        .replace(Regex("(?i)\\.(mp3|flac|m4a|wav|ogg)$"), "")
-        .replace(Regex("\\s+"), " ")
-        .trim()
+    private fun clean(value: String): String = TrackMetadataSanitizer.cleanTitle(
+        value.replace('_', ' ')
+            .replace(Regex("(?i)\\.(mp3|flac|m4a|wav|ogg)$"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    )
 
     private fun normalize(value: String): String = value.lowercase()
         .replace(Regex("[^\\p{L}\\p{N}]"), "")
