@@ -51,6 +51,11 @@ class MainActivity : ComponentActivity() {
         AppDiagnostics.record("lifecycle", "activity_created", "saved_state=${savedInstanceState != null}")
         ListeningStatsStore.initialize(applicationContext)
         initializeDiscordSocialSdk()
+        if (BuildConfig.DISCORD_SOCIAL_SDK_AVAILABLE) {
+            runCatching {
+                startService(Intent(this, ru.rbarty.ymusence.presence.DiscordTaskCleanupService::class.java))
+            }
+        }
         refreshListenerAccess()
         setContent {
             var appVisible by remember { mutableStateOf(false) }
