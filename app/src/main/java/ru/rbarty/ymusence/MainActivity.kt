@@ -219,7 +219,7 @@ private fun StartupLoadingSurface(
                 }
                 Text("R.MusEnce", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    if (offline) "Не удалось подключиться к онлайн-сервисам" else status,
+                    if (offline) "Не удалось подключиться к онлайн-сервисам" else "Подготавливаем приложение",
                     color = Color(0xFFD8C9EA),
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
