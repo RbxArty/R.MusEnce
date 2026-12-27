@@ -562,7 +562,7 @@ internal fun PersonalMediaLibraryScreen(
                         if (artwork != null) {
                             Image(artwork.asImageBitmap(), contentDescription = track.title, modifier = Modifier.size(46.dp), contentScale = ContentScale.Crop)
                         } else {
-                            Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+                            MusicArtworkPlaceholder(Modifier.size(46.dp))
                         }
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
