@@ -1214,8 +1214,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     AnimatedContent(
                         targetState = page,
                         transitionSpec = {
-                            (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
-                                (fadeOut(tween(150)) + slideOutHorizontally(tween(150)) { -it / 18 })
+                            (fadeIn(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
+                                slideInHorizontally(tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 18 }) togetherWith
+                                (fadeOut(tween(190, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
+                                    slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it / 22 })
                         },
                         label = "main-page-transition"
                     ) { currentPage ->
@@ -1299,7 +1301,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                AnimatedVisibility(visible = languageMenuExpanded, enter = fadeIn(tween(180)) + expandVertically(tween(220)), exit = fadeOut(tween(120)) + shrinkVertically(tween(180))) {
+                                                                AnimatedVisibility(visible = languageMenuExpanded, enter = fadeIn(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(170, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
                                                                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
                                                                         languageChoices.forEach { (tag, label) ->
                                                                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
