@@ -1,0 +1,317 @@
+package ru.rbarty.ymusence.media
+
+import android.content.Context
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.security.MessageDigest
+
+internal data class LyricsLine(val timeMs: Long?, val text: String)
+internal data class LyricsDocument(val lines: List<LyricsLine>, val isSynced: Boolean, val source: String = "LRCLIB")
+
+internal object LyricsRepository {
+    private const val PREFS = "lyrics_cache"
+    private const val USER_AGENT = "R.MusEnce Android (https://github.com/RbxArty/R.MusEnce)"
+
+    suspend fun load(context: Context, track: PersonalLibraryTrack, durationMs: Long): LyricsDocument? =
+        withContext(Dispatchers.IO) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val key = cacheKey(track)
+            prefs.getString(key, null)?.let { cached ->
+                runCatching { decodeDocument(JSONObject(cached)) }.getOrNull()?.let { return@withContext it }
+            }
+            val record = runCatching { requestRecord(track, durationMs) }
+                .onFailure { Log.w("LyricsRepository", "LRCLIB request failed", it) }
+                .getOrNull() ?: return@withContext null
+            val synced = record.optString("syncedLyrics").takeUnless { it.isBlank() || it == "null" }
+            val plain = record.optString("plainLyrics").takeUnless { it.isBlank() || it == "null" }
+            val document = when {
+                !synced.isNullOrBlank() -> LyricsDocument(parseLrc(synced), true)
+                !plain.isNullOrBlank() -> LyricsDocument(plain.lines().map { LyricsLine(null, it.trim()) }.filter { it.text.isNotEmpty() }, false)
+                else -> null
+            }
+            if (document != null) prefs.edit().putString(key, encodeDocument(document).toString()).apply()
+            document
+        }
+
+    private fun requestRecord(track: PersonalLibraryTrack, durationMs: Long): JSONObject? {
+        val exactParams = linkedMapOf("track_name" to track.title, "artist_name" to track.artist)
+        track.album?.takeIf { it.isNotBlank() }?.let { exactParams["album_name"] = it }
+        if (durationMs > 0L) exactParams["duration"] = (durationMs / 1000L).coerceAtLeast(1L).toString()
+        val exactUrl = "https://lrclib.net/api/get?" + exactParams.entries.joinToString("&") {
+            "\${encode(it.key)}=\${encode(it.value)}"
+        }
+        requestJson(exactUrl)?.let { return it }
+
+        val searchParams = linkedMapOf("track_name" to track.title)
+        track.artist.takeIf { it.isNotBlank() }?.let { searchParams["artist_name"] = it }
+        val searchUrl = "https://lrclib.net/api/search?" + searchParams.entries.joinToString("&") {
+            "\${encode(it.key)}=\${encode(it.value)}"
+        }
+        val results = requestArray(searchUrl) ?: return null
+        if (results.length() == 0) return null
+        val targetTitle = normalize(track.title)
+        val targetArtist = normalize(track.artist)
+        val targetDuration = durationMs / 1000.0
+        val candidates = (0 until results.length()).mapNotNull { results.optJSONObject(it) }
+        val best = candidates.maxByOrNull { candidate ->
+            var score = 0
+            if (normalize(candidate.optString("trackName")) == targetTitle) score += 100
+            if (targetArtist.isNotBlank() && normalize(candidate.optString("artistName")) == targetArtist) score += 80
+            val candidateDuration = candidate.optDouble("duration", -1.0)
+            if (targetDuration > 0 && candidateDuration > 0) {
+                val difference = kotlin.math.abs(candidateDuration - targetDuration)
+                score += when {
+                    difference <= 2.0 -> 60
+                    difference <= 5.0 -> 30
+                    difference <= 15.0 -> 10
+                    else -> -40
+                }
+            }
+            score
+        } ?: return null
+        if (normalize(best.optString("trackName")) != targetTitle) return null
+        if (targetArtist.isNotBlank() && normalize(best.optString("artistName")) != targetArtist) return null
+        return best
+    }
+
+    private fun requestJson(address: String): JSONObject? {
+        val connection = URL(address).openConnection() as HttpURLConnection
+        return try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 8_000
+            connection.readTimeout = 10_000
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("User-Agent", USER_AGENT)
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+        } finally { connection.disconnect() }
+    }
+
+    private fun requestArray(address: String): JSONArray? {
+        val connection = URL(address).openConnection() as HttpURLConnection
+        return try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 8_000
+            connection.readTimeout = 10_000
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("User-Agent", USER_AGENT)
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            JSONArray(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+        } finally { connection.disconnect() }
+    }
+
+    private fun parseLrc(raw: String): List<LyricsLine> {
+        val timestamp = Regex("""\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?]""")
+        return raw.lineSequence().flatMap { rawLine ->
+            val matches = timestamp.findAll(rawLine).toList()
+            if (matches.isEmpty()) emptySequence() else {
+                val text = timestamp.replace(rawLine, "").trim()
+                matches.asSequence().map { match ->
+                    val minutes = match.groupValues[1].toLongOrNull() ?: 0L
+                    val seconds = match.groupValues[2].toLongOrNull() ?: 0L
+                    val fraction = match.groupValues[3]
+                    val millis = when (fraction.length) {
+                        1 -> (fraction.toLongOrNull() ?: 0L) * 100L
+                        2 -> (fraction.toLongOrNull() ?: 0L) * 10L
+                        3 -> fraction.toLongOrNull() ?: 0L
+                        else -> 0L
+                    }
+                    LyricsLine((minutes * 60L + seconds) * 1000L + millis, text)
+                }
+            }
+        }.filter { it.text.isNotEmpty() }.sortedBy { it.timeMs }.toList()
+    }
+
+    private fun normalize(value: String): String =
+        value.lowercase().replace(Regex("""[^\p{L}\p{N}]+"""), " ").trim().replace(Regex("""\s+"""), " ")
+    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
+
+    private fun cacheKey(track: PersonalLibraryTrack): String {
+        val raw = "\${track.id}|\${track.title}|\${track.artist}|\${track.album.orEmpty()}"
+        val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray())
+        return "track_" + digest.take(12).joinToString("") { "%02x".format(it) }
+    }
+
+    private fun encodeDocument(document: LyricsDocument) = JSONObject().apply {
+        put("isSynced", document.isSynced)
+        put("source", document.source)
+        put("lines", JSONArray().apply {
+            document.lines.forEach { line ->
+                put(JSONObject().apply {
+                    put("timeMs", line.timeMs ?: JSONObject.NULL)
+                    put("text", line.text)
+                })
+            }
+        })
+    }
+
+    private fun decodeDocument(json: JSONObject): LyricsDocument {
+        val array = json.optJSONArray("lines") ?: JSONArray()
+        val lines = (0 until array.length()).mapNotNull { index ->
+            array.optJSONObject(index)?.let { item ->
+                LyricsLine(if (item.isNull("timeMs")) null else item.optLong("timeMs"), item.optString("text"))
+            }
+        }
+        return LyricsDocument(lines, json.optBoolean("isSynced"), json.optString("source", "LRCLIB"))
+    }
+}
+
+private sealed interface LyricsUiState {
+    data object Loading : LyricsUiState
+    data object Missing : LyricsUiState
+    data class Ready(val document: LyricsDocument) : LyricsUiState
+    data object Failed : LyricsUiState
+}
+
+@Composable
+internal fun PersonalLibraryLyricsPanel(
+    track: PersonalLibraryTrack,
+    positionMs: Long,
+    durationMs: Long,
+    modifier: Modifier = Modifier
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var uiState by remember(track.id) { mutableStateOf<LyricsUiState>(LyricsUiState.Loading) }
+    val listState = rememberLazyListState()
+    var manualScroll by remember(track.id) { mutableStateOf(false) }
+    var autoScrolling by remember(track.id) { mutableStateOf(false) }
+
+    LaunchedEffect(track.id, durationMs) {
+        uiState = LyricsUiState.Loading
+        uiState = try {
+            LyricsRepository.load(context.applicationContext, track, durationMs)?.let { LyricsUiState.Ready(it) }
+                ?: LyricsUiState.Missing
+        } catch (_: Exception) { LyricsUiState.Failed }
+    }
+
+    val document = (uiState as? LyricsUiState.Ready)?.document
+    val currentIndex = if (document?.isSynced == true) {
+        document.lines.indexOfLast { (it.timeMs ?: Long.MAX_VALUE) <= positionMs }
+    } else -1
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
+            if (scrolling && !autoScrolling) manualScroll = true
+        }
+    }
+    LaunchedEffect(currentIndex, manualScroll, document?.lines?.size) {
+        if (!manualScroll && currentIndex >= 0) {
+            autoScrolling = true
+            runCatching { listState.animateScrollToItem(currentIndex, scrollOffset = -70) }
+            autoScrolling = false
+        }
+    }
+
+    Column(
+        modifier.fillMaxSize().clip(RoundedCornerShape(22.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = .94f))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("ТЕКСТ ПЕСНИ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            if (manualScroll && document?.isSynced == true) {
+                Text(
+                    "К текущей строке",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { manualScroll = false }
+                        .padding(horizontal = 7.dp, vertical = 4.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(5.dp))
+        when (val state = uiState) {
+            LyricsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.height(24.dp), strokeWidth = 2.dp)
+                    Text("Ищем текст в LRCLIB…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                }
+            }
+            LyricsUiState.Missing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Текст этой песни не найден", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+            LyricsUiState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Не удалось загрузить текст. Проверь подключение к интернету.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+            }
+            is LyricsUiState.Ready -> {
+                val lines = state.document.lines
+                val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
+                val remaining = (nextLine?.timeMs ?: 0L) - positionMs
+                if (state.document.isSynced && remaining >= 5_000L) {
+                    Text("Следующая строка через \${formatLyricsCountdown(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Spacer(Modifier.height(3.dp))
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    itemsIndexed(lines) { index, line ->
+                        val active = state.document.isSynced && !manualScroll && index == currentIndex
+                        Text(
+                            line.text,
+                            color = when {
+                                active -> MaterialTheme.colorScheme.onSurface
+                                manualScroll -> MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f)
+                            },
+                            fontSize = if (active) 17.sp else 13.sp,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            lineHeight = if (active) 22.sp else 18.sp,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatLyricsCountdown(milliseconds: Long): String {
+    val seconds = (milliseconds.coerceAtLeast(0L) + 999L) / 1000L
+    return "%d:%02d".format(seconds / 60L, seconds % 60L)
+}
