@@ -56,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -638,7 +639,7 @@ private fun LibraryPlayerModeButton(
         modifier.height(48.dp)
             .clip(RoundedCornerShape(15.dp))
             .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .42f))
-            .border(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .45f) else standardThemeOutline(), RoundedCornerShape(15.dp))
+            .border(1.dp, if (selected) Brush.solidColor(MaterialTheme.colorScheme.primary.copy(alpha = .45f)) else standardThemeOutline(), RoundedCornerShape(15.dp))
             .clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
