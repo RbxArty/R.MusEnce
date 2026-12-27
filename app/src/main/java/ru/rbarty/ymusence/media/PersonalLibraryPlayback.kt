@@ -453,11 +453,17 @@ internal fun PersonalLibraryFullPlayerScreen(
     state: PersonalLibraryPlaybackState?,
     onToggle: () -> Unit,
     onSeek: (Long) -> Unit,
-    onStop: () -> Unit
+    onCollapse: () -> Unit,
+    onStop: () -> Unit,
+    onDelete: () -> Unit
 ) {
     if (state == null) return
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
+    var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
+    var showLyrics by remember(state.track.id) { mutableStateOf(false) }
+    val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
+
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
@@ -465,75 +471,215 @@ internal fun PersonalLibraryFullPlayerScreen(
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(22.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-        androidx.compose.foundation.layout.Box(
-            Modifier.size(210.dp)
-                .dismissOnHorizontalSwipe(onStop)
-                .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            if (artwork != null) {
-                Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.size(210.dp), contentScale = ContentScale.Crop)
-            } else {
-                MusicArtworkPlaceholder(Modifier.size(210.dp))
-            }
-        }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(state.track.title, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(state.track.artist.ifBlank { stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist) }, color = Muted, fontSize = 14.sp)
-            cleanOptionalTrackMetadata(state.track.album)?.let { Text(it, color = Muted, fontSize = 11.sp) }
-        }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Slider(
-                value = state.positionMs.coerceAtMost(state.durationMs.coerceAtLeast(1L)).toFloat(),
-                onValueChange = { onSeek(it.toLong()) },
-                valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat()
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(formatLibraryTime(state.positionMs), color = Muted, fontSize = 10.sp)
-                Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 10.sp)
-            }
-        }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LibraryModeButton(
-                kind = "shuffle",
-                selected = state.shuffle,
-                description = "Shuffle",
-                onClick = { PersonalLibraryPlaybackController.toggleShuffle() }
-            )
-            Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) {
-                LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary)
-            }
-            Button(
-                onClick = onToggle,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                LibraryTransportIcon(if (state.isPlaying) "pause" else "play", MaterialTheme.colorScheme.onPrimary)
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
+                        .clickable(onClick = onCollapse),
+                    contentAlignment = Alignment.Center
+                ) { LibraryHeaderIcon("collapse", Muted) }
+                Text("Сейчас играет", color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                LibraryCloseButton(onClick = onStop)
             }
-            Button(onClick = { PersonalLibraryPlaybackController.skipNext() }) {
-                LibraryTransportIcon("next", MaterialTheme.colorScheme.onPrimary)
+
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp)
+                    .size(250.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                if (showLyrics) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text("Текст песни", color = Foreground, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            "Синхронизированные тексты появятся здесь",
+                            color = Muted, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
+                } else if (artwork != null) {
+                    Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
+                } else {
+                    MusicArtworkPlaceholder(Modifier.fillMaxWidth().size(250.dp))
+                }
             }
-            LibraryModeButton(
-                kind = "repeat",
-                selected = state.repeatOne,
-                description = "Repeat one",
-                onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
-            )
+
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(13.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (artwork != null) Image(artwork.asImageBitmap(), contentDescription = null, modifier = Modifier.size(48.dp), contentScale = ContentScale.Crop)
+                    else MusicArtworkPlaceholder(Modifier.size(48.dp))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(state.track.title, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                    Text(state.track.artist.ifBlank { unknownArtist }, color = Muted, fontSize = 12.sp, maxLines = 1)
+                }
+                androidx.compose.foundation.layout.Box {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                            .clickable { menuExpanded = true },
+                        contentAlignment = Alignment.Center
+                    ) { Text("⋮", color = Foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text("Удалить из медиатеки") },
+                            onClick = { menuExpanded = false; onDelete() }
+                        )
+                    }
+                }
+            }
+
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Slider(
+                    value = state.positionMs.coerceAtMost(state.durationMs.coerceAtLeast(1L)).toFloat(),
+                    onValueChange = { onSeek(it.toLong()) },
+                    valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat()
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(formatLibraryTime(state.positionMs), color = Muted, fontSize = 11.sp)
+                    Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 11.sp)
+                }
+            }
+
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LibraryTransportButton("previous", Foreground) { PersonalLibraryPlaybackController.skipPrevious() }
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(64.dp).clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primary)
+                        .clickable(onClick = onToggle),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LibraryTransportIcon(if (state.isPlaying) "pause" else "play", MaterialTheme.colorScheme.onPrimary)
+                }
+                LibraryTransportButton("next", Foreground) { PersonalLibraryPlaybackController.skipNext() }
+            }
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LibraryPlayerModeButton(
+                    modifier = Modifier.weight(1f),
+                    kind = "repeat",
+                    selected = state.repeatOne,
+                    badge = if (state.repeatOne) "1" else null,
+                    description = "Повтор трека",
+                    onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
+                )
+                LibraryPlayerModeButton(
+                    modifier = Modifier.weight(1f),
+                    kind = "lyrics",
+                    selected = showLyrics,
+                    description = "Текст песни",
+                    onClick = { showLyrics = !showLyrics }
+                )
+                LibraryPlayerModeButton(
+                    modifier = Modifier.weight(1f),
+                    kind = "shuffle",
+                    selected = state.shuffle,
+                    description = "Перемешать",
+                    onClick = { PersonalLibraryPlaybackController.toggleShuffle() }
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun LibraryHeaderIcon(kind: String, tint: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val s = size.width / 24f
+        val stroke = 2.2f * s
+        if (kind == "collapse") {
+            drawLine(tint, Offset(5f*s, 9f*s), Offset(12f*s, 16f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(12f*s, 16f*s), Offset(19f*s, 9f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
         }
-        LibraryCloseButton(
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-            onClick = onStop
-        )
+    }
+}
+
+@Composable
+private fun LibraryPlayerModeButton(
+    modifier: Modifier = Modifier,
+    kind: String,
+    selected: Boolean,
+    badge: String? = null,
+    description: String,
+    onClick: () -> Unit
+) {
+    val tint = if (selected) MaterialTheme.colorScheme.primary else Muted
+    androidx.compose.foundation.layout.Box(
+        modifier.height(48.dp)
+            .clip(RoundedCornerShape(15.dp))
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .42f))
+            .border(1.dp, if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .45f) else standardThemeOutline(), RoundedCornerShape(15.dp))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(23.dp)) {
+            val u = size.width / 48f
+            val stroke = 2.8f * u
+            fun line(x1: Float, y1: Float, x2: Float, y2: Float) {
+                drawLine(tint, Offset(x1*u, y1*u), Offset(x2*u, y2*u), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            fun path(points: List<Offset>) {
+                val p = Path().apply {
+                    moveTo(points.first().x*u, points.first().y*u)
+                    points.drop(1).forEach { lineTo(it.x*u, it.y*u) }
+                }
+                drawPath(p, tint, style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            }
+            when (kind) {
+                "lyrics" -> {
+                    line(7f, 17f, 21f, 17f)
+                    line(7f, 27f, 21f, 27f)
+                    line(7f, 37f, 40f, 37f)
+                    line(26f, 12f, 43f, 12f)
+                    line(34.5f, 12f, 34.5f, 28f)
+                }
+                "shuffle" -> {
+                    path(listOf(Offset(5f, 13f), Offset(10f, 13f), Offset(38f, 35f), Offset(43f, 35f)))
+                    path(listOf(Offset(5f, 35f), Offset(10f, 35f), Offset(38f, 13f), Offset(43f, 13f)))
+                    path(listOf(Offset(35f, 7f), Offset(43f, 13f), Offset(35f, 19f)))
+                    path(listOf(Offset(35f, 29f), Offset(43f, 35f), Offset(35f, 41f)))
+                }
+                else -> {
+                    path(listOf(Offset(11f, 18f), Offset(11f, 11f), Offset(18f, 11f)))
+                    path(listOf(Offset(37f, 30f), Offset(37f, 37f), Offset(30f, 37f)))
+                    path(listOf(Offset(11f, 11f), Offset(17f, 7f), Offset(27f, 6f), Offset(37f, 11f), Offset(41f, 20f)))
+                    path(listOf(Offset(37f, 37f), Offset(31f, 41f), Offset(21f, 42f), Offset(11f, 37f), Offset(7f, 28f)))
+                }
+            }
+        }
+        if (badge != null) {
+            Text(badge, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 5.dp), color = tint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
