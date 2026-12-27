@@ -257,7 +257,7 @@ private val SGlass: Color @Composable get() = Glass
            week.forEach{date->
              val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
              val intensity = if (ms == 0L) 0f else (ms.toDouble() / max.toDouble()).toFloat().coerceIn(0f, 1f)
-             val alpha = if (ms == 0L) 0f else (.32f + .68f * kotlin.math.pow(intensity, .38f)).coerceIn(.32f, 1f)
+             val alpha = if (ms == 0L) 0f else (.32f + .68f * kotlin.math.sqrt(intensity)).coerceIn(.32f, 1f)
              val isSelected = selectedDate == date.toString()
              Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
                when {
