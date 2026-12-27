@@ -304,8 +304,14 @@ internal fun PersonalLibraryLyricsPanel(
                 val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
                 val remaining = (nextLine?.timeMs ?: 0L) - syncPositionMs
                 val currentLineTime = lines.getOrNull(currentIndex)?.timeMs
-                val gapBetweenLines = if (currentLineTime != null && nextLine?.timeMs != null) nextLine.timeMs - currentLineTime else 0L
-                if (state.document.isSynced && currentIndex >= 0 && gapBetweenLines > 10_000L && remaining in 1L..3_000L) {
+                val isTrackIntro = currentIndex < 0 && nextLine != null
+                val isLongPause = currentLineTime != null &&
+                    nextLine?.timeMs != null &&
+                    nextLine.timeMs - currentLineTime > 3_000L
+                if (state.document.isSynced &&
+                    (isTrackIntro || isLongPause) &&
+                    remaining in 1L..3_000L
+                ) {
                     val countdown = ((remaining + 999L) / 1_000L).toInt()
                     Box(
                         modifier = Modifier.fillMaxWidth().height(34.dp),
