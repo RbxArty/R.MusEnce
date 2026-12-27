@@ -25,6 +25,13 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -410,15 +417,11 @@ internal fun PersonalLibraryMiniPlayer(
             Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
             Text(state.track.artist.ifBlank { unknownArtist }, color = Muted, fontSize = 10.sp, maxLines = 1)
         }
-        Text(
-            if (state.isPlaying) "Ⅱ" else "▶",
-            modifier = Modifier.clip(RoundedCornerShape(10.dp))
-                .clickable(onClick = onToggle)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            color = Foreground,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LibraryTransportButton("previous", Foreground) { PersonalLibraryPlaybackController.skipPrevious() }
+            LibraryTransportButton(if (state.isPlaying) "pause" else "play", Foreground, onToggle)
+            LibraryTransportButton("next", Foreground) { PersonalLibraryPlaybackController.skipNext() }
+        }
     }
 }
 
@@ -471,15 +474,15 @@ internal fun PersonalLibraryFullPlayerScreen(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { Text("⏮") }
+            Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary) }
             Button(
                 onClick = onToggle,
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text(if (state.isPlaying) "Ⅱ" else "▶", color = MaterialTheme.colorScheme.onPrimary, fontSize = 20.sp)
+                LibraryTransportIcon(if (state.isPlaying) "pause" else "play", MaterialTheme.colorScheme.onPrimary)
             }
-            Button(onClick = { PersonalLibraryPlaybackController.skipNext() }) { Text("⏭") }
+            Button(onClick = { PersonalLibraryPlaybackController.skipNext() }) { LibraryTransportIcon("next", MaterialTheme.colorScheme.onPrimary) }
             Button(
                 onClick = onStop,
                 shape = RoundedCornerShape(18.dp),
@@ -550,4 +553,36 @@ private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
                 }
             )
         }
+}
+
+@Composable
+private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { LibraryTransportIcon(kind, color) }
+}
+
+@Composable
+private fun LibraryTransportIcon(kind: String, color: Color) {
+    Canvas(Modifier.size(24.dp).semantics { contentDescription = kind }) {
+        val u = size.width / 24f
+        fun bar(x: Float, width: Float) {
+            drawRect(color, Offset(x * u, 5f * u), Size(width * u, 14f * u))
+        }
+        fun triangle(left: Float, right: Float) {
+            drawPath(Path().apply {
+                moveTo(left * u, 5f * u)
+                lineTo(right * u, 12f * u)
+                lineTo(left * u, 19f * u)
+                close()
+            }, color)
+        }
+        when (kind) {
+            "pause" -> { bar(6f, 4f); bar(14f, 4f) }
+            "previous" -> { bar(4f, 3f); triangle(19f, 7f) }
+            "next" -> { triangle(5f, 17f); bar(17f, 3f) }
+            else -> triangle(7f, 19f)
+        }
+    }
 }
