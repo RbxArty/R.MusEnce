@@ -44,9 +44,16 @@ object MusicSessionState {
     private val mutableTrack = MutableStateFlow<MusicTrack?>(null)
     val track = mutableTrack.asStateFlow()
     internal fun publish(value: MusicTrack?) {
-        ListeningStatsStore.record(value)
-        mutableTrack.value = value
-        ru.rbarty.ymusence.presence.DiscordPresenceRuntime.onTrackChanged(value)
+        // Normalize once at the shared publication boundary so every in-app
+        // surface, statistics and Rich Presence receive the same clean metadata.
+        val normalized = value?.copy(
+            title = TrackMetadataSanitizer.cleanTitle(value.title),
+            artist = TrackMetadataSanitizer.cleanArtist(value.artist),
+            album = TrackMetadataSanitizer.cleanOptional(value.album)
+        )
+        ListeningStatsStore.record(normalized)
+        mutableTrack.value = normalized
+        ru.rbarty.ymusence.presence.DiscordPresenceRuntime.onTrackChanged(normalized)
     }
 }
 
