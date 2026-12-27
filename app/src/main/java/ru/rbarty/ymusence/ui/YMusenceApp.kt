@@ -1211,9 +1211,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     onRefresh = { if (!statsRefreshing) statsRefreshKey++ },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 ) {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                    Column(
+                        Modifier.fillMaxSize().then(
+                            if (page == "player") Modifier else Modifier.verticalScroll(rememberScrollState())
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(15.dp)
+                    ) {
                     AnimatedContent(
+                        modifier = Modifier.fillMaxSize(),
                         targetState = page,
                         transitionSpec = {
                             (fadeIn(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
@@ -1223,7 +1228,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         },
                         label = "main-page-transition"
                     ) { currentPage ->
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                        Column(
+                            if (currentPage == "player") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(15.dp)
+                        ) {
                         when (currentPage) {
                         "library" -> {
                             PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
@@ -1242,6 +1250,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "player" -> {
                             PersonalLibraryFullPlayerScreen(
+                                modifier = Modifier.fillMaxSize(),
                                 state = libraryPlaybackState,
                                 onToggle = { libraryPlayback.toggle() },
                                 onSeek = { libraryPlayback.seekTo(it) },
