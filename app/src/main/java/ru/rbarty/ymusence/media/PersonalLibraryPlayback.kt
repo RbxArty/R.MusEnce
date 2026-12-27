@@ -558,14 +558,38 @@ internal fun PersonalLibraryFullPlayerScreen(
                             .clickable { menuExpanded = true },
                         contentAlignment = Alignment.Center
                     ) { Text("⋮", color = Foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-                    androidx.compose.material3.DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = menuExpanded,
+                        enter = fadeIn(androidx.compose.animation.core.tween(140)) +
+                            scaleIn(initialScale = .92f, animationSpec = androidx.compose.animation.core.tween(180)),
+                        exit = fadeOut(androidx.compose.animation.core.tween(110)) +
+                            scaleOut(targetScale = .96f, animationSpec = androidx.compose.animation.core.tween(110))
                     ) {
-                        androidx.compose.material3.DropdownMenuItem(
-                            text = { Text("Удалить из медиатеки") },
-                            onClick = { menuExpanded = false; onDelete() }
-                        )
+                        Column(
+                            Modifier
+                                .widthIn(min = 190.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+                                .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
+                                .padding(6.dp)
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(11.dp))
+                                    .clickable { menuExpanded = false; onDelete() }
+                                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Text("⌫", color = MaterialTheme.colorScheme.error, fontSize = 18.sp)
+                                Text(
+                                    "Удалить из медиатеки",
+                                    color = MaterialTheme.colorScheme.error,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
                     }
                 }
             }
