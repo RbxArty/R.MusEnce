@@ -56,6 +56,19 @@ class MusicSessionListener : NotificationListenerService() {
     // External sessions paused by our built-in player must not reappear as stale paused presence.
     // They become eligible again as soon as the user resumes playback in that app.
     private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
+
+    private fun restoreTakeoverPausedPackages() {
+        val saved = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+            .getStringSet("takeover_paused_packages", emptySet()).orEmpty()
+        takeoverPausedPackages.addAll(saved)
+    }
+
+    private fun persistTakeoverPausedPackages() {
+        getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+            .edit()
+            .putStringSet("takeover_paused_packages", takeoverPausedPackages.toSet())
+            .apply()
+    }
     // Keep paused Rich Presence for 10 minutes, then clear it unless playback resumes.
     // Prevent a completed MediaSession that keeps reporting PLAYING at its final
     // position from being republished on the next callback/refresh.
@@ -116,6 +129,7 @@ class MusicSessionListener : NotificationListenerService() {
                 sessionManager = getSystemService(MediaSessionManager::class.java)
             }
             trackingActive = true
+            restoreTakeoverPausedPackages()
             if (!sessionsListenerRegistered) {
                 sessionManager.addOnActiveSessionsChangedListener(
                     sessionsChanged,
@@ -182,6 +196,7 @@ class MusicSessionListener : NotificationListenerService() {
                     takeoverPausedPackages.add(controller.packageName)
                 }
             }
+            persistTakeoverPausedPackages()
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Built-in player requested takeover; paused ${externalSessions.size} active external music session(s)"
             )
@@ -700,7 +715,9 @@ class MusicSessionListener : NotificationListenerService() {
         val activelyPlayingPackages = sessions
             .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
             .mapTo(mutableSetOf()) { it.packageName }
-        takeoverPausedPackages.removeAll(activelyPlayingPackages)
+        if (takeoverPausedPackages.removeAll(activelyPlayingPackages)) {
+            persistTakeoverPausedPackages()
+        }
 
         val candidates = sessions.filter { controller ->
             if (whitelistEnabled && controller.packageName !in allowedPackages) return@filter false
