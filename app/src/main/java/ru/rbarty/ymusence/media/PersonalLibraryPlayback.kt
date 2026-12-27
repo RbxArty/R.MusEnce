@@ -98,7 +98,7 @@ internal data class PersonalLibraryPlaybackState(
     val isPlaying: Boolean,
     val positionMs: Long,
     val durationMs: Long,
-    val repeatOne: Boolean = false,
+    val repeatMode: Int = 0,
     val shuffle: Boolean = false
 )
 
@@ -114,7 +114,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
-    private var repeatOne = false
+    private var repeatMode = 0
     private var shuffle = false
     private val mediaSession = MediaSession(appContext, "R.MusEnce.PersonalLibrary").apply {
         setFlags(
@@ -176,7 +176,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         next.setOnPreparedListener { media ->
             prepared = true
             media.start()
-            _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong(), repeatOne, shuffle)
+            _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong(), repeatMode, shuffle)
             publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = media.duration.toLong())
             startProgressUpdates()
         }
@@ -184,7 +184,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             progressJob?.cancel()
             val completed = _state.value?.track ?: track
             // Completion is a queue transition, not a stopped-player state.
-            if (repeatOne) {
+            if (repeatMode == 2) {
                 play(completed)
             } else {
                 val tracks = PersonalMediaLibraryStore.load(appContext)
@@ -193,7 +193,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                         ?: tracks.firstOrNull { it.id == completed.id }
                 } else {
                     val index = tracks.indexOfFirst { it.id == completed.id }
-                    tracks.getOrNull(index + 1)
+                    tracks.getOrNull(index + 1) ?: if (repeatMode == 1) tracks.firstOrNull() else null
                 }
                 if (nextTrack != null) play(nextTrack) else stop()
             }
@@ -229,11 +229,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     }
 
     private fun publishModeState() {
-        _state.value = _state.value?.copy(repeatOne = repeatOne, shuffle = shuffle)
+        _state.value = _state.value?.copy(repeatMode = repeatMode, shuffle = shuffle)
     }
 
-    fun toggleRepeatOne() {
-        repeatOne = !repeatOne
+    fun cycleRepeatMode() {
+        repeatMode = (repeatMode + 1) % 3 // off -> repeat all -> repeat one -> off
         publishModeState()
     }
 
@@ -407,7 +407,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         fun skipPrevious() { activeController?.get()?.previousTrack() }
         fun swipePreviousTrack() { activeController?.get()?.skipTrack(-1) }
         fun swipeNextTrack() { activeController?.get()?.nextTrack() }
-        fun toggleRepeatOne() { activeController?.get()?.toggleRepeatOne() }
+        fun cycleRepeatMode() { activeController?.get()?.cycleRepeatMode() }
         fun toggleShuffle() { activeController?.get()?.toggleShuffle() }
 
         fun stopForExternalPlayback() {
@@ -652,10 +652,14 @@ internal fun PersonalLibraryFullPlayerScreen(
                 LibraryPlayerModeButton(
                     modifier = Modifier.weight(1f),
                     kind = "repeat",
-                    selected = state.repeatOne,
-                    badge = if (state.repeatOne) "1" else null,
-                    description = "Повтор трека",
-                    onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
+                    selected = state.repeatMode != 0,
+                    badge = if (state.repeatMode == 2) "1" else null,
+                    description = when (state.repeatMode) {
+                        1 -> "Повтор всего списка"
+                        2 -> "Повтор одного трека"
+                        else -> "Повтор выключен"
+                    },
+                    onClick = { PersonalLibraryPlaybackController.cycleRepeatMode() }
                 )
                 LibraryPlayerModeButton(
                     modifier = Modifier.weight(1f),
