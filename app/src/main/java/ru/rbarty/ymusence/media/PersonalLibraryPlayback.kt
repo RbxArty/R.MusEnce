@@ -500,17 +500,12 @@ internal fun PersonalLibraryFullPlayerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 if (showLyrics) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text("Текст песни", color = Foreground, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            "Синхронизированные тексты появятся здесь",
-                            color = Muted, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                    }
+                    PersonalLibraryLyricsPanel(
+                        track = state.track,
+                        positionMs = state.positionMs,
+                        durationMs = state.durationMs,
+                        modifier = Modifier.fillMaxWidth().size(250.dp)
+                    )
                 } else if (artwork != null) {
                     Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
                 } else {
