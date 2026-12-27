@@ -645,15 +645,15 @@ private fun LibraryTrackProgress(
         Modifier.fillMaxWidth().height(30.dp)
             .pointerInput(duration) {
                 detectTapGestures { point ->
-                    onSeek((point.x / size.width.coerceAtLeast(1) * duration).toLong().coerceIn(0L, duration))
+                    onSeek((point.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
                 }
             }
             .pointerInput(duration) {
                 detectDragGestures(onDragStart = { point ->
-                    onSeek((point.x / size.width.coerceAtLeast(1) * duration).toLong().coerceIn(0L, duration))
+                    onSeek((point.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
                 }) { change, _ ->
                     change.consume()
-                    onSeek((change.position.x / size.width.coerceAtLeast(1) * duration).toLong().coerceIn(0L, duration))
+                    onSeek((change.position.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
                 }
             }
     ) {
