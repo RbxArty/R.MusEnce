@@ -58,9 +58,7 @@ internal object LyricsRepository {
             prefs.getString(key, null)?.let { cached ->
                 runCatching { decodeDocument(JSONObject(cached)) }.getOrNull()?.let { return@withContext it }
             }
-            val record = runCatching { requestRecord(track, durationMs) }
-                .onFailure { Log.w("LyricsRepository", "LRCLIB request failed", it) }
-                .getOrNull() ?: return@withContext null
+            val record = requestRecord(track, durationMs) ?: return@withContext null
             val synced = record.optString("syncedLyrics").takeUnless { it.isBlank() || it == "null" }
             val plain = record.optString("plainLyrics").takeUnless { it.isBlank() || it == "null" }
             val syncedLines = synced?.let(::parseLrc).orEmpty()
@@ -142,7 +140,12 @@ internal object LyricsRepository {
             connection.readTimeout = 10_000
             connection.setRequestProperty("Accept", "application/json")
             connection.setRequestProperty("User-Agent", USER_AGENT)
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            val status = connection.responseCode
+            if (status == 429 || status == 503) {
+                val retryAfter = connection.getHeaderField("Retry-After")
+                throw java.io.IOException("LRCLIB temporarily throttled this client (Retry-After: $retryAfter)")
+            }
+            if (status != HttpURLConnection.HTTP_OK) return null
             JSONArray(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
         } finally { connection.disconnect() }
     }
@@ -224,6 +227,7 @@ internal fun PersonalLibraryLyricsPanel(
     var autoScrolling by remember(track.id) { mutableStateOf(false) }
 
     LaunchedEffect(track.id, durationMs) {
+        if (durationMs <= 0L) return@LaunchedEffect
         uiState = LyricsUiState.Loading
         uiState = try {
             LyricsRepository.load(context.applicationContext, track, durationMs)?.let { LyricsUiState.Ready(it) }
