@@ -1338,7 +1338,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                AnimatedVisibility(visible = themeMenuExpanded, enter = fadeIn(tween(180)) + expandVertically(tween(220)), exit = fadeOut(tween(120)) + shrinkVertically(tween(180))) {
+                                                                AnimatedVisibility(visible = themeMenuExpanded, enter = fadeIn(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(170, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
                                                                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
                                                                         themes.forEach { (key, label) ->
                                                                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
@@ -1457,7 +1457,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                         Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
                                                                         Text("⌄", color = AccentText)
                                                                     }
-                                                                    AnimatedVisibility(visible = appsMenuExpanded, enter = fadeIn(tween(180)) + expandVertically(tween(220)), exit = fadeOut(tween(120)) + shrinkVertically(tween(180))) {
+                                                                    AnimatedVisibility(visible = appsMenuExpanded, enter = fadeIn(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(170, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
                                                                         Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
                                                                             OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
                                                                             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
