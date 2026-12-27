@@ -588,41 +588,43 @@ internal fun PersonalLibraryFullPlayerScreen(
                             .clickable { menuExpanded = true },
                         contentAlignment = Alignment.Center
                     ) { Text("⋮", color = Foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-                    androidx.compose.foundation.layout.Column(Modifier.align(Alignment.TopEnd)) {
-                    AnimatedVisibility(
-                        visible = menuExpanded,
-                        enter = fadeIn(androidx.compose.animation.core.tween(140)) +
-                            scaleIn(initialScale = .92f, animationSpec = androidx.compose.animation.core.tween(180)),
-                        exit = fadeOut(androidx.compose.animation.core.tween(110)) +
-                            scaleOut(targetScale = .96f, animationSpec = androidx.compose.animation.core.tween(110))
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false },
+                        modifier = Modifier
+                            .widthIn(min = 190.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+                            .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)),
+                        containerColor = Color.Transparent,
+                        tonalElevation = 0.dp,
+                        shadowElevation = 14.dp
                     ) {
-                        Column(
-                            Modifier
-                                .offset(y = 42.dp)
-                                .widthIn(min = 190.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(surfaceGradient(listOf(Glass, Deep, Glass)))
-                                .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
-                                .padding(6.dp)
-                        ) {
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .clickable { menuExpanded = false; onDelete() }
-                                    .padding(horizontal = 12.dp, vertical = 11.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Text("⌫", color = MaterialTheme.colorScheme.error, fontSize = 18.sp)
-                                Text(
-                                    "Удалить из медиатеки",
-                                    color = MaterialTheme.colorScheme.error,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                        }
-                    }
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Text("⌫", color = MaterialTheme.colorScheme.error, fontSize = 18.sp)
+                                    Text(
+                                        "Удалить из медиатеки",
+                                        color = MaterialTheme.colorScheme.error,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onDelete()
+                            },
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                horizontal = 10.dp,
+                                vertical = 4.dp
+                            )
+                        )
                     }
                 }
             }
