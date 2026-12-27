@@ -67,6 +67,9 @@ private const val LIBRARY_ITEMS_KEY = "items"
 private const val LIBRARY_DELETED_KEY = "deleted_ids"
 private const val MAX_TRACK_BYTES = 50L * 1024L * 1024L
 
+private fun cleanOptionalTrackMetadata(value: String?): String? =
+    value?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+
 internal data class PersonalLibraryTrack(
     val id: String,
     val title: String,
@@ -95,7 +98,7 @@ internal object PersonalMediaLibraryStore {
                     id = item.getString("id"),
                     title = item.optString("title").ifBlank { "Unknown track" },
                     artist = item.optString("artist"),
-                    album = item.optString("album").takeIf { it.isNotBlank() },
+                    album = cleanOptionalTrackMetadata(item.optString("album")),
                     mimeType = item.optString("mimeType", "application/octet-stream"),
                     localFileName = item.getString("localFileName"),
                     storagePath = item.optString("storagePath")
@@ -301,7 +304,7 @@ private suspend fun syncPersonalMediaLibrary(
         if (remote != null) item.copy(
             title = remote.title,
             artist = remote.artist,
-            album = remote.album,
+            album = cleanOptionalTrackMetadata(remote.album),
             mimeType = remote.mimeType,
             storagePath = remote.storagePath
         ) else item
