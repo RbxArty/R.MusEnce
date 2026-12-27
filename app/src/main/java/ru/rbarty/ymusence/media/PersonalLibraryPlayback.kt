@@ -294,7 +294,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, track.id)
             .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist)
-            .putString(MediaMetadata.METADATA_KEY_ALBUM, track.album.orEmpty())
+            .putString(MediaMetadata.METADATA_KEY_ALBUM, cleanOptionalTrackMetadata(track.album).orEmpty())
             .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs.coerceAtLeast(0L))
             .apply {
                 if (artwork != null) putBitmap(MediaMetadata.METADATA_KEY_ART, artwork)
@@ -320,7 +320,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             MusicTrack(
                 title = track.title,
                 artist = track.artist,
-                album = track.album.orEmpty(),
+                album = cleanOptionalTrackMetadata(track.album).orEmpty(),
                 packageName = appContext.packageName,
                 sourceAppName = appContext.applicationInfo.loadLabel(appContext.packageManager).toString(),
                 isPlaying = isPlaying,
@@ -461,7 +461,7 @@ internal fun PersonalLibraryFullPlayerScreen(
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(state.track.title, color = Foreground, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(state.track.artist.ifBlank { stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist) }, color = Muted, fontSize = 14.sp)
-            state.track.album?.let { Text(it, color = Muted, fontSize = 11.sp) }
+            cleanOptionalTrackMetadata(state.track.album)?.let { Text(it, color = Muted, fontSize = 11.sp) }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Slider(
