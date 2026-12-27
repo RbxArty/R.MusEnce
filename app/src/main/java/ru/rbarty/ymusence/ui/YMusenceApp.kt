@@ -12,6 +12,7 @@ import ru.rbarty.ymusence.InstallCounter
 import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
 import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.media.PersonalMediaLibraryScreen
+import ru.rbarty.ymusence.media.PersonalMediaLibraryStore
 import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
 import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
 import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
@@ -1228,13 +1229,21 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             )
                         }
                         "player" -> {
-                            PageHeading(stringResource(R.string.player_title), stringResource(R.string.player_subtitle))
                             PersonalLibraryFullPlayerScreen(
                                 state = libraryPlaybackState,
                                 onToggle = { libraryPlayback.toggle() },
                                 onSeek = { libraryPlayback.seekTo(it) },
+                                onCollapse = { navigateBack() },
                                 onStop = {
                                     libraryPlayback.stop()
+                                    if (pageHistory.lastOrNull() == "library") navigateBack()
+                                    else navigateToPage("library")
+                                },
+                                onDelete = {
+                                    libraryPlaybackState?.let { playback ->
+                                        libraryPlayback.stop()
+                                        PersonalMediaLibraryStore.remove(context, playback.track)
+                                    }
                                     if (pageHistory.lastOrNull() == "library") navigateBack()
                                     else navigateToPage("library")
                                 }
