@@ -189,11 +189,13 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             } else {
                 val tracks = PersonalMediaLibraryStore.load(appContext)
                 val nextTrack = if (shuffle) {
+                    // Keep the library queue alive at its end. If no unplayed
+                    // item remains, begin again from the first library track.
                     tracks.filterNot { it.id == completed.id }.randomOrNull()
-                        ?: if (repeatMode == 1) tracks.firstOrNull { it.id == completed.id } else null
+                        ?: tracks.firstOrNull()
                 } else {
                     val index = tracks.indexOfFirst { it.id == completed.id }
-                    tracks.getOrNull(index + 1) ?: if (repeatMode == 1) tracks.firstOrNull() else null
+                    tracks.getOrNull(index + 1) ?: tracks.firstOrNull()
                 }
                 if (nextTrack != null) play(nextTrack) else stop()
             }
