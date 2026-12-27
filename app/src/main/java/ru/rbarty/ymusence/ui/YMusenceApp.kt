@@ -1215,7 +1215,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         Modifier.fillMaxSize().then(
                             if (page == "player") Modifier else Modifier.verticalScroll(rememberScrollState())
                         ),
-                        verticalArrangement = Arrangement.spacedBy(15.dp)
+                        verticalArrangement = if (page == "player") Arrangement.Top else Arrangement.spacedBy(15.dp)
                     ) {
                     AnimatedContent(
                         modifier = Modifier.fillMaxSize(),
@@ -2000,7 +2000,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    if (page != "player") Spacer(Modifier.height(8.dp))
                     }
                 }
                 if (page != "player") {
