@@ -116,7 +116,10 @@ class DiscordPresenceMapperTest {
             MusicTrack(title = "Track", artworkUrl = "http://example.com/art.png"),
             1_000L
         )
-        assertNull(nonHttpsArtwork!!.artworkUrl)
+        assertEquals(
+            "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.svg",
+            nonHttpsArtwork!!.artworkUrl
+        )
     }
 
     @Test
