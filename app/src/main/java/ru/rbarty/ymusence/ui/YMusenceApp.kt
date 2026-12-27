@@ -219,7 +219,24 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val pageHistory = remember { mutableStateListOf<String>() }
     fun navigateToPage(target: String) {
         if (target == page) return
-        if (target == "home") pageHistory.clear() else pageHistory.add(page)
+        if (target == "home") {
+            pageHistory.clear()
+            page = "home"
+            return
+        }
+
+        // Treat destinations already in the back stack as a return to that
+        // existing screen, rather than pushing a duplicate copy of it.
+        // This keeps global shortcuts (for example the Settings header button)
+        // from creating loops such as Settings -> Personalization -> Settings.
+        val existingIndex = pageHistory.indexOfLast { it == target }
+        if (existingIndex >= 0) {
+            while (pageHistory.size > existingIndex) {
+                pageHistory.removeAt(pageHistory.lastIndex)
+            }
+        } else {
+            pageHistory.add(page)
+        }
         page = target
     }
     fun navigateBack() {
