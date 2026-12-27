@@ -23,6 +23,7 @@ import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
+import java.util.concurrent.ConcurrentHashMap
 
 data class MusicTrack(
     val title: String = "",
@@ -52,6 +53,9 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
+    // External sessions paused by our built-in player must not reappear as stale paused presence.
+    // They become eligible again as soon as the user resumes playback in that app.
+    private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
     // Keep paused Rich Presence for 10 minutes, then clear it unless playback resumes.
     // Prevent a completed MediaSession that keeps reporting PLAYING at its final
     // position from being republished on the next callback/refresh.
@@ -173,7 +177,10 @@ class MusicSessionListener : NotificationListenerService() {
                     isEligibleExternalMusicSession(controller)
             }
             externalSessions.forEach { controller ->
-                runCatching { controller.transportControls.pause() }
+                runCatching {
+                    controller.transportControls.pause()
+                    takeoverPausedPackages.add(controller.packageName)
+                }
             }
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Built-in player requested takeover; paused ${externalSessions.size} active external music session(s)"
@@ -688,8 +695,18 @@ class MusicSessionListener : NotificationListenerService() {
         val preferences = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
         val whitelistEnabled = preferences.getBoolean("whitelist_enabled", false)
         val allowedPackages = preferences.getStringSet("whitelist_packages", emptySet()).orEmpty()
+        // If a user resumes one of the previously paused apps, release its suppression.
+        // Merely closing the built-in player must not resurrect its old paused MediaSession.
+        val activelyPlayingPackages = sessions
+            .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            .mapTo(mutableSetOf()) { it.packageName }
+        takeoverPausedPackages.removeAll(activelyPlayingPackages)
+
         val candidates = sessions.filter { controller ->
             if (whitelistEnabled && controller.packageName !in allowedPackages) return@filter false
+            if (controller.packageName in takeoverPausedPackages &&
+                controller.playbackState?.state != PlaybackState.STATE_PLAYING
+            ) return@filter false
             val metadata = controller.metadata ?: return@filter false
             val title = metadata.firstNonBlankText(
                 MediaMetadata.METADATA_KEY_TITLE,
