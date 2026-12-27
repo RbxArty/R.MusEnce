@@ -60,12 +60,12 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
-    // Suppress only sessions that this service actually took over. A package is
-    // released only after Android first confirms PAUSED, then later reports a
-    // fresh active state. This avoids clearing suppression on the stale PLAYING
-    // snapshot that often arrives immediately after transportControls.pause().
+    // Once the built-in player takes over, keep the external package suppressed
+    // even after the built-in player closes. A stale/automatically resumed
+    // MediaSession must not restore its old Rich Presence. We only accept a
+    // later active session after Android has removed that package's old session.
     private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
-    private val takeoverObservedPausedPackages = ConcurrentHashMap.newKeySet<String>()
+    private val takeoverObservedMissingPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
 
     private fun restoreTakeoverPausedPackages() {
@@ -77,7 +77,6 @@ class MusicSessionListener : NotificationListenerService() {
             val pkg = entry.substring(0, separator)
             val timestamp = entry.substring(separator + 1).toLongOrNull() ?: return@forEach
             // A takeover lock survives service/process restarts and has no time limit.
-            // Only a fresh active playback transition may release the external source.
             takeoverPausedPackages.add(pkg)
             takeoverSuppressedAt[pkg] = timestamp
         }
@@ -96,24 +95,34 @@ class MusicSessionListener : NotificationListenerService() {
 
     private fun markTakeoverPaused(packageName: String) {
         takeoverPausedPackages.add(packageName)
-        takeoverObservedPausedPackages.remove(packageName)
+        takeoverObservedMissingPackages.remove(packageName)
         takeoverSuppressedAt[packageName] = System.currentTimeMillis()
         persistTakeoverPausedPackages()
     }
 
     private fun updateTakeoverSuppression(sessions: List<MediaController>) {
         takeoverPausedPackages.toList().forEach { pkg ->
-            val states = sessions.filter { it.packageName == pkg }.mapNotNull { it.playbackState?.state }
-            if (states.any { it == PlaybackState.STATE_PAUSED || it == PlaybackState.STATE_STOPPED ||
-                    it == PlaybackState.STATE_NONE || it == PlaybackState.STATE_ERROR }) {
-                takeoverObservedPausedPackages.add(pkg)
+            val packageSessions = sessions.filter { it.packageName == pkg }
+            if (packageSessions.isEmpty()) {
+                // The old MediaSession was actually removed. Keep the lock armed;
+                // a future, newly-created active session is a fresh launch.
+                takeoverObservedMissingPackages.add(pkg)
+                return@forEach
             }
-            val isActiveAgain = states.any { it == PlaybackState.STATE_PLAYING ||
-                    it == PlaybackState.STATE_BUFFERING || it == PlaybackState.STATE_CONNECTING }
-            if (pkg in takeoverObservedPausedPackages && isActiveAgain) {
+            val isActiveAgain = packageSessions.any { controller ->
+                controller.playbackState?.state in setOf(
+                    PlaybackState.STATE_PLAYING,
+                    PlaybackState.STATE_BUFFERING,
+                    PlaybackState.STATE_CONNECTING
+                )
+            }
+            if (pkg in takeoverObservedMissingPackages && isActiveAgain) {
                 takeoverPausedPackages.remove(pkg)
-                takeoverObservedPausedPackages.remove(pkg)
+                takeoverObservedMissingPackages.remove(pkg)
                 takeoverSuppressedAt.remove(pkg)
+                ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                    "External takeover lock released after a new active MediaSession appeared: $pkg"
+                )
             }
         }
         persistTakeoverPausedPackages()
