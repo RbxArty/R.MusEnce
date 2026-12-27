@@ -11,6 +11,7 @@ import ru.rbarty.ymusence.ui.surfaceGradient
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
@@ -53,6 +54,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -558,7 +561,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                             .clickable { menuExpanded = true },
                         contentAlignment = Alignment.Center
                     ) { Text("⋮", color = Foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-                    androidx.compose.animation.AnimatedVisibility(
+                    AnimatedVisibility(
                         visible = menuExpanded,
                         enter = fadeIn(androidx.compose.animation.core.tween(140)) +
                             scaleIn(initialScale = .92f, animationSpec = androidx.compose.animation.core.tween(180)),
@@ -567,6 +570,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                     ) {
                         Column(
                             Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(y = 42.dp)
                                 .widthIn(min = 190.dp)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(surfaceGradient(listOf(Glass, Deep, Glass)))
