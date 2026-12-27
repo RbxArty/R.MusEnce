@@ -34,6 +34,9 @@ data class PresencePayload(
  * Windows and Linux.
  */
 object PresenceMapper {
+    private const val PLACEHOLDER_ARTWORK_URL =
+        "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.svg"
+
     fun fromTrack(track: PresenceTrack, nowEpochSeconds: Long): PresencePayload? {
         val title = track.title.trim()
         if (title.isEmpty()) return null
@@ -60,7 +63,9 @@ object PresenceMapper {
             sourceAppName = track.sourceAppName.trim().ifBlank { track.packageName }.take(128),
             startTimestampSeconds = timestamps?.first,
             endTimestampSeconds = timestamps?.second,
-            artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl),
+            // Discord displays the application icon when large_image is omitted.
+            // Use the same branded music placeholder as the app UI when no cover was found.
+            artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl) ?: PLACEHOLDER_ARTWORK_URL,
             buttonUrl = track.mediaUrl?.let(::validatedHttpsUrl) ?: serviceLandingPage(track.packageName)
         )
     }
