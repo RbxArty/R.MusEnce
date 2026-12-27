@@ -405,6 +405,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         /** Stop the local player as soon as another app becomes the active music source. */
         fun skipNext() { activeController?.get()?.nextTrack() }
         fun skipPrevious() { activeController?.get()?.previousTrack() }
+        fun swipePreviousTrack() { activeController?.get()?.skipTrack(-1) }
+        fun swipeNextTrack() { activeController?.get()?.nextTrack() }
         fun toggleRepeatOne() { activeController?.get()?.toggleRepeatOne() }
         fun toggleShuffle() { activeController?.get()?.toggleShuffle() }
 
@@ -508,7 +510,25 @@ internal fun PersonalLibraryFullPlayerScreen(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp)
                     .size(250.dp)
                     .clip(RoundedCornerShape(25.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .pointerInput(state.track.id) {
+                        var dragDistance = 0f
+                        val swipeThreshold = 64.dp.toPx()
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { change, dragAmount ->
+                                dragDistance += dragAmount
+                                change.consume()
+                            },
+                            onDragEnd = {
+                                when {
+                                    dragDistance >= swipeThreshold -> PersonalLibraryPlaybackController.swipePreviousTrack()
+                                    dragDistance <= -swipeThreshold -> PersonalLibraryPlaybackController.swipeNextTrack()
+                                }
+                                dragDistance = 0f
+                            },
+                            onDragCancel = { dragDistance = 0f }
+                        )
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 AnimatedContent(
