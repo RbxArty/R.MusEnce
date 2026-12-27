@@ -1186,8 +1186,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                 AnimatedVisibility(
                     visible = topNotice.isNotBlank(),
-                    enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
-                    exit = fadeOut() + slideOutVertically(targetOffsetY = { -it })
+                    enter = fadeIn(tween(210, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
+                        slideInVertically(tween(250, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it / 3 },
+                    exit = fadeOut(tween(150, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
+                        slideOutVertically(tween(190, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it / 4 }
                 ) {
                     Column {
                         Text(
@@ -2113,7 +2115,8 @@ private fun RMusenceDialog(
     ) {
         AnimatedVisibility(
             visible = true,
-            enter = fadeIn() + scaleIn(initialScale = 0.94f)
+            enter = fadeIn(tween(210, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.94f, animationSpec = tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         ) {
             Box(
                 Modifier
