@@ -68,7 +68,7 @@ private const val LIBRARY_DELETED_KEY = "deleted_ids"
 private const val MAX_TRACK_BYTES = 50L * 1024L * 1024L
 
 internal fun cleanOptionalTrackMetadata(value: String?): String? =
-    value?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+    value?.let(TrackMetadataSanitizer::cleanOptional)?.takeIf(String::isNotEmpty)
 
 internal data class PersonalLibraryTrack(
     val id: String,
@@ -96,9 +96,9 @@ internal object PersonalMediaLibraryStore {
                 val item = array.getJSONObject(index)
                 PersonalLibraryTrack(
                     id = item.getString("id"),
-                    title = item.optString("title").ifBlank { "Unknown track" },
-                    artist = item.optString("artist"),
-                    album = cleanOptionalTrackMetadata(item.optString("album")),
+                    title = TrackMetadataSanitizer.cleanTitle(item.optString("title")).ifBlank { "Unknown track" },
+                    artist = TrackMetadataSanitizer.cleanArtist(item.optString("artist")),
+                    album = TrackMetadataSanitizer.cleanOptional(item.optString("album")).ifBlank { null },
                     mimeType = item.optString("mimeType", "application/octet-stream"),
                     localFileName = item.getString("localFileName"),
                     storagePath = item.optString("storagePath")
@@ -136,12 +136,10 @@ internal object PersonalMediaLibraryStore {
         prefs(context).edit().putStringSet(LIBRARY_DELETED_KEY, updated).apply()
     }
 
-    private fun cleanTrackName(value: String): String = value
-        .replace(Regex("(?i)\\.(mp3|flac|m4a|wav|ogg|opus|aac|wma|webm)$"), "")
-        .replace('_', ' ')
-        .replace(Regex("(?i)\\s*\\(\\s*[a-z0-9-]+\\.[a-z]{2,}\\s*\\)\\s*$"), "")
-        .replace(Regex("\\s+"), " ")
-        .trim()
+    private fun cleanTrackName(value: String): String = TrackMetadataSanitizer.cleanTitle(
+        value.replace(Regex("(?i)\\.(mp3|flac|m4a|wav|ogg|opus|aac|wma|webm)$"), "")
+            .replace('_', ' ')
+    )
 
     private fun parseTrackName(title: String, artist: String, filename: String): Pair<String, String> {
         val cleanTitle = cleanTrackName(title)
@@ -223,8 +221,8 @@ internal object PersonalMediaLibraryStore {
         } ?: "application/octet-stream"
         return PersonalLibraryTrack(
             id = id,
-            title = resolvedTitle,
-            artist = resolvedArtist,
+            title = TrackMetadataSanitizer.cleanTitle(resolvedTitle).ifBlank { "Unknown track" },
+            artist = TrackMetadataSanitizer.cleanArtist(resolvedArtist),
             album = resolvedAlbum,
             mimeType = mime,
             localFileName = localName
@@ -270,7 +268,9 @@ internal object PersonalMediaLibraryStore {
         }
         val existing = load(context).filterNot { it.id == track.id }
         save(context, existing + PersonalLibraryTrack(
-            track.id, track.title, track.artist, track.album, track.mimeType, fileName, track.storagePath
+            track.id, TrackMetadataSanitizer.cleanTitle(track.title).ifBlank { "Unknown track" },
+            TrackMetadataSanitizer.cleanArtist(track.artist), TrackMetadataSanitizer.cleanOptional(track.album),
+            track.mimeType, fileName, track.storagePath
         ))
     }
 }
@@ -302,9 +302,9 @@ private suspend fun syncPersonalMediaLibrary(
     local = local.filterNot { it.id in deleted || it.id in remotelyDeletedIds }.map { item ->
         val remote = cloudById[item.id]
         if (remote != null) item.copy(
-            title = remote.title,
-            artist = remote.artist,
-            album = cleanOptionalTrackMetadata(remote.album),
+            title = TrackMetadataSanitizer.cleanTitle(remote.title).ifBlank { "Unknown track" },
+            artist = TrackMetadataSanitizer.cleanArtist(remote.artist),
+            album = TrackMetadataSanitizer.cleanOptional(remote.album),
             mimeType = remote.mimeType,
             storagePath = remote.storagePath
         ) else item
