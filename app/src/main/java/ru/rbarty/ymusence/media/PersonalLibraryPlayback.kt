@@ -697,9 +697,14 @@ private fun LibraryTrackProgress(
 ) {
     val duration = durationMs.coerceAtLeast(1L)
     val progress = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    // Playback position is refreshed twice per second; keep interpolation short
+    // so the thumb follows the audio without accumulating animation lag.
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = 90,
+            easing = androidx.compose.animation.core.LinearEasing
+        ),
         label = "track_progress"
     )
     val active = MaterialTheme.colorScheme.primary
