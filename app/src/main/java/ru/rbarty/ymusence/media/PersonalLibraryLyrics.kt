@@ -2,6 +2,11 @@ package ru.rbarty.ymusence.media
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -295,8 +300,29 @@ internal fun PersonalLibraryLyricsPanel(
                 val lines = state.document.lines
                 val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
                 val remaining = (nextLine?.timeMs ?: 0L) - syncPositionMs
-                if (state.document.isSynced && remaining >= 5_000L) {
-                    Text("Следующая строка через ${formatLyricsCountdown(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                if (state.document.isSynced && remaining in 1L..3_000L) {
+                    val countdown = ((remaining + 999L) / 1_000L).toInt()
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(34.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AnimatedContent(
+                            targetState = countdown,
+                            transitionSpec = {
+                                fadeIn(tween(140)) togetherWith fadeOut(tween(110))
+                            },
+                            label = "lyrics_line_countdown"
+                        ) { digit ->
+                            Text(
+                                digit.toString(),
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 23.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                } else {
                     Spacer(Modifier.height(3.dp))
                 }
                 LazyColumn(
@@ -327,7 +353,3 @@ internal fun PersonalLibraryLyricsPanel(
     }
 }
 
-private fun formatLyricsCountdown(milliseconds: Long): String {
-    val seconds = (milliseconds.coerceAtLeast(0L) + 999L) / 1000L
-    return "%d:%02d".format(seconds / 60L, seconds % 60L)
-}
