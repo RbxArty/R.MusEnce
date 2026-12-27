@@ -208,6 +208,22 @@ internal class PersonalLibraryMediaNotificationService : Service() {
         )
     }
 
+    /**
+     * Android calls this when the user removes the app task from Recents.
+     * The media playback foreground service otherwise may outlive the UI task
+     * and leave its MediaSession/notification visible in the system media panel.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        runCatching { controller?.transportControls?.stop() }
+        controller?.unregisterCallback(controllerCallback)
+        controller = null
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        if (isForeground) stopForeground(STOP_FOREGROUND_REMOVE)
+        isForeground = false
+        stopSelf()
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         controller?.unregisterCallback(controllerCallback)
         controller = null
