@@ -3,23 +3,22 @@ package ru.rbarty.ymusence.media
 /** Removes download-site labels accidentally exposed as track metadata by some players. */
 internal object TrackMetadataSanitizer {
     private val domainPattern = Regex(
-        """(?i)^(?:(?:https?://)?(?:www\\.)?)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/.*)?$"""
+        """(?i)^(?:(?:https?://)?(?:www\.)?)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/.*)?$"""
     )
-    // Remove domain labels wherever they occur, not only at the very end.
-    // Some downloaders append extra tags after the site name, e.g. "Track [site.net] (HQ)".
+    // Remove domains anywhere in the title, including tags followed by other metadata.
     private val domainToken = Regex(
-        """(?i)(?<![\\p{L}\\p{N}])(?:(?:https?://)?(?:www\\.)?)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/[^\\s]*)?(?![\\p{L}\\p{N}])"""
+        """(?i)(?<![\p{L}\p{N}])(?:(?:https?://)?(?:www\.)?)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s]*)?(?![\p{L}\p{N}])"""
     )
     private val bracketedDomain = Regex(
-        """(?i)[\\[(]\\s*(?:(?:https?://)?(?:www\\.)?)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/[^]\\)]*)?\\s*[\\])]"""
+        """(?i)[\[(]\s*(?:(?:https?://)?(?:www\.)?)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s]*)?\s*[\])]"""
     )
 
     fun cleanTitle(value: String): String = value
         .replace(bracketedDomain, " ")
         .replace(domainToken, " ")
-        .replace(Regex("""\\s+"""), " ")
-        .replace(Regex("""\\s+([,;:])"""), "$1")
-        .replace(Regex("""^[\\s\\-–—|•·,;:]+|[\\s\\-–—|•·,;:]+$"""), "")
+        .replace(Regex("""\s+"""), " ")
+        .replace(Regex("""\s+([,;:])"""), "$1")
+        .replace(Regex("""^[\s\-–—|•·,;:]+|[\s\-–—|•·,;:]+$"""), "")
         .trim()
 
     fun cleanArtist(value: String): String {
