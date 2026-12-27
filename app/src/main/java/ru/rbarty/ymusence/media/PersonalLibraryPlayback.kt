@@ -455,15 +455,46 @@ internal fun PersonalLibraryMiniPlayer(
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            if (artwork != null) {
-                Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.size(42.dp), contentScale = ContentScale.Crop)
-            } else {
-                MusicArtworkPlaceholder(Modifier.size(42.dp))
+            AnimatedContent(
+                targetState = state.track,
+                transitionSpec = {
+                    (fadeIn(tween(190, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.96f, animationSpec = tween(220, easing = FastOutSlowInEasing)))
+                        .togetherWith(fadeOut(tween(140, easing = FastOutSlowInEasing)))
+                },
+                label = "mini_player_artwork"
+            ) { track ->
+                val trackArtwork = remember(track.id) {
+                    PersonalMediaLibraryStore.loadArtwork(context, track)
+                }
+                if (trackArtwork != null) {
+                    Image(trackArtwork.asImageBitmap(), contentDescription = track.title, modifier = Modifier.size(42.dp), contentScale = ContentScale.Crop)
+                } else {
+                    MusicArtworkPlaceholder(Modifier.size(42.dp))
+                }
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(state.track.title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
-            Text(state.track.artist.ifBlank { unknownArtist }, color = Muted, fontSize = 10.sp, maxLines = 1)
+            AnimatedContent(
+                targetState = state.track.title,
+                transitionSpec = {
+                    fadeIn(tween(180, easing = FastOutSlowInEasing))
+                        .togetherWith(fadeOut(tween(120, easing = FastOutSlowInEasing)))
+                },
+                label = "mini_player_title"
+            ) { title ->
+                Text(title, color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, maxLines = 2)
+            }
+            AnimatedContent(
+                targetState = state.track.artist.ifBlank { unknownArtist },
+                transitionSpec = {
+                    fadeIn(tween(180, easing = FastOutSlowInEasing))
+                        .togetherWith(fadeOut(tween(120, easing = FastOutSlowInEasing)))
+                },
+                label = "mini_player_artist"
+            ) { artist ->
+                Text(artist, color = Muted, fontSize = 10.sp, maxLines = 1)
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             LibraryTransportButton("previous", Foreground) { PersonalLibraryPlaybackController.skipPrevious() }
