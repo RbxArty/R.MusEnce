@@ -561,7 +561,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                             .clickable { menuExpanded = true },
                         contentAlignment = Alignment.Center
                     ) { Text("⋮", color = Foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-                    AnimatedVisibility(
+                    androidx.compose.foundation.layout.Box {
+                    this@Box.AnimatedVisibility(
                         visible = menuExpanded,
                         enter = fadeIn(androidx.compose.animation.core.tween(140)) +
                             scaleIn(initialScale = .92f, animationSpec = androidx.compose.animation.core.tween(180)),
@@ -595,6 +596,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }
@@ -803,7 +805,7 @@ private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
                     androidx.compose.animation.core.animate(
                         initialValue = start,
                         targetValue = 0f,
-                        animationSpec = spring()
+                        animationSpec = androidx.compose.animation.core.spring()
                     ) { value, _ -> dragOffset = value }
                 }
             }
@@ -823,7 +825,7 @@ private fun Modifier.dismissOnHorizontalSwipe(onDismiss: () -> Unit): Modifier =
                             androidx.compose.animation.core.animate(
                                 initialValue = finalOffset,
                                 targetValue = target,
-                                animationSpec = tween(durationMillis = 180)
+                                animationSpec = androidx.compose.animation.core.tween(durationMillis = 180)
                             ) { value, _ -> dragOffset = value }
                             onDismiss()
                             dragOffset = 0f
