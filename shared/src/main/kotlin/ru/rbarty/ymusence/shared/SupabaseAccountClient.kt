@@ -66,6 +66,17 @@ class SupabaseAccountClient(
 ) {
     private val gson = Gson()
 
+    /** Lightweight startup probe; does not require an authenticated user session. */
+    fun checkServiceAvailability(): Boolean = runCatching {
+        requestRaw(
+            "${projectUrl.trimEnd('/')}/auth/v1/health",
+            "GET",
+            null,
+            bearer = null
+        )
+        true
+    }.getOrDefault(false)
+
     data class OAuthRequest(val url: String, val verifier: String)
     data class AccountSession(
         val accessToken: String,
