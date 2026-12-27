@@ -363,10 +363,12 @@ internal fun sortPersonalLibraryTracks(
         "TITLE" -> {
             val russian = Collator.getInstance(Locale("ru")).apply { strength = Collator.PRIMARY }
             val english = Collator.getInstance(Locale.ENGLISH).apply { strength = Collator.PRIMARY }
+            // Requested order: numeric/symbol-prefixed titles first,
+            // then Russian titles, then English titles.
             fun group(title: String): Int = when {
-                title.firstOrNull()?.let { it in 'А'..'я' || it in 'Ё'..'ё' } == true -> 0
-                title.firstOrNull()?.let { it in 'A'..'Z' || it in 'a'..'z' } == true -> 1
-                else -> 2
+                title.firstOrNull()?.let { it in 'А'..'я' || it in 'Ё'..'ё' } == true -> 1
+                title.firstOrNull()?.let { it in 'A'..'Z' || it in 'a'..'z' } == true -> 2
+                else -> 0
             }
             tracks.sortedWith { a, b ->
                 val ga = group(a.title.trim())
