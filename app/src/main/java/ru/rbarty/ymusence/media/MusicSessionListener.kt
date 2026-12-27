@@ -153,6 +153,15 @@ class MusicSessionListener : NotificationListenerService() {
     // MediaSession Binder calls can briefly fail while a player or audio route
     // is being recreated (for example, during Bluetooth disconnect/reconnect).
     private val sessionRefreshRetry = Runnable { refresh() }
+    // Some media apps dismiss their notification before Android removes the
+    // associated paused MediaSession. Re-query after the notification manager
+    // has had time to update so an orphaned PAUSED session cannot linger in UI.
+    private val notificationRemovalRefresh = Runnable {
+        refresh()
+        ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+            "Media sessions rechecked after media notification removal"
+        )
+    }
     // Retry the complete listener setup, not just a media snapshot. A Binder
     // failure while registering the active-sessions listener must not leave
     // tracking half-initialized until the user reopens the app.
@@ -280,6 +289,7 @@ class MusicSessionListener : NotificationListenerService() {
         mainHandler.removeCallbacks(progressTicker)
         mainHandler.removeCallbacks(sessionRefreshRetry)
         mainHandler.removeCallbacks(listenerSetupRetry)
+        mainHandler.removeCallbacks(notificationRemovalRefresh)
         pendingSessionClear?.let(mainHandler::removeCallbacks)
         pendingSessionClear = null
         pendingPausedPresenceClear?.let(mainHandler::removeCallbacks)
@@ -312,11 +322,19 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        // Notification removal is not proof that the user closed the player:
-        // Android may remove/recreate media notifications during audio-focus
-        // changes when a video player temporarily takes over playback.
-        // Let MediaSession playback state decide whether the player is active.
+        // Notification removal alone is not proof that playback stopped:
+        // Android may recreate media notifications during audio-focus changes.
+        // Recheck immediately and once more after NotificationManager updates its
+        // active list. selectPreferredSession rejects external PAUSED sessions
+        // whose media notification has genuinely disappeared.
         refresh()
+        if (sbn != null && isMediaNotification(sbn)) {
+            mainHandler.removeCallbacks(notificationRemovalRefresh)
+            mainHandler.postDelayed(notificationRemovalRefresh, 1_000L)
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Media notification removed for ${sbn.packageName}; scheduled delayed session reconciliation"
+            )
+        }
     }
 
     private fun registerScreenStateReceiver() {
