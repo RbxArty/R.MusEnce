@@ -73,18 +73,25 @@ class MusicSessionListener : NotificationListenerService() {
     private val externalPackagesObservedPlayingThisRun = ConcurrentHashMap.newKeySet<String>()
 
     private fun restoreTakeoverPausedPackages() {
-        val saved = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
-            .getStringSet("takeover_paused_packages", emptySet()).orEmpty()
-        saved.forEach { entry ->
-            val separator = entry.lastIndexOf('|')
-            if (separator <= 0) return@forEach
-            val pkg = entry.substring(0, separator)
-            val timestamp = entry.substring(separator + 1).toLongOrNull() ?: return@forEach
-            // A takeover lock survives service/process restarts and has no time limit.
-            takeoverPausedPackages.add(pkg)
-            takeoverSuppressedAt[pkg] = timestamp
+        // Takeover suppression is intentionally process-local. Persisting it across
+        // app updates/restarts can permanently hide a player's newly started
+        // STATE_PLAYING session when Android keeps the same MediaSession alive.
+        // Old PAUSED sessions remain protected independently by
+        // externalPackagesObservedPlayingThisRun: they are ignored until this
+        // process has observed that package genuinely playing.
+        val preferences = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+        val hadPersistedLocks = preferences.getStringSet(
+            "takeover_paused_packages", emptySet()
+        ).orEmpty().isNotEmpty()
+        takeoverPausedPackages.clear()
+        takeoverObservedMissingPackages.clear()
+        takeoverSuppressedAt.clear()
+        preferences.edit().remove("takeover_paused_packages").apply()
+        if (hadPersistedLocks) {
+            ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
+                "Cleared stale persisted external takeover locks on process start"
+            )
         }
-        persistTakeoverPausedPackages()
     }
 
     private fun persistTakeoverPausedPackages() {
