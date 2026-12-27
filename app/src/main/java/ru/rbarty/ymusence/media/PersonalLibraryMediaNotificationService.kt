@@ -124,9 +124,12 @@ internal class PersonalLibraryMediaNotificationService : Service() {
         val metadata = mediaController.metadata
         val state = mediaController.playbackState?.state
         val isPlaying = state == PlaybackState.STATE_PLAYING
-        val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
-            ?.takeIf(String::isNotBlank) ?: getString(ru.rbarty.ymusence.R.string.player_title)
-        val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
+        val title = TrackMetadataSanitizer.cleanTitle(
+            metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
+        ).ifBlank { getString(ru.rbarty.ymusence.R.string.player_title) }
+        val artist = TrackMetadataSanitizer.cleanArtist(
+            metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
+        )
         val artwork: Bitmap? = runCatching {
             metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
