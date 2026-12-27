@@ -11,6 +11,7 @@ import ru.rbarty.ymusence.ui.surfaceGradient
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,6 +31,8 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -568,11 +571,7 @@ internal fun PersonalLibraryFullPlayerScreen(
             }
 
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Slider(
-                    value = state.positionMs.coerceAtMost(state.durationMs.coerceAtLeast(1L)).toFloat(),
-                    onValueChange = { onSeek(it.toLong()) },
-                    valueRange = 0f..state.durationMs.coerceAtLeast(1L).toFloat()
-                )
+                LibraryTrackProgress(positionMs = state.positionMs, durationMs = state.durationMs, onSeek = onSeek)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatLibraryTime(state.positionMs), color = Muted, fontSize = 11.sp)
                     Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 11.sp)
@@ -624,6 +623,59 @@ internal fun PersonalLibraryFullPlayerScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun LibraryTrackProgress(
+    positionMs: Long,
+    durationMs: Long,
+    onSeek: (Long) -> Unit
+) {
+    val duration = durationMs.coerceAtLeast(1L)
+    val progress = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "track_progress"
+    )
+    val active = MaterialTheme.colorScheme.primary
+    val inactive = MaterialTheme.colorScheme.onSurface.copy(alpha = .16f)
+    Canvas(
+        Modifier.fillMaxWidth().height(30.dp)
+            .pointerInput(duration) {
+                detectTapGestures { point ->
+                    onSeek((point.x / size.width.coerceAtLeast(1) * duration).toLong().coerceIn(0L, duration))
+                }
+            }
+            .pointerInput(duration) {
+                detectDragGestures(onDragStart = { point ->
+                    onSeek((point.x / size.width.coerceAtLeast(1) * duration).toLong().coerceIn(0L, duration))
+                }) { change, _ ->
+                    change.consume()
+                    onSeek((change.position.x / size.width.coerceAtLeast(1) * duration).toLong().coerceIn(0L, duration))
+                }
+            }
+    ) {
+        val centerY = size.height / 2f
+        val thumbX = (size.width * animatedProgress).coerceIn(0f, size.width)
+        val trackHeight = 4.dp.toPx()
+        val thumbRadius = 6.dp.toPx()
+        drawRoundRect(
+            color = inactive,
+            topLeft = Offset(0f, centerY - trackHeight / 2f),
+            size = androidx.compose.ui.geometry.Size(size.width, trackHeight),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight, trackHeight)
+        )
+        if (thumbX > 0f) drawRoundRect(
+            brush = Brush.horizontalGradient(listOf(active.copy(alpha = .72f), active), startX = 0f, endX = size.width.coerceAtLeast(1f)),
+            topLeft = Offset(0f, centerY - trackHeight / 2f),
+            size = androidx.compose.ui.geometry.Size(thumbX, trackHeight),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight, trackHeight)
+        )
+        drawCircle(active.copy(alpha = .18f), radius = thumbRadius * 1.8f, center = Offset(thumbX, centerY))
+        drawCircle(active, radius = thumbRadius, center = Offset(thumbX, centerY))
+        drawCircle(Color.White.copy(alpha = .9f), radius = thumbRadius * .42f, center = Offset(thumbX, centerY))
     }
 }
 
