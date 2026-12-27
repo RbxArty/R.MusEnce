@@ -29,7 +29,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.semantics
@@ -653,14 +652,17 @@ private fun LibraryModeButton(
                 drawArc(tint, 205f, 250f, false, Offset(3f * u, 3f * u), androidx.compose.ui.geometry.Size(18f * u, 18f * u), style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
                 arrow(listOf(Offset(3f, 8f), Offset(3f, 3f), Offset(8f, 3f)))
                 arrow(listOf(Offset(21f, 16f), Offset(21f, 21f), Offset(16f, 21f)))
-                drawContext.canvas.nativeCanvas.drawText("1", 12f * u, 16f * u, android.graphics.Paint().apply {
-                    color = tint.toArgb()
-                    textSize = 10f * u
-                    textAlign = android.graphics.Paint.Align.CENTER
-                    typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-                    isAntiAlias = true
-                })
+
             }
+        }
+        if (kind == "repeat") {
+            Text(
+                "1",
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp),
+                color = tint,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
