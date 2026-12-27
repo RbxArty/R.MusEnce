@@ -509,6 +509,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                     containerColor = if (state.repeatOne) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
                 )
             ) { Text("↻¹", color = if (state.repeatOne) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary) }
             Button(
                 onClick = onToggle,
