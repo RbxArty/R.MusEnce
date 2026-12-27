@@ -4,6 +4,29 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
@@ -27,13 +50,42 @@ class MainActivity : ComponentActivity() {
         initializeDiscordSocialSdk()
         refreshListenerAccess()
         setContent {
-            YMusenceApp(
-                listenerAccess = listenerAccess,
-                authCallbackVersion = authCallbackVersion,
-                onOpenNotificationSettings = {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            var appVisible by remember { mutableStateOf(false) }
+            var offlinePrompt by remember { mutableStateOf(false) }
+            var retryToken by remember { mutableStateOf(0) }
+
+            // Compose the real app underneath the startup surface so local stores,
+            // account/session state and first-frame UI can initialize in parallel.
+            LaunchedEffect(retryToken) {
+                offlinePrompt = false
+                val startedAt = android.os.SystemClock.elapsedRealtime()
+                delay(650L)
+                val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val network = connectivity.activeNetwork
+                val capabilities = network?.let(connectivity::getNetworkCapabilities)
+                val validated = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
+                if (elapsed < 850L) delay(850L - elapsed)
+                if (validated) appVisible = true else offlinePrompt = true
+            }
+
+            Box(Modifier.fillMaxSize()) {
+                YMusenceApp(
+                    listenerAccess = listenerAccess,
+                    authCallbackVersion = authCallbackVersion,
+                    onOpenNotificationSettings = {
+                        startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    }
+                )
+                if (!appVisible) {
+                    StartupLoadingSurface(
+                        offline = offlinePrompt,
+                        onContinueOffline = { appVisible = true },
+                        onRetry = { retryToken++ }
+                    )
                 }
-            )
+            }
         }
     }
 
@@ -94,5 +146,84 @@ class MainActivity : ComponentActivity() {
         listenerAccess = enabledListeners.contains(
             packageName + "/" + ru.rbarty.ymusence.media.MusicSessionListener::class.java.name
         )
+    }
+}
+
+
+@androidx.compose.runtime.Composable
+private fun StartupLoadingSurface(
+    offline: Boolean,
+    onContinueOffline: () -> Unit,
+    onRetry: () -> Unit
+) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = { if (offline) onContinueOffline() },
+        properties = androidx.compose.ui.window.DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF07040F), Color(0xFF170A2B), Color(0xFF32104D))
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                Box(
+                    Modifier.size(82.dp).clip(RoundedCornerShape(25.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF9A35FF), Color(0xFFE000B8), Color(0xFFFF244D)))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("R", color = Color.White, fontSize = 46.sp, fontWeight = FontWeight.Black)
+                }
+                Text("R.MusEnce", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    if (offline) "Не удалось подключиться к онлайн-сервисам" else "Подготавливаем приложение",
+                    color = Color(0xFFD8C9EA),
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
+                )
+                if (!offline) {
+                    CircularProgressIndicator(
+                        color = Color(0xFFC58AFF),
+                        trackColor = Color.White.copy(alpha = .14f),
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(34.dp)
+                    )
+                    Text(
+                        "Загружаем настройки, медиатеку и подключаем сервисы…",
+                        color = Color(0xFFB9A6D0),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center
+                    )
+                } else {
+                    Text(
+                        "Можно продолжить без сети. Локальная медиатека и сохранённые настройки останутся доступны; онлайн-функции подключатся позже.",
+                        color = Color(0xFFB9A6D0),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Button(
+                        onClick = onContinueOffline,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF842BFF)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Продолжить офлайн", color = Color.White) }
+                    Button(
+                        onClick = onRetry,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = .10f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Повторить попытку", color = Color.White) }
+                }
+            }
+        }
     }
 }
