@@ -236,8 +236,11 @@ internal fun PersonalLibraryLyricsPanel(
     }
 
     val document = (uiState as? LyricsUiState.Ready)?.document
+    // The playback state is sampled every 500 ms; a small lead compensates for
+    // polling and Compose recomposition so the highlighted line follows the audio.
+    val syncPositionMs = positionMs + 250L
     val currentIndex = if (document?.isSynced == true) {
-        document.lines.indexOfLast { (it.timeMs ?: Long.MAX_VALUE) <= positionMs }
+        document.lines.indexOfLast { (it.timeMs ?: Long.MAX_VALUE) <= syncPositionMs }
     } else -1
 
     LaunchedEffect(listState) {
@@ -290,7 +293,7 @@ internal fun PersonalLibraryLyricsPanel(
             is LyricsUiState.Ready -> {
                 val lines = state.document.lines
                 val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
-                val remaining = (nextLine?.timeMs ?: 0L) - positionMs
+                val remaining = (nextLine?.timeMs ?: 0L) - syncPositionMs
                 if (state.document.isSynced && remaining >= 5_000L) {
                     Text("Следующая строка через ${formatLyricsCountdown(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Spacer(Modifier.height(3.dp))
