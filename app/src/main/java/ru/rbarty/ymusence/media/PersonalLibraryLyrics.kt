@@ -49,7 +49,7 @@ internal data class LyricsDocument(val lines: List<LyricsLine>, val isSynced: Bo
 
 internal object LyricsRepository {
     private const val PREFS = "lyrics_cache"
-    private const val USER_AGENT = "R.MusEnce Android (https://github.com/RbxArty/R.MusEnce)"
+    private const val USER_AGENT = "R.MusEnce Android v0.12 (https://github.com/RbxArty/R.MusEnce)"
 
     suspend fun load(context: Context, track: PersonalLibraryTrack, durationMs: Long): LyricsDocument? =
         withContext(Dispatchers.IO) {
@@ -63,8 +63,9 @@ internal object LyricsRepository {
                 .getOrNull() ?: return@withContext null
             val synced = record.optString("syncedLyrics").takeUnless { it.isBlank() || it == "null" }
             val plain = record.optString("plainLyrics").takeUnless { it.isBlank() || it == "null" }
+            val syncedLines = synced?.let(::parseLrc).orEmpty()
             val document = when {
-                !synced.isNullOrBlank() -> LyricsDocument(parseLrc(synced), true)
+                syncedLines.isNotEmpty() -> LyricsDocument(syncedLines, true)
                 !plain.isNullOrBlank() -> LyricsDocument(plain.lines().map { LyricsLine(null, it.trim()) }.filter { it.text.isNotEmpty() }, false)
                 else -> null
             }
@@ -77,14 +78,16 @@ internal object LyricsRepository {
         track.album?.takeIf { it.isNotBlank() }?.let { exactParams["album_name"] = it }
         if (durationMs > 0L) exactParams["duration"] = (durationMs / 1000L).coerceAtLeast(1L).toString()
         val exactUrl = "https://lrclib.net/api/get?" + exactParams.entries.joinToString("&") {
-            "\${encode(it.key)}=\${encode(it.value)}"
+            "${encode(it.key)}=${encode(it.value)}"
         }
         requestJson(exactUrl)?.let { return it }
+        // LRCLIB asks clients to space sequential fallback requests.
+        Thread.sleep(250)
 
         val searchParams = linkedMapOf("track_name" to track.title)
         track.artist.takeIf { it.isNotBlank() }?.let { searchParams["artist_name"] = it }
         val searchUrl = "https://lrclib.net/api/search?" + searchParams.entries.joinToString("&") {
-            "\${encode(it.key)}=\${encode(it.value)}"
+            "${encode(it.key)}=${encode(it.value)}"
         }
         val results = requestArray(searchUrl) ?: return null
         if (results.length() == 0) return null
@@ -121,7 +124,12 @@ internal object LyricsRepository {
             connection.readTimeout = 10_000
             connection.setRequestProperty("Accept", "application/json")
             connection.setRequestProperty("User-Agent", USER_AGENT)
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            val status = connection.responseCode
+            if (status == 429 || status == 503) {
+                val retryAfter = connection.getHeaderField("Retry-After")
+                throw java.io.IOException("LRCLIB temporarily throttled this client (Retry-After: $retryAfter)")
+            }
+            if (status != HttpURLConnection.HTTP_OK) return null
             JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
         } finally { connection.disconnect() }
     }
@@ -166,7 +174,7 @@ internal object LyricsRepository {
     private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 
     private fun cacheKey(track: PersonalLibraryTrack): String {
-        val raw = "\${track.id}|\${track.title}|\${track.artist}|\${track.album.orEmpty()}"
+        val raw = "${track.id}|${track.title}|${track.artist}|${track.album.orEmpty()}"
         val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray())
         return "track_" + digest.take(12).joinToString("") { "%02x".format(it) }
     }
@@ -280,7 +288,7 @@ internal fun PersonalLibraryLyricsPanel(
                 val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
                 val remaining = (nextLine?.timeMs ?: 0L) - positionMs
                 if (state.document.isSynced && remaining >= 5_000L) {
-                    Text("Следующая строка через \${formatLyricsCountdown(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                    Text("Следующая строка через ${formatLyricsCountdown(remaining)}", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                     Spacer(Modifier.height(3.dp))
                 }
                 LazyColumn(
