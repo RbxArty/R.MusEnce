@@ -581,8 +581,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                             .clickable { menuExpanded = true },
                         contentAlignment = Alignment.Center
                     ) { Text("⋮", color = Foreground, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-                    androidx.compose.foundation.layout.Box {
-                    this@Box.AnimatedVisibility(
+                    androidx.compose.foundation.layout.Column(Modifier.align(Alignment.TopEnd)) {
+                    AnimatedVisibility(
                         visible = menuExpanded,
                         enter = fadeIn(androidx.compose.animation.core.tween(140)) +
                             scaleIn(initialScale = .92f, animationSpec = androidx.compose.animation.core.tween(180)),
@@ -591,7 +591,6 @@ internal fun PersonalLibraryFullPlayerScreen(
                     ) {
                         Column(
                             Modifier
-                                .align(Alignment.TopEnd)
                                 .offset(y = 42.dp)
                                 .widthIn(min = 190.dp)
                                 .clip(RoundedCornerShape(16.dp))
