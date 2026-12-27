@@ -29,6 +29,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -410,7 +411,7 @@ internal fun PersonalLibraryMiniPlayer(
             if (artwork != null) {
                 Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.size(42.dp), contentScale = ContentScale.Crop)
             } else {
-                Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 21.sp)
+                MusicArtworkPlaceholder(Modifier.size(42.dp))
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -454,7 +455,7 @@ internal fun PersonalLibraryFullPlayerScreen(
             if (artwork != null) {
                 Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.size(210.dp), contentScale = ContentScale.Crop)
             } else {
-                Text("♫", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 82.sp)
+                MusicArtworkPlaceholder(Modifier.size(210.dp))
             }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -585,4 +586,34 @@ private fun LibraryTransportIcon(kind: String, color: Color) {
             else -> triangle(7f, 19f)
         }
     }
+}
+
+
+@Composable
+internal fun MusicArtworkPlaceholder(modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(Color(0xFF211039), Color(0xFF57228B), Color(0xFF913B79))
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = minOf(size.width, size.height) * .34f
+            drawCircle(Color.White.copy(alpha = .08f), radius = radius * 1.3f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+            drawCircle(Color.White.copy(alpha = .12f), radius = radius, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+        }
+        Text("♫", color = Color(0xFFE9D5FF), fontSize = 64.sp)
+    }
+}
+
+@Composable
+private fun thirtySp(modifier: Modifier): androidx.compose.ui.unit.TextUnit {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val px = if (modifier == Modifier) 64f else 64f
+    return with(density) { px.toSp() }
 }
