@@ -458,18 +458,17 @@ internal fun PersonalLibraryFullPlayerScreen(
     if (state == null) return
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
-    Column(
+    androidx.compose.foundation.layout.Box(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
-            .padding(22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            LibraryCloseButton(onClick = onStop)
-        }
+        Column(
+            Modifier.fillMaxWidth().padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
         androidx.compose.foundation.layout.Box(
             Modifier.size(210.dp)
                 .dismissOnHorizontalSwipe(onStop)
@@ -530,6 +529,11 @@ internal fun PersonalLibraryFullPlayerScreen(
                 onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
             )
         }
+        }
+        LibraryCloseButton(
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+            onClick = onStop
+        )
     }
 }
 
@@ -603,10 +607,9 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
 }
 
 @Composable
-@Composable
-private fun LibraryCloseButton(onClick: () -> Unit) {
+private fun LibraryCloseButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     androidx.compose.foundation.layout.Box(
-        Modifier.size(36.dp)
+        modifier.size(36.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .clickable(onClick = onClick)
