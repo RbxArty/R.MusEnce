@@ -607,7 +607,6 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
 }
 
 @Composable
-@Composable
 private fun LibraryCloseButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     androidx.compose.foundation.layout.Box(
         modifier.size(36.dp)
