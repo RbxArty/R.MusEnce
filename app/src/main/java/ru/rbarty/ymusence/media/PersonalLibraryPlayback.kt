@@ -29,6 +29,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.semantics
@@ -496,19 +497,19 @@ internal fun PersonalLibraryFullPlayerScreen(
                 Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 10.sp)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(
-                onClick = { PersonalLibraryPlaybackController.toggleShuffle() },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (state.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) { Text("⇄", color = if (state.shuffle) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
-            Button(
-                onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (state.repeatOne) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) { Text("↻¹", color = if (state.repeatOne) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            LibraryModeButton(
+                kind = "shuffle",
+                selected = state.shuffle,
+                description = "Shuffle",
+                onClick = { PersonalLibraryPlaybackController.toggleShuffle() }
+            )
+            LibraryModeButton(
+                kind = "repeat",
+                selected = state.repeatOne,
+                description = "Repeat one",
+                onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary) }
@@ -601,6 +602,69 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
 }
 
 @Composable
+@Composable
+private fun LibraryModeButton(
+    kind: String,
+    selected: Boolean,
+    description: String,
+    onClick: () -> Unit
+) {
+    val tint = if (selected) MaterialTheme.colorScheme.primary else Muted
+    val background = if (selected) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+    }
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(42.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(background)
+            .border(
+                1.dp,
+                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                else standardThemeOutline().copy(alpha = 0.55f),
+                RoundedCornerShape(14.dp)
+            )
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(21.dp)) {
+            val u = size.width / 24f
+            val stroke = 2f * u
+            fun line(x1: Float, y1: Float, x2: Float, y2: Float) {
+                drawLine(tint, Offset(x1 * u, y1 * u), Offset(x2 * u, y2 * u), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            fun arrow(points: List<Offset>) {
+                val path = Path().apply {
+                    moveTo(points.first().x * u, points.first().y * u)
+                    points.drop(1).forEach { lineTo(it.x * u, it.y * u) }
+                }
+                drawPath(path, tint, style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+            }
+            if (kind == "shuffle") {
+                line(3f, 6f, 6f, 6f)
+                line(6f, 6f, 18f, 18f)
+                line(3f, 18f, 6f, 18f)
+                line(6f, 18f, 18f, 6f)
+                arrow(listOf(Offset(15f, 3f), Offset(20f, 3f), Offset(20f, 8f)))
+                arrow(listOf(Offset(15f, 21f), Offset(20f, 21f), Offset(20f, 16f)))
+            } else {
+                drawArc(tint, 205f, 250f, false, Offset(3f * u, 3f * u), androidx.compose.ui.geometry.Size(18f * u, 18f * u), style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                arrow(listOf(Offset(3f, 8f), Offset(3f, 3f), Offset(8f, 3f)))
+                arrow(listOf(Offset(21f, 16f), Offset(21f, 21f), Offset(16f, 21f)))
+                drawContext.canvas.nativeCanvas.drawText("1", 12f * u, 16f * u, android.graphics.Paint().apply {
+                    color = tint.toArgb()
+                    textSize = 10f * u
+                    textAlign = android.graphics.Paint.Align.CENTER
+                    typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+                    isAntiAlias = true
+                })
+            }
+        }
+    }
+}
+
 private fun LibraryTransportIcon(kind: String, color: Color) {
     Canvas(Modifier.size(24.dp).semantics { contentDescription = kind }) {
         val u = size.width / 24f
