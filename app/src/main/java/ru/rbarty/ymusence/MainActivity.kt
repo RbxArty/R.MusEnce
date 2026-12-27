@@ -87,27 +87,44 @@ class MainActivity : ComponentActivity() {
 
                 // Cloud health is diagnostic only: a temporary Supabase/Auth
                 // outage must never be interpreted as "Wi-Fi disconnected".
+                val downstreamKbps = capabilities?.linkDownstreamBandwidthKbps ?: 0
+                val upstreamKbps = capabilities?.linkUpstreamBandwidthKbps ?: 0
+                val bandwidthLooksWeak =
+                    (downstreamKbps > 0 && downstreamKbps < 1_000) ||
+                        (upstreamKbps > 0 && upstreamKbps < 256)
+
+                startupStatus = "Проверяем доступность онлайн-сервисов…"
+                val probeStartedAt = android.os.SystemClock.elapsedRealtime()
                 val cloudAvailable = if (hasInternetCapability) {
-                    startupStatus = "Проверяем доступность облачных сервисов…"
                     withContext(Dispatchers.IO) {
                         SupabaseAccountClient(connectTimeoutMs = 3_500, readTimeoutMs = 3_500)
                             .checkServiceAvailability()
                     }
                 } else false
+                val probeDurationMs = android.os.SystemClock.elapsedRealtime() - probeStartedAt
+                val probeLooksSlow = cloudAvailable && probeDurationMs >= 2_500L
 
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
                 if (elapsed < 900L) delay(900L - elapsed)
 
-                if (hasInternetCapability || internetValidated || cloudAvailable) {
-                    startupStatus = if (cloudAvailable) {
-                        "Готово"
-                    } else {
-                        "Открываем приложение; онлайн-сервисы подключатся отдельно"
+                // Offer offline mode for absent/unvalidated connectivity, very
+                // low estimated bandwidth, or a slow/unreachable cloud probe.
+                // This is a choice, not a hard block: users can continue online.
+                val connectionLooksUnreliable =
+                    !hasInternetCapability || !internetValidated ||
+                        bandwidthLooksWeak || !cloudAvailable || probeLooksSlow
+
+                if (connectionLooksUnreliable) {
+                    startupStatus = when {
+                        !hasInternetCapability -> "Не обнаружено активного подключения к интернету"
+                        !internetValidated -> "Интернет пока не подтверждён системой"
+                        bandwidthLooksWeak || probeLooksSlow -> "Соединение медленное или нестабильное"
+                        else -> "Онлайн-сервисы временно не отвечают"
                     }
-                    appVisible = true
-                } else {
-                    startupStatus = "Не обнаружено активного подключения к интернету"
                     offlinePrompt = true
+                } else {
+                    startupStatus = "Готово"
+                    appVisible = true
                 }
             }
 
