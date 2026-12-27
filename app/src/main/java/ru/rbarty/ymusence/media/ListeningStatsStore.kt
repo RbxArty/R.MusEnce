@@ -44,25 +44,29 @@ object ListeningStatsStore {
 
     fun record(track: MusicTrack?) = synchronized(lock) {
         if (prefs == null) return@synchronized
+        val normalizedTrack = track?.copy(
+            title = TrackMetadataSanitizer.cleanTitle(track.title),
+            artist = TrackMetadataSanitizer.cleanArtist(track.artist)
+        )
         val elapsed = android.os.SystemClock.elapsedRealtime()
         val wall = System.currentTimeMillis()
         if (last != null && wasPlaying) {
             val delta = (elapsed - lastElapsed).coerceIn(0L, MAX_DELTA)
             if (delta > 0L) addTime(last!!, delta, lastWall)
         }
-        val key = track?.let { trackKey(it.artist, it.title) }
-        val started = track?.isPlaying == true && (!wasPlaying || key != lastKey)
-        if (track?.isPlaying == true && !track.title.isBlank()) {
+        val key = normalizedTrack?.let { trackKey(it.artist, it.title) }
+        val started = normalizedTrack?.isPlaying == true && (!wasPlaying || key != lastKey)
+        if (normalizedTrack?.isPlaying == true && normalizedTrack.title.isNotBlank()) {
             // Register the track independently of the play-transition detector.
             // This keeps unique-track counting reliable when Android reconnects
             // to an already-playing MediaSession.
-            val item = trackEntry(day(wall), track)
-            item.put("title", track.title.trim()).put("artist", track.artist.trim())
+            val item = trackEntry(day(wall), normalizedTrack)
+            item.put("title", normalizedTrack.title.trim()).put("artist", normalizedTrack.artist.trim())
         }
-        if (started) addPlay(track!!, wall)
-        last = track
+        if (started) addPlay(normalizedTrack!!, wall)
+        last = normalizedTrack
         lastKey = key
-        wasPlaying = track?.isPlaying == true
+        wasPlaying = normalizedTrack?.isPlaying == true
         lastElapsed = elapsed
         lastWall = wall
         if (started || track == null || elapsed % 5_000L < 1_100L) {
@@ -211,8 +215,21 @@ object ListeningStatsStore {
             }
         }
 
-        val trackStats = tracks.values.map { TrackStat(it[0] as String, it[1] as String, it[2] as Long, it[3] as Int) }
-        val artistStats = artists.values.map { ArtistStat(it[0] as String, it[1] as Long, it[2] as Int) }.sortedByDescending { it.timeMs }
+        // Older history entries may contain download-site suffixes. Clean at
+        // read time as well, so previously saved records never leak them into UI.
+        val trackStats = tracks.values.mapNotNull {
+            val title = TrackMetadataSanitizer.cleanTitle(it[0] as String)
+            if (title.isBlank()) null else TrackStat(
+                title,
+                TrackMetadataSanitizer.cleanArtist(it[1] as String),
+                it[2] as Long,
+                it[3] as Int
+            )
+        }
+        val artistStats = artists.values.mapNotNull {
+            val name = TrackMetadataSanitizer.cleanArtist(it[0] as String)
+            if (name.isBlank()) null else ArtistStat(name, it[1] as Long, it[2] as Int)
+        }.sortedByDescending { it.timeMs }
         return StatsSnapshot(
             timeMs = total, plays = plays,
             // Count distinct valid compositions, not play events or app sessions.
