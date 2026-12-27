@@ -519,18 +519,16 @@ internal fun PersonalLibraryFullPlayerScreen(
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember(state.track.id) { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
+    // Keep pause/resume motion focused on the artwork + track identity,
+    // leaving the header, timeline and transport controls perfectly steady.
     val playerScale by animateFloatAsState(
-        targetValue = if (state.isPlaying) 1f else 0.985f,
-        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
-        label = "player_pause_scale"
+        targetValue = if (state.isPlaying) 1f else 0.97f,
+        animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
+        label = "player_track_identity_pause_scale"
     )
 
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxWidth()
-            .graphicsLayer {
-                scaleX = playerScale
-                scaleY = playerScale
-            }
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
@@ -555,6 +553,13 @@ internal fun PersonalLibraryFullPlayerScreen(
                 LibraryCloseButton(onClick = onStop)
             }
 
+            Column(
+                Modifier.fillMaxWidth().graphicsLayer {
+                    scaleX = playerScale
+                    scaleY = playerScale
+                },
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
             androidx.compose.foundation.layout.Box(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp)
                     .size(250.dp)
@@ -696,6 +701,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                         )
                     }
                 }
+            }
+
             }
 
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(1.dp)) {
