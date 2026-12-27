@@ -15,6 +15,7 @@ import ru.rbarty.ymusence.media.PersonalMediaLibraryScreen
 import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
 import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
 import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
+import ru.rbarty.ymusence.media.MusicArtworkPlaceholder
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import ru.rbarty.ymusence.shared.SupabaseRequestException
 import ru.rbarty.ymusence.shared.UserSettingsConflictException
@@ -1578,13 +1579,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 } else {
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        track?.artwork?.let { cover ->
+                                        if (track?.artwork != null) {
                                             Image(
-                                                bitmap = cover.asImageBitmap(),
+                                                bitmap = track!!.artwork!!.asImageBitmap(),
                                                 contentDescription = stringResource(R.string.album_artwork),
                                                 modifier = Modifier.size(76.dp).clip(RoundedCornerShape(13.dp)),
                                                 contentScale = ContentScale.Crop
                                             )
+                                        } else {
+                                            MusicArtworkPlaceholder(Modifier.size(76.dp))
                                         }
                                         Column(Modifier.weight(1f)) {
                                             Text(track?.title?.ifBlank { context.getString(R.string.unknown_track) } ?: "", color = Foreground, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
