@@ -13,6 +13,8 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -486,9 +488,18 @@ internal fun PersonalLibraryFullPlayerScreen(
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember(state.track.id) { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
+    val playerScale by animateFloatAsState(
+        targetValue = if (state.isPlaying) 1f else 0.985f,
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+        label = "player_pause_scale"
+    )
 
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxWidth()
+            .graphicsLayer {
+                scaleX = playerScale
+                scaleY = playerScale
+            }
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
@@ -542,11 +553,11 @@ internal fun PersonalLibraryFullPlayerScreen(
                     targetState = showLyrics,
                     label = "player_artwork_lyrics_transition",
                     transitionSpec = {
-                        (fadeIn(animationSpec = androidx.compose.animation.core.tween(220)) +
-                            scaleIn(initialScale = 0.97f, animationSpec = androidx.compose.animation.core.tween(220)))
+                        (fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
+                            scaleIn(initialScale = 0.985f, animationSpec = tween(360, easing = FastOutSlowInEasing)))
                             .togetherWith(
-                                fadeOut(animationSpec = androidx.compose.animation.core.tween(160)) +
-                                    scaleOut(targetScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(160))
+                                fadeOut(animationSpec = tween(240, easing = FastOutSlowInEasing)) +
+                                    scaleOut(targetScale = 0.992f, animationSpec = tween(260, easing = FastOutSlowInEasing))
                             )
                     }
                 ) { lyricsVisible ->
