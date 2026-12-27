@@ -550,7 +550,9 @@ internal fun PersonalLibraryFullPlayerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 AnimatedContent(
-                    targetState = showLyrics,
+                    // Include the track ID so artwork and lyrics crossfade when
+                    // the queue advances, not only when the lyrics toggle changes.
+                    targetState = state.track.id to showLyrics,
                     label = "player_artwork_lyrics_transition",
                     transitionSpec = {
                         (fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
@@ -560,7 +562,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                                     scaleOut(targetScale = 0.992f, animationSpec = tween(260, easing = FastOutSlowInEasing))
                             )
                     }
-                ) { lyricsVisible ->
+                ) { (_, lyricsVisible) ->
                     if (lyricsVisible) {
                         PersonalLibraryLyricsPanel(
                             track = state.track,
@@ -590,8 +592,30 @@ internal fun PersonalLibraryFullPlayerScreen(
                     else MusicArtworkPlaceholder(Modifier.size(48.dp))
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(state.track.title, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2)
-                    Text(state.track.artist.ifBlank { unknownArtist }, color = Muted, fontSize = 12.sp, maxLines = 1)
+                    AnimatedContent(
+                        targetState = state.track.title,
+                        transitionSpec = {
+                            (fadeIn(tween(190, easing = FastOutSlowInEasing)) +
+                                androidx.compose.animation.slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it / 5 })
+                                .togetherWith(
+                                    fadeOut(tween(130, easing = FastOutSlowInEasing)) +
+                                        androidx.compose.animation.slideOutVertically(tween(160, easing = FastOutSlowInEasing)) { -it / 6 }
+                                )
+                        },
+                        label = "player_track_title"
+                    ) { title ->
+                        Text(title, color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                    }
+                    AnimatedContent(
+                        targetState = state.track.artist.ifBlank { unknownArtist },
+                        transitionSpec = {
+                            fadeIn(tween(190, easing = FastOutSlowInEasing))
+                                .togetherWith(fadeOut(tween(130, easing = FastOutSlowInEasing)))
+                        },
+                        label = "player_track_artist"
+                    ) { artist ->
+                        Text(artist, color = Muted, fontSize = 12.sp, maxLines = 1)
+                    }
                 }
                 androidx.compose.foundation.layout.Box {
                     androidx.compose.foundation.layout.Box(
@@ -660,7 +684,20 @@ internal fun PersonalLibraryFullPlayerScreen(
                         .clickable(onClick = onToggle),
                     contentAlignment = Alignment.Center
                 ) {
-                    LibraryTransportIcon(if (state.isPlaying) "pause" else "play", MaterialTheme.colorScheme.onPrimary)
+                    AnimatedContent(
+                        targetState = state.isPlaying,
+                        transitionSpec = {
+                            (fadeIn(tween(150, easing = FastOutSlowInEasing)) +
+                                scaleIn(initialScale = 0.78f, animationSpec = tween(190, easing = FastOutSlowInEasing)))
+                                .togetherWith(
+                                    fadeOut(tween(110, easing = FastOutSlowInEasing)) +
+                                        scaleOut(targetScale = 0.82f, animationSpec = tween(150, easing = FastOutSlowInEasing))
+                                )
+                        },
+                        label = "player_play_pause_icon"
+                    ) { playing ->
+                        LibraryTransportIcon(if (playing) "pause" else "play", MaterialTheme.colorScheme.onPrimary)
+                    }
                 }
                 LibraryTransportButton("next", Foreground) { PersonalLibraryPlaybackController.skipNext() }
             }
@@ -896,7 +933,24 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
     androidx.compose.foundation.layout.Box(
         Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { LibraryTransportIcon(kind, color) }
+    ) {
+        if (kind == "play" || kind == "pause") {
+            AnimatedContent(
+                targetState = kind,
+                transitionSpec = {
+                    (fadeIn(tween(140, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.82f, animationSpec = tween(180, easing = FastOutSlowInEasing)))
+                        .togetherWith(
+                            fadeOut(tween(100, easing = FastOutSlowInEasing)) +
+                                scaleOut(targetScale = 0.86f, animationSpec = tween(140, easing = FastOutSlowInEasing))
+                        )
+                },
+                label = "transport_play_pause"
+            ) { currentKind -> LibraryTransportIcon(currentKind, color) }
+        } else {
+            LibraryTransportIcon(kind, color)
+        }
+    }
 }
 
 @Composable
