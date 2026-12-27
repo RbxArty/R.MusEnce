@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -634,7 +635,7 @@ private fun LibraryPlayerModeButton(
         modifier.height(48.dp)
             .clip(RoundedCornerShape(15.dp))
             .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .42f))
-            .border(1.dp, if (selected) Brush.solidColor(MaterialTheme.colorScheme.primary.copy(alpha = .45f)) else standardThemeOutline(), RoundedCornerShape(15.dp))
+            .border(1.dp, if (selected) SolidColor(MaterialTheme.colorScheme.primary.copy(alpha = .45f)) else standardThemeOutline(), RoundedCornerShape(15.dp))
             .clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
