@@ -467,6 +467,9 @@ internal fun PersonalLibraryFullPlayerScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            LibraryCloseButton(onClick = onStop)
+        }
         androidx.compose.foundation.layout.Box(
             Modifier.size(210.dp)
                 .dismissOnHorizontalSwipe(onStop)
@@ -496,22 +499,20 @@ internal fun PersonalLibraryFullPlayerScreen(
                 Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 10.sp)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             LibraryModeButton(
                 kind = "shuffle",
                 selected = state.shuffle,
                 description = "Shuffle",
                 onClick = { PersonalLibraryPlaybackController.toggleShuffle() }
             )
-            LibraryModeButton(
-                kind = "repeat",
-                selected = state.repeatOne,
-                description = "Repeat one",
-                onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary) }
+            Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) {
+                LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary)
+            }
             Button(
                 onClick = onToggle,
                 shape = RoundedCornerShape(18.dp),
@@ -519,14 +520,15 @@ internal fun PersonalLibraryFullPlayerScreen(
             ) {
                 LibraryTransportIcon(if (state.isPlaying) "pause" else "play", MaterialTheme.colorScheme.onPrimary)
             }
-            Button(onClick = { PersonalLibraryPlaybackController.skipNext() }) { LibraryTransportIcon("next", MaterialTheme.colorScheme.onPrimary) }
-            Button(
-                onClick = onStop,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Text("×", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 20.sp)
+            Button(onClick = { PersonalLibraryPlaybackController.skipNext() }) {
+                LibraryTransportIcon("next", MaterialTheme.colorScheme.onPrimary)
             }
+            LibraryModeButton(
+                kind = "repeat",
+                selected = state.repeatOne,
+                description = "Repeat one",
+                onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() }
+            )
         }
     }
 }
@@ -602,6 +604,24 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
 
 @Composable
 @Composable
+private fun LibraryCloseButton(onClick: () -> Unit) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(36.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = "Close player" },
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.size(18.dp)) {
+            val stroke = 2.dp.toPx()
+            drawLine(Muted, Offset(4.dp.toPx(), 4.dp.toPx()), Offset(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(Muted, Offset(size.width - 4.dp.toPx(), 4.dp.toPx()), Offset(4.dp.toPx(), size.height - 4.dp.toPx()), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
 private fun LibraryModeButton(
     kind: String,
     selected: Boolean,
@@ -609,26 +629,14 @@ private fun LibraryModeButton(
     onClick: () -> Unit
 ) {
     val tint = if (selected) MaterialTheme.colorScheme.primary else Muted
-    val background = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
-    }
     androidx.compose.foundation.layout.Box(
-        Modifier.size(42.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(background)
-            .border(
-                1.dp,
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-                else standardThemeOutline().copy(alpha = 0.55f),
-                RoundedCornerShape(14.dp)
-            )
+        Modifier.size(36.dp)
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
-        Canvas(Modifier.size(21.dp)) {
+        Canvas(Modifier.size(22.dp)) {
             val u = size.width / 24f
             val stroke = 2f * u
             fun line(x1: Float, y1: Float, x2: Float, y2: Float) {
