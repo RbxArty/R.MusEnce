@@ -50,6 +50,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -520,7 +522,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember(state.track.id) { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
-    androidx.compose.foundation.layout.BoxWithConstraints(
+    BoxWithConstraints(
         modifier.fillMaxSize()
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
