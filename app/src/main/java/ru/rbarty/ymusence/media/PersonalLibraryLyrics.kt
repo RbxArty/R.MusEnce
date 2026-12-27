@@ -7,6 +7,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -309,7 +312,12 @@ internal fun PersonalLibraryLyricsPanel(
                         AnimatedContent(
                             targetState = countdown,
                             transitionSpec = {
-                                fadeIn(tween(140)) togetherWith fadeOut(tween(110))
+                                (fadeIn(tween(170, easing = FastOutSlowInEasing)) +
+                                    androidx.compose.animation.scaleIn(initialScale = 0.82f, animationSpec = tween(190, easing = FastOutSlowInEasing)))
+                                    .togetherWith(
+                                        fadeOut(tween(120, easing = FastOutSlowInEasing)) +
+                                            androidx.compose.animation.scaleOut(targetScale = 0.9f, animationSpec = tween(150, easing = FastOutSlowInEasing))
+                                    )
                             },
                             label = "lyrics_line_countdown"
                         ) { digit ->
@@ -333,14 +341,25 @@ internal fun PersonalLibraryLyricsPanel(
                 ) {
                     itemsIndexed(lines) { index, line ->
                         val active = state.document.isSynced && !manualScroll && index == currentIndex
+                        val targetColor = when {
+                            active -> MaterialTheme.colorScheme.onSurface
+                            manualScroll -> MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f)
+                        }
+                        val animatedColor by animateColorAsState(
+                            targetValue = targetColor,
+                            animationSpec = tween(260, easing = FastOutSlowInEasing),
+                            label = "lyrics_line_color"
+                        )
+                        val animatedSize by animateFloatAsState(
+                            targetValue = if (active) 17f else 13f,
+                            animationSpec = tween(240, easing = FastOutSlowInEasing),
+                            label = "lyrics_line_size"
+                        )
                         Text(
                             line.text,
-                            color = when {
-                                active -> MaterialTheme.colorScheme.onSurface
-                                manualScroll -> MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f)
-                            },
-                            fontSize = if (active) 17.sp else 13.sp,
+                            color = animatedColor,
+                            fontSize = animatedSize.sp,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                             textAlign = TextAlign.Center,
                             lineHeight = if (active) 22.sp else 18.sp,
