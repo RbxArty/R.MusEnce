@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -390,6 +391,7 @@ internal fun sortPersonalLibraryTracks(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
@@ -668,7 +670,7 @@ internal fun PersonalMediaLibraryScreen(
                                     )
                                     .border(
                                         1.dp,
-                                        if (selected) AccentText.copy(alpha = 0.7f) else standardThemeOutline(),
+                                        standardThemeOutline(),
                                         RoundedCornerShape(16.dp)
                                     )
                                     .clickable {
