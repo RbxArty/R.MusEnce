@@ -11,6 +11,7 @@ import java.util.Locale
 
 data class ArtistStat(val name: String, val timeMs: Long, val plays: Int)
 data class TrackStat(val title: String, val artist: String, val timeMs: Long, val plays: Int)
+data class LibraryListeningStat(val plays: Int = 0, val lastPlayedAt: Long = 0L)
 data class DayStat(val date: String, val timeMs: Long, val plays: Int)
 data class StatsSnapshot(
     val timeMs: Long = 0, val plays: Int = 0, val tracks: Int = 0,
@@ -77,6 +78,34 @@ object ListeningStatsStore {
 
     fun snapshotFor(period: String) = synchronized(lock) { build(period) }
 
+    /** Aggregate play count and most recent play timestamp for library sorting. */
+    fun libraryTrackStats(): Map<String, LibraryListeningStat> = synchronized(lock) {
+        val result = linkedMapOf<String, LibraryListeningStat>()
+        val days = root.optJSONObject("days") ?: return@synchronized result
+        val dayKeys = days.keys()
+        while (dayKeys.hasNext()) {
+            val dayKey = dayKeys.next()
+            val date = runCatching { LocalDate.parse(dayKey) }.getOrNull() ?: continue
+            val data = days.optJSONObject(dayKey) ?: continue
+            val tracks = data.optJSONObject("tracks") ?: continue
+            val keys = tracks.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val track = tracks.optJSONObject(key) ?: continue
+                val dateMillis = runCatching {
+                    date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                }.getOrDefault(0L)
+                val playedAt = track.optLong("lastPlayedAt", 0L).takeIf { it > 0L } ?: dateMillis
+                val old = result[key] ?: LibraryListeningStat()
+                result[key] = LibraryListeningStat(
+                    plays = old.plays + track.optInt("plays"),
+                    lastPlayedAt = maxOf(old.lastPlayedAt, playedAt)
+                )
+            }
+        }
+        result
+    }
+
     fun snapshotForDate(date: String) = synchronized(lock) { build("all", date) }
 
     fun exportHistoryJson(): String = synchronized(lock) {
@@ -138,7 +167,9 @@ object ListeningStatsStore {
         val artist = artists.optJSONObject(artistKey) ?: JSONObject().also { artists.put(artistKey, it) }
         artist.put("name", track.artist).put("plays", artist.optInt("plays") + 1)
         val item = trackEntry(data, track)
-        item.put("title", track.title).put("artist", track.artist).put("plays", item.optInt("plays") + 1)
+        item.put("title", track.title).put("artist", track.artist)
+            .put("plays", item.optInt("plays") + 1)
+            .put("lastPlayedAt", wall)
     }
 
     private fun addTime(track: MusicTrack, milliseconds: Long, wall: Long) {
