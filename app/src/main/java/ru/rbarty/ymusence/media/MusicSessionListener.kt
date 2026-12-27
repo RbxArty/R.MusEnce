@@ -69,7 +69,6 @@ class MusicSessionListener : NotificationListenerService() {
     private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
 
     private fun restoreTakeoverPausedPackages() {
-        val now = System.currentTimeMillis()
         val saved = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
             .getStringSet("takeover_paused_packages", emptySet()).orEmpty()
         saved.forEach { entry ->
@@ -77,10 +76,10 @@ class MusicSessionListener : NotificationListenerService() {
             if (separator <= 0) return@forEach
             val pkg = entry.substring(0, separator)
             val timestamp = entry.substring(separator + 1).toLongOrNull() ?: return@forEach
-            if (now - timestamp in 0..TAKEOVER_SUPPRESSION_TTL_MS) {
-                takeoverPausedPackages.add(pkg)
-                takeoverSuppressedAt[pkg] = timestamp
-            }
+            // A takeover lock survives service/process restarts and has no time limit.
+            // Only a fresh active playback transition may release the external source.
+            takeoverPausedPackages.add(pkg)
+            takeoverSuppressedAt[pkg] = timestamp
         }
         persistTakeoverPausedPackages()
     }
@@ -103,15 +102,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateTakeoverSuppression(sessions: List<MediaController>) {
-        val now = System.currentTimeMillis()
         takeoverPausedPackages.toList().forEach { pkg ->
-            val timestamp = takeoverSuppressedAt[pkg] ?: now
-            if (now - timestamp > TAKEOVER_SUPPRESSION_TTL_MS) {
-                takeoverPausedPackages.remove(pkg)
-                takeoverObservedPausedPackages.remove(pkg)
-                takeoverSuppressedAt.remove(pkg)
-                return@forEach
-            }
             val states = sessions.filter { it.packageName == pkg }.mapNotNull { it.playbackState?.state }
             if (states.any { it == PlaybackState.STATE_PAUSED || it == PlaybackState.STATE_STOPPED ||
                     it == PlaybackState.STATE_NONE || it == PlaybackState.STATE_ERROR }) {
@@ -217,8 +208,7 @@ class MusicSessionListener : NotificationListenerService() {
         if (activeInstance === this) activeInstance = null
         super.onListenerDisconnected()
         // Android may temporarily disconnect notification listeners while
-        // recreating the service. Explicitly request a rebind instead of
-        // waiting indefinitely for the next app launch.
+        // recreating the service. Explicitly request a rebind instead of        // waiting indefinitely for the next app launch.
         runCatching {
             requestRebind(ComponentName(this, MusicSessionListener::class.java))
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
@@ -437,8 +427,7 @@ class MusicSessionListener : NotificationListenerService() {
                     )
             }
             if (MusicSessionState.track.value != null && !explicitlyStopped) {
-                if (pendingSessionClear == null) {
-                    val clearTask = Runnable {
+                if (pendingSessionClear == null) {                    val clearTask = Runnable {
                         pendingSessionClear = null
                         MusicSessionState.publish(null)
                     }
@@ -657,8 +646,7 @@ class MusicSessionListener : NotificationListenerService() {
         val metadata = controller.metadata ?: return false
         val title = TrackMetadataSanitizer.cleanTitle(metadata.firstNonBlankText(
             MediaMetadata.METADATA_KEY_TITLE,
-            MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-        ))
+            MediaMetadata.METADATA_KEY_DISPLAY_TITLE        ))
         return title.isNotBlank() &&
             !isVideoSession(controller) &&
             !isDiscordVoiceSession(controller) &&
@@ -848,7 +836,6 @@ class MusicSessionListener : NotificationListenerService() {
         }
 
         private const val PAUSED_PRESENCE_TIMEOUT_MS = 10 * 60 * 1000L
-        private const val TAKEOVER_SUPPRESSION_TTL_MS = 2 * 60 * 1000L
         private const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
