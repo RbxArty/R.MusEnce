@@ -36,6 +36,7 @@ data class PresencePayload(
 object PresenceMapper {
     private const val PLACEHOLDER_ARTWORK_URL =
         "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.png"
+    private const val ALL_RELEASES_URL = "https://github.com/RbxArty/R.MusEnce/releases"
 
     fun fromTrack(track: PresenceTrack, nowEpochSeconds: Long): PresencePayload? {
         val title = track.title.trim()
@@ -66,7 +67,8 @@ object PresenceMapper {
             // Discord displays the application icon when large_image is omitted.
             // Use the same branded music placeholder as the app UI when no cover was found.
             artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl) ?: PLACEHOLDER_ARTWORK_URL,
-            buttonUrl = track.mediaUrl?.let(::validatedHttpsUrl) ?: serviceLandingPage(track.packageName)
+            // The Open action is intentionally consistent for external and built-in playback.
+            buttonUrl = ALL_RELEASES_URL
         )
     }
 
