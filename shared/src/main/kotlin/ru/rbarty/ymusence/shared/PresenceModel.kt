@@ -35,7 +35,7 @@ data class PresencePayload(
  */
 object PresenceMapper {
     private const val PLACEHOLDER_ARTWORK_URL =
-        "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.svg"
+        "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.png"
 
     fun fromTrack(track: PresenceTrack, nowEpochSeconds: Long): PresencePayload? {
         val title = track.title.trim()
