@@ -83,7 +83,9 @@ internal data class PersonalLibraryPlaybackState(
     val track: PersonalLibraryTrack,
     val isPlaying: Boolean,
     val positionMs: Long,
-    val durationMs: Long
+    val durationMs: Long,
+    val repeatOne: Boolean = false,
+    val shuffle: Boolean = false
 )
 
 internal class PersonalLibraryPlaybackController(context: Context) {
@@ -98,6 +100,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
+    private var repeatOne = false
+    private var shuffle = false
     private val mediaSession = MediaSession(appContext, "R.MusEnce.PersonalLibrary").apply {
         setFlags(
             MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
@@ -158,27 +162,27 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         next.setOnPreparedListener { media ->
             prepared = true
             media.start()
-            _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong())
+            _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong(), repeatOne, shuffle)
             publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = media.duration.toLong())
             startProgressUpdates()
         }
         next.setOnCompletionListener { media ->
             progressJob?.cancel()
-            _state.value = PersonalLibraryPlaybackState(track, false, media.duration.toLong(), media.duration.toLong())
-            publishMediaSession(track, isPlaying = false, positionMs = media.duration.toLong(), durationMs = media.duration.toLong())
-            MusicSessionState.publish(null)
-            mediaSession.setPlaybackState(
-                PlaybackState.Builder()
-                    .setActions(0L)
-                    .setState(PlaybackState.STATE_STOPPED, media.duration.toLong(), 0f)
-                    .build()
-            )
-            mediaSession.setMetadata(null)
-            mediaSession.isActive = false
-            _state.value = null
-            MusicSessionState.publish(null)
-            PersonalLibraryMediaNotificationService.stop(appContext)
-            abandonFocus()
+            val completed = _state.value?.track ?: track
+            // Completion is a queue transition, not a stopped-player state.
+            if (repeatOne) {
+                play(completed)
+            } else {
+                val tracks = PersonalMediaLibraryStore.load(appContext)
+                val nextTrack = if (shuffle) {
+                    tracks.filterNot { it.id == completed.id }.randomOrNull()
+                        ?: tracks.firstOrNull { it.id == completed.id }
+                } else {
+                    val index = tracks.indexOfFirst { it.id == completed.id }
+                    tracks.getOrNull(index + 1)
+                }
+                if (nextTrack != null) play(nextTrack) else stop()
+            }
         }
         next.setOnErrorListener { _, _, _ ->
             stop()
@@ -204,8 +208,24 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val current = _state.value ?: return
         val tracks = PersonalMediaLibraryStore.load(appContext)
         val index = tracks.indexOfFirst { it.id == current.track.id }
-        if (index < 0) return
-        tracks.getOrNull(index + offset)?.let { play(it) }
+        if (index < 0 || tracks.isEmpty()) return
+        val target = if (shuffle) tracks.filterNot { it.id == current.track.id }.randomOrNull()
+            else tracks.getOrNull(index + offset)
+        target?.let(::play)
+    }
+
+    private fun publishModeState() {
+        _state.value = _state.value?.copy(repeatOne = repeatOne, shuffle = shuffle)
+    }
+
+    fun toggleRepeatOne() {
+        repeatOne = !repeatOne
+        publishModeState()
+    }
+
+    fun toggleShuffle() {
+        shuffle = !shuffle
+        publishModeState()
     }
 
     fun toggle() {
@@ -371,6 +391,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         /** Stop the local player as soon as another app becomes the active music source. */
         fun skipNext() { activeController?.get()?.nextTrack() }
         fun skipPrevious() { activeController?.get()?.previousTrack() }
+        fun toggleRepeatOne() { activeController?.get()?.toggleRepeatOne() }
+        fun toggleShuffle() { activeController?.get()?.toggleShuffle() }
 
         fun stopForExternalPlayback() {
             activeController?.get()?.let { controller ->
@@ -475,6 +497,18 @@ internal fun PersonalLibraryFullPlayerScreen(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(
+                onClick = { PersonalLibraryPlaybackController.toggleShuffle() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (state.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) { Text("⇄", color = if (state.shuffle) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
+            Button(
+                onClick = { PersonalLibraryPlaybackController.toggleRepeatOne() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (state.repeatOne) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) { Text("↻¹", color = if (state.repeatOne) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant) }
             Button(onClick = { PersonalLibraryPlaybackController.skipPrevious() }) { LibraryTransportIcon("previous", MaterialTheme.colorScheme.onPrimary) }
             Button(
                 onClick = onToggle,
