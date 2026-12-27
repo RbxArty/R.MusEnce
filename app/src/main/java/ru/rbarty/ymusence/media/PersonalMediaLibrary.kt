@@ -33,6 +33,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -41,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +64,8 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
+import java.text.Collator
+import java.util.Locale
 
 private const val LIBRARY_PREFS = "personal_media_library"
 private const val LIBRARY_ITEMS_KEY = "items"
@@ -77,7 +82,8 @@ internal data class PersonalLibraryTrack(
     val album: String?,
     val mimeType: String,
     val localFileName: String,
-    val storagePath: String = ""
+    val storagePath: String = "",
+    val addedAt: Long = System.currentTimeMillis()
 )
 
 internal object PersonalMediaLibraryStore {
@@ -101,7 +107,8 @@ internal object PersonalMediaLibraryStore {
                     album = TrackMetadataSanitizer.cleanOptional(item.optString("album")).ifBlank { null },
                     mimeType = item.optString("mimeType", "application/octet-stream"),
                     localFileName = item.getString("localFileName"),
-                    storagePath = item.optString("storagePath")
+                    storagePath = item.optString("storagePath"),
+                    addedAt = item.optLong("addedAt", File(directory(context), item.getString("localFileName")).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis())
                 )
             }.getOrNull()
         }.filter { File(directory(context), it.localFileName).isFile }
@@ -118,6 +125,7 @@ internal object PersonalMediaLibraryStore {
                 put("mimeType", track.mimeType)
                 put("localFileName", track.localFileName)
                 put("storagePath", track.storagePath)
+                put("addedAt", track.addedAt)
             })
         }
         prefs(context).edit().putString(LIBRARY_ITEMS_KEY, array.toString()).apply()
@@ -336,6 +344,51 @@ private suspend fun syncPersonalMediaLibrary(
     PersonalMediaLibraryStore.load(context)
 }
 
+private enum class LibrarySortMode(val label: String) {
+    ADDED("По дате добавления"),
+    TITLE("По названию"),
+    FREQUENCY("По частоте прослушивания"),
+    RECENT("По недавнему прослушиванию")
+}
+
+private fun libraryTrackKey(track: PersonalLibraryTrack): String =
+    "${track.artist.trim().lowercase(Locale.ROOT).ifBlank { "unknown artist" }}|${track.title.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")}"
+
+internal fun sortPersonalLibraryTracks(
+    tracks: List<PersonalLibraryTrack>,
+    mode: String,
+    stats: Map<String, LibraryListeningStat>
+): List<PersonalLibraryTrack> {
+    return when (mode) {
+        "TITLE" -> {
+            val russian = Collator.getInstance(Locale("ru")).apply { strength = Collator.PRIMARY }
+            val english = Collator.getInstance(Locale.ENGLISH).apply { strength = Collator.PRIMARY }
+            fun group(title: String): Int = when {
+                title.firstOrNull()?.let { it in 'А'..'я' || it in 'Ё'..'ё' } == true -> 0
+                title.firstOrNull()?.let { it in 'A'..'Z' || it in 'a'..'z' } == true -> 1
+                else -> 2
+            }
+            tracks.sortedWith { a, b ->
+                val ga = group(a.title.trim())
+                val gb = group(b.title.trim())
+                if (ga != gb) ga.compareTo(gb) else {
+                    val collator = if (ga == 0) russian else english
+                    collator.compare(a.title.trim(), b.title.trim())
+                }
+            }
+        }
+        "FREQUENCY" -> tracks.sortedWith(
+            compareByDescending<PersonalLibraryTrack> { stats[libraryTrackKey(it)]?.plays ?: 0 }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
+        )
+        "RECENT" -> tracks.sortedWith(
+            compareByDescending<PersonalLibraryTrack> { stats[libraryTrackKey(it)]?.lastPlayedAt ?: 0L }
+                .thenBy { it.title.lowercase(Locale.ROOT) }
+        )
+        else -> tracks.sortedByDescending { it.addedAt }
+    }
+}
+
 @Composable
 internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
@@ -347,6 +400,13 @@ internal fun PersonalMediaLibraryScreen(
     val scope = rememberCoroutineScope()
     val tracks = remember { mutableStateListOf<PersonalLibraryTrack>().apply { addAll(PersonalMediaLibraryStore.load(context)) } }
     var busy by remember { mutableStateOf(false) }
+    var sortMenuExpanded by remember { mutableStateOf(false) }
+    var sortMode by remember { mutableStateOf("ADDED") }
+    val listeningStats by ListeningStatsStore.snapshot.collectAsState()
+    val trackStats = remember(listeningStats) { ListeningStatsStore.libraryTrackStats() }
+    val sortedTracks = remember(tracks.toList(), sortMode, trackStats) {
+        sortPersonalLibraryTracks(tracks.toList(), sortMode, trackStats)
+    }
     var deletingTrackIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
@@ -540,13 +600,44 @@ internal fun PersonalMediaLibraryScreen(
                 )
             }
         } else {
-            Text(
-                androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_track_count, tracks.size),
-                color = Muted,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            tracks.forEach { track ->
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_track_count, tracks.size),
+                    color = Muted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                androidx.compose.foundation.layout.Box {
+                    Text(
+                        "⇅  ${LibrarySortMode.valueOf(sortMode).label}",
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                            .clickable { sortMenuExpanded = true }
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        color = AccentText,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    DropdownMenu(
+                        expanded = sortMenuExpanded,
+                        onDismissRequest = { sortMenuExpanded = false }
+                    ) {
+                        LibrarySortMode.values().forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.label) },
+                                onClick = {
+                                    sortMode = option.name
+                                    sortMenuExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+            sortedTracks.forEach { track ->
                 val artwork = remember(track.id) { PersonalMediaLibraryStore.loadArtwork(context, track) }
                 Row(
                     Modifier.fillMaxWidth()
