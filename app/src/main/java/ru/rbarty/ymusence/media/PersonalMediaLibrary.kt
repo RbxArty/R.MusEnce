@@ -33,8 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
@@ -402,7 +401,7 @@ internal fun PersonalMediaLibraryScreen(
     val scope = rememberCoroutineScope()
     val tracks = remember { mutableStateListOf<PersonalLibraryTrack>().apply { addAll(PersonalMediaLibraryStore.load(context)) } }
     var busy by remember { mutableStateOf(false) }
-    var sortMenuExpanded by remember { mutableStateOf(false) }
+    var sortSheetVisible by remember { mutableStateOf(false) }
     var sortMode by remember { mutableStateOf("ADDED") }
     val listeningStats by ListeningStatsStore.snapshot.collectAsState()
     val trackStats = remember(listeningStats) { ListeningStatsStore.libraryTrackStats() }
@@ -613,28 +612,89 @@ internal fun PersonalMediaLibraryScreen(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )
-                androidx.compose.foundation.layout.Box {
-                    Text(
-                        "⇅  ${LibrarySortMode.valueOf(sortMode).label}",
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp))
-                            .clickable { sortMenuExpanded = true }
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        color = AccentText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    DropdownMenu(
-                        expanded = sortMenuExpanded,
-                        onDismissRequest = { sortMenuExpanded = false }
+                Text(
+                    "⇅  ${LibrarySortMode.valueOf(sortMode).label}",
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp))
+                        .background(surfaceGradient(listOf(Glass, Deep)))
+                        .border(1.dp, standardThemeOutline(), RoundedCornerShape(12.dp))
+                        .clickable { sortSheetVisible = true }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    color = AccentText,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            if (sortSheetVisible) {
+                ModalBottomSheet(
+                    onDismissRequest = { sortSheetVisible = false },
+                    containerColor = Deep,
+                    contentColor = Foreground,
+                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    tonalElevation = 0.dp,
+                    dragHandle = {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.padding(top = 12.dp, bottom = 8.dp)
+                                .size(width = 42.dp, height = 4.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(AccentText.copy(alpha = 0.55f))
+                        )
+                    }
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+                            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        Text(
+                            "Сортировка медиатеки",
+                            color = Foreground,
+                            fontSize = 19.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Выбери порядок отображения треков",
+                            color = Muted,
+                            fontSize = 12.sp
+                        )
                         LibrarySortMode.values().forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.label) },
-                                onClick = {
-                                    sortMode = option.name
-                                    sortMenuExpanded = false
+                            val selected = sortMode == option.name
+                            Row(
+                                Modifier.fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(
+                                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                        else Glass.copy(alpha = 0.55f)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (selected) AccentText.copy(alpha = 0.7f) else standardThemeOutline(),
+                                        RoundedCornerShape(16.dp)
+                                    )
+                                    .clickable {
+                                        sortMode = option.name
+                                        sortSheetVisible = false
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 15.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Text(
+                                    if (selected) "●" else "○",
+                                    color = if (selected) AccentText else Muted,
+                                    fontSize = 18.sp
+                                )
+                                Text(
+                                    option.label,
+                                    color = if (selected) Foreground else Muted,
+                                    fontSize = 14.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                )
+                                Spacer(Modifier.weight(1f))
+                                if (selected) {
+                                    Text("✓", color = AccentText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 }
-                            )
+                            }
                         }
                     }
                 }
