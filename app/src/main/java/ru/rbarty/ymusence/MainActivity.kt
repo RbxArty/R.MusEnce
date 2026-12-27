@@ -78,13 +78,17 @@ class MainActivity : ComponentActivity() {
                 val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
                 val network = connectivity.activeNetwork
                 val capabilities = network?.let(connectivity::getNetworkCapabilities)
-                val internetAvailable = capabilities?.let {
-                    it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                        it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-                } == true
+                val hasInternetCapability = capabilities?.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_INTERNET
+                ) == true
+                val internetValidated = capabilities?.hasCapability(
+                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
+                ) == true
 
-                val cloudAvailable = if (internetAvailable) {
-                    startupStatus = "Проверяем облачные сервисы…"
+                // Cloud health is diagnostic only: a temporary Supabase/Auth
+                // outage must never be interpreted as "Wi-Fi disconnected".
+                val cloudAvailable = if (hasInternetCapability) {
+                    startupStatus = "Проверяем доступность облачных сервисов…"
                     withContext(Dispatchers.IO) {
                         SupabaseAccountClient(connectTimeoutMs = 3_500, readTimeoutMs = 3_500)
                             .checkServiceAvailability()
@@ -94,15 +98,15 @@ class MainActivity : ComponentActivity() {
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
                 if (elapsed < 900L) delay(900L - elapsed)
 
-                if (internetAvailable && cloudAvailable) {
-                    startupStatus = "Готово"
+                if (hasInternetCapability || internetValidated || cloudAvailable) {
+                    startupStatus = if (cloudAvailable) {
+                        "Готово"
+                    } else {
+                        "Открываем приложение; онлайн-сервисы подключатся отдельно"
+                    }
                     appVisible = true
                 } else {
-                    startupStatus = if (!internetAvailable) {
-                        "Нет стабильного подключения к интернету"
-                    } else {
-                        "Облачный сервис временно недоступен"
-                    }
+                    startupStatus = "Не обнаружено активного подключения к интернету"
                     offlinePrompt = true
                 }
             }
