@@ -2,6 +2,7 @@ package ru.rbarty.ymusence.media
 
 import android.content.Context
 import android.util.Log
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -227,6 +228,7 @@ internal fun PersonalLibraryLyricsPanel(
     track: PersonalLibraryTrack,
     positionMs: Long,
     durationMs: Long,
+    isPlaying: Boolean,
     modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -245,9 +247,24 @@ internal fun PersonalLibraryLyricsPanel(
     }
 
     val document = (uiState as? LyricsUiState.Ready)?.document
-    // The playback state is sampled every 500 ms; a small lead compensates for
-    // polling and Compose recomposition so the highlighted line follows the audio.
-    val syncPositionMs = positionMs + 250L
+    // Keep a monotonic playback-time hook between MediaPlayer samples.
+    // The audio position remains the source of truth: each new sample (including
+    // a seek or resume) re-anchors the hook, while elapsed realtime only fills
+    // the 500 ms gaps between samples.
+    var hookedPositionMs by remember(track.id) { mutableStateOf(positionMs) }
+    LaunchedEffect(track.id, positionMs, isPlaying) {
+        val anchorPositionMs = positionMs
+        val anchorElapsedMs = SystemClock.elapsedRealtime()
+        hookedPositionMs = anchorPositionMs
+        if (isPlaying) {
+            while (true) {
+                hookedPositionMs = anchorPositionMs +
+                    (SystemClock.elapsedRealtime() - anchorElapsedMs).coerceAtLeast(0L)
+                kotlinx.coroutines.delay(50L)
+            }
+        }
+    }
+    val syncPositionMs = hookedPositionMs + 250L
     val currentIndex = if (document?.isSynced == true) {
         document.lines.indexOfLast { (it.timeMs ?: Long.MAX_VALUE) <= syncPositionMs }
     } else -1
@@ -305,18 +322,24 @@ internal fun PersonalLibraryLyricsPanel(
                 val remaining = (nextLine?.timeMs ?: 0L) - syncPositionMs
                 val currentLineTime = lines.getOrNull(currentIndex)?.timeMs
                 val isTrackIntro = currentIndex < 0 && nextLine != null
+                // A short gap between adjacent lyric lines is normal line timing,
+                // not a pause that should introduce a separate countdown.
                 val isLongPause = currentLineTime != null &&
                     nextLine?.timeMs != null &&
-                    nextLine.timeMs - currentLineTime > 3_000L
-                if (state.document.isSynced &&
+                    nextLine.timeMs - currentLineTime > 10_000L
+                val countdown = if (
+                    state.document.isSynced &&
                     (isTrackIntro || isLongPause) &&
                     remaining in 1L..3_000L
+                ) ((remaining + 999L) / 1_000L).toInt() else null
+
+                // Keep the countdown slot reserved so the lyric list never jumps
+                // when the timed hook enters or leaves the final three seconds.
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(34.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    val countdown = ((remaining + 999L) / 1_000L).toInt()
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(34.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    if (countdown != null) {
                         AnimatedContent(
                             targetState = countdown,
                             transitionSpec = {
@@ -338,8 +361,6 @@ internal fun PersonalLibraryLyricsPanel(
                             )
                         }
                     }
-                } else {
-                    Spacer(Modifier.height(3.dp))
                 }
                 LazyColumn(
                     state = listState,
