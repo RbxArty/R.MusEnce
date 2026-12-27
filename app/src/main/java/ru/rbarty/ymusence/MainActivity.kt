@@ -63,8 +63,10 @@ class MainActivity : ComponentActivity() {
                 val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
                 val network = connectivity.activeNetwork
                 val capabilities = network?.let(connectivity::getNetworkCapabilities)
-                val validated = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
-                    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                val validated = capabilities?.let {
+                    it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                } == true
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
                 if (elapsed < 850L) delay(850L - elapsed)
                 if (validated) appVisible = true else offlinePrompt = true
