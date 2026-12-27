@@ -543,6 +543,27 @@ object DiscordPresenceRuntime {
         retryAttempt = 0
     }
 
+    /** Clear the published activity when the user explicitly removes the app task. */
+    @Synchronized
+    fun onAppTaskRemoved() {
+        PresenceDiagnostics.record("App task removed; releasing Discord Rich Presence runtime")
+        clearPendingUpdates()
+
+        // nativeDestroy() performs the best-effort presence clear and pumps
+        // callbacks before releasing the client; do not submit a second clear.
+        bridge?.close()
+        bridge = null
+
+        networkCallback?.let { callback ->
+            runCatching { connectivityManager?.unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
+        connectivityManager = null
+        activeNetwork = null
+        hasObservedNetwork = false
+        stalePresenceClearedForProcess = false
+    }
+
     fun lastError(): String? = bridge?.lastError
 
     fun lastNativeResult(): String? = bridge?.lastNativePresenceResult()
