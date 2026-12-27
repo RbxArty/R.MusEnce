@@ -506,16 +506,16 @@ class MusicSessionListener : NotificationListenerService() {
         }
 
         val publishedTrack = MusicTrack(
-            title = metadata.firstNonBlankText(
+            title = TrackMetadataSanitizer.cleanTitle(metadata.firstNonBlankText(
                 MediaMetadata.METADATA_KEY_TITLE,
                 MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-            ),
-            artist = metadata.firstNonBlankText(
+            )),
+            artist = TrackMetadataSanitizer.cleanArtist(metadata.firstNonBlankText(
                 MediaMetadata.METADATA_KEY_ARTIST,
                 MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
                 MediaMetadata.METADATA_KEY_AUTHOR
-            ),
-            album = metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
+            )),
+            album = TrackMetadataSanitizer.cleanOptional(metadata.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty()),
             packageName = selected.packageName,
             sourceAppName = MediaAppNames.displayName(
                 selected.packageName,
@@ -597,10 +597,10 @@ class MusicSessionListener : NotificationListenerService() {
 
     private fun isEligibleExternalMusicSession(controller: MediaController): Boolean {
         val metadata = controller.metadata ?: return false
-        val title = metadata.firstNonBlankText(
+        val title = TrackMetadataSanitizer.cleanTitle(metadata.firstNonBlankText(
             MediaMetadata.METADATA_KEY_TITLE,
             MediaMetadata.METADATA_KEY_DISPLAY_TITLE
-        )
+        ))
         return title.isNotBlank() &&
             !isVideoSession(controller) &&
             !isDiscordVoiceSession(controller) &&
@@ -683,13 +683,14 @@ class MusicSessionListener : NotificationListenerService() {
     // Browser MediaSessions can represent arbitrary web audio and advertising.
     // Only accept browser playback when metadata identifies a music service.
     private fun isNonMusicWebSession(controller: MediaController, metadata: MediaMetadata): Boolean {
-        val artist = metadata.firstNonBlankText(
+        val rawArtist = metadata.firstNonBlankText(
             MediaMetadata.METADATA_KEY_ARTIST,
             MediaMetadata.METADATA_KEY_ALBUM_ARTIST,
             MediaMetadata.METADATA_KEY_AUTHOR
         ).trim()
-        val domainLabel = Regex("(?i)^(?:https?://)?(?:[a-z0-9-]+\\.)+[a-z]{2,}(?:/.*)?$")
-        if (domainLabel.matches(artist)) return true
+        val artistDomain = Regex("(?i)(?:https?://)?(?:www\\.)?((?:[a-z0-9-]+\\.)+[a-z]{2,})")
+            .matchEntire(rawArtist)?.groupValues?.getOrNull(1)?.lowercase()
+        val artist = TrackMetadataSanitizer.cleanArtist(rawArtist)
         val pkg = controller.packageName.lowercase()
         val browser = listOf("com.android.chrome", "org.mozilla.", "com.sec.android.app.sbrowser",
             "com.microsoft.emmx", "com.opera.", "com.brave.browser", "com.yandex.browser",
@@ -700,6 +701,12 @@ class MusicSessionListener : NotificationListenerService() {
             android.net.Uri.parse(metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_URI).orEmpty())
         }.getOrNull()
         val host = uri?.host?.lowercase().orEmpty()
+        // Some download sites publish their own domain in METADATA_KEY_ARTIST.
+        // Treat that as a source label, not an artist, and accept the session
+        // when its media URI points back to the same site.
+        if (artistDomain != null &&
+            (host.isBlank() || host == artistDomain || host.endsWith(".$artistDomain"))
+        ) return false
         val musicHosts = setOf("music.yandex.ru", "music.yandex.com", "open.spotify.com",
             "music.apple.com", "music.youtube.com", "soundcloud.com", "deezer.com",
             "tidal.com", "music.amazon.com", "bandcamp.com", "music.vk.com")
