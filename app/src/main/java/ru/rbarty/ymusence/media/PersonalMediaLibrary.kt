@@ -269,7 +269,7 @@ internal object PersonalMediaLibraryStore {
         val existing = load(context).filterNot { it.id == track.id }
         save(context, existing + PersonalLibraryTrack(
             track.id, TrackMetadataSanitizer.cleanTitle(track.title).ifBlank { "Unknown track" },
-            TrackMetadataSanitizer.cleanArtist(track.artist), TrackMetadataSanitizer.cleanOptional(track.album),
+            TrackMetadataSanitizer.cleanArtist(track.artist.orEmpty()), TrackMetadataSanitizer.cleanOptional(track.album.orEmpty()),
             track.mimeType, fileName, track.storagePath
         ))
     }
@@ -304,7 +304,7 @@ private suspend fun syncPersonalMediaLibrary(
         if (remote != null) item.copy(
             title = TrackMetadataSanitizer.cleanTitle(remote.title).ifBlank { "Unknown track" },
             artist = TrackMetadataSanitizer.cleanArtist(remote.artist),
-            album = TrackMetadataSanitizer.cleanOptional(remote.album),
+            album = TrackMetadataSanitizer.cleanOptional(remote.album.orEmpty()),
             mimeType = remote.mimeType,
             storagePath = remote.storagePath
         ) else item
