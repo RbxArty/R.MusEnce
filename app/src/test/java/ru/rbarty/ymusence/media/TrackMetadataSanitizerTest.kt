@@ -21,6 +21,22 @@ class TrackMetadataSanitizerTest {
     }
 
     @Test
+    fun removesDomainEvenWhenOtherTagsFollowIt() {
+        assertEquals(
+            "Track Name (HQ)",
+            TrackMetadataSanitizer.cleanTitle("Track Name [mp3uk.net] (HQ)")
+        )
+    }
+
+    @Test
+    fun removesDomainEmbeddedBetweenTitleParts() {
+        assertEquals(
+            "Track Name Remix",
+            TrackMetadataSanitizer.cleanTitle("Track Name mp3uk.net Remix")
+        )
+    }
+
+    @Test
     fun neverTreatsDomainAsArtist() {
         assertEquals("", TrackMetadataSanitizer.cleanArtist("mp3uk.net"))
         assertEquals("", TrackMetadataSanitizer.cleanArtist("https://www.example.com/file"))
