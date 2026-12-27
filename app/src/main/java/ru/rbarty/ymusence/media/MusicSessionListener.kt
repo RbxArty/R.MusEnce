@@ -726,17 +726,25 @@ class MusicSessionListener : NotificationListenerService() {
         val allowedPackages = preferences.getStringSet("whitelist_packages", emptySet()).orEmpty()
         // If a user resumes one of the previously paused apps, release its suppression.
         // Merely closing the built-in player must not resurrect its old paused MediaSession.
-        val activelyPlayingPackages = sessions
-            .filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+        // A resumed player may report BUFFERING/CONNECTING before PLAYING.
+        // Release takeover suppression as soon as the session becomes active,
+        // otherwise its package can remain hidden from Rich Presence during startup.
+        val activePlaybackStates = setOf(
+            PlaybackState.STATE_PLAYING,
+            PlaybackState.STATE_BUFFERING,
+            PlaybackState.STATE_CONNECTING
+        )
+        val activePackages = sessions
+            .filter { it.playbackState?.state in activePlaybackStates }
             .mapTo(mutableSetOf()) { it.packageName }
-        if (takeoverPausedPackages.removeAll(activelyPlayingPackages)) {
+        if (takeoverPausedPackages.removeAll(activePackages)) {
             persistTakeoverPausedPackages()
         }
 
         val candidates = sessions.filter { controller ->
             if (whitelistEnabled && controller.packageName !in allowedPackages) return@filter false
             if (controller.packageName in takeoverPausedPackages &&
-                controller.playbackState?.state != PlaybackState.STATE_PLAYING
+                controller.playbackState?.state !in activePlaybackStates
             ) return@filter false
             val metadata = controller.metadata ?: return@filter false
             val title = metadata.firstNonBlankText(
