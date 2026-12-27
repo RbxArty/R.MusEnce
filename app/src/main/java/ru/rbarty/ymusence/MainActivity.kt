@@ -27,6 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
@@ -53,23 +56,48 @@ class MainActivity : ComponentActivity() {
             var appVisible by remember { mutableStateOf(false) }
             var offlinePrompt by remember { mutableStateOf(false) }
             var retryToken by remember { mutableStateOf(0) }
+            var startupStatus by remember { mutableStateOf("Подготавливаем локальные данные…") }
 
-            // Compose the real app underneath the startup surface so local stores,
-            // account/session state and first-frame UI can initialize in parallel.
+            // Local stores are initialized before Compose. Verify the actual cloud
+            // endpoint separately; Android's network flag alone is not enough.
             LaunchedEffect(retryToken) {
+                appVisible = false
                 offlinePrompt = false
+                startupStatus = "Подготавливаем локальные данные…"
                 val startedAt = android.os.SystemClock.elapsedRealtime()
-                delay(650L)
+                delay(500L)
+
+                startupStatus = "Проверяем подключение к интернету…"
                 val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
                 val network = connectivity.activeNetwork
                 val capabilities = network?.let(connectivity::getNetworkCapabilities)
-                val validated = capabilities?.let {
+                val internetAvailable = capabilities?.let {
                     it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                         it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 } == true
+
+                val cloudAvailable = if (internetAvailable) {
+                    startupStatus = "Проверяем облачные сервисы…"
+                    withContext(Dispatchers.IO) {
+                        SupabaseAccountClient(connectTimeoutMs = 3_500, readTimeoutMs = 3_500)
+                            .checkServiceAvailability()
+                    }
+                } else false
+
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
-                if (elapsed < 850L) delay(850L - elapsed)
-                if (validated) appVisible = true else offlinePrompt = true
+                if (elapsed < 900L) delay(900L - elapsed)
+
+                if (internetAvailable && cloudAvailable) {
+                    startupStatus = "Готово"
+                    appVisible = true
+                } else {
+                    startupStatus = if (!internetAvailable) {
+                        "Нет стабильного подключения к интернету"
+                    } else {
+                        "Облачный сервис временно недоступен"
+                    }
+                    offlinePrompt = true
+                }
             }
 
             Box(Modifier.fillMaxSize()) {
@@ -83,6 +111,7 @@ class MainActivity : ComponentActivity() {
                 if (!appVisible) {
                     StartupLoadingSurface(
                         offline = offlinePrompt,
+                        status = startupStatus,
                         onContinueOffline = { appVisible = true },
                         onRetry = { retryToken++ }
                     )
@@ -155,6 +184,7 @@ class MainActivity : ComponentActivity() {
 @androidx.compose.runtime.Composable
 private fun StartupLoadingSurface(
     offline: Boolean,
+    status: String,
     onContinueOffline: () -> Unit,
     onRetry: () -> Unit
 ) {
@@ -189,7 +219,7 @@ private fun StartupLoadingSurface(
                 }
                 Text("R.MusEnce", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    if (offline) "Не удалось подключиться к онлайн-сервисам" else "Подготавливаем приложение",
+                    if (offline) "Не удалось подключиться к онлайн-сервисам" else status,
                     color = Color(0xFFD8C9EA),
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
@@ -202,7 +232,7 @@ private fun StartupLoadingSurface(
                         modifier = Modifier.size(34.dp)
                     )
                     Text(
-                        "Загружаем настройки, медиатеку и подключаем сервисы…",
+                        status,
                         color = Color(0xFFB9A6D0),
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center
