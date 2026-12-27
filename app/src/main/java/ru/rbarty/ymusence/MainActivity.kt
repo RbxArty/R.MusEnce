@@ -51,6 +51,13 @@ class MainActivity : ComponentActivity() {
         AppDiagnostics.record("lifecycle", "activity_created", "saved_state=${savedInstanceState != null}")
         ListeningStatsStore.initialize(applicationContext)
         initializeDiscordSocialSdk()
+        // Keep a lightweight started service so Android can notify us when the
+        // user dismisses this task from Recents; Activity has no reliable callback.
+        runCatching {
+            startService(Intent(this, ru.rbarty.ymusence.presence.DiscordTaskCleanupService::class.java))
+        }.onFailure {
+            AppDiagnostics.recordFailure("discord_presence", "task_cleanup_observer_start_failed", it)
+        }
         refreshListenerAccess()
         setContent {
             var appVisible by remember { mutableStateOf(false) }
