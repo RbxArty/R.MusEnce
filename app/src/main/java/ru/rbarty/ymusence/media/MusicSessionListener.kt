@@ -67,6 +67,10 @@ class MusicSessionListener : NotificationListenerService() {
     private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverObservedMissingPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
+    // External PAUSED sessions are accepted only after this process has observed
+    // that package actively playing. This prevents Android-restored stale sessions
+    // from reappearing after an app/service restart or update.
+    private val externalPackagesObservedPlayingThisRun = ConcurrentHashMap.newKeySet<String>()
 
     private fun restoreTakeoverPausedPackages() {
         val saved = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
@@ -769,6 +773,14 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun selectPreferredSession(sessions: List<MediaController>): MediaController? {
+        sessions.forEach { controller ->
+            if (controller.packageName != packageName &&
+                controller.playbackState?.state == PlaybackState.STATE_PLAYING &&
+                isEligibleExternalMusicSession(controller)
+            ) {
+                externalPackagesObservedPlayingThisRun.add(controller.packageName)
+            }
+        }
         val preferences = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
         val whitelistEnabled = preferences.getBoolean("whitelist_enabled", false)
         val allowedPackages = preferences.getStringSet("whitelist_packages", emptySet()).orEmpty()
@@ -796,7 +808,9 @@ class MusicSessionListener : NotificationListenerService() {
                     PlaybackState.STATE_STOPPED,
                     PlaybackState.STATE_ERROR
                 ) &&
-                (playbackState != PlaybackState.STATE_PAUSED || hasPlayerNotification)
+                (playbackState != PlaybackState.STATE_PAUSED ||
+                    (hasPlayerNotification && (controller.packageName == packageName ||
+                        controller.packageName in externalPackagesObservedPlayingThisRun)))
         }
 
         // Preserve the known-good R.MusEnce library-session priority from build 819.
