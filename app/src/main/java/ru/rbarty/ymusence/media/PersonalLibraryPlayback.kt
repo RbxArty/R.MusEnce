@@ -223,8 +223,13 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val tracks = PersonalMediaLibraryStore.load(appContext)
         val index = tracks.indexOfFirst { it.id == current.track.id }
         if (index < 0 || tracks.isEmpty()) return
-        val target = if (shuffle) tracks.filterNot { it.id == current.track.id }.randomOrNull()
-            else tracks.getOrNull(index + offset)
+        val target = if (shuffle) {
+            tracks.filterNot { it.id == current.track.id }.randomOrNull()
+                ?: if (repeatMode == 1) tracks.firstOrNull { it.id == current.track.id } else null
+        } else {
+            tracks.getOrNull(index + offset)
+                ?: if (repeatMode == 1) tracks.getOrNull(Math.floorMod(index + offset, tracks.size)) else null
+        }
         target?.let(::play)
     }
 
