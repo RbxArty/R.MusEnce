@@ -511,7 +511,8 @@ internal fun PersonalLibraryFullPlayerScreen(
     onSeek: (Long) -> Unit,
     onCollapse: () -> Unit,
     onStop: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     if (state == null) return
     val context = LocalContext.current
@@ -519,24 +520,17 @@ internal fun PersonalLibraryFullPlayerScreen(
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember(state.track.id) { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
-    // Keep pause/resume motion focused on the artwork + track identity,
-    // leaving the header, timeline and transport controls perfectly steady.
-    val playerScale by animateFloatAsState(
-        targetValue = if (state.isPlaying) 1f else 0.97f,
-        animationSpec = tween(durationMillis = 380, easing = FastOutSlowInEasing),
-        label = "player_track_identity_pause_scale"
-    )
-
-    androidx.compose.foundation.layout.Box(
-        Modifier.fillMaxWidth()
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier.fillMaxSize()
             .clip(RoundedCornerShape(26.dp))
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
     ) {
+        val artworkSize = minOf(maxWidth - 56.dp, maxHeight * 0.42f).coerceAtLeast(180.dp)
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+            Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -554,15 +548,12 @@ internal fun PersonalLibraryFullPlayerScreen(
             }
 
             Column(
-                Modifier.fillMaxWidth().graphicsLayer {
-                    scaleX = playerScale
-                    scaleY = playerScale
-                },
+                Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
             androidx.compose.foundation.layout.Box(
                 Modifier.fillMaxWidth().padding(horizontal = 10.dp)
-                    .size(250.dp)
+                    .size(artworkSize)
                     .clip(RoundedCornerShape(25.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .pointerInput(state.track.id) {
@@ -608,12 +599,12 @@ internal fun PersonalLibraryFullPlayerScreen(
                             positionMs = state.positionMs,
                             durationMs = state.durationMs,
                             isPlaying = state.isPlaying,
-                            modifier = Modifier.fillMaxWidth().size(250.dp)
+                            modifier = Modifier.fillMaxSize()
                         )
                     } else if (displayArtwork != null) {
-                        Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
+                        Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
-                        MusicArtworkPlaceholder(Modifier.fillMaxWidth().size(250.dp))
+                        MusicArtworkPlaceholder(Modifier.fillMaxSize())
                     }
                 }
             }
