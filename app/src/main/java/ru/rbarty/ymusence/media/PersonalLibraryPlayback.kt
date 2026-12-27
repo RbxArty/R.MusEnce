@@ -10,8 +10,13 @@ import ru.rbarty.ymusence.ui.surfaceGradient
 
 import android.app.PendingIntent
 import android.content.Intent
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
@@ -500,17 +505,30 @@ internal fun PersonalLibraryFullPlayerScreen(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                if (showLyrics) {
-                    PersonalLibraryLyricsPanel(
-                        track = state.track,
-                        positionMs = state.positionMs,
-                        durationMs = state.durationMs,
-                        modifier = Modifier.fillMaxWidth().size(250.dp)
-                    )
-                } else if (artwork != null) {
-                    Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
-                } else {
-                    MusicArtworkPlaceholder(Modifier.fillMaxWidth().size(250.dp))
+                AnimatedContent(
+                    targetState = showLyrics,
+                    label = "player_artwork_lyrics_transition",
+                    transitionSpec = {
+                        (fadeIn(animationSpec = androidx.compose.animation.core.tween(220)) +
+                            scaleIn(initialScale = 0.97f, animationSpec = androidx.compose.animation.core.tween(220)))
+                            .togetherWith(
+                                fadeOut(animationSpec = androidx.compose.animation.core.tween(160)) +
+                                    scaleOut(targetScale = 0.985f, animationSpec = androidx.compose.animation.core.tween(160))
+                            )
+                    }
+                ) { lyricsVisible ->
+                    if (lyricsVisible) {
+                        PersonalLibraryLyricsPanel(
+                            track = state.track,
+                            positionMs = state.positionMs,
+                            durationMs = state.durationMs,
+                            modifier = Modifier.fillMaxWidth().size(250.dp)
+                        )
+                    } else if (artwork != null) {
+                        Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
+                    } else {
+                        MusicArtworkPlaceholder(Modifier.fillMaxWidth().size(250.dp))
+                    }
                 }
             }
 
