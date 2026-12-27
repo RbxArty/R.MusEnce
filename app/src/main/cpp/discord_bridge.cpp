@@ -181,7 +181,7 @@ Java_ru_rbarty_ymusence_presence_DiscordSocialSdkBridge_nativeUpdatePresence(
     int localButtonCount = 0;
     if (buttonUrlText.rfind("https://", 0) == 0) {
         discordpp::ActivityButton button{};
-        std::string label = "Open in " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText);
+        std::string label = "open in " + (sourceAppNameText.empty() ? std::string("Music") : sourceAppNameText);
         if (label.size() > 32) label = "Open";
         button.SetLabel(label);
         button.SetUrl(buttonUrlText);
