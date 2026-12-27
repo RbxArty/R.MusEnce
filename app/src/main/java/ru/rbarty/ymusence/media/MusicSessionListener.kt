@@ -848,7 +848,7 @@ class MusicSessionListener : NotificationListenerService() {
         }
 
         private const val PAUSED_PRESENCE_TIMEOUT_MS = 10 * 60 * 1000L
-        private const val TAKEOVER_SUPPRESSION_TTL_MS = 30 * 60 * 1000L
+        private const val TAKEOVER_SUPPRESSION_TTL_MS = 2 * 60 * 1000L
         private const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
