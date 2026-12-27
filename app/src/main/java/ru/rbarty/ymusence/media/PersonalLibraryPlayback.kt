@@ -607,6 +607,7 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
 }
 
 @Composable
+@Composable
 private fun LibraryCloseButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
     androidx.compose.foundation.layout.Box(
         modifier.size(36.dp)
@@ -678,6 +679,7 @@ private fun LibraryModeButton(
     }
 }
 
+@Composable
 private fun LibraryTransportIcon(kind: String, color: Color) {
     Canvas(Modifier.size(24.dp).semantics { contentDescription = kind }) {
         val u = size.width / 24f
