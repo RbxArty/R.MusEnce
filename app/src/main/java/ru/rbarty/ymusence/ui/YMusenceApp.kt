@@ -283,6 +283,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val track by MusicSessionState.track.collectAsState()
     val libraryPlayback = remember(context) { PersonalLibraryPlaybackController(context) }
     val libraryPlaybackState by libraryPlayback.state.collectAsState()
+    // The notification Stop action also clears the shared playback state.
+    // Return from the full player automatically so the library is immediately visible.
+    LaunchedEffect(page, libraryPlaybackState == null) {
+        if (page == "player" && libraryPlaybackState == null) {
+            if (pageHistory.lastOrNull() == "library") navigateBack()
+            else navigateToPage("library")
+        }
+    }
     DisposableEffect(libraryPlayback) {
         onDispose { libraryPlayback.release() }
     }
@@ -1235,17 +1243,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 onSeek = { libraryPlayback.seekTo(it) },
                                 onCollapse = { navigateBack() },
                                 onStop = {
+                                    // Navigation is driven by the playback state observer above.
                                     libraryPlayback.stop()
-                                    if (pageHistory.lastOrNull() == "library") navigateBack()
-                                    else navigateToPage("library")
                                 },
                                 onDelete = {
                                     libraryPlaybackState?.let { playback ->
-                                        libraryPlayback.stop()
                                         PersonalMediaLibraryStore.remove(context, playback.track)
+                                        libraryPlayback.stop()
                                     }
-                                    if (pageHistory.lastOrNull() == "library") navigateBack()
-                                    else navigateToPage("library")
                                 }
                             )
                         }
