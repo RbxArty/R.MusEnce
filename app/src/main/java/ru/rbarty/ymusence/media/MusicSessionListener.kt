@@ -23,6 +23,7 @@ import android.service.notification.StatusBarNotification
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
+import java.util.concurrent.ConcurrentHashMap
 
 data class MusicTrack(
     val title: String = "",
@@ -59,6 +60,73 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
+    // Suppress only sessions that this service actually took over. A package is
+    // released only after Android first confirms PAUSED, then later reports a
+    // fresh active state. This avoids clearing suppression on the stale PLAYING
+    // snapshot that often arrives immediately after transportControls.pause().
+    private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
+    private val takeoverObservedPausedPackages = ConcurrentHashMap.newKeySet<String>()
+    private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
+
+    private fun restoreTakeoverPausedPackages() {
+        val now = System.currentTimeMillis()
+        val saved = getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+            .getStringSet("takeover_paused_packages", emptySet()).orEmpty()
+        saved.forEach { entry ->
+            val separator = entry.lastIndexOf('|')
+            if (separator <= 0) return@forEach
+            val pkg = entry.substring(0, separator)
+            val timestamp = entry.substring(separator + 1).toLongOrNull() ?: return@forEach
+            if (now - timestamp in 0..TAKEOVER_SUPPRESSION_TTL_MS) {
+                takeoverPausedPackages.add(pkg)
+                takeoverSuppressedAt[pkg] = timestamp
+            }
+        }
+        persistTakeoverPausedPackages()
+    }
+
+    private fun persistTakeoverPausedPackages() {
+        val saved = takeoverPausedPackages.mapNotNull { pkg ->
+            takeoverSuppressedAt[pkg]?.let { "$pkg|$it" }
+        }.toSet()
+        getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+            .edit()
+            .putStringSet("takeover_paused_packages", saved)
+            .apply()
+    }
+
+    private fun markTakeoverPaused(packageName: String) {
+        takeoverPausedPackages.add(packageName)
+        takeoverObservedPausedPackages.remove(packageName)
+        takeoverSuppressedAt[packageName] = System.currentTimeMillis()
+        persistTakeoverPausedPackages()
+    }
+
+    private fun updateTakeoverSuppression(sessions: List<MediaController>) {
+        val now = System.currentTimeMillis()
+        takeoverPausedPackages.toList().forEach { pkg ->
+            val timestamp = takeoverSuppressedAt[pkg] ?: now
+            if (now - timestamp > TAKEOVER_SUPPRESSION_TTL_MS) {
+                takeoverPausedPackages.remove(pkg)
+                takeoverObservedPausedPackages.remove(pkg)
+                takeoverSuppressedAt.remove(pkg)
+                return@forEach
+            }
+            val states = sessions.filter { it.packageName == pkg }.mapNotNull { it.playbackState?.state }
+            if (states.any { it == PlaybackState.STATE_PAUSED || it == PlaybackState.STATE_STOPPED ||
+                    it == PlaybackState.STATE_NONE || it == PlaybackState.STATE_ERROR }) {
+                takeoverObservedPausedPackages.add(pkg)
+            }
+            val isActiveAgain = states.any { it == PlaybackState.STATE_PLAYING ||
+                    it == PlaybackState.STATE_BUFFERING || it == PlaybackState.STATE_CONNECTING }
+            if (pkg in takeoverObservedPausedPackages && isActiveAgain) {
+                takeoverPausedPackages.remove(pkg)
+                takeoverObservedPausedPackages.remove(pkg)
+                takeoverSuppressedAt.remove(pkg)
+            }
+        }
+        persistTakeoverPausedPackages()
+    }
     // Keep paused Rich Presence for 10 minutes, then clear it unless playback resumes.
     // Prevent a completed MediaSession that keeps reporting PLAYING at its final
     // position from being republished on the next callback/refresh.
@@ -119,6 +187,7 @@ class MusicSessionListener : NotificationListenerService() {
                 sessionManager = getSystemService(MediaSessionManager::class.java)
             }
             trackingActive = true
+            restoreTakeoverPausedPackages()
             if (!sessionsListenerRegistered) {
                 sessionManager.addOnActiveSessionsChangedListener(
                     sessionsChanged,
@@ -180,7 +249,10 @@ class MusicSessionListener : NotificationListenerService() {
                     isEligibleExternalMusicSession(controller)
             }
             externalSessions.forEach { controller ->
-                runCatching { controller.transportControls.pause() }
+                runCatching {
+                    controller.transportControls.pause()
+                    markTakeoverPaused(controller.packageName)
+                }
             }
             ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
                 "Built-in player requested takeover; paused ${externalSessions.size} active external music session(s)"
@@ -299,6 +371,7 @@ class MusicSessionListener : NotificationListenerService() {
     }
 
     private fun updateSessionsSafely(sessions: List<MediaController>) {
+        updateTakeoverSuppression(sessions)
         val visibleSessions = sessions.filterNot { isVideoSession(it) }
         val current = visibleSessions.toSet()
         controllers.keys.filterNot { it in current }.toList().forEach { controller ->
@@ -704,6 +777,7 @@ class MusicSessionListener : NotificationListenerService() {
         val allowedPackages = preferences.getStringSet("whitelist_packages", emptySet()).orEmpty()
         val candidates = sessions.filter { controller ->
             if (whitelistEnabled && controller.packageName !in allowedPackages) return@filter false
+            if (controller.packageName in takeoverPausedPackages) return@filter false
             val metadata = controller.metadata ?: return@filter false
             val title = metadata.firstNonBlankText(
                 MediaMetadata.METADATA_KEY_TITLE,
@@ -774,6 +848,7 @@ class MusicSessionListener : NotificationListenerService() {
         }
 
         private const val PAUSED_PRESENCE_TIMEOUT_MS = 10 * 60 * 1000L
+        private const val TAKEOVER_SUPPRESSION_TTL_MS = 30 * 60 * 1000L
         private const val SESSION_REFRESH_RETRY_MS = 1_500L
     }
 
