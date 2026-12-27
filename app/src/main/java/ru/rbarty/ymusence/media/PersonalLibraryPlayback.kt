@@ -616,10 +616,11 @@ private fun LibraryCloseButton(modifier: Modifier = Modifier, onClick: () -> Uni
             .semantics { contentDescription = "Close player" },
         contentAlignment = Alignment.Center
     ) {
+        val closeTint = Muted
         Canvas(Modifier.size(18.dp)) {
             val stroke = 2.dp.toPx()
-            drawLine(Muted, Offset(4.dp.toPx(), 4.dp.toPx()), Offset(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            drawLine(Muted, Offset(size.width - 4.dp.toPx(), 4.dp.toPx()), Offset(4.dp.toPx(), size.height - 4.dp.toPx()), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(closeTint, Offset(4.dp.toPx(), 4.dp.toPx()), Offset(size.width - 4.dp.toPx(), size.height - 4.dp.toPx()), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(closeTint, Offset(size.width - 4.dp.toPx(), 4.dp.toPx()), Offset(4.dp.toPx(), size.height - 4.dp.toPx()), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
         }
     }
 }
