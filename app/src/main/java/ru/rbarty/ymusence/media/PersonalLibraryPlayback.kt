@@ -591,7 +591,7 @@ private fun LibraryTransportIcon(kind: String, color: Color) {
 
 @Composable
 internal fun MusicArtworkPlaceholder(modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Box(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .background(
@@ -607,7 +607,7 @@ internal fun MusicArtworkPlaceholder(modifier: Modifier = Modifier) {
             drawCircle(Color.White.copy(alpha = .08f), radius = radius * 1.3f, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
             drawCircle(Color.White.copy(alpha = .12f), radius = radius, center = center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
         }
-        Text("♫", color = Color(0xFFE9D5FF), fontSize = 64.sp)
+        Text("♫", color = Color(0xFFE9D5FF), fontSize = (maxWidth.value * .42f).sp)
     }
 }
 
