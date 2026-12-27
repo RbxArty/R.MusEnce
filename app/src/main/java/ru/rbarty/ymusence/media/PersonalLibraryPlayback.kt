@@ -552,7 +552,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                 AnimatedContent(
                     // Include the track ID so artwork and lyrics crossfade when
                     // the queue advances, not only when the lyrics toggle changes.
-                    targetState = state.track.id to showLyrics,
+                    targetState = state.track to showLyrics,
                     label = "player_artwork_lyrics_transition",
                     transitionSpec = {
                         (fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
@@ -562,16 +562,19 @@ internal fun PersonalLibraryFullPlayerScreen(
                                     scaleOut(targetScale = 0.992f, animationSpec = tween(260, easing = FastOutSlowInEasing))
                             )
                     }
-                ) { (_, lyricsVisible) ->
+                ) { (displayTrack, lyricsVisible) ->
+                    val displayArtwork = remember(displayTrack.id) {
+                        PersonalMediaLibraryStore.loadArtwork(context, displayTrack)
+                    }
                     if (lyricsVisible) {
                         PersonalLibraryLyricsPanel(
-                            track = state.track,
+                            track = displayTrack,
                             positionMs = state.positionMs,
                             durationMs = state.durationMs,
                             modifier = Modifier.fillMaxWidth().size(250.dp)
                         )
-                    } else if (artwork != null) {
-                        Image(artwork.asImageBitmap(), contentDescription = state.track.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
+                    } else if (displayArtwork != null) {
+                        Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxWidth().size(250.dp), contentScale = ContentScale.Crop)
                     } else {
                         MusicArtworkPlaceholder(Modifier.fillMaxWidth().size(250.dp))
                     }
