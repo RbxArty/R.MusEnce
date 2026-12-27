@@ -22,6 +22,7 @@ import ru.rbarty.ymusence.media.MusicSessionState
 object DiscordPresenceRuntime {
     private var bridge: DiscordSocialSdkBridge? = null
     @Volatile private var musicEnabled: Boolean = false
+    @Volatile private var taskDismissed: Boolean = false
     private var stalePresenceClearedForProcess = false
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -47,6 +48,7 @@ object DiscordPresenceRuntime {
 
     @Synchronized
     fun initialize(activity: Activity, prefs: SharedPreferences): Boolean {
+        taskDismissed = false
         musicEnabled = prefs.getBoolean("discordPresenceEnabled", false)
         registerNetworkRecovery(activity.applicationContext)
         prefs.edit().remove("videoPresenceEnabled").apply()
@@ -148,7 +150,33 @@ object DiscordPresenceRuntime {
     }
 
     fun onTrackChanged(track: MusicTrack?) {
+        if (taskDismissed) return
         publishTrack(track)
+    }
+
+    /**
+     * Called when Android removes the app task from Recents. Clear Discord RPC
+     * and detach its process-wide workers so the notification listener cannot
+     * republish a stale track after the UI task has been dismissed.
+     */
+    @Synchronized
+    fun onAppTaskRemoved() {
+        taskDismissed = true
+        pendingClearTask?.let(retryHandler::removeCallbacks)
+        pendingClearTask = null
+        clearPendingUpdates()
+        val current = bridge
+        current?.clear()
+        current?.close()
+        bridge = null
+        networkCallback?.let { callback ->
+            runCatching { connectivityManager?.unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
+        connectivityManager = null
+        activeNetwork = null
+        hasObservedNetwork = false
+        PresenceDiagnostics.record("App task removed; Discord Rich Presence cleared and runtime stopped")
     }
 
     @Synchronized
