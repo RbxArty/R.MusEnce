@@ -190,7 +190,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 val tracks = PersonalMediaLibraryStore.load(appContext)
                 val nextTrack = if (shuffle) {
                     tracks.filterNot { it.id == completed.id }.randomOrNull()
-                        ?: tracks.firstOrNull { it.id == completed.id }
+                        ?: if (repeatMode == 1) tracks.firstOrNull { it.id == completed.id } else null
                 } else {
                     val index = tracks.indexOfFirst { it.id == completed.id }
                     tracks.getOrNull(index + 1) ?: if (repeatMode == 1) tracks.firstOrNull() else null
