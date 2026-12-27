@@ -117,7 +117,7 @@ class DiscordPresenceMapperTest {
             1_000L
         )
         assertEquals(
-            "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.svg",
+            "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.png",
             nonHttpsArtwork!!.artworkUrl
         )
     }
