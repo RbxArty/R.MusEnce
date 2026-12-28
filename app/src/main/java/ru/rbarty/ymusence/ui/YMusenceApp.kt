@@ -590,7 +590,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             }
                             val restoredHash = MessageDigest.getInstance("SHA-256")
                                 .digest(restoredJson.toByteArray(Charsets.UTF_8))
-                                .joinToString("") { byte -> "%02x".format(it) }
+                                .joinToString("") { byte -> "%02x".format(byte) }
                             syncPrefs.edit()
                                 .putString(uploadedHashKey, restoredHash)
                                 .putString(cloudVersionKey, cloudVersion)
