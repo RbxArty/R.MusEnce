@@ -67,8 +67,11 @@ object PresenceMapper {
             // Discord displays the application icon when large_image is omitted.
             // Use the same branded music placeholder as the app UI when no cover was found.
             artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl) ?: PLACEHOLDER_ARTWORK_URL,
-            // The Open action is intentionally consistent for external and built-in playback.
-            buttonUrl = ALL_RELEASES_URL
+            // Built-in playback links to R.MusEnce releases; external sources retain their own URLs.
+            buttonUrl = when (track.packageName.lowercase()) {
+                "ru.rbarty.ymusence", "ru.rbarty.ymusence.debug", "ru.rbarty.ymusence.release" -> ALL_RELEASES_URL
+                else -> track.mediaUrl?.let(::validatedHttpsUrl) ?: serviceLandingPage(track.packageName)
+            }
         )
     }
 
