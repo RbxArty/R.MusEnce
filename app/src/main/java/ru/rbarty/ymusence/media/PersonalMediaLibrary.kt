@@ -137,6 +137,7 @@ internal object PersonalMediaLibraryStore {
             artworkUrl = artworkUrl
         )
         save(context, load(context).filterNot { it.id == id } + track)
+        clearDeleted(context, id)
         return track
     }
 
@@ -496,14 +497,14 @@ internal fun sortPersonalLibraryTracks(
             // then Russian titles, then English titles.
             fun group(title: String): Int = when {
                 title.firstOrNull()?.let { it in 'А'..'я' || it in 'Ё'..'ё' } == true -> 1
-                title.firstOrNull()?.let { it in 'A'..'Z' || it in 'a'..'z' } == true -> 2
+                title.firstOrNull()?.isLetter() == true -> 2
                 else -> 0
             }
             tracks.sortedWith { a, b ->
                 val ga = group(a.title.trim())
                 val gb = group(b.title.trim())
                 if (ga != gb) ga.compareTo(gb) else {
-                    val collator = if (ga == 0) russian else english
+                    val collator = if (ga == 1) russian else english
                     collator.compare(a.title.trim(), b.title.trim())
                 }
             }
