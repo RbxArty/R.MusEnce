@@ -36,7 +36,7 @@ internal fun TypographySettingsScreen(
         "rubik" to stringResource(R.string.font_family_rubik),
         "onest" to stringResource(R.string.font_family_onest),
         "nunito" to stringResource(R.string.font_family_nunito),
-        "space_grotesk" to stringResource(R.string.font_family_space_grotesk)
+        "ibm_plex_sans" to stringResource(R.string.font_family_ibm_plex_sans)
     )
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
