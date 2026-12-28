@@ -88,6 +88,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 import ru.rbarty.ymusence.BuildConfig
 import ru.rbarty.ymusence.R
@@ -202,7 +203,13 @@ private fun fieldColors() = OutlinedTextFieldDefaults.colors(
 @Composable
 fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotificationSettings: () -> Unit) {
     val context = LocalContext.current
-    val largeFontScale = LocalDensity.current.fontScale >= 1.1f
+    val systemDensity = LocalDensity.current
+    val typographyPrefs = remember(context) { context.getSharedPreferences("app_typography", Context.MODE_PRIVATE) }
+    var selectedFontId by remember { mutableStateOf(typographyPrefs.getString("family", "inter")?.takeIf { it in setOf("inter", "manrope", "rubik", "onest", "nunito", "space_grotesk") } ?: "inter") }
+    var fontSizePercent by remember { mutableIntStateOf(typographyPrefs.getInt("size_percent", 100).coerceIn(80, 140)) }
+    val appFontScale = fontSizePercent / 100f
+    val selectedFontFamily = remember(selectedFontId) { appFontFamily(selectedFontId) }
+    val largeFontScale = appFontScale >= 1.1f
     val themePrefs = remember(context) { context.getSharedPreferences("appearance", Context.MODE_PRIVATE) }
     val localeManager = remember(context) { context.getSystemService(android.app.LocaleManager::class.java) }
     var selectedLanguage by remember {
@@ -214,8 +221,14 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
     val effectiveTheme = selectedTheme
     val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent); "dark" -> Color(darkAccent); else -> Color(0xFF9A35FF) }
-    CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
-    MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme, effectiveAccent)) {
+    CompositionLocalProvider(
+        LocalAppearance provides effectiveTheme,
+        LocalDensity provides Density(systemDensity.density, appFontScale)
+    ) {
+    MaterialTheme(
+        colorScheme = appearanceColorScheme(effectiveTheme, effectiveAccent),
+        typography = appTypography(selectedFontFamily)
+    ) {
     var page by remember { mutableStateOf("home") }
     var selectedWrappedYear by remember { mutableIntStateOf(java.time.LocalDate.now().year - 1) }
     val pageHistory = remember { mutableStateListOf<String>() }
@@ -1285,12 +1298,29 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             )
                             Panel(stringResource(R.string.settings_title), accent = true) {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
+                                GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
                                 GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
                                 GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
                                 GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
                             }
+                        }
+                        "settings_typography" -> {
+                            PageHeading(stringResource(R.string.typography_title), stringResource(R.string.settings_title))
+                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            TypographySettingsScreen(
+                                selectedFontId = selectedFontId,
+                                fontSizePercent = fontSizePercent,
+                                onFontSelected = { id ->
+                                    selectedFontId = id
+                                    typographyPrefs.edit().putString("family", id).apply()
+                                },
+                                onFontSizeChanged = { value ->
+                                    fontSizePercent = value.coerceIn(80, 140)
+                                    typographyPrefs.edit().putInt("size_percent", fontSizePercent).apply()
+                                }
+                            )
                         }
                         "settings_personalization" -> {
                             PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
