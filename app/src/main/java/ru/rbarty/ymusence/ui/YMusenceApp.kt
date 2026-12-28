@@ -446,11 +446,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 val cloudVersion = withContext(Dispatchers.IO) {
                     accountClient.loadListeningHistoryUpdatedAt(session)
                 }
+                val cloudDayVersions = withContext(Dispatchers.IO) {
+                    accountClient.loadListeningHistoryDayVersions(session)
+                }
+                val hasCloudHistory = !cloudVersion.isNullOrBlank() || cloudDayVersions.isNotEmpty()
                 val localHasHistory = localStats.timeMs > 0L || localStats.plays > 0
-                if (cloudVersion.isNullOrBlank()) {
+                if (!hasCloudHistory) {
                     if (localHasHistory) {
                         val localHistory = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
-                        withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
+                        withContext(Dispatchers.IO) { accountClient.saveListeningHistoryAsDays(session, localHistory) }
                         context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                             .edit().putBoolean("enabled:${session.userId}", true).apply()
                     }
@@ -2256,7 +2260,7 @@ when (page) {
                                             accountScope?.launch {
                                                 try {
                                                     val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
-                                                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                                                    withContext(Dispatchers.IO) { accountClient.saveListeningHistoryAsDays(session, history) }
                                                     context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                                                         .edit().putBoolean("enabled:${session.userId}", true).apply()
                                                     showAccountNotice(context.getString(R.string.account_uploaded))
