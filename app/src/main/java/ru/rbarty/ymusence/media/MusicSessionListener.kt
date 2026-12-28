@@ -65,6 +65,7 @@ class MusicSessionListener : NotificationListenerService() {
     private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverObservedMissingPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverObservedPausedPackages = ConcurrentHashMap.newKeySet<String>()
+    private val takeoverLastPositions = ConcurrentHashMap<String, Pair<Long, Long>>()
     private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
     // External PAUSED sessions are accepted only after this process has observed
     // that package actively playing. This prevents Android-restored stale sessions
@@ -85,6 +86,7 @@ class MusicSessionListener : NotificationListenerService() {
         takeoverPausedPackages.clear()
         takeoverObservedMissingPackages.clear()
         takeoverObservedPausedPackages.clear()
+        takeoverLastPositions.clear()
         takeoverSuppressedAt.clear()
         preferences.edit().remove("takeover_paused_packages").apply()
         if (hadPersistedLocks) {
@@ -108,6 +110,7 @@ class MusicSessionListener : NotificationListenerService() {
         takeoverPausedPackages.add(packageName)
         takeoverObservedMissingPackages.remove(packageName)
         takeoverObservedPausedPackages.remove(packageName)
+        takeoverLastPositions.remove(packageName)
         takeoverSuppressedAt[packageName] = System.currentTimeMillis()
         persistTakeoverPausedPackages()
     }
@@ -129,28 +132,42 @@ class MusicSessionListener : NotificationListenerService() {
                 ) }) {
                 takeoverObservedPausedPackages.add(pkg)
             }
-            val isActiveAgain = packageSessions.any { controller ->
+            val now = SystemClock.elapsedRealtime()
+            val activeControllers = packageSessions.filter { controller ->
                 controller.playbackState?.state in setOf(
                     PlaybackState.STATE_PLAYING,
                     PlaybackState.STATE_BUFFERING,
                     PlaybackState.STATE_CONNECTING
                 )
             }
+            var playbackAdvanced = false
+            activeControllers.forEach { controller ->
+                val position = controller.playbackState?.position ?: return@forEach
+                val previous = takeoverLastPositions.put(pkg, position to now)
+                if (previous != null && now - previous.second >= 450L &&
+                    position > previous.first + 250L) {
+                    playbackAdvanced = true
+                }
+            }
+            val isActiveAgain = activeControllers.isNotEmpty()
             val observedPauseOrRemoval = takeoverObservedPausedPackages.contains(pkg) ||
                 takeoverObservedMissingPackages.contains(pkg)
-            val suppressionAgeMs = System.currentTimeMillis() - (takeoverSuppressedAt[pkg] ?: 0L)
-            // Do not unlock merely because the old session ignored pause and still
-            // reports PLAYING. Require an observed paused/stopped state or removal,
-            // followed by a fresh active state from the user.
-            if (isActiveAgain && observedPauseOrRemoval &&
+            val suppressionAgeMs = now - (takeoverSuppressedAt[pkg] ?: now)
+            val builtInActive = PersonalLibraryPlaybackController.isBuiltInPlaybackActive()
+            // Some external players ignore pause and keep reporting PLAYING. Once
+            // built-in playback ends, accept that session only if its position is
+            // genuinely advancing; a stale session frozen at the end of a track
+            // must remain suppressed until the user actually resumes playback.
+            if (isActiveAgain && (observedPauseOrRemoval || playbackAdvanced) &&
                 suppressionAgeMs >= EXTERNAL_RESUME_UNLOCK_DELAY_MS &&
-                !PersonalLibraryPlaybackController.isBuiltInPlaybackActive()) {
+                !builtInActive) {
                 takeoverPausedPackages.remove(pkg)
                 takeoverObservedMissingPackages.remove(pkg)
                 takeoverObservedPausedPackages.remove(pkg)
+                takeoverLastPositions.remove(pkg)
                 takeoverSuppressedAt.remove(pkg)
                 ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                    "External takeover lock released after an observed pause/removal and new playback: $pkg"
+                    "External takeover lock released after verified resumed playback: $pkg; positionAdvanced=$playbackAdvanced"
                 )
             }
         }
