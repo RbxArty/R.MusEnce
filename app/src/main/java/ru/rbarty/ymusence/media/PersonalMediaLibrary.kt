@@ -201,6 +201,17 @@ internal object PersonalMediaLibraryStore {
                     while (true) {
                         val count = source.read(buffer)
                         if (count < 0) break
+                        if (count == 0) {
+                            // Be defensive with provider streams that transiently return zero.
+                            val singleByte = source.read()
+                            if (singleByte < 0) break
+                            total++
+                            require(total <= MAX_TRACK_BYTES) {
+                                context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit)
+                            }
+                            output.write(singleByte)
+                            continue
+                        }
                         total += count
                         require(total <= MAX_TRACK_BYTES) {
                             context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit)
