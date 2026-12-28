@@ -182,62 +182,84 @@ internal object PersonalMediaLibraryStore {
             .filter { it.isLetterOrDigit() }.take(8).ifBlank { "audio" }
         val localName = "$id.$extension"
         val target = File(directory(context), localName)
-        val input = resolver.openInputStream(uri) ?: error(context.getString(ru.rbarty.ymusence.R.string.library_open_audio_failed))
-        input.use { source ->
-            FileOutputStream(target).use { output ->
-                val buffer = ByteArray(64 * 1024)
-                var total = 0L
-                while (true) {
-                    val count = source.read(buffer)
-                    if (count < 0) break
-                    total += count
-                    require(total <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit) }
-                    output.write(buffer, 0, count)
+        val artworkFile = File(directory(context), "$id.jpg")
+        try {
+            val input = resolver.openInputStream(uri)
+                ?: error(context.getString(ru.rbarty.ymusence.R.string.library_open_audio_failed))
+            input.use { source ->
+                FileOutputStream(target).use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val count = source.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= MAX_TRACK_BYTES) {
+                            context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit)
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                    output.fd.sync()
                 }
             }
-        }
-        val retriever = MediaMetadataRetriever()
-        val metadata = runCatching {
-            retriever.setDataSource(context, Uri.fromFile(target))
-            retriever.embeddedPicture?.let { art ->
-                FileOutputStream(File(directory(context), "$id.jpg")).use { it.write(art) }
+            val retriever = MediaMetadataRetriever()
+            val metadata = try {
+                runCatching {
+                    retriever.setDataSource(context, Uri.fromFile(target))
+                    retriever.embeddedPicture?.let { art ->
+                        FileOutputStream(artworkFile).use { it.write(art) }
+                    }
+                    Triple(
+                        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),
+                        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),
+                        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
+                    )
+                }.getOrNull()
+            } finally {
+                runCatching { retriever.release() }
             }
-            Triple(
-                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE),
-                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST),
-                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
+            val (resolvedTitle, resolvedArtist) = parseTrackName(
+                context, metadata?.first.orEmpty(), metadata?.second.orEmpty(), displayName
             )
-        }.getOrNull()
-        runCatching { retriever.release() }
-        val (resolvedTitle, resolvedArtist) = parseTrackName(
-            context, metadata?.first.orEmpty(), metadata?.second.orEmpty(), displayName
-        )
-        val resolvedAlbum = cleanOptionalTrackMetadata(metadata?.third)
-        if (resolvedArtist.isNotBlank()) {
-            runCatching {
-                TrackArtworkResolver.resolve(
-                    context,
-                    resolvedTitle,
-                    resolvedArtist,
-                    resolvedAlbum,
-                    null,
-                    File(directory(context), "$id.jpg")
-                )
+            val resolvedAlbum = cleanOptionalTrackMetadata(metadata?.third)
+            if (resolvedArtist.isNotBlank()) {
+                runCatching {
+                    TrackArtworkResolver.resolve(
+                        context,
+                        resolvedTitle,
+                        resolvedArtist,
+                        resolvedAlbum,
+                        null,
+                        artworkFile
+                    )
+                }
             }
+            val rawMime = resolver.getType(uri)?.lowercase()
+            val mime = rawMime?.takeIf {
+                it in setOf("audio/mpeg", "audio/mp4", "audio/aac", "audio/flac", "audio/wav",
+                    "audio/x-wav", "audio/ogg", "audio/opus", "audio/webm", "audio/3gpp", "audio/amr")
+            } ?: "application/octet-stream"
+            return PersonalLibraryTrack(
+                id = id,
+                title = TrackMetadataSanitizer.cleanTitle(resolvedTitle)
+                    .ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
+                artist = TrackMetadataSanitizer.cleanArtist(resolvedArtist),
+                album = resolvedAlbum,
+                mimeType = mime,
+                localFileName = localName
+            )
+        } catch (error: Exception) {
+            // A failed import must never leave a partial/orphaned media file behind.
+            target.delete()
+            artworkFile.delete()
+            throw error
         }
-        val rawMime = resolver.getType(uri)?.lowercase()
-        val mime = rawMime?.takeIf {
-            it in setOf("audio/mpeg", "audio/mp4", "audio/aac", "audio/flac", "audio/wav",
-                "audio/x-wav", "audio/ogg", "audio/opus", "audio/webm", "audio/3gpp", "audio/amr")
-        } ?: "application/octet-stream"
-        return PersonalLibraryTrack(
-            id = id,
-            title = TrackMetadataSanitizer.cleanTitle(resolvedTitle).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
-            artist = TrackMetadataSanitizer.cleanArtist(resolvedArtist),
-            album = resolvedAlbum,
-            mimeType = mime,
-            localFileName = localName
-        )
+    }
+
+    /** Removes files from a batch that was not committed to the library index. */
+    fun discardUncommittedImport(context: Context, track: PersonalLibraryTrack) {
+        File(directory(context), track.localFileName).delete()
+        File(directory(context), "${track.id}.jpg").delete()
     }
 
     fun remove(context: Context, track: PersonalLibraryTrack) {
@@ -431,11 +453,26 @@ internal fun PersonalMediaLibraryScreen(
             scope.launch {
                 busy = true
                 try {
+                    val existingTracks = tracks.toList()
                     val imported = withContext(Dispatchers.IO) {
-                        uris.map { PersonalMediaLibraryStore.import(context, it) }
+                        val batch = mutableListOf<PersonalLibraryTrack>()
+                        try {
+                            uris.forEach { uri -> batch += PersonalMediaLibraryStore.import(context, uri) }
+                            batch
+                        } catch (error: Exception) {
+                            batch.forEach { PersonalMediaLibraryStore.discardUncommittedImport(context, it) }
+                            throw error
+                        }
                     }
-                    val merged = (tracks.toList() + imported).distinctBy { it.id }
-                    withContext(Dispatchers.IO) { PersonalMediaLibraryStore.save(context, merged) }
+                    val merged = (existingTracks + imported).distinctBy { it.id }
+                    try {
+                        withContext(Dispatchers.IO) { PersonalMediaLibraryStore.save(context, merged) }
+                    } catch (error: Exception) {
+                        withContext(Dispatchers.IO) {
+                            imported.forEach { PersonalMediaLibraryStore.discardUncommittedImport(context, it) }
+                        }
+                        throw error
+                    }
                     tracks.clear()
                     tracks.addAll(merged)
                     if (accountSession != null) {
