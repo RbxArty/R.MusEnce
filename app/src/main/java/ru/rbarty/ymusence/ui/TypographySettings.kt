@@ -6,8 +6,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.*
+import kotlin.math.roundToInt
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -157,24 +164,46 @@ private fun CustomTextSizeSlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = SliderDefaults.colors(
-        thumbColor = MaterialTheme.colorScheme.primary,
-        activeTrackColor = MaterialTheme.colorScheme.primary,
-        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-        activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = .72f),
-        inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .35f)
-    )
-    Slider(
-        value = value.coerceIn(80f, 140f),
-        onValueChange = { raw ->
-            val snapped = (raw / 5f).toInt() * 5f
-            onValueChange(snapped.coerceIn(80f, 140f))
-        },
-        valueRange = 80f..140f,
-        steps = 11,
-        modifier = modifier.height(48.dp),
-        colors = colors
-    )
+    val active = MaterialTheme.colorScheme.primary
+    val inactive = MaterialTheme.colorScheme.surfaceVariant
+    val latestChange by rememberUpdatedState(onValueChange)
+    val fraction = ((value - 80f) / 60f).coerceIn(0f, 1f)
+    Canvas(
+        modifier.height(48.dp)
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(80f, 140f), 80f..140f, 11)
+                setProgress { target ->
+                    latestChange((target / 5f).roundToInt().times(5f).coerceIn(80f, 140f))
+                    true
+                }
+            }
+            .pointerInput(Unit) {
+                val inset = 10.dp.toPx()
+                fun update(x: Float) {
+                    val f = ((x - inset) / (size.width - 2 * inset).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    latestChange(80f + (f * 12f).roundToInt() * 5f)
+                }
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    update(down.position.x)
+                    down.consume()
+                    do {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        update(change.position.x)
+                        change.consume()
+                    } while (change.pressed)
+                }
+            }
+    ) {
+        val inset = 10.dp.toPx()
+        val end = (size.width - inset).coerceAtLeast(inset)
+        val y = center.y
+        val x = inset + (end - inset) * fraction
+        drawLine(inactive, Offset(inset, y), Offset(end, y), 6.dp.toPx(), StrokeCap.Round)
+        drawLine(active, Offset(inset, y), Offset(x, y), 6.dp.toPx(), StrokeCap.Round)
+        drawCircle(active, 9.dp.toPx(), Offset(x, y))
+    }
 }
 
 @Composable
