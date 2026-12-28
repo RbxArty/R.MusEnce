@@ -9,6 +9,7 @@ import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import java.util.zip.GZIPInputStream
 
 /**
  * Structured, user-safe diagnostic for failed Supabase requests.
@@ -62,7 +63,7 @@ class SupabaseAccountClient(
     private val projectUrl: String = PROJECT_URL,
     private val publishableKey: String = PUBLISHABLE_KEY,
     private val connectTimeoutMs: Int = 12_000,
-    private val readTimeoutMs: Int = 20_000
+    private val readTimeoutMs: Int = 60_000
 ) {
     private val gson = Gson()
     private val refreshLock = Any()
@@ -383,6 +384,7 @@ class SupabaseAccountClient(
             connection.setRequestProperty("apikey", publishableKey)
             connection.setRequestProperty("Authorization", "Bearer $bearer")
             connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("Accept-Encoding", "gzip")
             contentType?.let { connection.setRequestProperty("Content-Type", it) }
             extraHeaders.forEach { (key, value) -> connection.setRequestProperty(key, value) }
             if (body != null) {
@@ -482,7 +484,8 @@ class SupabaseAccountClient(
             }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-            val response = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val decodedStream = if (connection.contentEncoding.equals("gzip", ignoreCase = true) && stream != null) GZIPInputStream(stream) else stream
+            val response = decodedStream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
             if (status !in 200..299) {
                 throw SupabaseRequestException.fromResponse(
                     method = method,
