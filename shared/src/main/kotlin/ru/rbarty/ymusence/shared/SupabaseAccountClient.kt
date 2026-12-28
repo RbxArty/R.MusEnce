@@ -440,11 +440,19 @@ class SupabaseAccountClient(
             ).asJsonArray
             rows.forEach { element ->
                 val row = element.asJsonObject
+                val trackId = row.get("track_id").asString
+                val streamUrl = row.get("stream_url").asString
+                val remoteId = streamUrl.substringAfter("/tracks/", "").substringBefore("/stream")
+                if (!streamUrl.startsWith("https://api.audius.co/v1/tracks/") ||
+                    remoteId.isBlank() ||
+                    !remoteId.all { it.isLetterOrDigit() || it == '-' || it == '_' } ||
+                    trackId != "audius-$remoteId"
+                ) return@forEach
                 tracks += CloudLibraryStreamTrack(
-                    trackId = row.get("track_id").asString,
+                    trackId = trackId,
                     title = row.get("title").asString,
                     artist = row.get("artist").asString,
-                    streamUrl = row.get("stream_url").asString,
+                    streamUrl = streamUrl,
                     artworkUrl = row.get("artwork_url")?.takeUnless { it.isJsonNull }?.asString,
                     updatedAt = row.get("updated_at").asString,
                     deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
@@ -458,14 +466,16 @@ class SupabaseAccountClient(
 
     /** Upserts stream metadata only; audio itself remains hosted by Audius. */
     fun savePersonalLibraryStream(session: AccountSession, track: CloudLibraryStreamTrack) {
-        require(track.trackId.startsWith("audius-"))
+        val remoteId = track.streamUrl.substringAfter("/tracks/", "").substringBefore("/stream")
         require(track.streamUrl.startsWith("https://api.audius.co/v1/tracks/"))
+        require(remoteId.isNotBlank() && remoteId.all { it.isLetterOrDigit() || it == '-' || it == '_' })
+        require(track.trackId == "audius-$remoteId")
         require(track.artworkUrl.isNullOrBlank() || track.artworkUrl.startsWith("https://"))
         val body = JsonObject().apply {
             addProperty("user_id", session.userId)
             addProperty("track_id", track.trackId)
-            addProperty("title", track.title)
-            addProperty("artist", track.artist)
+            addProperty("title", track.title.take(240).ifBlank { "Unknown track" })
+            addProperty("artist", track.artist.take(240))
             addProperty("stream_url", track.streamUrl)
             if (track.artworkUrl.isNullOrBlank()) {
                 add("artwork_url", com.google.gson.JsonNull.INSTANCE)

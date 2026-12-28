@@ -93,6 +93,13 @@ internal data class PersonalLibraryTrack(
     val artworkUrl: String? = null
 )
 
+internal fun audiusLibraryTrackId(streamUrl: String): String? {
+    if (!streamUrl.startsWith("https://api.audius.co/v1/tracks/")) return null
+    val remoteId = streamUrl.substringAfter("/tracks/", "").substringBefore("/stream")
+    if (remoteId.isBlank() || !remoteId.all { it.isLetterOrDigit() || it == '-' || it == '_' }) return null
+    return "audius-$remoteId"
+}
+
 internal object PersonalMediaLibraryStore {
 
     fun addOnline(
@@ -105,10 +112,8 @@ internal object PersonalMediaLibraryStore {
         require(streamUrl.startsWith("https://api.audius.co/v1/tracks/")) {
             "Invalid music stream URL"
         }
-        val remoteId = streamUrl.substringAfter("/tracks/").substringBefore("/stream")
-            .takeIf { it.isNotBlank() && it.all { character -> character.isLetterOrDigit() || character == '-' || character == '_' } }
+        val id = audiusLibraryTrackId(streamUrl)
             ?: error("Invalid online track ID")
-        val id = "audius-$remoteId"
         val artworkFile = File(directory(context), "$id.jpg")
         if (!artworkUrl.isNullOrBlank() && artworkUrl.startsWith("https://")) {
             runCatching {
@@ -423,9 +428,8 @@ internal suspend fun syncPersonalMediaLibrary(
         if (remote != null && remote.deletedAt.isNullOrBlank()) {
             client.deletePersonalLibraryStream(session, id)
         }
-        if (remote == null || remote.deletedAt.isNullOrBlank()) {
-            PersonalMediaLibraryStore.clearDeleted(context, id)
-        }
+        // The remote delete either just completed or its tombstone already exists.
+        PersonalMediaLibraryStore.clearDeleted(context, id)
     }
     val remotelyDeletedStreamIds = cloudStreams.filter { !it.deletedAt.isNullOrBlank() }
         .map { it.trackId }.toSet()
@@ -508,8 +512,8 @@ internal suspend fun syncPersonalMediaLibrary(
     // Include tracks restored from cloud before persisting the merged library.
     local = PersonalMediaLibraryStore.load(context)
     val knownCloudIds = cloud.map { it.id }.toSet()
-    // Streaming catalogue entries (for example Audius tracks) have no local audio file.
-    // They must stay device-local and must never enter the cloud file-upload path.
+    // Streaming catalogue entries have no local audio file; their account metadata
+    // was synchronized in the separate stream table above and they skip file upload.
     local.filter { it.streamUrl == null && it.id !in knownCloudIds }.forEach { item ->
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
         // A file can disappear between library loading and this sync pass (user deletion,
