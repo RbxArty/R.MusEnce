@@ -36,7 +36,7 @@ data class PresencePayload(
 object PresenceMapper {
     private const val PLACEHOLDER_ARTWORK_URL =
         "https://raw.githubusercontent.com/RbxArty/R.MusEnce/diagnostics/discord-callback-telemetry/assets/rmusence-music-placeholder.png"
-    private const val ALL_RELEASES_URL = "https://github.com/RbxArty/R.MusEnce/releases"
+    private const val RMUSENCE_HOME_URL = "https://rbxarty.github.io/R.MusEnce/"
 
     fun fromTrack(track: PresenceTrack, nowEpochSeconds: Long): PresencePayload? {
         val title = track.title.trim()
@@ -69,7 +69,7 @@ object PresenceMapper {
             artworkUrl = track.artworkUrl?.let(::validatedHttpsUrl) ?: PLACEHOLDER_ARTWORK_URL,
             // Built-in playback links to R.MusEnce releases; external sources retain their own URLs.
             buttonUrl = when (track.packageName.lowercase()) {
-                "ru.rbarty.ymusence", "ru.rbarty.ymusence.debug", "ru.rbarty.ymusence.release" -> ALL_RELEASES_URL
+                "ru.rbarty.ymusence", "ru.rbarty.ymusence.debug", "ru.rbarty.ymusence.release" -> RMUSENCE_HOME_URL
                 else -> track.mediaUrl?.let(::validatedHttpsUrl) ?: serviceLandingPage(track.packageName)
             }
         )
