@@ -239,7 +239,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
     var lightAccent by remember { mutableLongStateOf(themePrefs.getLong("lightAccent", 0xFF7135C8L)) }
     var darkAccent by remember { mutableLongStateOf(themePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
-    val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
+    val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L, 0xFF000000L, 0xFFFFFFFFL)
     val effectiveTheme = when (selectedTheme) {
         "system" -> if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
         else -> selectedTheme
@@ -1482,7 +1482,7 @@ when (page) {
                                                                                         },
                                                                                     contentAlignment = Alignment.Center
                                                                                 ) {
-                                                                                    if (selectedAccent == colorValue) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
+                                                                                    if (selectedAccent == colorValue) Text("✓", color = if (colorValue == 0xFFFFFFFFL) Color.Black else Color.White, fontWeight = FontWeight.Bold)
                                                                                 }
                                                                             }
                                                                         }
