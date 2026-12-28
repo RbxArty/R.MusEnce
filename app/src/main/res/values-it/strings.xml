@@ -249,6 +249,8 @@
     <string name="library_title">La mia raccolta</string>
     <string name="library_subtitle">La tua raccolta personale su tutti i dispositivi</string>
     <string name="library_description">Aggiungi file audio dal dispositivo. Dopo l’accesso, la raccolta e i file audio verranno sincronizzati privatamente con il tuo account.</string>
+    <string name="library_search_hint">Cerca nella libreria multimediale</string>
+    <string name="library_search_empty">Nessun brano corrispondente trovato.</string>
     <string name="library_add_tracks">Aggiungi audio</string>
     <string name="library_imported_synced">Brani aggiunti e sincronizzati.</string>
     <string name="library_imported_local">Brani aggiunti a questo dispositivo.</string>
