@@ -199,7 +199,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                         ?: tracks.firstOrNull()
                 } else {
                     val index = tracks.indexOfFirst { it.id == completed.id }
-                    tracks.getOrNull(index + 1) ?: tracks.firstOrNull()
+                    tracks.getOrNull(index - 1) ?: tracks.lastOrNull()
                 }
                 if (nextTrack != null) play(nextTrack) else stop()
             }
@@ -217,11 +217,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         }
     }
 
-    fun nextTrack() = skipTrack(1)
+    fun nextTrack() = skipTrack(-1)
 
     fun previousTrack() {
         val position = runCatching { player?.currentPosition?.toLong() }.getOrNull() ?: _state.value?.positionMs ?: 0L
-        if (position >= 5000L) seekTo(0L) else skipTrack(-1)
+        if (position >= 5000L) seekTo(0L) else skipTrack(1)
     }
 
     private fun skipTrack(offset: Int) {
@@ -416,7 +416,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         /** Stop the local player as soon as another app becomes the active music source. */
         fun skipNext() { activeController?.get()?.nextTrack() }
         fun skipPrevious() { activeController?.get()?.previousTrack() }
-        fun swipePreviousTrack() { activeController?.get()?.skipTrack(-1) }
+        fun swipePreviousTrack() { activeController?.get()?.previousTrack() }
         fun swipeNextTrack() { activeController?.get()?.nextTrack() }
         fun cycleRepeatMode() { activeController?.get()?.cycleRepeatMode() }
         fun toggleShuffle() { activeController?.get()?.toggleShuffle() }
