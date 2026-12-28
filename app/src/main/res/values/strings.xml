@@ -340,4 +340,6 @@
     <string name="font_family_space_grotesk">Space Grotesk</string>
     <string name="wrapped_next">Next</string>
     <string name="wrapped_previous">Back</string>
+    <string name="library_search_hint">Search your entire library</string>
+    <string name="library_search_empty">No tracks match this search.</string>
 </resources>
