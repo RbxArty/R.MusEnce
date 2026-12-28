@@ -156,16 +156,14 @@ object ListeningStatsStore {
             "r.musence",
             "d.musence"
         )
-        if (normalized in ownApp) {
-            return if (normalized.endsWith(".debug") || normalized == "d.musence") "D.MusEnce" else "R.MusEnce"
-        }
+        if (normalized in ownApp) return "R.MusEnce"
         // Reuse the existing read-only package/display-name mapping for known
         // media apps (for example ru.yandex.music + Яндекс Музыка).
         val resolved = MediaAppNames.displayName(raw, displayLabel.ifBlank { raw })
         val resolvedKey = resolved.trim().lowercase(Locale.ROOT)
         return when (resolvedKey) {
             "ru.rbxarty.y.musence", "ru.rbarty.ymusence", "r.musence" -> "R.MusEnce"
-            "ru.rbxarty.y.musence.debug", "ru.rbarty.ymusence.debug", "d.musence" -> "D.MusEnce"
+            "ru.rbxarty.y.musence.debug", "ru.rbarty.ymusence.debug", "d.musence" -> "R.MusEnce"
             "ru.yandex.music", "yandex music", "яндекс музыка", "yandex музыка" -> "Яндекс Музыка"
             else -> resolved.ifBlank { "Unknown" }
         }
