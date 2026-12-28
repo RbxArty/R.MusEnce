@@ -344,11 +344,11 @@ private suspend fun syncPersonalMediaLibrary(
     PersonalMediaLibraryStore.load(context)
 }
 
-private enum class LibrarySortMode(val label: String) {
-    ADDED("По дате добавления"),
-    TITLE("По названию"),
-    FREQUENCY("По частоте прослушивания"),
-    RECENT("По недавнему прослушиванию")
+private enum class LibrarySortMode(val label: Int) {
+    ADDED(ru.rbarty.ymusence.R.string.ui_sort_added),
+    TITLE(ru.rbarty.ymusence.R.string.ui_sort_title),
+    FREQUENCY(ru.rbarty.ymusence.R.string.ui_sort_frequency),
+    RECENT(ru.rbarty.ymusence.R.string.ui_sort_recent)
 }
 
 private fun libraryTrackKey(track: PersonalLibraryTrack): String =
@@ -615,7 +615,7 @@ internal fun PersonalMediaLibraryScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "⇅  ${LibrarySortMode.valueOf(sortMode).label}",
+                    "⇅  ${androidx.compose.ui.res.stringResource(LibrarySortMode.valueOf(sortMode).label)}",
                     modifier = Modifier.clip(RoundedCornerShape(12.dp))
                         .background(surfaceGradient(listOf(Glass, Deep)))
                         .border(1.dp, standardThemeOutline(), RoundedCornerShape(12.dp))
@@ -649,13 +649,13 @@ internal fun PersonalMediaLibraryScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            "Сортировка медиатеки",
+                            androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_sort_heading),
                             color = Foreground,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "Выбери порядок отображения треков",
+                            androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_sort_description),
                             color = Muted,
                             fontSize = 12.sp
                         )
@@ -702,7 +702,7 @@ internal fun PersonalMediaLibraryScreen(
                                     fontSize = 18.sp
                                 )
                                 Text(
-                                    option.label,
+                                    androidx.compose.ui.res.stringResource(option.label),
                                     modifier = Modifier.weight(1f),
                                     color = if (selected) Foreground else Muted,
                                     fontSize = 14.sp,
