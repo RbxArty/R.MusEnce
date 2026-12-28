@@ -2,6 +2,7 @@ package ru.rbarty.ymusence.media
 
 import android.content.Context
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
+import ru.rbarty.ymusence.ui.LocalAppearance
 import android.util.Log
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
@@ -22,6 +23,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import kotlin.math.sin
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -295,6 +300,18 @@ internal fun PersonalLibraryLyricsPanel(
     // above stays interpolated independently to avoid repainting the lyrics list.
     val syncPositionMs = positionMs + 250L
 
+    // A backward seek must leave manual-scroll mode so the lyrics follow the
+    // newly selected playback position instead of remaining on an old line.
+    LaunchedEffect(track.id) {
+        var previousPositionMs = positionMs
+        snapshotFlow { positionMs }.collect { currentPositionMs ->
+            if (currentPositionMs + 300L < previousPositionMs) {
+                manualScroll = false
+            }
+            previousPositionMs = currentPositionMs
+        }
+    }
+
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
             if (scrolling && !autoScrolling) manualScroll = true
@@ -434,12 +451,14 @@ internal fun PersonalLibraryLyricsPanel(
                         }
                     }
                 }
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(if (fullScreen) 18.dp else 10.dp)
-                ) {
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(vertical = maxHeight / 2),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(if (fullScreen) 18.dp else 10.dp)
+                    ) {
                     itemsIndexed(lines) { index, line ->
                         val active = state.document.isSynced && !manualScroll && index == currentIndex
                         val targetColor = when {
@@ -474,6 +493,7 @@ internal fun PersonalLibraryLyricsPanel(
                                 .padding(horizontal = if (fullScreen) 18.dp else 4.dp)
                         )
                     }
+                    }
                 }
                 if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
             }
@@ -502,8 +522,16 @@ internal fun PersonalLibraryVisualizer(
     )
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
+    val isRMusEnceTheme = LocalAppearance.current == "cosmic"
+    val gradient = Brush.horizontalGradient(
+        if (isRMusEnceTheme) {
+            listOf(Color(0xFF9857FF), Color(0xFFED4BC9), Color(0xFFFF496C))
+        } else {
+            listOf(primary, secondary)
+        }
+    )
     Canvas(modifier = modifier) {
-        val count =  fortyTwo
+        val count = fortyTwo
         val slot = size.width / count
         val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
         val centerY = size.height / 2f
@@ -511,13 +539,11 @@ internal fun PersonalLibraryVisualizer(
             val liveWave = (sin(phase + i * .43f) * .5f + .5f)
             val measuredEnergy = waveform.getOrNull(i)
             val envelope = measuredEnergy?.coerceIn(.08f, 1f) ?: (.24f + .76f * liveWave)
-            val subtlePulse = if (isPlaying && measuredEnergy != null) 0.96f + 0.04f * liveWave else 1f
+            val subtlePulse = if (isPlaying) 0.62f + 0.38f * liveWave else 1f
             val barHeight = (size.height * .82f * envelope * subtlePulse).coerceAtLeast(3.dp.toPx())
             val x = i * slot + (slot - barWidth) / 2f
-            val isPlayed = waveform.isNotEmpty() && i.toFloat() / count <= progressFraction
-            val color = if (isPlayed || i % 3 == 0) primary else secondary
             drawRoundRect(
-                color = color.copy(alpha = .55f + .4f * envelope),
+                brush = gradient,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth)
