@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -229,6 +230,8 @@ internal fun PersonalLibraryLyricsPanel(
     positionMs: Long,
     durationMs: Long,
     isPlaying: Boolean,
+    fullScreen: Boolean = false,
+    onToggleFullscreen: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -274,10 +277,14 @@ internal fun PersonalLibraryLyricsPanel(
             if (scrolling && !autoScrolling) manualScroll = true
         }
     }
-    LaunchedEffect(currentIndex, manualScroll, document?.lines?.size) {
+    LaunchedEffect(currentIndex, manualScroll, document?.lines?.size, fullScreen) {
         if (!manualScroll && currentIndex >= 0) {
             autoScrolling = true
-            runCatching { listState.animateScrollToItem(currentIndex, scrollOffset = -70) }
+            kotlinx.coroutines.delay(24L)
+            val viewportHeight = listState.layoutInfo.viewportSize.height
+            val currentItemHeight = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentIndex }?.size ?: 0
+            val centerOffset = (viewportHeight / 2 - currentItemHeight / 2).coerceAtLeast(0)
+            runCatching { listState.animateScrollToItem(currentIndex, scrollOffset = if (viewportHeight > 0) -centerOffset else -70) }
             autoScrolling = false
         }
     }
@@ -299,6 +306,17 @@ internal fun PersonalLibraryLyricsPanel(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { manualScroll = false }
                         .padding(horizontal = 7.dp, vertical = 4.dp)
+                )
+            }
+            if (onToggleFullscreen != null) {
+                Text(
+                    if (fullScreen) "↙" else "⛶",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.size(34.dp).clip(RoundedCornerShape(9.dp))
+                        .clickable(onClick = onToggleFullscreen)
+                        .padding(3.dp)
                 )
             }
         }
@@ -366,34 +384,40 @@ internal fun PersonalLibraryLyricsPanel(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(if (fullScreen) 18.dp else 10.dp)
                 ) {
                     itemsIndexed(lines) { index, line ->
-                        val active = state.document.isSynced && !manualScroll && index == currentIndex
-                        val targetColor = when {
-                            active -> MaterialTheme.colorScheme.onSurface
-                            manualScroll -> MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f)
+                        AnimatedVisibility(
+                            visible = index >= currentIndex.coerceAtLeast(0),
+                            enter = fadeIn(tween(180, easing = FastOutSlowInEasing)),
+                            exit = fadeOut(tween(420, easing = FastOutSlowInEasing))
+                        ) {
+                            val active = state.document.isSynced && !manualScroll && index == currentIndex
+                            val targetColor = when {
+                                active -> MaterialTheme.colorScheme.onSurface
+                                manualScroll -> MaterialTheme.colorScheme.onSurface.copy(alpha = .82f)
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .72f)
+                            }
+                            val animatedColor by animateColorAsState(
+                                targetValue = targetColor,
+                                animationSpec = tween(260, easing = FastOutSlowInEasing),
+                                label = "lyrics_line_color"
+                            )
+                            val animatedSize by animateFloatAsState(
+                                targetValue = if (active) (if (fullScreen) 23f else 17f) else (if (fullScreen) 17f else 13f),
+                                animationSpec = tween(240, easing = FastOutSlowInEasing),
+                                label = "lyrics_line_size"
+                            )
+                            Text(
+                                line.text,
+                                color = animatedColor,
+                                fontSize = animatedSize.sp,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                                lineHeight = if (active) (if (fullScreen) 30.sp else 22.sp) else (if (fullScreen) 24.sp else 18.sp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = if (fullScreen) 18.dp else 4.dp)
+                            )
                         }
-                        val animatedColor by animateColorAsState(
-                            targetValue = targetColor,
-                            animationSpec = tween(260, easing = FastOutSlowInEasing),
-                            label = "lyrics_line_color"
-                        )
-                        val animatedSize by animateFloatAsState(
-                            targetValue = if (active) 17f else 13f,
-                            animationSpec = tween(240, easing = FastOutSlowInEasing),
-                            label = "lyrics_line_size"
-                        )
-                        Text(
-                            line.text,
-                            color = animatedColor,
-                            fontSize = animatedSize.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                            lineHeight = if (active) 22.sp else 18.sp,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
-                        )
                     }
                 }
             }
