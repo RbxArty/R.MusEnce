@@ -964,20 +964,28 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
 
     LaunchedEffect(installRegistrationId, statsRefreshKey, legalConsentAccepted) {
-        if (!legalConsentAccepted) return@LaunchedEffect
+        if (!legalConsentAccepted) {
+            installCountLoading = false
+            uniqueDeviceCountLoading = false
+            statsRefreshing = false
+            return@LaunchedEffect
+        }
         statsRefreshing = true
         installCountLoading = true
         uniqueDeviceCountLoading = true
-        val results = withContext(Dispatchers.IO) {
-            val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
-            val devices = runCatching { accountClient.globalUserCount() }.getOrNull()
-            installs to devices
+        try {
+            val results = withContext(Dispatchers.IO) {
+                val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
+                val devices = runCatching { accountClient.globalUserCount() }.getOrNull()
+                installs to devices
+            }
+            installCount = results.first
+            uniqueDeviceCount = results.second
+        } finally {
+            installCountLoading = false
+            uniqueDeviceCountLoading = false
+            statsRefreshing = false
         }
-        installCount = results.first
-        uniqueDeviceCount = results.second
-        installCountLoading = false
-        uniqueDeviceCountLoading = false
-        statsRefreshing = false
     }
 
     LaunchedEffect(track?.title, track?.artist, track?.isPlaying, autoTrackDraft) {
