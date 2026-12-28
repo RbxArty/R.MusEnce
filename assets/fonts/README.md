@@ -7,6 +7,6 @@ R.MusEnce bundles the following open-source variable typefaces from the Google F
 - Rubik
 - Onest
 - Nunito
-- Space Grotesk
+- IBM Plex Sans
 
 Each family is distributed under the SIL Open Font License 1.1. The license text is included in this directory. Font files are stored in `app/src/main/res/font`.
