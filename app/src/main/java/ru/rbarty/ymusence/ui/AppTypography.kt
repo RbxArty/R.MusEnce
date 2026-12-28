@@ -25,7 +25,7 @@ private val OnestFamily = variableFont(R.font.onest)
 private val NunitoFamily = variableFont(R.font.nunito)
 private val IbmPlexSansFamily = variableFont(R.font.ibm_plex_sans)
 
-internal fun appFontFamily(id: String): FontFamily = when (id) {
+internal fun appFontFamily(id: String): FontFamily = when (id) {\n    "serif" -> FontFamily.Serif\n    "monospace" -> FontFamily.Monospace
     "manrope" -> ManropeFamily
     "rubik" -> RubikFamily
     "onest" -> OnestFamily
