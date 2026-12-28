@@ -74,43 +74,26 @@ class MainActivity : ComponentActivity() {
 
                 startupStatus = getString(R.string.ui_startup_network)
                 val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-                val network = connectivity.activeNetwork
-                val capabilities = network?.let(connectivity::getNetworkCapabilities)
-                val hasInternetCapability = capabilities?.hasCapability(
-                    NetworkCapabilities.NET_CAPABILITY_INTERNET
-                ) == true
-                val internetValidated = capabilities?.hasCapability(
-                    NetworkCapabilities.NET_CAPABILITY_VALIDATED
-                ) == true
-
-                // Cloud health is diagnostic only: a temporary Supabase/Auth
-                // outage must never be interpreted as "Wi-Fi disconnected".
-                val downstreamKbps = capabilities?.linkDownstreamBandwidthKbps ?: 0
-                val upstreamKbps = capabilities?.linkUpstreamBandwidthKbps ?: 0
-                val bandwidthLooksWeak =
-                    (downstreamKbps > 0 && downstreamKbps < 1_000) ||
-                        (upstreamKbps > 0 && upstreamKbps < 256)
-
-                startupStatus = getString(R.string.ui_startup_services)
-                val probeStartedAt = android.os.SystemClock.elapsedRealtime()
-                val cloudAvailable = if (hasInternetCapability) {
-                    withContext(Dispatchers.IO) {
-                        SupabaseAccountClient(connectTimeoutMs = 3_500, readTimeoutMs = 3_500)
-                            .checkServiceAvailability()
-                    }
-                } else false
-                val probeDurationMs = android.os.SystemClock.elapsedRealtime() - probeStartedAt
-                val probeLooksSlow = cloudAvailable && probeDurationMs >= 2_500L
+                val activeNetwork = connectivity.activeNetwork
+                val activeCapabilities = activeNetwork?.let(connectivity::getNetworkCapabilities)
+                // VPNs can expose an unvalidated active tunnel while the underlying
+                // network still has Internet. Check all available networks and do
+                // not make Supabase availability a prerequisite for opening the app.
+                val hasInternetCapability =
+                    activeCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true ||
+                        connectivity.allNetworks.any { candidate ->
+                            connectivity.getNetworkCapabilities(candidate)
+                                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+                        }
 
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
                 if (elapsed < 900L) delay(900L - elapsed)
 
-                // Offer offline mode for absent/unvalidated connectivity, very
-                // low estimated bandwidth, or a slow/unreachable cloud probe.
-                // This is a choice, not a hard block: users can continue online.
-                val connectionLooksUnreliable =
-                    !hasInternetCapability || !internetValidated ||
-                        bandwidthLooksWeak || !cloudAvailable || probeLooksSlow
+                // This screen is an offline-mode choice, not a cloud-health gate.
+                // A VPN, captive/filtered route, or temporary Supabase outage must
+                // not prevent the user from entering the app. Cloud features report
+                // their own errors when they are actually used.
+                val connectionLooksUnreliable = !hasInternetCapability
 
                 if (connectionLooksUnreliable) {
                     startupStatus = when {
