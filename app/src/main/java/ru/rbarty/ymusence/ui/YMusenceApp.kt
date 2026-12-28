@@ -217,6 +217,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     CompositionLocalProvider(LocalAppearance provides effectiveTheme) {
     MaterialTheme(colorScheme = appearanceColorScheme(effectiveTheme, effectiveAccent)) {
     var page by remember { mutableStateOf("home") }
+    var selectedWrappedYear by remember { mutableIntStateOf(java.time.LocalDate.now().year - 1) }
     val pageHistory = remember { mutableStateListOf<String>() }
     fun navigateToPage(target: String) {
         if (target == page) return
@@ -1433,6 +1434,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 })
                                                             }
                                                             GradientButton(stringResource(R.string.statistics_tab)) { navigateToPage("stats") }
+                                                            GradientButton(stringResource(R.string.wrapped_archive_title)) { navigateToPage("my_wrappeds") }
                                                         }
                         }
                         "settings_apps" -> {
@@ -1589,6 +1591,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "home" -> {
                             PageHeading(stringResource(R.string.home_tab), stringResource(R.string.about_tagline))
+                            if (java.time.LocalDate.now().monthValue == 12) {
+                                WrappedHomeCard { navigateToPage("wrapped") }
+                            }
                             Row(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(19.dp))
                                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(19.dp)).padding(4.dp)) {
                                 PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { navigateToPage("home") }
@@ -1669,6 +1674,26 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", stringResource(R.string.home_feature_editor)) { navigateToPage("editor") }
                             FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", stringResource(R.string.home_feature_rules)) { navigateToPage("automation") }
                             GradientButton(stringResource(R.string.connect_with_us)) { navigateToPage("contact") }
+                        }
+                        "wrapped" -> {
+                            PageHeading(stringResource(R.string.wrapped_title), stringResource(R.string.wrapped_live_caption))
+                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.home_tab), color = AccentText) }
+                            WrappedStoryScreen(ListeningStatsStore.wrappedForYear(java.time.LocalDate.now().year))
+                        }
+                        "my_wrappeds" -> {
+                            PageHeading(stringResource(R.string.wrapped_archive_title), stringResource(R.string.settings_title))
+                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_section_statistics), color = AccentText) }
+                            MyWrappedsScreen { year ->
+                                selectedWrappedYear = year
+                                navigateToPage("wrapped_archive")
+                            }
+                        }
+                        "wrapped_archive" -> {
+                            PageHeading(stringResource(R.string.wrapped_title), stringResource(R.string.wrapped_archived_caption))
+                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.wrapped_archive_title), color = AccentText) }
+                            val archived = ListeningStatsStore.archivedWrapped(selectedWrappedYear)
+                            if (archived != null) WrappedStoryScreen(archived, archived = true)
+                            else Text(stringResource(R.string.wrapped_archive_missing), color = Muted, fontSize = 12.sp)
                         }
                         "contact" -> {
                             PageHeading(stringResource(R.string.connect_with_us), stringResource(R.string.connect_with_us_description))
@@ -1915,6 +1940,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }
                         "stats" -> {
                             PageHeading(stringResource(R.string.statistics_tab), stringResource(R.string.statistics_description))
+                            ListeningStreakCard()
+                            Spacer(Modifier.height(12.dp))
                             ListeningStatisticsScreen()
                         }
                         "account" -> {
