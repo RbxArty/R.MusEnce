@@ -3,7 +3,6 @@ package ru.rbarty.ymusence.ui
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import ru.rbarty.ymusence.R
 
@@ -11,8 +10,7 @@ private fun variableFont(resource: Int, weights: IntRange) = FontFamily(
     *weights.step(100).map { weight ->
         Font(
             resource,
-            FontWeight(weight),
-            variationSettings = FontVariation.Settings(FontVariation.weight(weight))
+            FontWeight(weight)
         )
     }.toTypedArray()
 )
