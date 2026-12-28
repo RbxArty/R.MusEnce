@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +14,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -99,18 +106,13 @@ internal fun TypographySettingsScreen(
                     draftSize = (draftSize - 5f).coerceAtLeast(80f)
                     onFontSizeChanged(draftSize.toInt())
                 }
-                Slider(
+                CustomTextSizeSlider(
                     value = draftSize,
-                    onValueChange = { draftSize = it.coerceIn(80f, 140f) },
-                    onValueChangeFinished = { onFontSizeChanged(draftSize.toInt()) },
-                    valueRange = 80f..140f,
-                    steps = 11,
-                    modifier = Modifier.weight(1f),
-                    colors = SliderDefaults.colors(
-                        thumbColor = MaterialTheme.colorScheme.primary,
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    onValueChange = {
+                        draftSize = it
+                        onFontSizeChanged(it.toInt())
+                    },
+                    modifier = Modifier.weight(1f)
                 )
                 SizeStepButton("+", enabled = draftSize < 140f) {
                     draftSize = (draftSize + 5f).coerceAtMost(140f)
@@ -150,6 +152,70 @@ internal fun TypographySettingsScreen(
             modifier = Modifier.align(Alignment.End)
         ) {
             Text(stringResource(R.string.typography_reset))
+        }
+    }
+}
+
+
+@Composable
+private fun CustomTextSizeSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val active = MaterialTheme.colorScheme.primary
+    val inactive = MaterialTheme.colorScheme.surfaceVariant
+    val dot = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.58f)
+    BoxWithConstraints(modifier.height(58.dp)) {
+        val widthPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxWidth.toPx() }
+        Canvas(
+            Modifier.fillMaxWidth().height(58.dp)
+                .pointerInput(widthPx) {
+                    detectTapGestures { point ->
+                        val fraction = (point.x / size.width).coerceIn(0f, 1f)
+                        onValueChange((80f + fraction * 60f).let { (it / 5f).toInt() * 5f }.coerceIn(80f, 140f))
+                    }
+                }
+                .pointerInput(widthPx) {
+                    detectDragGestures { change, _ ->
+                        val fraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                        onValueChange((80f + fraction * 60f).let { (it / 5f).toInt() * 5f }.coerceIn(80f, 140f))
+                        change.consume()
+                    }
+                }
+        ) {
+            val centerY = size.height / 2f
+            val trackHeight = 16.dp.toPx()
+            val thumbWidth = 10.dp.toPx()
+            val thumbHeight = 54.dp.toPx()
+            val fraction = ((value - 80f) / 60f).coerceIn(0f, 1f)
+            val thumbX = size.width * fraction
+            drawRoundRect(
+                color = inactive,
+                topLeft = Offset(0f, centerY - trackHeight / 2f),
+                size = androidx.compose.ui.geometry.Size(size.width, trackHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight / 2f)
+            )
+            drawRoundRect(
+                color = active,
+                topLeft = Offset(0f, centerY - trackHeight / 2f),
+                size = androidx.compose.ui.geometry.Size(thumbX.coerceAtLeast(trackHeight / 2f), trackHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(trackHeight / 2f)
+            )
+            for (step in 0..12) {
+                val x = size.width * step / 12f
+                drawCircle(
+                    color = if (step <= ((value - 80f) / 5f).toInt()) inactive else active,
+                    radius = 3.dp.toPx(),
+                    center = Offset(x, centerY)
+                )
+            }
+            drawRoundRect(
+                color = active,
+                topLeft = Offset((thumbX - thumbWidth / 2f).coerceIn(0f, size.width - thumbWidth), centerY - thumbHeight / 2f),
+                size = androidx.compose.ui.geometry.Size(thumbWidth, thumbHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(thumbWidth / 2f)
+            )
         }
     }
 }
