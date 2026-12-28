@@ -2,6 +2,8 @@ package ru.rbarty.ymusence.shared
 
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import java.net.HttpURLConnection
 import java.net.URL
@@ -181,6 +183,61 @@ class SupabaseAccountClient(
         val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
         if (rows.size() == 0) return null
         return rows[0].asJsonObject.get("updated_at")?.takeUnless { it.isJsonNull }?.asString
+    }
+
+    /** Fetches only per-day version stamps; the actual history payload is fetched on demand. */
+    fun loadListeningHistoryDayVersions(session: AccountSession): Map<String, String> {
+        val versions = linkedMapOf<String, String>()
+        val pageSize = 500
+        var offset = 0
+        while (true) {
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days" +
+                "?select=day,updated_at&user_id=eq.${urlEncode(session.userId)}" +
+                "&order=day.asc&limit=$pageSize&offset=$offset"
+            val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                val day = row.get("day")?.takeUnless { it.isJsonNull }?.asString ?: return@forEach
+                val updatedAt = row.get("updated_at")?.takeUnless { it.isJsonNull }?.asString ?: return@forEach
+                versions[day] = updatedAt
+            }
+            if (rows.size() < pageSize) break
+            offset += rows.size()
+        }
+        return versions
+    }
+
+    /** Downloads one changed day instead of the user's complete history document. */
+    fun loadListeningHistoryDay(session: AccountSession, day: String): String? {
+        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days" +
+            "?select=history_day&user_id=eq.${urlEncode(session.userId)}&day=eq.${urlEncode(day)}&limit=1"
+        val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+        if (rows.size() == 0) return null
+        return gson.toJson(rows[0].asJsonObject.get("history_day"))
+    }
+
+    /** Upserts changed day buckets in small batches to keep requests bounded. */
+    fun saveListeningHistoryDays(session: AccountSession, days: Map<String, String>): String {
+        if (days.isEmpty()) return java.time.Instant.now().toString()
+        val updatedAt = java.time.Instant.now().toString()
+        days.entries.toList().chunked(25).forEach { batch ->
+            val body = JsonArray()
+            batch.forEach { (day, raw) ->
+                val dayObject = JsonParser.parseString(raw).asJsonObject
+                body.add(JsonObject().apply {
+                    addProperty("user_id", session.userId)
+                    addProperty("day", day)
+                    add("history_day", dayObject)
+                    addProperty("updated_at", updatedAt)
+                })
+            }
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days?on_conflict=user_id,day"
+            requestRaw(
+                url, "POST", body, session.accessToken,
+                extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+            )
+        }
+        return updatedAt
     }
 
     /**
@@ -454,7 +511,7 @@ class SupabaseAccountClient(
     private fun request(
         url: String,
         method: String,
-        body: JsonObject?,
+        body: JsonElement?,
         bearer: String?,
         extraHeaders: Map<String, String> = emptyMap(),
         readTimeoutOverrideMs: Int = readTimeoutMs
