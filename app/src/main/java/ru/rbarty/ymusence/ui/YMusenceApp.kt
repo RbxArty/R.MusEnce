@@ -1175,7 +1175,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         }.onFailure { showAccountNotice(context.getString(R.string.account_sign_in_failed)) }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = Foreground) }
+                ) { Text(stringResource(R.string.google_login_prompt_sign_in), color = MaterialTheme.colorScheme.onPrimary) }
             },
             dismissButton = {
                 TextButton(onClick = {
