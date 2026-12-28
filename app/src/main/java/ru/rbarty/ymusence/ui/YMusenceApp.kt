@@ -108,6 +108,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
+// Avoid overlapping cloud-history cycles when lifecycle/resume effects restart.
+private val listeningHistorySyncLock = java.util.concurrent.atomic.AtomicBoolean(false)
+
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
 internal val LocalCurrentPage = compositionLocalOf { "home" }
 internal val LocalPlayerVisualizerEnabled = compositionLocalOf { true }
@@ -586,7 +589,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
         while (true) {
             if (syncPrefs.getBoolean(enabledKey, false)) {
+                var ownsHistorySyncLock = false
                 try {
+                    ownsHistorySyncLock = listeningHistorySyncLock.compareAndSet(false, true)
+                    if (!ownsHistorySyncLock) {
+                        // A previous cycle may still be finishing a blocking HTTP request.
+                        // Let it release the lock instead of running a competing sync.
+                        delay(1_000L)
+                        continue
+                    }
                     session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
                     if (session != accountSession) {
                         AndroidAccountSessionStore.save(context, session)
@@ -706,6 +717,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         showAccountFailure(context.getString(R.string.account_sync_failed), error)
                         cloudSyncFailureNotifiedForUser = session.userId
                     }
+                } finally {
+                    if (ownsHistorySyncLock) listeningHistorySyncLock.set(false)
                 }
             }
             delay(60_000L)
