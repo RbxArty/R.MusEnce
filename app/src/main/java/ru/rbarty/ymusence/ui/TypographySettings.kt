@@ -12,6 +12,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +32,7 @@ internal fun TypographySettingsScreen(
     onFontSelected: (String) -> Unit,
     onFontSizeChanged: (Int) -> Unit
 ) {
+    var draftSize by androidx.compose.runtime.remember(fontSizePercent) { androidx.compose.runtime.mutableStateOf(fontSizePercent.toFloat()) }
     val choices = listOf(
         "inter" to stringResource(R.string.font_family_inter),
         "manrope" to stringResource(R.string.font_family_manrope),
@@ -66,7 +69,7 @@ internal fun TypographySettingsScreen(
                                 .padding(horizontal = 10.dp, vertical = 11.dp),
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Text(label, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                            Text(label, fontFamily = appFontFamily(id), color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                             Text("Aa Бб 123", color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = appFontFamily(id), fontSize = 17.sp)
                         }
                     }
@@ -83,17 +86,20 @@ internal fun TypographySettingsScreen(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.typography_size), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Text("$fontSizePercent%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text("${draftSize.toInt()}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
             Slider(
-                value = fontSizePercent.toFloat(),
-                onValueChange = { onFontSizeChanged(it.toInt().coerceIn(80, 140)) },
+                value = draftSize,
+                onValueChange = { draftSize = it },
+                onValueChangeFinished = { onFontSizeChanged(draftSize.toInt().coerceIn(80, 140)) },
                 valueRange = 80f..140f,
                 steps = 11
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onClick = { onFontSizeChanged((draftSize.toInt() - 5).coerceAtLeast(80)) }) { Text("−") }
                 Text("80%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                 Text("140%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                TextButton(onClick = { onFontSizeChanged((draftSize.toInt() + 5).coerceAtMost(140)) }) { Text("+") }
             }
         }
         Column(
