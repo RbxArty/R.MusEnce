@@ -85,9 +85,14 @@ object ListeningStatsStore {
 
     fun record(track: MusicTrack?) = synchronized(lock) {
         if (prefs == null || !collectionEnabled) return@synchronized
-        val normalizedTrack = track?.copy(
-            title = TrackMetadataSanitizer.cleanTitle(track.title),
-            artist = TrackMetadataSanitizer.cleanArtist(track.artist)
+        // Short-form video feeds can expose MediaSession metadata, but they
+        // are not music players and must not enter listening statistics.
+        val eligibleTrack = track?.takeUnless {
+            isExcludedStatisticsSource(it.packageName, it.sourceAppName)
+        }
+        val normalizedTrack = eligibleTrack?.copy(
+            title = TrackMetadataSanitizer.cleanTitle(eligibleTrack.title),
+            artist = TrackMetadataSanitizer.cleanArtist(eligibleTrack.artist)
         )
         val elapsed = android.os.SystemClock.elapsedRealtime()
         val wall = System.currentTimeMillis()
@@ -406,6 +411,21 @@ object ListeningStatsStore {
         }
     }
 
+    private fun isExcludedStatisticsSource(packageName: String, sourceAppName: String): Boolean {
+        val pkg = packageName.trim().lowercase(Locale.ROOT)
+        val label = sourceAppName.trim().lowercase(Locale.ROOT)
+        return pkg in setOf(
+            "com.zhiliaoapp.musically",
+            "com.ss.android.ugc.trill",
+            "com.ss.android.ugc.aweme"
+        ) || label == "tiktok" || label == "tik tok"
+    }
+
+    private fun isExcludedStatisticsLabel(label: String): Boolean {
+        val normalized = label.trim().lowercase(Locale.ROOT)
+        return normalized == "tiktok" || normalized == "tik tok"
+    }
+
     private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
     private fun trackKey(artist: String, title: String): String =
         "${norm(artist).ifBlank { "unknown artist" }}|${norm(title)}"
@@ -514,6 +534,7 @@ object ListeningStatsStore {
             while (appKeys.hasNext()) {
                 val key = appKeys.next()
                 val displayName = statisticsAppName(key, key)
+                if (isExcludedStatisticsLabel(displayName) || isExcludedStatisticsLabel(key)) continue
                 apps[displayName] = (apps[displayName] ?: 0L) + dailyApps.optLong(key)
             }
         }
