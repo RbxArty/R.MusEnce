@@ -276,4 +276,5 @@
     <string name="library_notification_play">Lire</string>
     <string name="library_notification_pause">Pause</string>
     <string name="library_notification_stop">Arrêter</string>
+    <string name="library_reset_filters">Réinitialiser les filtres</string>
 </resources>
