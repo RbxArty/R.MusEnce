@@ -377,4 +377,5 @@
     <string name="wrapped_activity_peak">Чаще всего ты слушал в период «%1$s» (%2$d%% учтённого времени).</string>
     <string name="wrapped_archive_title">Мои Wrapped</string>
     <string name="wrapped_archive_missing">Этот выпуск Wrapped недоступен.</string>
+    <string name="statistics_top_tracks">Топ треков</string>
 </resources>
