@@ -98,6 +98,22 @@ class DiscordPresenceMapperTest {
         assertNull(unknownService!!.buttonUrl)
     }
 
+
+    @Test
+    fun builtInPlayerButtonOpensRMusEnceWebsiteHome() {
+        val release = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", packageName = "ru.rbarty.ymusence"),
+            1_000L
+        )
+        val debug = DiscordPresenceMapper.fromTrack(
+            MusicTrack(title = "Track", packageName = "ru.rbarty.ymusence.debug"),
+            1_000L
+        )
+
+        assertEquals("https://rbxarty.github.io/R.MusEnce/", release!!.buttonUrl)
+        assertEquals("https://rbxarty.github.io/R.MusEnce/", debug!!.buttonUrl)
+    }
+
     @Test
     fun rejectsUnsafeOrMalformedExternalUrls() {
         val javascriptUrl = DiscordPresenceMapper.fromTrack(
