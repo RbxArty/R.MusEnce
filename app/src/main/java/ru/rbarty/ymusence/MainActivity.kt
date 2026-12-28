@@ -105,12 +105,11 @@ class MainActivity : ComponentActivity() {
                 val elapsed = android.os.SystemClock.elapsedRealtime() - startedAt
                 if (elapsed < 900L) delay(900L - elapsed)
 
-                // Offer offline mode for absent/unvalidated connectivity, very
-                // low estimated bandwidth, or a slow/unreachable cloud probe.
-                // This is a choice, not a hard block: users can continue online.
+                // Only actual lack of internet should offer offline mode.
+                // Bandwidth estimates and Supabase health probes are diagnostic:
+                // a slow/blocked Auth endpoint must not force a connected user offline.
                 val connectionLooksUnreliable =
-                    !hasInternetCapability || !internetValidated ||
-                        bandwidthLooksWeak || !cloudAvailable || probeLooksSlow
+                    !hasInternetCapability || !internetValidated
 
                 if (connectionLooksUnreliable) {
                     startupStatus = when {
