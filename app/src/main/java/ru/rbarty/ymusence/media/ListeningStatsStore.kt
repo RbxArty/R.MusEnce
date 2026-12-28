@@ -359,6 +359,26 @@ object ListeningStatsStore {
             true
         }.getOrDefault(false)
     }
+
+    /** Replaces a single calendar-day bucket received from the chunked cloud sync. */
+    fun replaceHistoryDay(day: String, rawDayJson: String): Boolean = synchronized(lock) {
+        runCatching {
+            LocalDate.parse(day)
+            val replacementDay = JSONObject(rawDayJson)
+            val storage = prefs ?: throw IllegalStateException("Statistics store is not initialized")
+            val replacementRoot = JSONObject(root.toString())
+            val days = replacementRoot.optJSONObject("days") ?: JSONObject().also {
+                replacementRoot.put("days", it)
+            }
+            days.put(day, replacementDay)
+            if (!storage.edit().putString(KEY, replacementRoot.toString()).commit()) {
+                throw IllegalStateException("Could not save synchronized history day")
+            }
+            root = replacementRoot
+            refresh()
+            true
+        }.getOrDefault(false)
+    }
     // Statistics use one bucket per app, regardless of whether Android supplied
     // a package ID or a localized/display label. Keep this resolver local so the
     // Rich Presence app-name behavior is not changed.
