@@ -337,4 +337,6 @@
     <string name="font_family_space_grotesk">Space Grotesk</string>
     <string name="wrapped_next">Далее</string>
     <string name="wrapped_previous">Назад</string>
+    <string name="library_search_hint">Поиск по всей медиатеке</string>
+    <string name="library_search_empty">По этому запросу ничего не найдено.</string>
 </resources>
