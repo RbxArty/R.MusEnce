@@ -241,6 +241,8 @@
     <string name="library_title">My media library</string>
     <string name="library_subtitle">Your personal collection, available on your devices</string>
     <string name="library_description">Add audio files from your device. When you sign in, your collection and audio files are synchronized privately with your account.</string>
+    <string name="library_search_hint">Search your library</string>
+    <string name="library_search_empty">No tracks match your search.</string>
     <string name="library_add_tracks">Add audio</string>
     <string name="library_imported_synced">Tracks added and synchronized.</string>
     <string name="library_imported_local">Tracks added to this device.</string>
