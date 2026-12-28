@@ -1051,12 +1051,13 @@ private fun LibraryTransportButton(kind: String, color: Color, onClick: () -> Un
 
 @Composable
 private fun LibraryCloseButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val closeDescription = stringResource(ru.rbarty.ymusence.R.string.ui_player_close)
     androidx.compose.foundation.layout.Box(
         modifier.size(36.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .clickable(onClick = onClick)
-            .semantics { contentDescription = stringResource(ru.rbarty.ymusence.R.string.ui_player_close) },
+            .semantics { contentDescription = closeDescription },
         contentAlignment = Alignment.Center
     ) {
         val closeTint = Muted
