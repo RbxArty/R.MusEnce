@@ -1343,7 +1343,6 @@ when (currentPage) {
                             )
                             Panel(stringResource(R.string.settings_title), accent = true, stableKey = "panel_settings_title") {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
-                                GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
                                 GradientButton(stringResource(R.string.player_visualizer_title)) { navigateToPage("settings_player") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
@@ -1371,8 +1370,8 @@ when (currentPage) {
                             }
                         }
                         "settings_typography" -> {
-                            PageHeading(stringResource(R.string.typography_title), stringResource(R.string.settings_title))
-                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            PageHeading(stringResource(R.string.typography_title), stringResource(R.string.settings_section_personalization))
+                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_section_personalization), color = AccentText) }
                             TypographySettingsScreen(
                                 selectedFontId = selectedFontId,
                                 fontSizePercent = fontSizePercent,
@@ -1389,6 +1388,7 @@ when (currentPage) {
                         "settings_personalization" -> {
                             PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                                                        GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
                                                         Panel(stringResource(R.string.language_setting_title), stableKey = "panel_language_setting_title") {
                                                             val languageChoices = listOf(
                                                                 "system" to stringResource(R.string.language_system),
