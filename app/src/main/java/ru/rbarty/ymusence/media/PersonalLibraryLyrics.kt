@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -265,27 +266,27 @@ internal fun PersonalLibraryLyricsPanel(
 
     val document = (uiState as? LyricsUiState.Ready)?.document
     val scrollScope = rememberCoroutineScope()
-    // Keep a monotonic playback-time hook between MediaPlayer samples.
-    // The audio position remains the source of truth: each new sample (including
-    // a seek or resume) re-anchors the hook, while elapsed realtime only fills
-    // the 500 ms gaps between samples.
-    var hookedPositionMs by remember(track.id) { mutableStateOf(positionMs) }
-    LaunchedEffect(track.id, positionMs, isPlaying) {
+    // Interpolate playback time in a coroutine and only invalidate Compose
+    // when the active lyric line changes. This avoids repainting the full list
+    // every 50 ms while preserving accurate line transitions.
+    var currentIndex by remember(track.id) { mutableIntStateOf(-1) }
+    LaunchedEffect(track.id, document, positionMs, isPlaying) {
+        val lines = document?.takeIf { it.isSynced }?.lines
+        if (lines.isNullOrEmpty()) {
+            currentIndex = -1
+            return@LaunchedEffect
+        }
         val anchorPositionMs = positionMs
         val anchorElapsedMs = SystemClock.elapsedRealtime()
-        hookedPositionMs = anchorPositionMs
-        if (isPlaying) {
-            while (true) {
-                hookedPositionMs = anchorPositionMs +
-                    (SystemClock.elapsedRealtime() - anchorElapsedMs).coerceAtLeast(0L)
-                kotlinx.coroutines.delay(100L)
-            }
+        while (true) {
+            val elapsed = if (isPlaying) (SystemClock.elapsedRealtime() - anchorElapsedMs).coerceAtLeast(0L) else 0L
+            val syncPositionMs = anchorPositionMs + elapsed + 250L
+            val nextIndex = lines.indexOfLast { (it.timeMs ?: Long.MAX_VALUE) <= syncPositionMs }
+            if (nextIndex != currentIndex) currentIndex = nextIndex
+            if (!isPlaying) break
+            kotlinx.coroutines.delay(50L)
         }
     }
-    val syncPositionMs = hookedPositionMs + 250L
-    val currentIndex = if (document?.isSynced == true) {
-        document.lines.indexOfLast { (it.timeMs ?: Long.MAX_VALUE) <= syncPositionMs }
-    } else -1
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
@@ -331,8 +332,13 @@ internal fun PersonalLibraryLyricsPanel(
                                 val itemHeight = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex }?.size ?: 0
                                 val centerOffset = (viewportHeight / 2 - itemHeight / 2).coerceAtLeast(0)
                                 autoScrolling = true
-                                try { listState.animateScrollToItem(targetIndex, if (viewportHeight > 0) -centerOffset else -70) }
-                                finally { autoScrolling = false }
+                                try {
+                                    listState.animateScrollToItem(targetIndex)
+                                    val measuredHeight = listState.layoutInfo.visibleItemsInfo
+                                        .firstOrNull { it.index == targetIndex }?.size ?: itemHeight
+                                    val centeredOffset = (viewportHeight / 2 - measuredHeight / 2).coerceAtLeast(0)
+                                    listState.animateScrollToItem(targetIndex, if (viewportHeight > 0) -centeredOffset else -70)
+                                } finally { autoScrolling = false }
                             }
                         }
                         .padding(horizontal = 7.dp, vertical = 4.dp)

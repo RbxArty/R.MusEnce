@@ -660,7 +660,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                             modifier = Modifier.fillMaxSize()
                         )
                     } else if (LocalPlayerVisualizerEnabled.current) {
-                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp))
+                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp), isPlaying = state.isPlaying)
                     } else if (displayArtwork != null) {
                         Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {

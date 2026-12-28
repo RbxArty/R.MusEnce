@@ -40,6 +40,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun ListeningStreakCard() {
+    HideableUiSection(stringResource(R.string.streak_title)) {
     val stats by ListeningStatsStore.snapshot.collectAsState()
     val streak = remember(stats) { ListeningStatsStore.listeningStreak() }
     val today = LocalDate.now()
@@ -80,12 +81,15 @@ internal fun ListeningStreakCard() {
         }
         Text(stringResource(R.string.streak_threshold), color = Muted, fontSize = 10.sp)
     }
+    }
+
 }
 
 @Composable
 internal fun WrappedHomeCard(onOpen: () -> Unit) {
     val year = LocalDate.now().year
     val snapshot = ListeningStatsStore.wrappedForYear(year)
+    HideableUiSection(stringResource(R.string.wrapped_title)) {
     Column(
         Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Color(0xFF34105E), Color(0xFF751D73), Color(0xFF9B304F))), RoundedCornerShape(22.dp))
@@ -101,6 +105,8 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
             TextButton(onClick=onOpen) { Text(stringResource(R.string.wrapped_open), color=Color.White, fontWeight=FontWeight.Bold) }
         }
     }
+    }
+
 }
 
 @Composable

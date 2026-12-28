@@ -108,7 +108,7 @@ private val SGlass: Color @Composable get() = Glass
    StatPanel(stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Foreground,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
  }
  if(stats.topTracksByTime.isNotEmpty()||stats.topTracksByPlays.isNotEmpty()) {
-   TopTracksPanel(stats,topTracksMode){topTracksMode=it}
+   HideableUiSection(stringResource(R.string.statistics_top_tracks)) { TopTracksPanel(stats,topTracksMode){topTracksMode=it} }
  }
  if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
@@ -211,8 +211,18 @@ private val SGlass: Color @Composable get() = Glass
  }
 }
 
-@Composable private fun StatTile(t:String,v:String,m:Modifier)=Column(m.background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,SV.copy(alpha=if(LocalAppearance.current=="cosmic") .22f else .30f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold);Text(v,color=Foreground,fontSize=20.sp,fontWeight=FontWeight.Bold)}
-@Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){Text(t,color=Foreground,fontSize=11.sp,fontWeight=FontWeight.Bold);c()}
+@Composable private fun StatTile(t:String,v:String,m:Modifier)=HideableUiSection(t,m) {
+    Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,SV.copy(alpha=if(LocalAppearance.current=="cosmic") .22f else .30f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
+        Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold)
+        Text(v,color=Foreground,fontSize=20.sp,fontWeight=FontWeight.Bold)
+    }
+}
+@Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=HideableUiSection(t) {
+    Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
+        Text(t,color=Foreground,fontSize=11.sp,fontWeight=FontWeight.Bold)
+        c()
+    }
+}
 @Composable private fun EmptyStats()=Text(stringResource(R.string.statistics_empty),color=SMuted,fontSize=12.sp)
 @Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=when(LocalAppearance.current){ "cosmic" -> listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70)); "light" -> listOf(Color(0xFF5B21B6),Color(0xFFC026D3),Color(0xFFE11D48),Color(0xFF0E7490),Color(0xFF65A30D),Color(0xFFD97706)); else -> listOf(Color(0xFFA78BFA),Color(0xFFF472B6),Color(0xFFFB7185),Color(0xFF67E8F9),Color(0xFFA3E635),Color(0xFFFBBF24))};val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Foreground,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=2);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
 @Composable private fun activityHeatBrush(alpha: Float): Brush = if (LocalAppearance.current == "cosmic") Brush.linearGradient(listOf(SV.copy(alpha = alpha), SM.copy(alpha = alpha), SR.copy(alpha = alpha))) else Brush.linearGradient(listOf(SV.copy(alpha = alpha)))
