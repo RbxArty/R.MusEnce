@@ -9,10 +9,15 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,10 +51,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import kotlin.math.sin
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -253,6 +263,7 @@ internal fun PersonalLibraryLyricsPanel(
     }
 
     val document = (uiState as? LyricsUiState.Ready)?.document
+    val scrollScope = rememberCoroutineScope()
     // Keep a monotonic playback-time hook between MediaPlayer samples.
     // The audio position remains the source of truth: each new sample (including
     // a seek or resume) re-anchors the hook, while elapsed realtime only fills
@@ -266,7 +277,7 @@ internal fun PersonalLibraryLyricsPanel(
             while (true) {
                 hookedPositionMs = anchorPositionMs +
                     (SystemClock.elapsedRealtime() - anchorElapsedMs).coerceAtLeast(0L)
-                kotlinx.coroutines.delay(50L)
+                kotlinx.coroutines.delay(100L)
             }
         }
     }
@@ -287,8 +298,11 @@ internal fun PersonalLibraryLyricsPanel(
             val viewportHeight = listState.layoutInfo.viewportSize.height
             val currentItemHeight = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == currentIndex }?.size ?: 0
             val centerOffset = (viewportHeight / 2 - currentItemHeight / 2).coerceAtLeast(0)
-            runCatching { listState.animateScrollToItem(currentIndex, scrollOffset = if (viewportHeight > 0) -centerOffset else -70) }
-            autoScrolling = false
+            try {
+                listState.animateScrollToItem(currentIndex, scrollOffset = if (viewportHeight > 0) -centerOffset else -70)
+            } finally {
+                autoScrolling = false
+            }
         }
     }
 
@@ -307,7 +321,19 @@ internal fun PersonalLibraryLyricsPanel(
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { manualScroll = false }
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
+                            val targetIndex = currentIndex
+                            manualScroll = false
+                            if (targetIndex >= 0) scrollScope.launch {
+                                kotlinx.coroutines.delay(32L)
+                                val viewportHeight = listState.layoutInfo.viewportSize.height
+                                val itemHeight = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == targetIndex }?.size ?: 0
+                                val centerOffset = (viewportHeight / 2 - itemHeight / 2).coerceAtLeast(0)
+                                autoScrolling = true
+                                try { listState.animateScrollToItem(targetIndex, if (viewportHeight > 0) -centerOffset else -70) }
+                                finally { autoScrolling = false }
+                            }
+                        }
                         .padding(horizontal = 7.dp, vertical = 4.dp)
                 )
             }
@@ -336,12 +362,7 @@ internal fun PersonalLibraryLyricsPanel(
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
-            LyricsUiState.Missing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
-            }
-            LyricsUiState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_failed), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
-            }
+            LyricsUiState.Missing, LyricsUiState.Failed -> PersonalLibraryVisualizer(Modifier.fillMaxSize())
             is LyricsUiState.Ready -> {
                 val lines = state.document.lines
                 val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
@@ -380,7 +401,7 @@ internal fun PersonalLibraryLyricsPanel(
                         ) { digit ->
                             Text(
                                 digit.toString(),
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 23.sp,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center
@@ -390,7 +411,7 @@ internal fun PersonalLibraryLyricsPanel(
                 }
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (fullScreen) 18.dp else 10.dp)
                 ) {
@@ -429,8 +450,47 @@ internal fun PersonalLibraryLyricsPanel(
                         )
                     }
                 }
+                PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp))
             }
         }
     }
 }
 
+
+
+@Composable
+internal fun PersonalLibraryVisualizer(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "rmusence_audio_visualizer")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (Math.PI * 2.0).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(1_650, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "visualizer_phase"
+    )
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    Canvas(modifier = modifier) {
+        val count =  fortyTwo
+        val slot = size.width / count
+        val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
+        val centerY = size.height / 2f
+        for (i in 0 until count) {
+            val wave = (sin(phase + i * .43f) * .5f + .5f)
+            val envelope = .24f + .76f * wave
+            val barHeight = (size.height * .82f * envelope).coerceAtLeast(3.dp.toPx())
+            val x = i * slot + (slot - barWidth) / 2f
+            val color = if (i % 3 == 0) secondary else primary
+            drawRoundRect(
+                color = color.copy(alpha = .55f + .4f * envelope),
+                topLeft = Offset(x, centerY - barHeight / 2f),
+                size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth)
+            )
+        }
+    }
+}
+
+private const val fortyTwo = 42
