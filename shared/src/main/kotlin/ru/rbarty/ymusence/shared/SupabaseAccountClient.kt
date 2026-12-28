@@ -160,14 +160,15 @@ class SupabaseAccountClient(
         request(
             "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_stats?on_conflict=user_id",
             "POST", body, session.accessToken,
-            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal"),
+            readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS
         )
     }
 
     fun loadListeningHistory(session: AccountSession): String? {
         val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_stats" +
             "?select=history&user_id=eq.${urlEncode(session.userId)}&limit=1"
-        val response = requestRaw(url, "GET", null, session.accessToken)
+        val response = requestRaw(url, "GET", null, session.accessToken, readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS)
         val rows = JsonParser.parseString(response).asJsonArray
         if (rows.size() == 0) return null
         return gson.toJson(rows[0].asJsonObject.get("history"))
@@ -380,7 +381,7 @@ class SupabaseAccountClient(
         try {
             connection.requestMethod = method
             connection.connectTimeout = connectTimeoutMs
-            connection.readTimeout = readTimeoutMs
+            connection.readTimeout = readTimeoutOverrideMs.coerceAtLeast(readTimeoutMs)
             connection.setRequestProperty("apikey", publishableKey)
             connection.setRequestProperty("Authorization", "Bearer $bearer")
             connection.setRequestProperty("Accept", "application/json")
@@ -456,9 +457,10 @@ class SupabaseAccountClient(
         method: String,
         body: JsonObject?,
         bearer: String?,
-        extraHeaders: Map<String, String> = emptyMap()
+        extraHeaders: Map<String, String> = emptyMap(),
+        readTimeoutOverrideMs: Int = readTimeoutMs
     ): com.google.gson.JsonElement {
-        val raw = requestRaw(url, method, body, bearer, extraHeaders)
+        val raw = requestRaw(url, method, body, bearer, extraHeaders, readTimeoutOverrideMs)
         return JsonParser.parseString(raw)
     }
 
@@ -467,7 +469,8 @@ class SupabaseAccountClient(
         method: String,
         body: JsonObject?,
         bearer: String?,
-        extraHeaders: Map<String, String> = emptyMap()
+        extraHeaders: Map<String, String> = emptyMap(),
+        readTimeoutOverrideMs: Int = readTimeoutMs
     ): String {
         val connection = (URL(url).openConnection() as HttpURLConnection)
         try {
@@ -508,6 +511,7 @@ class SupabaseAccountClient(
     private fun urlEncode(value: String) = URLEncoder.encode(value, "UTF-8")
 
     companion object {
+        private const val HISTORY_TRANSFER_TIMEOUT_MS = 90_000
         const val REDIRECT_URI = "rmusence://auth/callback"
         private const val PROJECT_URL = "https://jkhzyymsmdtrziithhyf.supabase.co"
         private const val PUBLISHABLE_KEY = "sb_publishable_H82hbVmw9FM1WI26cgp4Sg_1rRBH7lJ"
