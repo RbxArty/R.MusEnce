@@ -2,6 +2,7 @@ package ru.rbarty.ymusence.media
 
 import android.content.Context
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
+import ru.rbarty.ymusence.ui.LocalAppearance
 import android.util.Log
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -295,6 +297,18 @@ internal fun PersonalLibraryLyricsPanel(
     // above stays interpolated independently to avoid repainting the lyrics list.
     val syncPositionMs = positionMs + 250L
 
+    // A backward seek must cancel manual scrolling and recenter the newly active line,
+    // even when the seek remains within the same lyric line.
+    LaunchedEffect(track.id) {
+        var previousPosition = positionMs
+        snapshotFlow { positionMs }.collect { currentPosition ->
+            if (currentPosition + 300L < previousPosition) {
+                manualScroll = false
+            }
+            previousPosition = currentPosition
+        }
+    }
+
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
             if (scrolling && !autoScrolling) manualScroll = true
@@ -434,8 +448,12 @@ internal fun PersonalLibraryLyricsPanel(
                         }
                     }
                 }
+                val verticalCenterPadding = with(androidx.compose.ui.platform.LocalDensity.current) {
+                    (listState.layoutInfo.viewportSize.height / 2).toDp()
+                }
                 LazyColumn(
                     state = listState,
+                    contentPadding = PaddingValues(vertical = verticalCenterPadding),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (fullScreen) 18.dp else 10.dp)
@@ -502,6 +520,12 @@ internal fun PersonalLibraryVisualizer(
     )
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
+    val cosmic = LocalAppearance.current == "cosmic"
+    val visualizerBrush = if (cosmic) {
+        Brush.horizontalGradient(listOf(Color(0xFF9857FF), Color(0xFFED4BC9), Color(0xFFFF496C)))
+    } else {
+        Brush.horizontalGradient(listOf(primary, secondary))
+    }
     Canvas(modifier = modifier) {
         val count =  fortyTwo
         val slot = size.width / count
@@ -515,9 +539,9 @@ internal fun PersonalLibraryVisualizer(
             val barHeight = (size.height * .82f * envelope * subtlePulse).coerceAtLeast(3.dp.toPx())
             val x = i * slot + (slot - barWidth) / 2f
             val isPlayed = waveform.isNotEmpty() && i.toFloat() / count <= progressFraction
-            val color = if (isPlayed || i % 3 == 0) primary else secondary
             drawRoundRect(
-                color = color.copy(alpha = .55f + .4f * envelope),
+                brush = visualizerBrush,
+                alpha = .55f + .4f * envelope,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth)
