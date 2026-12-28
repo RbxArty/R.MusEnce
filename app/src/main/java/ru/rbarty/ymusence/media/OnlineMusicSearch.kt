@@ -1,0 +1,253 @@
+package ru.rbarty.ymusence.media
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+private data class AudiusSearchTrack(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val artworkUrl: String?,
+    val durationSeconds: Int
+) {
+    val streamUrl: String
+        get() = "https://api.audius.co/v1/tracks/${id}/stream?app_name=RMusEnce"
+}
+
+@Composable
+internal fun OnlineMusicSearchScreen(
+    onAdded: (String) -> Unit,
+    onPlay: (PersonalLibraryTrack) -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<AudiusSearchTrack>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf("") }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(ru.rbarty.ymusence.R.string.music_search_description),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp,
+            lineHeight = 18.sp
+        )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            label = { Text(stringResource(ru.rbarty.ymusence.R.string.music_search_hint)) }
+        )
+        Button(
+            onClick = {
+                val requested = query.trim()
+                if (requested.isNotEmpty() && !loading) {
+                    loading = true
+                    error = ""
+                    searched = true
+                    scope.launch {
+                        try {
+                            results = searchAudius(requested)
+                            if (results.isEmpty()) error = context.getString(ru.rbarty.ymusence.R.string.music_search_empty)
+                        } catch (_: Exception) {
+                            results = emptyList()
+                            error = context.getString(ru.rbarty.ymusence.R.string.music_search_failed)
+                        } finally {
+                            loading = false
+                        }
+                    }
+                }
+            },
+            enabled = query.isNotBlank() && !loading,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text(stringResource(ru.rbarty.ymusence.R.string.music_search_button))
+        }
+        if (loading) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
+            }
+        }
+        if (error.isNotBlank()) {
+            Text(error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        }
+        if (searched && !loading && results.isNotEmpty()) {
+            Text(
+                stringResource(ru.rbarty.ymusence.R.string.music_search_results, results.size),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                items(results, key = { it.id }) { track ->
+                    AudiusTrackRow(
+                        track = track,
+                        onAdd = {
+                            val saved = PersonalMediaLibraryStore.addOnline(
+                                context = context,
+                                title = track.title,
+                                artist = track.artist,
+                                streamUrl = track.streamUrl,
+                                artworkUrl = track.artworkUrl
+                            )
+                            onAdded(context.getString(ru.rbarty.ymusence.R.string.music_search_added, saved.title))
+                        },
+                        onPlay = {
+                            val saved = PersonalMediaLibraryStore.addOnline(
+                                context = context,
+                                title = track.title,
+                                artist = track.artist,
+                                streamUrl = track.streamUrl,
+                                artworkUrl = track.artworkUrl
+                            )
+                            onPlay(saved)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudiusTrackRow(
+    track: AudiusSearchTrack,
+    onAdd: () -> Unit,
+    onPlay: () -> Unit
+) {
+    val artwork by produceState<Bitmap?>(initialValue = null, track.artworkUrl) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val url = track.artworkUrl ?: return@runCatching null
+                val connection = URL(url).openConnection() as HttpURLConnection
+                connection.connectTimeout = 6000
+                connection.readTimeout = 6000
+                connection.instanceFollowRedirects = true
+                try {
+                    if (connection.responseCode == 200) connection.inputStream.use(BitmapFactory::decodeStream) else null
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull()
+        }
+    }
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(17.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f), RoundedCornerShape(17.dp))
+            .padding(11.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(58.dp).clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                if (artwork != null) {
+                    Image(artwork!!.asImageBitmap(), contentDescription = track.title, modifier = Modifier.size(58.dp), contentScale = ContentScale.Crop)
+                } else {
+                    Text("♫", color = MaterialTheme.colorScheme.primary, fontSize = 22.sp)
+                }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(track.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                Text(track.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1)
+                if (track.durationSeconds > 0) {
+                    val minutes = track.durationSeconds / 60
+                    val seconds = track.durationSeconds % 60
+                    Text("%d:%02d".format(minutes, seconds), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onPlay, modifier = Modifier.weight(1f)) {
+                Text(stringResource(ru.rbarty.ymusence.R.string.music_search_play))
+            }
+            Button(onClick = onAdd, modifier = Modifier.weight(1f)) {
+                Text(stringResource(ru.rbarty.ymusence.R.string.music_search_add))
+            }
+        }
+    }
+}
+
+private suspend fun searchAudius(query: String): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
+    val encoded = URLEncoder.encode(query, "UTF-8")
+    val endpoint = "https://api.audius.co/v1/tracks/search?query=$encoded&limit=25&app_name=RMusEnce"
+    val connection = URL(endpoint).openConnection() as HttpURLConnection
+    connection.requestMethod = "GET"
+    connection.connectTimeout = 9000
+    connection.readTimeout = 12000
+    connection.setRequestProperty("Accept", "application/json")
+    connection.setRequestProperty("User-Agent", "R.MusEnce Android")
+    try {
+        if (connection.responseCode !in 200..299) error("Music search request failed")
+        val response = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        val data = response.optJSONArray("data") ?: return@withContext emptyList()
+        buildList {
+            for (index in 0 until data.length()) {
+                val item = data.optJSONObject(index) ?: continue
+                val id = item.optString("id").takeIf { it.isNotBlank() } ?: continue
+                if (!item.optBoolean("is_streamable", true)) continue
+                val title = item.optString("title").trim().takeIf { it.isNotBlank() } ?: continue
+                val user = item.optJSONObject("user") ?: JSONObject()
+                val artist = user.optString("name").trim().ifBlank { "Unknown artist" }
+                val artwork = item.optJSONObject("artwork")
+                val artworkUrl = artwork?.optString("480x480")?.takeIf { it.startsWith("https://") }
+                    ?: artwork?.optString("150x150")?.takeIf { it.startsWith("https://") }
+                add(AudiusSearchTrack(id, title, artist, artworkUrl, item.optInt("duration")))
+            }
+        }
+    } finally {
+        connection.disconnect()
+    }
+}
