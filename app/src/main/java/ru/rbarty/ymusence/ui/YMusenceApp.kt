@@ -1364,7 +1364,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                             }
                                                             if (selectedTheme == "light" || selectedTheme == "dark") {
                                                                 Spacer(Modifier.height(12.dp))
-                                                                Text("Акцентный цвет", color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                                                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_accent_color), color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                                                 val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
                                                                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                                                                     accentPalette.chunked(4).forEach { rowColors ->
