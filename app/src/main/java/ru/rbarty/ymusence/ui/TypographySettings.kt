@@ -39,7 +39,7 @@ internal fun TypographySettingsScreen(
         "ibm_plex_sans" to stringResource(R.string.font_family_ibm_plex_sans)
     )
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Column(
