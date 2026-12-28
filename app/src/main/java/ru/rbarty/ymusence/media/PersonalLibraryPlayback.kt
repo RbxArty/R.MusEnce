@@ -322,10 +322,23 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     }
 
     fun release() {
-        // Clear shared playback state only when this controller actually owns
-        // a built-in track. Otherwise an external player's activity must survive
-        // an Activity recreation or the library screen leaving composition.
-        if (_state.value != null || player != null) stop() else stopInternal()
+        val currentController = activeController?.get()
+        val ownsSharedPlayback = currentController == null || currentController === this
+        if (ownsSharedPlayback) {
+            // Clear shared state only when this is still the active controller.
+            // An external player's activity must survive an idle controller release.
+            if (_state.value != null || player != null) stop() else stopInternal()
+        } else {
+            // A replacement controller already owns the shared notification service.
+            // Dispose only this old instance; never stop or clear the replacement's track.
+            progressJob?.cancel()
+            runCatching { player?.stop() }
+            runCatching { player?.release() }
+            player = null
+            prepared = false
+            abandonFocus()
+            mediaSession.isActive = false
+        }
         mediaSession.release()
         scope.coroutineContext[Job]?.cancel()
         if (activeController?.get() === this) activeController = null
