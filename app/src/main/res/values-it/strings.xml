@@ -387,4 +387,8 @@
     <string name="wrapped_archive_title">I miei Wrappeds</string>
     <string name="wrapped_archive_missing">Questa edizione Wrapped non è disponibile.</string>
     <string name="statistics_top_tracks">Brani principali</string>
+    <string name="statistics_comparison">Confronto dei periodi</string>
+    <string name="statistics_comparison_previous">Periodo precedente</string>
+    <string name="statistics_comparison_top_track">Brano principale</string>
+    <string name="statistics_comparison_top_artist">Artista principale</string>
 </resources>
