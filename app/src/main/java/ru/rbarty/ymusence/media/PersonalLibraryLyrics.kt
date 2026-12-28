@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.media
 
 import android.content.Context
+import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 import android.util.Log
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
