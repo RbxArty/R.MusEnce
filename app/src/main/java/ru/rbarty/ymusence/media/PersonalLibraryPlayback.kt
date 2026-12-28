@@ -420,8 +420,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 isPlaying = isPlaying,
                 positionMs = positionMs.coerceAtLeast(0L),
                 durationMs = durationMs.coerceAtLeast(0L),
-                artwork = artwork,
-                artworkUrl = artworkUrl
+                artwork = publishedArtwork,
+                artworkUrl = publishedArtworkUrl
             )
         )
     }
