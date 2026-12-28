@@ -52,7 +52,7 @@ private val SGlass: Color @Composable get() = Glass
        horizontalArrangement=Arrangement.spacedBy(8.dp)
      ){
        Box(Modifier.size(29.dp).background(Brush.linearGradient(listOf(SV,SM,SR)),RoundedCornerShape(9.dp)),contentAlignment=Alignment.Center){
-         Text("◷",color=Foreground,fontSize=17.sp,fontWeight=FontWeight.Bold)
+         Text("◷",color=MaterialTheme.colorScheme.onPrimary,fontSize=17.sp,fontWeight=FontWeight.Bold)
        }
        Column(verticalArrangement=Arrangement.spacedBy(1.dp)){
          Text(selectedDateLabel ?: periodName(period),color=Foreground,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
