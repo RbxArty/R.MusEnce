@@ -182,6 +182,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 .build()
         )
         next.setOnPreparedListener { media ->
+            if (player !== media) return@setOnPreparedListener
             prepared = true
             media.start()
             _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong(), repeatMode, shuffle)
@@ -189,6 +190,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             startProgressUpdates()
         }
         next.setOnCompletionListener { media ->
+            // A late callback from a released/replaced MediaPlayer must not skip
+            // the newly selected track or mutate its queue state.
+            if (player !== media) return@setOnCompletionListener
             progressJob?.cancel()
             val completed = _state.value?.track ?: track
             // Completion is a queue transition, not a stopped-player state.
@@ -210,8 +214,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 if (nextTrack != null) play(nextTrack) else stop()
             }
         }
-        next.setOnErrorListener { _, _, _ ->
-            stop()
+        next.setOnErrorListener { media, _, _ ->
+            if (player === media) stop()
             true
         }
         try {
@@ -305,10 +309,12 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     }
 
     fun release() {
-        stopInternal()
-        mediaSession.isActive = false
+        // Use the full stop path so the MediaSession, foreground notification,
+        // UI state and shared playback state cannot remain stale after disposal.
+        stop()
         mediaSession.release()
         scope.coroutineContext[Job]?.cancel()
+        if (activeController?.get() === this) activeController = null
     }
 
     private fun pause() {
