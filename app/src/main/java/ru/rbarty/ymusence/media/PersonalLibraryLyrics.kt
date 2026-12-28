@@ -514,16 +514,6 @@ internal fun PersonalLibraryVisualizer(
     waveform: List<Float> = emptyList(),
     progressFraction: Float = 0f
 ) {
-    val transition = rememberInfiniteTransition(label = "rmusence_audio_visualizer")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = if (isPlaying) (Math.PI * 2.0).toFloat() else 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1_650, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "visualizer_phase"
-    )
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val isRMusEnceTheme = LocalAppearance.current == "cosmic"
@@ -534,23 +524,25 @@ internal fun PersonalLibraryVisualizer(
             listOf(primary, secondary)
         }
     )
+    val progress = progressFraction.coerceIn(0f, 1f)
     Canvas(modifier = modifier) {
         val count = fortyTwo
         val slot = size.width / count
         val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
         val centerY = size.height / 2f
         for (i in 0 until count) {
-            val liveWave = (sin(phase + i * .43f) * .5f + .5f)
-            val measuredEnergy = waveform.getOrNull(i)
-            val envelope = measuredEnergy?.coerceIn(.08f, 1f) ?: (.24f + .76f * liveWave)
-            val subtlePulse = if (isPlaying) 0.62f + 0.38f * liveWave else 1f
-            val barHeight = (size.height * .82f * envelope * subtlePulse).coerceAtLeast(3.dp.toPx())
+            // Heights come from decoded PCM samples of this track, not a random
+            // sine-wave animation. The moving highlight follows real playback time.
+            val envelope = waveform.getOrNull(i)?.coerceIn(.04f, 1f) ?: .08f
+            val barHeight = (size.height * .88f * envelope).coerceAtLeast(3.dp.toPx())
             val x = i * slot + (slot - barWidth) / 2f
+            val played = (i + .5f) / count <= progress
             drawRoundRect(
                 brush = gradient,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth)
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth),
+                alpha = if (played) 1f else if (isPlaying) .34f else .22f
             )
         }
     }
