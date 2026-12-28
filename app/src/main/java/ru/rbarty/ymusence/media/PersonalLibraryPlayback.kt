@@ -189,8 +189,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             if (player !== media) return@setOnPreparedListener
             prepared = true
             media.start()
-            _state.value = PersonalLibraryPlaybackState(track, true, 0L, media.duration.toLong(), repeatMode, shuffle)
-            publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = media.duration.toLong())
+            val durationMs = media.duration.toLong().coerceAtLeast(0L)
+            _state.value = PersonalLibraryPlaybackState(track, true, 0L, durationMs, repeatMode, shuffle)
+            publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = durationMs)
             startProgressUpdates()
         }
         next.setOnCompletionListener { media ->
@@ -288,7 +289,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     fun seekTo(positionMs: Long) {
         val media = player ?: return
         if (!prepared) return
-        val target = positionMs.coerceIn(0L, media.duration.toLong())
+        val duration = media.duration.toLong().coerceAtLeast(0L)
+        val target = positionMs.coerceIn(0L, duration)
         media.seekTo(target.toInt())
         _state.value = _state.value?.copy(positionMs = target)?.also {
             publishMediaSession(it.track, it.isPlaying, target, it.durationMs)
@@ -340,8 +342,10 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             while (isActive) {
                 val media = player ?: break
                 val current = _state.value ?: break
-                val position = runCatching { media.currentPosition.toLong() }.getOrDefault(current.positionMs)
-                val duration = runCatching { media.duration.toLong() }.getOrDefault(current.durationMs)
+                val position = runCatching { media.currentPosition.toLong() }
+                    .getOrDefault(current.positionMs).coerceAtLeast(0L)
+                val duration = runCatching { media.duration.toLong() }
+                    .getOrDefault(current.durationMs).coerceAtLeast(0L)
                 _state.value = current.copy(positionMs = position, durationMs = duration)
                 publishMediaSession(current.track, current.isPlaying, position, duration)
                 delay(500)
