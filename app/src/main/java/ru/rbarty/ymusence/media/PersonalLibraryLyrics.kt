@@ -291,6 +291,8 @@ internal fun PersonalLibraryLyricsPanel(
         }
     }
 
+    val syncPositionMs = positionMs + 250L
+
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
             if (scrolling && !autoScrolling) manualScroll = true
@@ -487,15 +489,13 @@ internal fun PersonalLibraryVisualizer(
     progressFraction: Float = 0f
 ) {
     val transition = rememberInfiniteTransition(label = "rmusence_audio_visualizer")
-    val phaseSpec: androidx.compose.animation.core.AnimationSpec<Float> =
-        if (isPlaying) infiniteRepeatable(
-            animation = tween(1_650, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ) else tween(260, easing = FastOutSlowInEasing)
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = if (isPlaying) (Math.PI * 2.0).toFloat() else 0f,
-        animationSpec = phaseSpec,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1_650, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
         label = "visualizer_phase"
     )
     val primary = MaterialTheme.colorScheme.primary
