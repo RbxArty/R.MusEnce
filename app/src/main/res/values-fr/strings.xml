@@ -350,4 +350,6 @@
     <string name="wrapped_previous">Retour</string>
     <string name="library_search_hint">Rechercher dans toute la bibliothèque</string>
     <string name="library_search_empty">Aucun morceau ne correspond à cette recherche.</string>
+    <string name="player_visualizer_title">Visualiseur audio</string>
+    <string name="player_visualizer_description">Afficher des barres animées dans le lecteur intégré lorsque les paroles sont absentes ou désactivées.</string>
 </resources>

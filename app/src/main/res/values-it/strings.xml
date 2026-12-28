@@ -350,4 +350,6 @@
     <string name="wrapped_previous">Indietro</string>
     <string name="library_search_hint">Cerca in tutta la libreria</string>
     <string name="library_search_empty">Nessun brano corrisponde alla ricerca.</string>
+    <string name="player_visualizer_title">Visualizzatore audio</string>
+    <string name="player_visualizer_description">Mostra barre animate nel lettore integrato quando i testi non sono disponibili o sono disattivati.</string>
 </resources>

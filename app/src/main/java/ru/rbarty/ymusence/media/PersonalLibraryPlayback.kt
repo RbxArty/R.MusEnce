@@ -7,6 +7,7 @@ import ru.rbarty.ymusence.ui.Glass
 import ru.rbarty.ymusence.ui.Muted
 import ru.rbarty.ymusence.ui.standardThemeOutline
 import ru.rbarty.ymusence.ui.surfaceGradient
+import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 
 import android.app.PendingIntent
 import android.content.Intent
@@ -657,8 +658,12 @@ internal fun PersonalLibraryFullPlayerScreen(
                             onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
-                    } else {
+                    } else if (LocalPlayerVisualizerEnabled.current) {
                         PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp))
+                    } else if (displayArtwork != null) {
+                        Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    } else {
+                        MusicArtworkPlaceholder(Modifier.fillMaxSize())
                     }
                 }
             }

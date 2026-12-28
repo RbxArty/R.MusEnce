@@ -339,4 +339,6 @@
     <string name="wrapped_previous">Назад</string>
     <string name="library_search_hint">Поиск по всей медиатеке</string>
     <string name="library_search_empty">По этому запросу ничего не найдено.</string>
+    <string name="player_visualizer_title">Аудиовизуализатор</string>
+    <string name="player_visualizer_description">Показывать анимированные полосы во встроенном плеере, когда текст песни недоступен или выключен.</string>
 </resources>

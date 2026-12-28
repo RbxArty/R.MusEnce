@@ -106,6 +106,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
+internal val LocalPlayerVisualizerEnabled = compositionLocalOf { true }
 private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF7F7F8); "dark" -> Color(0xFF111113); else -> Color(0xFF07040F) }
 internal val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF252529); else -> Color(0xFF10091F) }
 internal val Foreground: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFF19191B); "dark" -> Color(0xFFF4F4F5); else -> Color.White }
@@ -205,6 +206,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val context = LocalContext.current
     val systemDensity = LocalDensity.current
     val typographyPrefs = remember(context) { context.getSharedPreferences("app_typography", Context.MODE_PRIVATE) }
+    val playerPrefs = remember(context) { context.getSharedPreferences("player_preferences", Context.MODE_PRIVATE) }
+    var visualizerEnabled by remember { mutableStateOf(playerPrefs.getBoolean("visualizer_enabled", true)) }
     var selectedFontId by remember { mutableStateOf(typographyPrefs.getString("family", "inter")?.takeIf { it in setOf("inter", "manrope", "rubik", "onest", "nunito", "space_grotesk") } ?: "inter") }
     var fontSizePercent by remember { mutableIntStateOf(typographyPrefs.getInt("size_percent", 100).coerceIn(80, 140)) }
     val appFontScale = fontSizePercent / 100f
@@ -223,6 +226,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent); "dark" -> Color(darkAccent); else -> Color(0xFF9A35FF) }
     CompositionLocalProvider(
         LocalAppearance provides effectiveTheme,
+        LocalPlayerVisualizerEnabled provides visualizerEnabled,
         LocalDensity provides Density(systemDensity.density, appFontScale)
     ) {
     MaterialTheme(
@@ -1299,11 +1303,30 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             Panel(stringResource(R.string.settings_title), accent = true) {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
                                 GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
+                                GradientButton(stringResource(R.string.player_visualizer_title)) { navigateToPage("settings_player") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
                                 GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
                                 GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
                                 GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
+                            }
+                        }
+                        "settings_player" -> {
+                            PageHeading(stringResource(R.string.player_visualizer_title), stringResource(R.string.settings_title))
+                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
+                            Panel(stringResource(R.string.player_visualizer_title), accent = true) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(stringResource(R.string.player_visualizer_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                    }
+                                    Switch(
+                                        checked = visualizerEnabled,
+                                        onCheckedChange = { enabled ->
+                                            visualizerEnabled = enabled
+                                            playerPrefs.edit().putBoolean("visualizer_enabled", enabled).apply()
+                                        }
+                                    )
+                                }
                             }
                         }
                         "settings_typography" -> {

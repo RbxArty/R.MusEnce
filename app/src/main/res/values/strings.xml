@@ -342,4 +342,6 @@
     <string name="wrapped_previous">Back</string>
     <string name="library_search_hint">Search your entire library</string>
     <string name="library_search_empty">No tracks match this search.</string>
+    <string name="player_visualizer_title">Audio visualizer</string>
+    <string name="player_visualizer_description">Show animated audio bars in the built-in player when lyrics are unavailable or turned off.</string>
 </resources>

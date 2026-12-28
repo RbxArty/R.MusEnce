@@ -362,7 +362,18 @@ internal fun PersonalLibraryLyricsPanel(
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
-            LyricsUiState.Missing, LyricsUiState.Failed -> PersonalLibraryVisualizer(Modifier.fillMaxSize())
+            LyricsUiState.Missing -> {
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize())
+                else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
+                }
+            }
+            LyricsUiState.Failed -> {
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize())
+                else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_failed), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+                }
+            }
             is LyricsUiState.Ready -> {
                 val lines = state.document.lines
                 val nextLine = if (currentIndex >= 0) lines.getOrNull(currentIndex + 1) else lines.firstOrNull()
@@ -450,7 +461,7 @@ internal fun PersonalLibraryLyricsPanel(
                         )
                     }
                 }
-                PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp))
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp))
             }
         }
     }
