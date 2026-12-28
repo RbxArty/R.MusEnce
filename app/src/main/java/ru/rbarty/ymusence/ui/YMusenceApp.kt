@@ -224,7 +224,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 "rubik" -> "sakura"
                 "nunito" -> "jellybean"
                 "monospace" -> "mainframe"
-                "inter", "modern", "tempo", "sakura", "jellybean", "8bit", "mainframe",
+                "system", "inter", "modern", "tempo", "sakura", "jellybean", "8bit", "mainframe",
                 "journal", "headbang", "serif", "yandex_music" -> savedFamily
                 else -> "inter"
             }
