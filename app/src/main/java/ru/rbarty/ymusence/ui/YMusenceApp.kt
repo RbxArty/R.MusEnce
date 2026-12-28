@@ -313,8 +313,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             .replace(Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+=*"), "$1[redacted]")
             .replace(Regex("(?i)(apikey|access_token|refresh_token|authorization)[=: ]+[^\\s,;]+"), "$1=[redacted]")
             .take(700)
-        showAccountNotice("$fallback
-$safeDetails")
+        showAccountNotice("$fallback\n$safeDetails")
     }
     LaunchedEffect(accountMessage) {
         if (accountMessage.isNotBlank()) { delay(3_000); accountMessage = "" }
@@ -1756,12 +1755,9 @@ when (page) {
                                                                         "Device model: " + android.os.Build.MODEL,
                                                                         "Supported ABIs: " + android.os.Build.SUPPORTED_ABIS.joinToString(),
                                                                         "Notification listener access: " + listenerAccess
-                                                                    ).joinToString("
-")
+                                                                    ).joinToString("\n")
                                                                 )
-                                                                pendingDiagnosticsText += "
-
-" + AppDiagnostics.buildReport(context, listenerAccess)
+                                                                pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
                                                                 createDiagnosticsLauncher.launch(appBrandName + "-diagnostics.txt")
                                                             }
                                                             if (diagnosticsExportMessage.isNotBlank()) Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
