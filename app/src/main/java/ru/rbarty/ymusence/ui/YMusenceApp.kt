@@ -566,6 +566,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         .put("lightAccent", lightAccent)
         .put("darkAccent", darkAccent)
         .put("language", selectedLanguage)
+        .put("typographyFamily", selectedFontId)
+        .put("typographySizePercent", fontSizePercent)
         .put("discordPresenceEnabled", discordPresenceEnabled)
         .put("autoTrackDraft", autoTrackDraft)
         .put("collectStatistics", collectStatistics)
@@ -600,6 +602,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             .apply()
         selectedLanguage = remote.optString("language", selectedLanguage)
             .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
+        selectedFontId = remote.optString("typographyFamily", selectedFontId)
+            .takeIf { it in setOf("inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans") } ?: selectedFontId
+        fontSizePercent = remote.optInt("typographySizePercent", fontSizePercent).coerceIn(80, 140)
+        typographyPrefs.edit()
+            .putString("family", selectedFontId)
+            .putInt("size_percent", fontSizePercent)
+            .apply()
         val languageTags = if (selectedLanguage == "system") "" else selectedLanguage
         if (localeManager.applicationLocales.toLanguageTags() != languageTags) {
             localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(languageTags)
