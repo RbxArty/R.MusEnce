@@ -320,7 +320,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         "system" -> if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
         else -> selectedTheme
     }
-    val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent.toInt()); "dark" -> Color(darkAccent.toInt()); else -> Color(0xFF9A35FF) }
+    val effectiveAccent = when (effectiveTheme) {
+        "light" -> Color(lightAccent.toInt())
+        "dark" -> Color(darkAccent.toInt())
+        else -> Color(gradientStartColor.toInt())
+    }
     CompositionLocalProvider(
         LocalAppearance provides effectiveTheme,
         LocalCosmicGradient provides listOf(
