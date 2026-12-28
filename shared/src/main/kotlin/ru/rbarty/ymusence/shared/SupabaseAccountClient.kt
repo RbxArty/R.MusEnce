@@ -374,6 +374,16 @@ class SupabaseAccountClient(
         )
     }
 
+    data class CloudLibraryStreamTrack(
+        val trackId: String,
+        val title: String,
+        val artist: String,
+        val streamUrl: String,
+        val artworkUrl: String?,
+        val updatedAt: String,
+        val deletedAt: String? = null
+    )
+
     data class CloudLibraryTrack(
         val id: String,
         val title: String,
@@ -414,6 +424,73 @@ class SupabaseAccountClient(
             offset += rows.size()
         }
         return tracks
+    }
+
+    /** Lists the signed-in user's streaming catalogue entries (metadata only). */
+    fun loadPersonalLibraryStreams(session: AccountSession): List<CloudLibraryStreamTrack> {
+        val tracks = mutableListOf<CloudLibraryStreamTrack>()
+        val pageSize = 500
+        var offset = 0
+        while (true) {
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams" +
+                "?select=track_id,title,artist,stream_url,artwork_url,updated_at,deleted_at" +
+                "&user_id=eq.${urlEncode(session.userId)}&order=track_id.asc&limit=$pageSize&offset=$offset"
+            val rows = JsonParser.parseString(
+                requestRaw(url, "GET", null, session.accessToken)
+            ).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                tracks += CloudLibraryStreamTrack(
+                    trackId = row.get("track_id").asString,
+                    title = row.get("title").asString,
+                    artist = row.get("artist").asString,
+                    streamUrl = row.get("stream_url").asString,
+                    artworkUrl = row.get("artwork_url")?.takeUnless { it.isJsonNull }?.asString,
+                    updatedAt = row.get("updated_at").asString,
+                    deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
+                )
+            }
+            if (rows.size() < pageSize) break
+            offset += rows.size()
+        }
+        return tracks
+    }
+
+    /** Upserts stream metadata only; audio itself remains hosted by Audius. */
+    fun savePersonalLibraryStream(session: AccountSession, track: CloudLibraryStreamTrack) {
+        require(track.trackId.startsWith("audius-"))
+        require(track.streamUrl.startsWith("https://api.audius.co/v1/tracks/"))
+        require(track.artworkUrl.isNullOrBlank() || track.artworkUrl.startsWith("https://"))
+        val body = JsonObject().apply {
+            addProperty("user_id", session.userId)
+            addProperty("track_id", track.trackId)
+            addProperty("title", track.title)
+            addProperty("artist", track.artist)
+            addProperty("stream_url", track.streamUrl)
+            if (track.artworkUrl.isNullOrBlank()) {
+                add("artwork_url", com.google.gson.JsonNull.INSTANCE)
+            } else {
+                addProperty("artwork_url", track.artworkUrl)
+            }
+            add("deleted_at", com.google.gson.JsonNull.INSTANCE)
+        }
+        request(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams?on_conflict=user_id,track_id",
+            "POST", body, session.accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+        )
+    }
+
+    /** Keeps a tombstone so deleted stream entries do not reappear on another device. */
+    fun deletePersonalLibraryStream(session: AccountSession, trackId: String) {
+        require(trackId.startsWith("audius-"))
+        val tombstone = JsonObject().apply {
+            addProperty("deleted_at", java.time.Instant.now().toString())
+        }
+        requestRaw(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams?track_id=eq.${urlEncode(trackId)}&user_id=eq.${urlEncode(session.userId)}",
+            "PATCH", tombstone, session.accessToken
+        )
     }
 
     /** Uploads a media object to the private account-scoped Storage bucket. */

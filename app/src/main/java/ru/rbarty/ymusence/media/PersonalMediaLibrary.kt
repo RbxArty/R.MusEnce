@@ -126,6 +126,7 @@ internal object PersonalMediaLibraryStore {
                 }
             }
         }
+        val existing = load(context).firstOrNull { it.id == id }
         val track = PersonalLibraryTrack(
             id = id,
             title = TrackMetadataSanitizer.cleanTitle(title),
@@ -133,6 +134,7 @@ internal object PersonalMediaLibraryStore {
             album = null,
             mimeType = "audio/mpeg",
             localFileName = "",
+            addedAt = existing?.addedAt ?: System.currentTimeMillis(),
             streamUrl = streamUrl,
             artworkUrl = artworkUrl
         )
@@ -411,13 +413,70 @@ internal suspend fun syncPersonalMediaLibrary(
     withContext(Dispatchers.IO) {
     var local = PersonalMediaLibraryStore.load(context)
     val cloud = client.loadPersonalLibrary(session)
+    val cloudStreams = client.loadPersonalLibraryStreams(session)
     val deleted = PersonalMediaLibraryStore.deletedIds(context)
+
+    // Streamed catalogue items have metadata and an Audius URL, not a local audio
+    // file. Synchronize those separately so they follow the account on every device.
+    deleted.filter { it.startsWith("audius-") }.forEach { id ->
+        val remote = cloudStreams.firstOrNull { it.trackId == id }
+        if (remote != null && remote.deletedAt.isNullOrBlank()) {
+            client.deletePersonalLibraryStream(session, id)
+        }
+        if (remote == null || remote.deletedAt.isNullOrBlank()) {
+            PersonalMediaLibraryStore.clearDeleted(context, id)
+        }
+    }
+    val remotelyDeletedStreamIds = cloudStreams.filter { !it.deletedAt.isNullOrBlank() }
+        .map { it.trackId }.toSet()
+    local.filter { it.id in remotelyDeletedStreamIds }.forEach {
+        PersonalMediaLibraryStore.purge(context, it)
+    }
+    val activeCloudStreams = cloudStreams.filter {
+        it.deletedAt.isNullOrBlank() && it.trackId !in deleted
+    }
+    local = PersonalMediaLibraryStore.load(context)
+    local.filter { it.streamUrl != null && it.id !in deleted && it.id !in remotelyDeletedStreamIds }
+        .forEach { item ->
+            val remote = activeCloudStreams.firstOrNull { it.trackId == item.id }
+            if (remote == null) {
+                client.savePersonalLibraryStream(
+                    session,
+                    SupabaseAccountClient.CloudLibraryStreamTrack(
+                        trackId = item.id,
+                        title = item.title,
+                        artist = item.artist,
+                        streamUrl = item.streamUrl.orEmpty(),
+                        artworkUrl = item.artworkUrl,
+                        updatedAt = ""
+                    )
+                )
+            } else if (remote.streamUrl != item.streamUrl ||
+                remote.title != item.title ||
+                remote.artist != item.artist ||
+                remote.artworkUrl != item.artworkUrl
+            ) {
+                PersonalMediaLibraryStore.addOnline(
+                    context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl
+                )
+            }
+        }
+    local = PersonalMediaLibraryStore.load(context)
+    activeCloudStreams.filterNot { remote -> local.any { it.id == remote.trackId } }
+        .forEach { remote ->
+            PersonalMediaLibraryStore.addOnline(
+                context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl
+            )
+        }
+    local = PersonalMediaLibraryStore.load(context)
+
     cloud.filter { it.id in deleted }.forEach { remote ->
         client.deletePersonalLibraryTrack(session, remote.id, remote.storagePath)
         PersonalMediaLibraryStore.clearDeleted(context, remote.id)
     }
     // A locally removed track that never reached the cloud needs no tombstone.
-    deleted.filter { id -> cloud.none { it.id == id } }
+    deleted.filterNot { it.startsWith("audius-") }
+        .filter { id -> cloud.none { it.id == id } }
         .forEach { PersonalMediaLibraryStore.clearDeleted(context, it) }
 
     val remotelyDeletedIds = cloud.filter { !it.deletedAt.isNullOrBlank() }
@@ -451,7 +510,7 @@ internal suspend fun syncPersonalMediaLibrary(
     val knownCloudIds = cloud.map { it.id }.toSet()
     // Streaming catalogue entries (for example Audius tracks) have no local audio file.
     // They must stay device-local and must never enter the cloud file-upload path.
-    local.filter { it.id !in knownCloudIds }.forEach { item ->
+    local.filter { it.streamUrl == null && it.id !in knownCloudIds }.forEach { item ->
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
         // A file can disappear between library loading and this sync pass (user deletion,
         // storage cleanup, or another device-local operation). Skip it rather than aborting
