@@ -246,10 +246,13 @@ internal fun PersonalLibraryLyricsPanel(
     durationMs: Long,
     isPlaying: Boolean,
     fullScreen: Boolean = false,
+    waveform: List<Float>? = null,
     onToggleFullscreen: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val waveformData = waveform ?: rememberPersonalLibraryWaveform(track, durationMs)
+    val progressFraction = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
     var uiState by remember(track.id) { mutableStateOf<LyricsUiState>(LyricsUiState.Loading) }
     val listState = rememberLazyListState()
     var manualScroll by remember(track.id) { mutableStateOf(false) }
@@ -370,7 +373,7 @@ internal fun PersonalLibraryLyricsPanel(
                 }
             }
             LyricsUiState.Missing -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
@@ -468,7 +471,7 @@ internal fun PersonalLibraryLyricsPanel(
                         )
                     }
                 }
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
             }
         }
     }
@@ -477,7 +480,12 @@ internal fun PersonalLibraryLyricsPanel(
 
 
 @Composable
-internal fun PersonalLibraryVisualizer(modifier: Modifier = Modifier, isPlaying: Boolean = true) {
+internal fun PersonalLibraryVisualizer(
+    modifier: Modifier = Modifier,
+    isPlaying: Boolean = true,
+    waveform: List<Float> = emptyList(),
+    progressFraction: Float = 0f
+) {
     val transition = rememberInfiniteTransition(label = "rmusence_audio_visualizer")
     val phaseSpec: androidx.compose.animation.core.AnimationSpec<Float> =
         if (isPlaying) infiniteRepeatable(
@@ -498,11 +506,14 @@ internal fun PersonalLibraryVisualizer(modifier: Modifier = Modifier, isPlaying:
         val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
         val centerY = size.height / 2f
         for (i in 0 until count) {
-            val wave = (sin(phase + i * .43f) * .5f + .5f)
-            val envelope = .24f + .76f * wave
-            val barHeight = (size.height * .82f * envelope).coerceAtLeast(3.dp.toPx())
+            val liveWave = (sin(phase + i * .43f) * .5f + .5f)
+            val measuredEnergy = waveform.getOrNull(i)
+            val envelope = measuredEnergy?.coerceIn(.08f, 1f) ?: (.24f + .76f * liveWave)
+            val subtlePulse = if (isPlaying && measuredEnergy != null) 0.96f + 0.04f * liveWave else 1f
+            val barHeight = (size.height * .82f * envelope * subtlePulse).coerceAtLeast(3.dp.toPx())
             val x = i * slot + (slot - barWidth) / 2f
-            val color = if (i % 3 == 0) secondary else primary
+            val isPlayed = waveform.isNotEmpty() && i.toFloat() / count <= progressFraction
+            val color = if (isPlayed || i % 3 == 0) primary else secondary
             drawRoundRect(
                 color = color.copy(alpha = .55f + .4f * envelope),
                 topLeft = Offset(x, centerY - barHeight / 2f),

@@ -521,6 +521,8 @@ internal fun PersonalLibraryFullPlayerScreen(
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     val artworkTint = remember(artwork) { artwork?.let(::dominantArtworkColor) } ?: MaterialTheme.colorScheme.primary
+    val waveform = rememberPersonalLibraryWaveform(state.track, state.durationMs)
+    val progressFraction = if (state.durationMs > 0L) (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f) else 0f
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
     var lyricsFullscreen by remember { mutableStateOf(false) }
@@ -567,6 +569,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                     durationMs = state.durationMs,
                     isPlaying = state.isPlaying,
                     fullScreen = true,
+                    waveform = waveform,
                     onToggleFullscreen = { lyricsFullscreen = false },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
@@ -656,11 +659,12 @@ internal fun PersonalLibraryFullPlayerScreen(
                             positionMs = state.positionMs,
                             durationMs = state.durationMs,
                             isPlaying = state.isPlaying,
+                            waveform = waveform,
                             onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
                     } else if (LocalPlayerVisualizerEnabled.current) {
-                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp), isPlaying = state.isPlaying)
+                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp), isPlaying = state.isPlaying, waveform = waveform, progressFraction = progressFraction)
                     } else if (displayArtwork != null) {
                         Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {

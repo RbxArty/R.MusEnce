@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -145,9 +146,10 @@ internal object PersonalLibraryWaveformCache {
 @Composable
 internal fun rememberPersonalLibraryWaveform(track: PersonalLibraryTrack, durationMs: Long): List<Float> {
     val context = LocalContext.current
+    val enabled = LocalPlayerVisualizerEnabled.current
     var waveform by remember(track.id) { mutableStateOf(emptyList<Float>()) }
-    LaunchedEffect(track.id, durationMs) {
-        waveform = PersonalLibraryWaveformCache.load(context, track, durationMs)
+    LaunchedEffect(track.id, durationMs, enabled) {
+        waveform = if (enabled) PersonalLibraryWaveformCache.load(context, track, durationMs) else emptyList()
     }
     return waveform
 }
