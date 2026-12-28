@@ -88,8 +88,8 @@
     <string name="statistics_plays">ÉCOUTES</string>
     <string name="statistics_empty">Aucune donnée d’écoute pour le moment. Lance de la musique pour créer ton historique.</string>
     <string name="statistics_today">Aujourd’hui</string>
-    <string name="statistics_week">7 jours</string>
-    <string name="statistics_month">30 jours</string>
+    <string name="statistics_week">Cette semaine</string>
+    <string name="statistics_month">Ce mois-ci</string>
     <string name="statistics_year">Année</string>
     <string name="statistics_all_time">Depuis toujours</string>
     <string name="app_tagline">Ta présence. Ton atmosphère.</string>
