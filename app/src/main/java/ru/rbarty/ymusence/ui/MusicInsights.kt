@@ -268,17 +268,21 @@ private fun WrappedActivitySection(activityByHour: List<Long>) {
 
 @Composable
 private fun WrappedMetric(label: String, value: String, modifier: Modifier) {
-    Column(modifier.background(Glass, RoundedCornerShape(17.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(17.dp)).padding(13.dp), verticalArrangement=Arrangement.spacedBy(5.dp)) {
-        Text(label, color=Muted, fontSize=9.sp)
-        Text(value, color=Foreground, fontSize=21.sp, fontWeight=FontWeight.Bold)
+    HideableUiSection(label, modifier) {
+        Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(17.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(17.dp)).padding(13.dp), verticalArrangement=Arrangement.spacedBy(5.dp)) {
+            Text(label, color=Muted, fontSize=9.sp)
+            Text(value, color=Foreground, fontSize=21.sp, fontWeight=FontWeight.Bold)
+        }
     }
 }
 
 @Composable
 private fun WrappedSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text(title, color=Foreground, fontSize=12.sp, fontWeight=FontWeight.Bold)
-        content()
+    HideableUiSection(title) {
+        Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Text(title, color=Foreground, fontSize=12.sp, fontWeight=FontWeight.Bold)
+            content()
+        }
     }
 }
 
