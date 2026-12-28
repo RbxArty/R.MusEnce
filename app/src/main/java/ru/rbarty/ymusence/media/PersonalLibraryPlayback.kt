@@ -1004,7 +1004,7 @@ private fun LibraryCloseButton(modifier: Modifier = Modifier, onClick: () -> Uni
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
             .clickable(onClick = onClick)
-            .semantics { contentDescription = "Close player" },
+            .semantics { contentDescription = stringResource(ru.rbarty.ymusence.R.string.ui_player_close) },
         contentAlignment = Alignment.Center
     ) {
         val closeTint = Muted
