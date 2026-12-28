@@ -334,7 +334,8 @@
     <string name="typography_preview_track">A song title</string>
     <string name="typography_preview_artist">Artist name · Album</string>
     <string name="typography_reset">Reset to default</string>
-    <string name="font_family_inter">Inter · R.MusEnce</string>
+        <string name="font_family_system">System default</string>
+<string name="font_family_inter">Inter · R.MusEnce</string>
     <string name="font_family_modern">Modern · Golos Text</string>
     <string name="font_family_tempo">Tempo · Oswald</string>
     <string name="font_family_sakura">Sakura · Comfortaa</string>
