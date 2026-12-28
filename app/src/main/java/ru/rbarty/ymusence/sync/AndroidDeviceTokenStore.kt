@@ -27,7 +27,11 @@ object AndroidDeviceTokenStore {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
         String(cipher.doFinal(encrypted), Charsets.UTF_8)
-    }.getOrNull()
+    }.getOrElse {
+        // A reset or invalidated Keystore key must not leave an unusable token behind.
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(TOKEN_KEY).apply()
+        null
+    }
 
     fun save(context: Context, token: String) {
         require(token.matches(Regex("^[A-Fa-f0-9]{64}$")))
@@ -35,8 +39,10 @@ object AndroidDeviceTokenStore {
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
         val encrypted = cipher.doFinal(token.toByteArray(Charsets.UTF_8))
         val stored = cipher.iv + encrypted
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(TOKEN_KEY, Base64.encodeToString(stored, Base64.NO_WRAP)).apply()
+        check(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(TOKEN_KEY, Base64.encodeToString(stored, Base64.NO_WRAP)).commit()
+        ) { "Could not persist the encrypted device token." }
     }
 
     fun clear(context: Context) {
@@ -46,7 +52,9 @@ object AndroidDeviceTokenStore {
 
     private fun getOrCreateKey(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        runCatching { keyStore.getKey(KEY_ALIAS, null) as? SecretKey }.getOrNull()?.let { return it }
+        // Remove a stale/inaccessible alias before generating a replacement key.
+        runCatching { keyStore.deleteEntry(KEY_ALIAS) }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(
             KeyGenParameterSpec.Builder(
