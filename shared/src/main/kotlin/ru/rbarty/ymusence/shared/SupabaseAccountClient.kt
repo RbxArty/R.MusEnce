@@ -152,6 +152,9 @@ class SupabaseAccountClient(
         val body = JsonObject().apply {
             addProperty("user_id", session.userId)
             add("history", history)
+            // Postgres DEFAULT does not update updated_at on conflict UPDATE.
+            // Send it explicitly so other devices can detect changes cheaply.
+            addProperty("updated_at", java.time.Instant.now().toString())
         }
         request(
             "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_stats?on_conflict=user_id",
