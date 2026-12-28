@@ -1290,8 +1290,15 @@ when (currentPage) {
                                     else showAccountNotice(message)
                                 },
                                 onPlay = { selected ->
-                                    runCatching { libraryPlayback.play(selected); navigateToPage("player") }
-                                        .onFailure { accountMessage = it.message ?: context.getString(R.string.library_operation_failed) }
+                                    runCatching {
+                                        if (libraryPlayback.play(selected)) {
+                                            navigateToPage("player")
+                                        } else {
+                                            accountMessage = context.getString(R.string.playback_audio_focus_unavailable)
+                                        }
+                                    }.onFailure {
+                                        accountMessage = it.message ?: context.getString(R.string.library_operation_failed)
+                                    }
                                 }
                             )
                         }
