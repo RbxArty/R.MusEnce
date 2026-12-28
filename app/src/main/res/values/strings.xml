@@ -335,6 +335,17 @@
     <string name="typography_preview_artist">Artist name · Album</string>
     <string name="typography_reset">Reset to default</string>
     <string name="font_family_inter">Inter · R.MusEnce</string>
+    <string name="font_family_inter">Inter · R.MusEnce</string>
+    <string name="font_family_modern">Modern · Golos Text</string>
+    <string name="font_family_tempo">Tempo · Oswald</string>
+    <string name="font_family_sakura">Sakura · Comfortaa</string>
+    <string name="font_family_jellybean">Jellybean · Nunito</string>
+    <string name="font_family_8bit">8Bit · Press Start 2P</string>
+    <string name="font_family_mainframe">Mainframe · JetBrains Mono</string>
+    <string name="font_family_journal">Journal · Caveat</string>
+    <string name="font_family_headbang">Headbang · Russo One</string>
+    <string name="font_family_serif">Serif · Yeseva One</string>
+    <string name="font_family_yandex_music">Yandex Music · Display</string>
     <string name="font_family_manrope">Manrope</string>
     <string name="font_family_rubik">Rubik</string>
     <string name="font_family_onest">Onest</string>
