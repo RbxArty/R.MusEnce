@@ -61,6 +61,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import org.json.JSONArray
 import org.json.JSONObject
@@ -340,11 +342,14 @@ internal object PersonalMediaLibraryStore {
     }
 }
 
+private val personalLibrarySyncMutex = Mutex()
+
 internal suspend fun syncPersonalMediaLibrary(
     context: Context,
     client: SupabaseAccountClient,
     session: SupabaseAccountClient.AccountSession
-) = withContext(Dispatchers.IO) {
+) = personalLibrarySyncMutex.withLock {
+    withContext(Dispatchers.IO) {
     var local = PersonalMediaLibraryStore.load(context)
     val cloud = client.loadPersonalLibrary(session)
     val deleted = PersonalMediaLibraryStore.deletedIds(context)
@@ -401,6 +406,7 @@ internal suspend fun syncPersonalMediaLibrary(
     }
     PersonalMediaLibraryStore.save(context, local)
     PersonalMediaLibraryStore.load(context)
+    }
 }
 
 private enum class LibrarySortMode(val label: Int) {
