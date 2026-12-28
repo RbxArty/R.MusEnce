@@ -276,4 +276,5 @@
     <string name="library_notification_play">Riproduci</string>
     <string name="library_notification_pause">Pausa</string>
     <string name="library_notification_stop">Interrompi</string>
+    <string name="library_reset_filters">Reimposta filtri</string>
 </resources>
