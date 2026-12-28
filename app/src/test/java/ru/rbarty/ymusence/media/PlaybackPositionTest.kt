@@ -49,3 +49,104 @@ class PlaybackPositionTest {
         )
     }
 }
+
+
+class PlaybackQueueCompletionTest {
+    @Test
+    fun stopsAtQueueEndWhenRepeatIsOff() {
+        assertEquals(
+            null,
+            selectNextTrackAfterCompletion(
+                listOf("newest", "middle", "oldest"),
+                "newest",
+                shuffle = false,
+                repeatAll = false,
+                shuffledTrackId = null
+            )
+        )
+    }
+
+    @Test
+    fun wrapsOnlyWhenRepeatAllIsEnabled() {
+        assertEquals(
+            "oldest",
+            selectNextTrackAfterCompletion(
+                listOf("newest", "middle", "oldest"),
+                "newest",
+                shuffle = false,
+                repeatAll = true,
+                shuffledTrackId = null
+            )
+        )
+    }
+
+    @Test
+    fun advancesNormallyBeforeQueueEnd() {
+        assertEquals(
+            "newest",
+            selectNextTrackAfterCompletion(
+                listOf("newest", "middle", "oldest"),
+                "middle",
+                shuffle = false,
+                repeatAll = false,
+                shuffledTrackId = null
+            )
+        )
+    }
+
+    @Test
+    fun shuffleStopsWhenNoUnplayedTrackRemainsAndRepeatIsOff() {
+        assertEquals(
+            null,
+            selectNextTrackAfterCompletion(
+                listOf("only"),
+                "only",
+                shuffle = true,
+                repeatAll = false,
+                shuffledTrackId = null
+            )
+        )
+    }
+
+    @Test
+    fun shuffleUsesOnlyAValidDifferentTrack() {
+        assertEquals(
+            "middle",
+            selectNextTrackAfterCompletion(
+                listOf("newest", "middle", "oldest"),
+                "newest",
+                shuffle = true,
+                repeatAll = false,
+                shuffledTrackId = "middle"
+            )
+        )
+    }
+
+    @Test
+    fun repeatAllWithSingleTrackRepeatsThatTrackInShuffleMode() {
+        assertEquals(
+            "only",
+            selectNextTrackAfterCompletion(
+                listOf("only"),
+                "only",
+                shuffle = true,
+                repeatAll = true,
+                shuffledTrackId = null
+            )
+        )
+    }
+
+    @Test
+    fun missingCurrentTrackDoesNotRestartAnUnrelatedQueue() {
+        assertEquals(
+            null,
+            selectNextTrackAfterCompletion(
+                listOf("newest", "middle"),
+                "deleted",
+                shuffle = false,
+                repeatAll = true,
+                shuffledTrackId = null
+            )
+        )
+    }
+}
