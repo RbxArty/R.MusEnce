@@ -13,6 +13,51 @@ data class ArtistStat(val name: String, val timeMs: Long, val plays: Int)
 data class TrackStat(val title: String, val artist: String, val timeMs: Long, val plays: Int)
 data class LibraryListeningStat(val plays: Int = 0, val lastPlayedAt: Long = 0L)
 data class DayStat(val date: String, val timeMs: Long, val plays: Int)
+data class ListeningStreakStats(
+    val currentDays: Int,
+    val bestDays: Int,
+    val activeDays: Int,
+    val recentDays: List<Boolean>
+)
+
+/** A calendar day counts after five minutes of recorded listening. */
+internal fun calculateListeningStreak(
+    days: List<DayStat>,
+    today: LocalDate = LocalDate.now(),
+    minimumListeningMs: Long = 5 * 60 * 1000L
+): ListeningStreakStats {
+    val activeDates = days.asSequence()
+        .filter { it.timeMs >= minimumListeningMs }
+        .mapNotNull { runCatching { LocalDate.parse(it.date) }.getOrNull() }
+        .toSet()
+    val currentStart = when {
+        today in activeDates -> today
+        today.minusDays(1) in activeDates -> today.minusDays(1)
+        else -> null
+    }
+    var current = 0
+    if (currentStart != null) {
+        var date = currentStart
+        while (date in activeDates) {
+            current++
+            date = date.minusDays(1)
+        }
+    }
+    var best = 0
+    var run = 0
+    var previous: LocalDate? = null
+    activeDates.sorted().forEach { date ->
+        run = if (previous?.plusDays(1) == date) run + 1 else 1
+        best = maxOf(best, run)
+        previous = date
+    }
+    return ListeningStreakStats(
+        currentDays = current,
+        bestDays = best,
+        activeDays = activeDates.size,
+        recentDays = (6 downTo 0).map { today.minusDays(it.toLong()) in activeDates }
+    )
+}
 data class StatsSnapshot(
     val timeMs: Long = 0, val plays: Int = 0, val tracks: Int = 0,
     val artists: List<ArtistStat> = emptyList(),
