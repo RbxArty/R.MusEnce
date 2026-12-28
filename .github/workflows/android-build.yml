@@ -2,7 +2,7 @@ name: R.MusEnce build
 
 on:
   push:
-    branches: [main, feature/listening-statistics, fix/restore-working-android-package, diagnostics/discord-callback-telemetry]
+    branches: [main, feature/listening-statistics, fix/restore-working-android-package, diagnostics/discord-callback-telemetry, feature/typography-stats-music-search]
   pull_request:
     branches: [main]
   workflow_dispatch:
