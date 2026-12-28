@@ -27,11 +27,7 @@ object AndroidDeviceTokenStore {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
         String(cipher.doFinal(encrypted), Charsets.UTF_8)
-    }.getOrElse {
-        // A reset or invalidated Keystore key must not leave an unusable token behind.
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(TOKEN_KEY).apply()
-        null
-    }
+    }.getOrNull()
 
     fun save(context: Context, token: String) {
         require(token.matches(Regex("^[A-Fa-f0-9]{64}$")))
