@@ -90,11 +90,18 @@ object ListeningStatsStore {
         )
         val elapsed = android.os.SystemClock.elapsedRealtime()
         val wall = System.currentTimeMillis()
+        val key = normalizedTrack?.let { trackKey(it.artist, it.title) }
         if (last != null && wasPlaying) {
-            val delta = (elapsed - lastElapsed).coerceIn(0L, MAX_DELTA)
+            val sameTrackContinuouslyPlaying = normalizedTrack?.isPlaying == true && key == lastKey
+            val delta = estimateListeningDeltaMs(
+                wallDeltaMs = elapsed - lastElapsed,
+                previousPositionMs = last!!.positionMs,
+                currentPositionMs = normalizedTrack?.positionMs ?: last!!.positionMs,
+                sameTrackContinuouslyPlaying = sameTrackContinuouslyPlaying,
+                maxFallbackDeltaMs = MAX_DELTA
+            )
             if (delta > 0L) addTime(last!!, delta, lastWall)
         }
-        val key = normalizedTrack?.let { trackKey(it.artist, it.title) }
         val started = normalizedTrack?.isPlaying == true && (!wasPlaying || key != lastKey)
         if (normalizedTrack?.isPlaying == true && normalizedTrack.title.isNotBlank()) {
             // Register the track independently of the play-transition detector.
