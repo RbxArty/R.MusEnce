@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="home_tab">Home</string>
-    <string name="editor_tab">Editor</string>
+<resources><string name="home_tab">Pagina iniziale</string>
+    <string name="editor_tab">Modifica</string>
     <string name="profiles_tab">Profili</string>
     <string name="statistics_tab">Statistiche</string>
     <string name="about_tab">Informazioni</string>
@@ -27,8 +27,8 @@
     <string name="music_presence">Presenza musicale</string>
     <string name="custom_presence">Presenza personalizzata</string>
     <string name="automation">Automazione</string>
-    <string name="home_feature_media">MEDIA</string>
-    <string name="home_feature_editor">EDITOR</string>
+    <string name="home_feature_media">MUSICA</string>
+    <string name="home_feature_editor">MODIFICA</string>
     <string name="home_feature_rules">REGOLE</string>
     <string name="editor_title">Editor della presenza</string>
     <string name="presence_preview">Anteprima</string>

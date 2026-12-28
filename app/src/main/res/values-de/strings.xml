@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources><string name="home_tab">Startseite</string>
-    <string name="editor_tab">Editor</string>
+    <string name="editor_tab">Bearbeiten</string>
     <string name="profiles_tab">Profile</string>
     <string name="statistics_tab">Statistik</string>
     <string name="about_tab">Über</string>
@@ -28,7 +28,7 @@
     <string name="custom_presence">Eigene Präsenz</string>
     <string name="automation">Automatisierung</string>
     <string name="home_feature_media">MEDIEN</string>
-    <string name="home_feature_editor">EDITOR</string>
+    <string name="home_feature_editor">BEARBEITEN</string>
     <string name="home_feature_rules">REGELN</string>
     <string name="editor_title">Präsenz-Editor</string>
     <string name="presence_preview">Vorschau</string>
