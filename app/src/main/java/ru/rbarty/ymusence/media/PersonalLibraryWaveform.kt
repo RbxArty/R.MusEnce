@@ -47,9 +47,10 @@ internal object PersonalLibraryWaveformCache {
                     inputFormat.getLong(MediaFormat.KEY_DURATION)
                 } else durationMs * 1_000L).coerceAtLeast(1L)
 
-                decoder = MediaCodec.createDecoderByType(mime)
-                decoder.configure(inputFormat, null, null, 0)
-                decoder.start()
+                val codec = MediaCodec.createDecoderByType(mime)
+                decoder = codec
+                codec.configure(inputFormat, null, null, 0)
+                codec.start()
 
                 val energy = DoubleArray(BAR_COUNT)
                 val samples = LongArray(BAR_COUNT)
@@ -61,35 +62,35 @@ internal object PersonalLibraryWaveformCache {
                 while (!outputFinished) {
                     currentCoroutineContext().ensureActive()
                     if (!inputFinished) {
-                        val inputIndex = decoder.dequeueInputBuffer(10_000)
+                        val inputIndex = codec.dequeueInputBuffer(10_000)
                         if (inputIndex >= 0) {
-                            val inputBuffer = decoder.getInputBuffer(inputIndex)
+                            val inputBuffer = codec.getInputBuffer(inputIndex)
                             if (inputBuffer == null) {
-                                decoder.queueInputBuffer(inputIndex, 0, 0, 0L, 0)
+                                codec.queueInputBuffer(inputIndex, 0, 0, 0L, 0)
                             } else {
                                 inputBuffer.clear()
                                 val size = extractor.readSampleData(inputBuffer, 0)
                                 if (size < 0) {
-                                    decoder.queueInputBuffer(
+                                    codec.queueInputBuffer(
                                         inputIndex, 0, 0, 0L,
                                         MediaCodec.BUFFER_FLAG_END_OF_STREAM
                                     )
                                     inputFinished = true
                                 } else {
                                     val timestamp = extractor.sampleTime.coerceAtLeast(0L)
-                                    decoder.queueInputBuffer(inputIndex, 0, size, timestamp, 0)
+                                    codec.queueInputBuffer(inputIndex, 0, size, timestamp, 0)
                                     extractor.advance()
                                 }
                             }
                         }
                     }
 
-                    when (val outputIndex = decoder.dequeueOutputBuffer(info, 10_000)) {
+                    when (val outputIndex = codec.dequeueOutputBuffer(info, 10_000)) {
                         MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
-                        MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> outputFormat = decoder.outputFormat
+                        MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> outputFormat = codec.outputFormat
                         else -> if (outputIndex >= 0) {
                             if (info.size > 0) {
-                                val output = decoder.getOutputBuffer(outputIndex)
+                                val output = codec.getOutputBuffer(outputIndex)
                                 if (output != null) {
                                     output.order(ByteOrder.nativeOrder())
                                     output.position(info.offset)
@@ -120,7 +121,7 @@ internal object PersonalLibraryWaveformCache {
                                 }
                             }
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputFinished = true
-                            decoder.releaseOutputBuffer(outputIndex, false)
+                            codec.releaseOutputBuffer(outputIndex, false)
                         }
                     }
                 }
