@@ -605,6 +605,24 @@ internal fun PersonalLibraryFullPlayerScreen(
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Deep, artworkTint.copy(alpha = .22f), Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
+            .pointerInput(state.track.id) {
+                var dragDistance = 0f
+                val threshold = 64.dp.toPx()
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { change, amount ->
+                        dragDistance += amount
+                        change.consume()
+                    },
+                    onDragEnd = {
+                        when {
+                            dragDistance >= threshold -> PersonalLibraryPlaybackController.swipePreviousTrack()
+                            dragDistance <= -threshold -> PersonalLibraryPlaybackController.swipeNextTrack()
+                        }
+                        dragDistance = 0f
+                    },
+                    onDragCancel = { dragDistance = 0f }
+                )
+            }
     ) {
         if (lyricsFullscreen && showLyrics) {
             Column(
@@ -683,24 +701,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                     }
                     .clip(RoundedCornerShape(25.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .pointerInput(state.track.id) {
-                        var dragDistance = 0f
-                        val swipeThreshold = 64.dp.toPx()
-                        detectHorizontalDragGestures(
-                            onHorizontalDrag = { change, dragAmount ->
-                                dragDistance += dragAmount
-                                change.consume()
-                            },
-                            onDragEnd = {
-                                when {
-                                    dragDistance >= swipeThreshold -> PersonalLibraryPlaybackController.swipePreviousTrack()
-                                    dragDistance <= -swipeThreshold -> PersonalLibraryPlaybackController.swipeNextTrack()
-                                }
-                                dragDistance = 0f
-                            },
-                            onDragCancel = { dragDistance = 0f }
-                        )
-                    },
+,
                 contentAlignment = Alignment.Center
             ) {
                 AnimatedContent(
