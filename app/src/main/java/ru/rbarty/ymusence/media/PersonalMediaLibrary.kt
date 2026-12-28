@@ -103,18 +103,26 @@ internal object PersonalMediaLibraryStore {
         return (0 until array.length()).mapNotNull { index ->
             runCatching {
                 val item = array.getJSONObject(index)
+                val id = item.getString("id")
+                val localFileName = item.getString("localFileName")
+                require(id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")))
+                require(localFileName.isNotBlank() && localFileName != "." && localFileName != "..")
+                require('/' !in localFileName && '\\' !in localFileName)
                 PersonalLibraryTrack(
-                    id = item.getString("id"),
+                    id = id,
                     title = TrackMetadataSanitizer.cleanTitle(item.optString("title")).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
                     artist = TrackMetadataSanitizer.cleanArtist(item.optString("artist")),
                     album = TrackMetadataSanitizer.cleanOptional(item.optString("album")).ifBlank { null },
                     mimeType = item.optString("mimeType", "application/octet-stream"),
-                    localFileName = item.getString("localFileName"),
+                    localFileName = localFileName,
                     storagePath = item.optString("storagePath"),
                     addedAt = item.optLong("addedAt", File(directory(context), item.getString("localFileName")).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis())
                 )
             }.getOrNull()
-        }.filter { File(directory(context), it.localFileName).isFile }
+        }.filter {
+            val file = File(directory(context), it.localFileName)
+            file.isFile && file.length() > 0L
+        }
     }
 
     fun save(context: Context, tracks: List<PersonalLibraryTrack>) {
@@ -202,6 +210,9 @@ internal object PersonalMediaLibraryStore {
                     output.fd.sync()
                 }
             }
+            require(target.length() > 0L) {
+                context.getString(ru.rbarty.ymusence.R.string.library_open_audio_failed)
+            }
             val retriever = MediaMetadataRetriever()
             val metadata = try {
                 runCatching {
@@ -279,10 +290,20 @@ internal object PersonalMediaLibraryStore {
         BitmapFactory.decodeFile(File(directory(context), "${track.id}.jpg").absolutePath)
 
     fun storeDownloaded(context: Context, track: SupabaseAccountClient.CloudLibraryTrack, bytes: ByteArray) {
+        require(track.id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")))
+        require(bytes.isNotEmpty() && bytes.size.toLong() <= MAX_TRACK_BYTES)
         val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(track.mimeType) ?: "audio"
         val fileName = "${track.id}.$extension"
         val audioFile = File(directory(context), fileName)
-        FileOutputStream(audioFile).use { it.write(bytes) }
+        try {
+            FileOutputStream(audioFile).use { output ->
+                output.write(bytes)
+                output.fd.sync()
+            }
+        } catch (error: Exception) {
+            audioFile.delete()
+            throw error
+        }
         val retriever = MediaMetadataRetriever()
         runCatching {
             retriever.setDataSource(audioFile.absolutePath)
@@ -344,8 +365,10 @@ private suspend fun syncPersonalMediaLibrary(
     }
     val localIds = local.map { it.id }.toSet()
     activeCloud.filterNot { it.id in localIds }.forEach { remote ->
+        require(remote.id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")))
+        require(remote.storagePath.startsWith(session.userId + "/") && !remote.storagePath.contains(".."))
         val bytes = client.downloadPersonalLibraryFile(session, remote.storagePath)
-        require(bytes.size.toLong() <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_cloud_audio_size_limit) }
+        require(bytes.isNotEmpty() && bytes.size.toLong() <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_cloud_audio_size_limit) }
         PersonalMediaLibraryStore.storeDownloaded(context, remote, bytes)
     }
     // Include tracks restored from cloud before persisting the merged library.
