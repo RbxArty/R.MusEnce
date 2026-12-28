@@ -208,6 +208,7 @@ internal fun MyWrappedsScreen(onOpen: (Int) -> Unit) {
             Text(stringResource(R.string.wrapped_archive_empty), color=Muted, fontSize=12.sp)
         } else {
             years.forEach { year ->
+                HideableUiSection("Wrapped $year", stableKey = "wrapped_archive_$year") {
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                         .background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
@@ -219,6 +220,7 @@ internal fun MyWrappedsScreen(onOpen: (Int) -> Unit) {
                         Text(stringResource(R.string.wrapped_archive_item_caption), color=Muted, fontSize=10.sp)
                     }
                     TextButton(onClick={onOpen(year)}) { Text(stringResource(R.string.wrapped_open), color=AccentText) }
+                }
                 }
             }
         }
