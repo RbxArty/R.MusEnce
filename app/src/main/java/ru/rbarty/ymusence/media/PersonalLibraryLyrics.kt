@@ -379,7 +379,7 @@ internal fun PersonalLibraryLyricsPanel(
                 }
             }
             LyricsUiState.Failed -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_failed), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
