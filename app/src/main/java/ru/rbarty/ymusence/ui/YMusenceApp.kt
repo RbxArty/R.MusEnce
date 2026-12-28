@@ -543,15 +543,35 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         }
     }
 
-    // Sync only changed history. The old loop downloaded and uploaded the entire
-    // JSON document every minute, even when nothing had changed; large histories
-    // could therefore time out and keep the refresh indicator active.
+    // Sync listening history as independent day buckets. The previous single JSONB
+    // row forced large full-document transfers and could time out as history grew.
     LaunchedEffect(accountSession?.userId, resumeSignal) {
         var session = accountSession ?: return@LaunchedEffect
         val syncPrefs = context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
         val enabledKey = "enabled:${session.userId}"
-        val uploadedHashKey = "history_hash:${session.userId}"
-        val cloudVersionKey = "history_updated_at:${session.userId}"
+        val migrationKey = "history_days_migrated:${session.userId}"
+
+        fun hashHistoryValue(value: String): String =
+            MessageDigest.getInstance("SHA-256")
+                .digest(value.toByteArray(Charsets.UTF_8))
+                .joinToString("") { byte -> "%02x".format(byte) }
+
+        fun extractHistoryDays(historyJson: String?): Map<String, String> {
+            if (historyJson.isNullOrBlank()) return emptyMap()
+            val days = runCatching {
+                org.json.JSONObject(historyJson)
+                    .getJSONObject("history")
+                    .getJSONObject("days")
+            }.getOrNull() ?: return emptyMap()
+            val result = linkedMapOf<String, String>()
+            val keys = days.keys()
+            while (keys.hasNext()) {
+                val day = keys.next()
+                days.optJSONObject(day)?.let { result[day] = it.toString() }
+            }
+            return result
+        }
+
         while (true) {
             if (syncPrefs.getBoolean(enabledKey, false)) {
                 try {
@@ -560,83 +580,132 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         AndroidAccountSessionStore.save(context, session)
                         accountSession = session
                     }
-                    val localStats = ListeningStatsStore.snapshotFor("all")
-                    val localHistory = if (localStats.timeMs > 0L || localStats.plays > 0) {
-                        withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
-                    } else null
-                    val localHash = localHistory?.let { history ->
-                        MessageDigest.getInstance("SHA-256")
-                            .digest(history.toByteArray(Charsets.UTF_8))
-                            .joinToString("") { byte -> "%02x".format(byte) }
-                    }.orEmpty()
-                    val lastUploadedHash = syncPrefs.getString(uploadedHashKey, "").orEmpty()
-                    val lastCloudVersion = syncPrefs.getString(cloudVersionKey, "").orEmpty()
-                    val cloudVersion = withContext(Dispatchers.IO) {
-                        accountClient.loadListeningHistoryUpdatedAt(session)
+
+                    var localHistory = withContext(Dispatchers.IO) {
+                        ListeningStatsStore.exportHistoryJson()
+                    }
+                    var localDays = extractHistoryDays(localHistory)
+                    var remoteVersions = withContext(Dispatchers.IO) {
+                        accountClient.loadListeningHistoryDayVersions(session)
                     }
 
-                    val localChanged = localHash.isNotBlank() && localHash != lastUploadedHash
-                    val cloudChanged = !cloudVersion.isNullOrBlank() && cloudVersion != lastCloudVersion
-                    if (localChanged) {
-                        // Explicit opt-in already resolved the first-device conflict.
-                        // Upload only when the local document actually changed.
-                        withContext(Dispatchers.IO) {
-                            accountClient.saveListeningHistory(session, localHistory!!)
-                        }
-                        syncPrefs.edit().putString(uploadedHashKey, localHash).apply()
-                        val savedVersion = withContext(Dispatchers.IO) {
-                            accountClient.loadListeningHistoryUpdatedAt(session)
-                        }
-                        if (!savedVersion.isNullOrBlank()) {
-                            syncPrefs.edit().putString(cloudVersionKey, savedVersion).apply()
-                        }
-                        AppDiagnostics.record("cloud_sync", "history_uploaded_changed_only")
-                    } else if (cloudChanged && !localChanged) {
-                        // Pull only when another device has actually changed the row.
-                        val cloudHistory = withContext(Dispatchers.IO) {
+                    // One-time compatibility bridge for accounts created before the
+                    // day-bucket table existed. It runs only if both stores are empty.
+                    if (remoteVersions.isEmpty() && localDays.isEmpty() &&
+                        !syncPrefs.getBoolean(migrationKey, false)
+                    ) {
+                        val legacyHistory = withContext(Dispatchers.IO) {
                             accountClient.loadListeningHistory(session)
                         }
-                        if (!cloudHistory.isNullOrBlank()) {
+                        if (!legacyHistory.isNullOrBlank()) {
                             val restored = withContext(Dispatchers.IO) {
-                                ListeningStatsStore.importHistoryJson(cloudHistory)
+                                ListeningStatsStore.importHistoryJson(legacyHistory)
                             }
-                            if (!restored) error("Cloud listening history could not be restored.")
-                            val restoredJson = withContext(Dispatchers.IO) {
+                            if (!restored) error("Legacy listening history could not be restored.")
+                            localHistory = withContext(Dispatchers.IO) {
                                 ListeningStatsStore.exportHistoryJson()
                             }
-                            val restoredHash = MessageDigest.getInstance("SHA-256")
-                                .digest(restoredJson.toByteArray(Charsets.UTF_8))
-                                .joinToString("") { byte -> "%02x".format(byte) }
+                            localDays = extractHistoryDays(localHistory)
+                        }
+                        if (legacyHistory.isNullOrBlank() || localDays.isNotEmpty()) {
+                            syncPrefs.edit().putBoolean(migrationKey, true).apply()
+                        }
+                    } else if (remoteVersions.isNotEmpty() || localDays.isNotEmpty()) {
+                        syncPrefs.edit().putBoolean(migrationKey, true).apply()
+                    }
+
+                    val uploads = linkedMapOf<String, String>()
+                    val pulled = mutableSetOf<String>()
+
+                    // Local edits are uploaded as only the changed day JSON objects.
+                    for ((day, localDayJson) in localDays) {
+                        val localHash = hashHistoryValue(localDayJson)
+                        val hashKey = "history_day_hash:${session.userId}:$day"
+                        val versionKey = "history_day_updated_at:${session.userId}:$day"
+                        val previousHash = syncPrefs.getString(hashKey, "").orEmpty()
+                        val remoteVersion = remoteVersions[day]
+                        val previousRemoteVersion = syncPrefs.getString(versionKey, "").orEmpty()
+
+                        when {
+                            remoteVersion == null -> uploads[day] = localDayJson
+                            localHash != previousHash -> uploads[day] = localDayJson
+                            remoteVersion != previousRemoteVersion -> {
+                                val remoteDay = withContext(Dispatchers.IO) {
+                                    accountClient.loadListeningHistoryDay(session, day)
+                                }
+                                if (!remoteDay.isNullOrBlank()) {
+                                    val restored = withContext(Dispatchers.IO) {
+                                        ListeningStatsStore.replaceHistoryDay(day, remoteDay)
+                                    }
+                                    if (!restored) error("Cloud history day $day could not be restored.")
+                                    syncPrefs.edit()
+                                        .putString(hashKey, hashHistoryValue(remoteDay))
+                                        .putString(versionKey, remoteVersion)
+                                        .apply()
+                                    pulled += day
+                                }
+                            }
+                            else -> Unit
+                        }
+                    }
+
+                    // Also fetch remote-only days (for example on a newly paired device).
+                    for ((day, remoteVersion) in remoteVersions) {
+                        if (day in localDays || day in pulled) continue
+                        val remoteDay = withContext(Dispatchers.IO) {
+                            accountClient.loadListeningHistoryDay(session, day)
+                        }
+                        if (!remoteDay.isNullOrBlank()) {
+                            val restored = withContext(Dispatchers.IO) {
+                                ListeningStatsStore.replaceHistoryDay(day, remoteDay)
+                            }
+                            if (!restored) error("Cloud history day $day could not be restored.")
                             syncPrefs.edit()
-                                .putString(uploadedHashKey, restoredHash)
-                                .putString(cloudVersionKey, cloudVersion)
+                                .putString("history_day_hash:${session.userId}:$day", hashHistoryValue(remoteDay))
+                                .putString("history_day_updated_at:${session.userId}:$day", remoteVersion)
                                 .apply()
-                            AppDiagnostics.record("cloud_sync", "history_restored_remote_change")
+                            pulled += day
                         }
-                    } else if (cloudVersion.isNullOrBlank() && localHash.isNotBlank()) {
-                        withContext(Dispatchers.IO) {
-                            accountClient.saveListeningHistory(session, localHistory!!)
+                    }
+
+                    if (uploads.isNotEmpty()) {
+                        val uploadedAt = withContext(Dispatchers.IO) {
+                            accountClient.saveListeningHistoryDays(session, uploads)
                         }
-                        syncPrefs.edit().putString(uploadedHashKey, localHash).apply()
-                        val savedVersion = withContext(Dispatchers.IO) {
-                            accountClient.loadListeningHistoryUpdatedAt(session)
+                        val editor = syncPrefs.edit()
+                        uploads.forEach { (day, dayJson) ->
+                            editor.putString("history_day_hash:${session.userId}:$day", hashHistoryValue(dayJson))
+                            editor.putString("history_day_updated_at:${session.userId}:$day", uploadedAt)
                         }
-                        if (!savedVersion.isNullOrBlank()) {
-                            syncPrefs.edit().putString(cloudVersionKey, savedVersion).apply()
-                        }
+                        editor.putBoolean(migrationKey, true).apply()
+                        AppDiagnostics.record(
+                            "cloud_sync",
+                            "history_days_uploaded",
+                            "count=${uploads.size}"
+                        )
+                    }
+                    if (pulled.isNotEmpty()) {
+                        AppDiagnostics.record(
+                            "cloud_sync",
+                            "history_days_restored",
+                            "count=${pulled.size}"
+                        )
                     }
                     cloudSyncFailureNotifiedForUser = ""
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    AppDiagnostics.record("cloud_sync", "sync_cycle_failed", "exception=${error.javaClass.simpleName}")
+                    AppDiagnostics.record(
+                        "cloud_sync",
+                        "sync_cycle_failed",
+                        "exception=${error.javaClass.simpleName}"
+                    )
                     if (cloudSyncFailureNotifiedForUser != session.userId) {
                         showAccountFailure(context.getString(R.string.account_sync_failed), error)
                         cloudSyncFailureNotifiedForUser = session.userId
                     }
                 }
             }
-            // History checks are deliberately throttled; the remote row is version-checked before any full download.
             delay(60_000L)
         }
     }
