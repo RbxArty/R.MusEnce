@@ -35,7 +35,7 @@ private val SM: Color @Composable get() = if (LocalAppearance.current == "cosmic
 private val SR: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFFF244D) else MaterialTheme.colorScheme.primary.copy(alpha = .56f)
 private val SMuted: Color @Composable get() = Muted
 private val SGlass: Color @Composable get() = Glass
-@Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
+@Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=(LocalConfiguration.current.locales.get(0) ?: java.util.Locale.getDefault());val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
    Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Foreground,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -228,73 +228,72 @@ private val SGlass: Color @Composable get() = Glass
 @Composable private fun activityHeatBrush(alpha: Float): Brush = if (LocalAppearance.current == "cosmic") Brush.linearGradient(listOf(SV.copy(alpha = alpha), SM.copy(alpha = alpha), SR.copy(alpha = alpha))) else Brush.linearGradient(listOf(SV.copy(alpha = alpha)))
 
 @Composable private fun ActivityCalendar(days:List<DayStat>,selectedDate:String?,onDateSelected:(String)->Unit){
- val values=days.associate{it.date to it.timeMs}
- val today=LocalDate.now()
- val start=today.minusDays(364).with(java.time.DayOfWeek.MONDAY)
- val dates=(0 until 371).map{start.plusDays(it.toLong())}
- val weeks=dates.chunked(7)
- val max=values.values.maxOrNull()?.coerceAtLeast(1)?:1
- val cell=14.dp
- val gap=3.dp
- val columnWidth=cell+gap
- val scrollState=androidx.compose.foundation.rememberScrollState()
- val locale=LocalConfiguration.current.locales[0]
- val monthLabels=weeks.mapIndexedNotNull{index,week->
-   week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,locale)}
- }
- Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
-   Row(verticalAlignment=Alignment.CenterVertically){
-     Spacer(Modifier.width(36.dp))
-     Row(Modifier.horizontalScroll(scrollState)){
-       Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
-         monthLabels.forEach{(index,label)->
-           Text(label,color=SMuted,fontSize=9.sp,modifier=Modifier.offset(x=columnWidth*index).width(38.dp),maxLines=1)
-         }
-       }
-     }
-   }
-   Row(verticalAlignment=Alignment.Top){
-     Column(Modifier.width(36.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
-       listOf(R.string.statistics_weekday_mon,R.string.statistics_weekday_tue,R.string.statistics_weekday_wed,R.string.statistics_weekday_thu,R.string.statistics_weekday_fri,R.string.statistics_weekday_sat,R.string.statistics_weekday_sun).forEach{label->
-         Box(Modifier.size(width=36.dp,height=cell),contentAlignment=Alignment.CenterStart){
-           Text(stringResource(label),color=SMuted,fontSize=9.sp,maxLines=1)
-         }
-       }
-     }
-     Row(Modifier.horizontalScroll(scrollState),horizontalArrangement=Arrangement.spacedBy(gap)){
-       weeks.forEach{week->
-         Column(verticalArrangement=Arrangement.spacedBy(gap)){
-           week.forEach{date->
-             val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
-             val intensity = if (ms == 0L) 0f else (ms.toDouble() / max.toDouble()).toFloat().coerceIn(0f, 1f)
-             val alpha = if (ms == 0L) 0f else (.32f + .68f * kotlin.math.sqrt(intensity)).coerceIn(.32f, 1f)
-             val isSelected = selectedDate == date.toString()
-             Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
-               when {
-                 isSelected -> Modifier
-                   .background(activityHeatBrush(1f))
-                   .border(1.5.dp, Color.Gray, RoundedCornerShape(2.dp))
-                 ms == 0L -> Modifier
-                   .background(Color.Transparent)
-                   .border(1.dp, Color.Gray.copy(alpha = .7f), RoundedCornerShape(2.dp))
-                 else -> Modifier.background(activityHeatBrush(alpha))
-               }
-             ))
-           }
-         }
-       }
-     }
-   }
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
-     Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp)
-     Spacer(Modifier.width(4.dp))
-     listOf(.08f,.25f,.5f,.75f,1f).forEach{alpha->
-       Box(Modifier.size(10.dp).background(activityHeatBrush(alpha),RoundedCornerShape(1.dp)))
-       Spacer(Modifier.width(3.dp))
-     }
-     Text(stringResource(R.string.statistics_more),color=SMuted,fontSize=9.sp)
-   }
- }
+  val values=days.associate{it.date to it.timeMs}
+  val today=LocalDate.now()
+  val start=today.minusDays(364).with(java.time.DayOfWeek.MONDAY)
+  val dates=(0 until 371).map{start.plusDays(it.toLong())}
+  val weeks=dates.chunked(7)
+  val max=values.values.maxOrNull()?.coerceAtLeast(1)?:1
+  val cell=14.dp
+  val gap=3.dp
+  val columnWidth=cell+gap
+  val scrollState=androidx.compose.foundation.rememberScrollState()
+  val locale=LocalConfiguration.current.locales.get(0) ?: java.util.Locale.getDefault()
+  val monthLabels=weeks.mapIndexedNotNull{index,week->
+    week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,locale)}
+  }
+  Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
+    Row(verticalAlignment=Alignment.Top){
+      Column(Modifier.width(36.dp),verticalArrangement=Arrangement.spacedBy(gap)){
+        Spacer(Modifier.height(17.dp))
+        listOf(R.string.statistics_weekday_mon,R.string.statistics_weekday_tue,R.string.statistics_weekday_wed,R.string.statistics_weekday_thu,R.string.statistics_weekday_fri,R.string.statistics_weekday_sat,R.string.statistics_weekday_sun).forEach{label->
+          Box(Modifier.size(width=36.dp,height=cell),contentAlignment=Alignment.CenterStart){
+            Text(stringResource(label),color=SMuted,fontSize=9.sp,maxLines=1)
+          }
+        }
+      }
+      Column(Modifier.horizontalScroll(scrollState),verticalArrangement=Arrangement.spacedBy(5.dp)){
+        Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
+          monthLabels.forEach{(index,label)->
+            Text(label,color=SMuted,fontSize=9.sp,modifier=Modifier.offset(x=columnWidth*index).width(38.dp),maxLines=1)
+          }
+        }
+        Row(horizontalArrangement=Arrangement.spacedBy(gap)){
+          weeks.forEach{week->
+            Column(verticalArrangement=Arrangement.spacedBy(gap)){
+              week.forEach{date->
+                val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
+                val intensity = if (ms == 0L) 0f else (ms.toDouble() / max.toDouble()).toFloat().coerceIn(0f, 1f)
+                val alpha = if (ms == 0L) 0f else (.32f + .68f * kotlin.math.sqrt(intensity)).coerceIn(.32f, 1f)
+                val isSelected = selectedDate == date.toString()
+                Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
+                  when {
+                    isSelected -> Modifier
+                      .background(activityHeatBrush(1f))
+                      .border(1.5.dp, Color.Gray, RoundedCornerShape(2.dp))
+                    ms == 0L -> Modifier
+                      .background(Color.Transparent)
+                      .border(1.dp, Color.Gray.copy(alpha = .7f), RoundedCornerShape(2.dp))
+                    else -> Modifier.background(activityHeatBrush(alpha))
+                  }
+                ))
+              }
+            }
+          }
+        }
+      }
+    }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
+      Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp)
+      Spacer(Modifier.width(4.dp))
+      listOf(.08f,.25f,.5f,.75f,1f).forEach{alpha->
+        Box(Modifier.size(10.dp).background(activityHeatBrush(alpha),RoundedCornerShape(1.dp)))
+        Spacer(Modifier.width(3.dp))
+      }
+      Text(stringResource(R.string.statistics_more),color=SMuted,fontSize=9.sp)
+    }
+  }
 }
+
 @Composable private fun periodName(p:String)=stringResource(when(p){"day"->R.string.statistics_today;"week"->R.string.statistics_week;"month"->R.string.statistics_month;"year"->R.string.statistics_year;else->R.string.statistics_all_time})
 @Composable private fun formatTime(ms:Long):String{val h=(ms/3600000).toInt();val m=(ms%3600000/60000).toInt();return if(h>0)stringResource(R.string.statistics_hours_minutes,h,m) else stringResource(R.string.statistics_minutes,m)}
