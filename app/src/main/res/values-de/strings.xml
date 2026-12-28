@@ -276,4 +276,5 @@
     <string name="library_notification_play">Wiedergeben</string>
     <string name="library_notification_pause">Pause</string>
     <string name="library_notification_stop">Stopp</string>
+    <string name="library_reset_filters">Filter zurücksetzen</string>
 </resources>
