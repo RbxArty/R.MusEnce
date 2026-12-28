@@ -271,7 +271,7 @@ private fun PieChart(v: Map<String, Long>, otherLabel: String) {
         }
     }
 }
-@Composable private fun activityHeatBrush(alpha: Float): Brush = if (LocalAppearance.current == "cosmic") Brush.linearGradient(listOf(SV.copy(alpha = alpha), SM.copy(alpha = alpha), SR.copy(alpha = alpha))) else Brush.linearGradient(listOf(SV.copy(alpha = alpha)))
+@Composable private fun activityHeatBrush(alpha: Float): Brush = if (LocalAppearance.current == "cosmic") Brush.linearGradient(listOf(SV.copy(alpha = alpha), SM.copy(alpha = alpha), SR.copy(alpha = alpha))) else androidx.compose.ui.graphics.SolidColor(SV.copy(alpha = alpha))
 
 @Composable private fun ActivityCalendar(days:List<DayStat>,selectedDate:String?,onDateSelected:(String)->Unit){
   val values=days.associate{it.date to it.timeMs}
