@@ -360,7 +360,7 @@
     <string name="wrapped_archived_caption">Your saved year-end story</string>
     <string name="wrapped_live_caption">Your listening year so far</string>
     <string name="wrapped_total_minutes">%1$d minutes</string>
-    <string name="wrapped_food_fact">That's about %1$d%% of a year spent eating, using an illustrative average of 90 minutes a day.</string>
+    <string name="wrapped_food_fact">That\'s about %1$d%% of a year spent eating, using an illustrative average of 90 minutes a day.</string>
     <string name="wrapped_plays">Plays</string>
     <string name="wrapped_tracks">Unique tracks</string>
     <string name="wrapped_artists">Artists</string>
