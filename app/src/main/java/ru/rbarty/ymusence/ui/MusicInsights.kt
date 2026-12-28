@@ -158,12 +158,12 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                     }
                 }
                 1 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WrappedMetric(stringResource(R.string.wrapped_plays), snapshot.plays.toString(), Modifier.fillMaxWidth())
+                    WrappedMetric("plays", stringResource(R.string.wrapped_plays), snapshot.plays.toString(), Modifier.fillMaxWidth())
                     Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                        WrappedMetric(stringResource(R.string.wrapped_tracks), snapshot.uniqueTracks.toString(), Modifier.weight(1f))
-                        WrappedMetric(stringResource(R.string.wrapped_artists), snapshot.uniqueArtists.toString(), Modifier.weight(1f))
+                        WrappedMetric("tracks", stringResource(R.string.wrapped_tracks), snapshot.uniqueTracks.toString(), Modifier.weight(1f))
+                        WrappedMetric("artists", stringResource(R.string.wrapped_artists), snapshot.uniqueArtists.toString(), Modifier.weight(1f))
                     }
-                    WrappedMetric(stringResource(R.string.wrapped_active_days), snapshot.activeDays.toString(), Modifier.fillMaxWidth())
+                    WrappedMetric("active_days", stringResource(R.string.wrapped_active_days), snapshot.activeDays.toString(), Modifier.fillMaxWidth())
                 }
                 2 -> WrappedActivitySection(snapshot.activityByHour)
                 3 -> WrappedSection("top_artists", stringResource(R.string.wrapped_top_artists)) {
@@ -269,8 +269,8 @@ private fun WrappedActivitySection(activityByHour: List<Long>) {
 }
 
 @Composable
-private fun WrappedMetric(label: String, value: String, modifier: Modifier) {
-    HideableUiSection(label, modifier) {
+private fun WrappedMetric(id: String, label: String, value: String, modifier: Modifier) {
+    HideableUiSection(label, modifier, "wrapped_metric_$id") {
         Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(17.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(17.dp)).padding(13.dp), verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Text(label, color=Muted, fontSize=9.sp)
             Text(value, color=Foreground, fontSize=21.sp, fontWeight=FontWeight.Bold)
