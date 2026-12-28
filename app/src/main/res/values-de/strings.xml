@@ -345,7 +345,7 @@
     <string name="font_family_rubik">Rubik</string>
     <string name="font_family_onest">Onest</string>
     <string name="font_family_nunito">Nunito</string>
-    <string name="font_family_space_grotesk">Space Grotesk</string>
+    <string name="font_family_ibm_plex_sans">IBM Plex Sans</string>
     <string name="wrapped_next">Weiter</string>
     <string name="wrapped_previous">Zurück</string>
     <string name="library_search_hint">Gesamte Mediathek durchsuchen</string>
