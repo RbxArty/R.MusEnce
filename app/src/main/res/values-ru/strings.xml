@@ -331,7 +331,8 @@
     <string name="typography_preview_track">Название композиции</string>
     <string name="typography_preview_artist">Исполнитель · Альбом</string>
     <string name="typography_reset">Сбросить настройки</string>
-    <string name="font_family_inter">Inter · R.MusEnce</string>
+        <string name="font_family_system">Системный</string>
+<string name="font_family_inter">Inter · R.MusEnce</string>
     <string name="font_family_modern">Modern · Golos Text</string>
     <string name="font_family_tempo">Tempo · Oswald</string>
     <string name="font_family_sakura">Sakura · Comfortaa</string>
