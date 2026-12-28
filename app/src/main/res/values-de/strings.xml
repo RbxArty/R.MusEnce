@@ -332,4 +332,18 @@
     <string name="library_sync_now">Mediathek synchronisieren</string>
     <string name="library_play_track">Titel wiedergeben</string>
     <string name="library_remove_track">Titel entfernen</string>
+    <string name="typography_title">Textgestaltung</string>
+    <string name="typography_family">Schriftfamilie</string>
+    <string name="typography_size">Textgröße</string>
+    <string name="typography_preview">Live-Vorschau</string>
+    <string name="typography_preview_title">Deine Musik, dein Stil</string>
+    <string name="typography_preview_track">Songtitel</string>
+    <string name="typography_preview_artist">Künstler · Album</string>
+    <string name="typography_reset">Zurücksetzen</string>
+    <string name="font_family_inter">Inter · R.MusEnce</string>
+    <string name="font_family_manrope">Manrope</string>
+    <string name="font_family_rubik">Rubik</string>
+    <string name="font_family_onest">Onest</string>
+    <string name="font_family_nunito">Nunito</string>
+    <string name="font_family_space_grotesk">Space Grotesk</string>
 </resources>
