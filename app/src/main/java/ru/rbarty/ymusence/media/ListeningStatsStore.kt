@@ -27,7 +27,8 @@ data class YearlyWrappedSnapshot(
     val uniqueArtists: Int,
     val activeDays: Int,
     val topArtists: List<ArtistStat>,
-    val topTracks: List<TrackStat>
+    val topTracks: List<TrackStat>,
+    val activityByHour: List<Long> = List(24) { 0L }
 )
 data class StatsSnapshot(
     val timeMs: Long = 0, val plays: Int = 0, val tracks: Int = 0,
@@ -176,6 +177,7 @@ object ListeningStatsStore {
         val trackRows = linkedMapOf<String, MutableList<Any>>()
         val artistRows = linkedMapOf<String, MutableList<Any>>()
         var activeDays = 0
+        val activityByHour = LongArray(24)
         val keys = daysObject.keys()
         while (keys.hasNext()) {
             val dateKey = keys.next()
@@ -186,6 +188,12 @@ object ListeningStatsStore {
             time += dailyTime
             plays += data.optInt("plays")
             if (dailyTime >= ACTIVE_DAY_THRESHOLD_MS) activeDays++
+            val dailyHours = data.optJSONArray("hours")
+            if (dailyHours != null) {
+                for (hour in 0 until minOf(24, dailyHours.length())) {
+                    activityByHour[hour] += dailyHours.optLong(hour)
+                }
+            }
             val dailyArtists = data.optJSONObject("artists") ?: JSONObject()
             val artistKeys = dailyArtists.keys()
             while (artistKeys.hasNext()) {
@@ -213,13 +221,14 @@ object ListeningStatsStore {
             val title = TrackMetadataSanitizer.cleanTitle(it[0] as String)
             if (title.isBlank()) null else TrackStat(title, TrackMetadataSanitizer.cleanArtist(it[1] as String), it[2] as Long, it[3] as Int)
         }.sortedByDescending { it.timeMs }
-        return YearlyWrappedSnapshot(year, time, plays, trackRows.size, artistRows.size, activeDays, artists.take(10), tracks.take(10))
+        return YearlyWrappedSnapshot(year, time, plays, trackRows.size, artistRows.size, activeDays, artists.take(10), tracks.take(10), activityByHour.toList())
     }
 
     private fun wrappedToJson(value: YearlyWrappedSnapshot) = JSONObject()
         .put("year", value.year).put("timeMs", value.timeMs).put("plays", value.plays)
         .put("uniqueTracks", value.uniqueTracks).put("uniqueArtists", value.uniqueArtists)
         .put("activeDays", value.activeDays)
+        .put("activityByHour", org.json.JSONArray().apply { value.activityByHour.forEach { put(it) } })
         .put("topArtists", org.json.JSONArray().apply {
             value.topArtists.forEach { put(JSONObject().put("name", it.name).put("timeMs", it.timeMs).put("plays", it.plays)) }
         })
@@ -239,7 +248,10 @@ object ListeningStatsStore {
         return YearlyWrappedSnapshot(
             data.optInt("year"), data.optLong("timeMs"), data.optInt("plays"),
             data.optInt("uniqueTracks"), data.optInt("uniqueArtists"), data.optInt("activeDays"),
-            artists, tracks
+            artists, tracks,
+            (data.optJSONArray("activityByHour") ?: org.json.JSONArray()).let { hours ->
+                List(24) { hour -> hours.optLong(hour) }
+            }
         )
     }
 
@@ -371,6 +383,12 @@ object ListeningStatsStore {
         val artists = data.optJSONObject("artists") ?: JSONObject().also { data.put("artists", it) }
         val artist = artists.optJSONObject(artistKey) ?: JSONObject().also { artists.put(artistKey, it) }
         artist.put("name", track.artist).put("time", artist.optLong("time") + milliseconds)
+        val localHour = Instant.ofEpochMilli(wall).atZone(ZoneId.systemDefault()).hour
+        val hours = data.optJSONArray("hours") ?: org.json.JSONArray().also { array ->
+            repeat(24) { array.put(0L) }
+            data.put("hours", array)
+        }
+        hours.put(localHour, hours.optLong(localHour) + milliseconds)
         val appName = statisticsAppName(track.packageName.ifBlank { track.sourceAppName }, track.sourceAppName)
         val apps = data.optJSONObject("apps") ?: JSONObject().also { data.put("apps", it) }
         apps.put(appName, apps.optLong(appName) + milliseconds)
