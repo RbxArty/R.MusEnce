@@ -659,6 +659,21 @@ internal fun PersonalMediaLibraryScreen(
                             color = Muted,
                             fontSize = 12.sp
                         )
+                        Text(
+                            androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_reset_filters),
+                            modifier = Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Glass.copy(alpha = 0.55f))
+                                .border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp))
+                                .clickable(enabled = sortMode != "ADDED") {
+                                    sortMode = "ADDED"
+                                    sortSheetVisible = false
+                                }
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            color = if (sortMode != "ADDED") AccentText else Muted.copy(alpha = 0.5f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         LibrarySortMode.values().forEach { option ->
                             val selected = sortMode == option.name
                             Row(
@@ -688,11 +703,11 @@ internal fun PersonalMediaLibraryScreen(
                                 )
                                 Text(
                                     option.label,
+                                    modifier = Modifier.weight(1f),
                                     color = if (selected) Foreground else Muted,
                                     fontSize = 14.sp,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
                                 )
-                                Spacer(Modifier.weight(1f))
                                 if (selected) {
                                     Text("✓", color = AccentText, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 }
