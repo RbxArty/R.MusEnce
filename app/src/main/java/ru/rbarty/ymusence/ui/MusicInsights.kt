@@ -43,6 +43,14 @@ internal fun ListeningStreakCard() {
     HideableUiSection(stringResource(R.string.streak_title), stableKey = "listening_streak") {
     val stats by ListeningStatsStore.snapshot.collectAsState()
     val streak = remember(stats) { ListeningStatsStore.listeningStreak() }
+    // The all-time snapshot already contains one row per day. Reuse it instead
+    // of rebuilding the entire statistics aggregate seven times during layout.
+    val activeDays = remember(stats) {
+        stats.days.asSequence()
+            .filter { it.timeMs >= 5 * 60 * 1000L }
+            .map { it.date }
+            .toSet()
+    }
     val today = LocalDate.now()
     val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
     Column(
@@ -66,7 +74,7 @@ internal fun ListeningStreakCard() {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             days.forEach { date ->
-                val active = ListeningStatsStore.snapshotForDate(date.toString()).timeMs >= 5 * 60 * 1000L
+                val active = date.toString() in activeDays
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(
                         Modifier.size(27.dp).clip(CircleShape)
