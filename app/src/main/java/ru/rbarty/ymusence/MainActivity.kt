@@ -108,8 +108,7 @@ class MainActivity : ComponentActivity() {
                 // Only actual lack of internet should offer offline mode.
                 // Bandwidth estimates and Supabase health probes are diagnostic:
                 // a slow/blocked Auth endpoint must not force a connected user offline.
-                val connectionLooksUnreliable =
-                    !hasInternetCapability || !internetValidated
+                val connectionLooksUnreliable = !hasInternetCapability
 
                 if (connectionLooksUnreliable) {
                     startupStatus = when {
