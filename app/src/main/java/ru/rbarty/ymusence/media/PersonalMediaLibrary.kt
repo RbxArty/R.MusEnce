@@ -340,7 +340,7 @@ internal object PersonalMediaLibraryStore {
     }
 }
 
-private suspend fun syncPersonalMediaLibrary(
+internal suspend fun syncPersonalMediaLibrary(
     context: Context,
     client: SupabaseAccountClient,
     session: SupabaseAccountClient.AccountSession
