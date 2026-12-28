@@ -1312,23 +1312,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         ),
                         verticalArrangement = if (page == "player") Arrangement.Top else Arrangement.spacedBy(15.dp)
                     ) {
-                    AnimatedContent(
-                        modifier = Modifier.fillMaxSize(),
-                        targetState = page,
-                        transitionSpec = {
-                            (fadeIn(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
-                                slideInHorizontally(tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 24 }) togetherWith
-                                (fadeOut(tween(190, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
-                                    slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it / 28 })
-                        },
-                        label = "main-page-transition"
-                    ) { currentPage ->
+                    // Key each destination so outgoing settings/statistics content is disposed
+                    // before a new page is composed after appearance or density changes.
+                    androidx.compose.runtime.key(page) {
                         Column(
-                            if (currentPage == "player") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+                            if (page == "player") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(15.dp)
                         ) {
-                        CompositionLocalProvider(LocalCurrentPage provides currentPage) {
-when (currentPage) {
+                        CompositionLocalProvider(LocalCurrentPage provides page) {
+when (page) {
                         "library" -> {
                             PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
                             PersonalMediaLibraryScreen(
@@ -1384,48 +1376,12 @@ when (currentPage) {
                             )
                             Panel(stringResource(R.string.settings_title), accent = true, stableKey = "panel_settings_title") {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
-                                GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
-                                GradientButton(stringResource(R.string.player_visualizer_title)) { navigateToPage("settings_player") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
                                 GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
                                 GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
                                 GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
                             }
-                        }
-                        "settings_player" -> {
-                            PageHeading(stringResource(R.string.player_visualizer_title), stringResource(R.string.settings_title))
-                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
-                            Panel(stringResource(R.string.player_visualizer_title), accent = true, stableKey = "panel_player_visualizer_title") {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(stringResource(R.string.player_visualizer_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                    }
-                                    Switch(
-                                        checked = visualizerEnabled,
-                                        onCheckedChange = { enabled ->
-                                            visualizerEnabled = enabled
-                                            playerPrefs.edit().putBoolean("visualizer_enabled", enabled).apply()
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        "settings_typography" -> {
-                            PageHeading(stringResource(R.string.typography_title), stringResource(R.string.settings_title))
-                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
-                            TypographySettingsScreen(
-                                selectedFontId = selectedFontId,
-                                fontSizePercent = fontSizePercent,
-                                onFontSelected = { id ->
-                                    selectedFontId = id
-                                    typographyPrefs.edit().putString("family", id).apply()
-                                },
-                                onFontSizeChanged = { value ->
-                                    fontSizePercent = value.coerceIn(80, 140)
-                                    typographyPrefs.edit().putInt("size_percent", fontSizePercent).apply()
-                                }
-                            )
                         }
                         "settings_personalization" -> {
                             PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
@@ -1534,6 +1490,38 @@ when (currentPage) {
                                                                 }
                                                             }
                                                         }
+                            Panel(stringResource(R.string.typography_title), accent = true, stableKey = "panel_typography_settings") {
+                                TypographySettingsScreen(
+                                    selectedFontId = selectedFontId,
+                                    fontSizePercent = fontSizePercent,
+                                    onFontSelected = { id ->
+                                        selectedFontId = id
+                                        typographyPrefs.edit().putString("family", id).apply()
+                                    },
+                                    onFontSizeChanged = { value ->
+                                        fontSizePercent = value.coerceIn(80, 140)
+                                        typographyPrefs.edit().putInt("size_percent", fontSizePercent).apply()
+                                    }
+                                )
+                            }
+                            Panel(stringResource(R.string.player_visualizer_title), stableKey = "panel_player_visualizer_title") {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        stringResource(R.string.player_visualizer_description),
+                                        color = Muted,
+                                        fontSize = 12.sp,
+                                        lineHeight = 17.sp,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Switch(
+                                        checked = visualizerEnabled,
+                                        onCheckedChange = { enabled ->
+                                            visualizerEnabled = enabled
+                                            playerPrefs.edit().putBoolean("visualizer_enabled", enabled).apply()
+                                        }
+                                    )
+                                }
+                            }
                         }
                         "settings_presence" -> {
                             PageHeading(stringResource(R.string.settings_section_presence), stringResource(R.string.settings_title))
