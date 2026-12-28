@@ -166,7 +166,7 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                     WrappedMetric(stringResource(R.string.wrapped_active_days), snapshot.activeDays.toString(), Modifier.fillMaxWidth())
                 }
                 2 -> WrappedActivitySection(snapshot.activityByHour)
-                3 -> WrappedSection(stringResource(R.string.wrapped_top_artists)) {
+                3 -> WrappedSection("top_artists", stringResource(R.string.wrapped_top_artists)) {
                     if (snapshot.topArtists.isEmpty()) Text(stringResource(R.string.wrapped_empty), color=Muted, fontSize=12.sp)
                     snapshot.topArtists.take(5).forEachIndexed { index, artist ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
@@ -176,7 +176,7 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                         }
                     }
                 }
-                else -> WrappedSection(stringResource(R.string.wrapped_top_tracks)) {
+                else -> WrappedSection("top_tracks", stringResource(R.string.wrapped_top_tracks)) {
                     if (snapshot.topTracks.isEmpty()) Text(stringResource(R.string.wrapped_empty), color=Muted, fontSize=12.sp)
                     snapshot.topTracks.take(5).forEachIndexed { index, track ->
                         Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
@@ -235,7 +235,7 @@ private fun WrappedActivitySection(activityByHour: List<Long>) {
     )
     val totals = periods.map { (_, hours) -> hours.sumOf { activityByHour.getOrElse(it) { 0L } } }
     val total = totals.sum()
-    WrappedSection(stringResource(R.string.wrapped_activity_title)) {
+    WrappedSection("activity_by_hour", stringResource(R.string.wrapped_activity_title)) {
         if (total <= 0L) {
             Text(stringResource(R.string.wrapped_activity_empty), color=Muted, fontSize=11.sp)
         } else {
@@ -277,8 +277,8 @@ private fun WrappedMetric(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-private fun WrappedSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    HideableUiSection(title, stableKey = "wrapped_section_" + title.hashCode()) {
+private fun WrappedSection(id: String, title: String, content: @Composable ColumnScope.() -> Unit) {
+    HideableUiSection(title, stableKey = "wrapped_section_" + id) {
         Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Text(title, color=Foreground, fontSize=12.sp, fontWeight=FontWeight.Bold)
             content()
