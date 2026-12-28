@@ -128,24 +128,40 @@ internal fun OnlineMusicSearchScreen(
                     AudiusTrackRow(
                         track = track,
                         onAdd = {
-                            val saved = PersonalMediaLibraryStore.addOnline(
-                                context = context,
-                                title = track.title,
-                                artist = track.artist,
-                                streamUrl = track.streamUrl,
-                                artworkUrl = track.artworkUrl
-                            )
-                            onAdded(context.getString(ru.rbarty.ymusence.R.string.music_search_added, saved.title))
+                            scope.launch {
+                                try {
+                                    val saved = withContext(Dispatchers.IO) {
+                                        PersonalMediaLibraryStore.addOnline(
+                                            context = context,
+                                            title = track.title,
+                                            artist = track.artist,
+                                            streamUrl = track.streamUrl,
+                                            artworkUrl = track.artworkUrl
+                                        )
+                                    }
+                                    onAdded(context.getString(ru.rbarty.ymusence.R.string.music_search_added, saved.title))
+                                } catch (_: Exception) {
+                                    error = context.getString(ru.rbarty.ymusence.R.string.music_search_failed)
+                                }
+                            }
                         },
                         onPlay = {
-                            val saved = PersonalMediaLibraryStore.addOnline(
-                                context = context,
-                                title = track.title,
-                                artist = track.artist,
-                                streamUrl = track.streamUrl,
-                                artworkUrl = track.artworkUrl
-                            )
-                            onPlay(saved)
+                            scope.launch {
+                                try {
+                                    val saved = withContext(Dispatchers.IO) {
+                                        PersonalMediaLibraryStore.addOnline(
+                                            context = context,
+                                            title = track.title,
+                                            artist = track.artist,
+                                            streamUrl = track.streamUrl,
+                                            artworkUrl = track.artworkUrl
+                                        )
+                                    }
+                                    onPlay(saved)
+                                } catch (_: Exception) {
+                                    error = context.getString(ru.rbarty.ymusence.R.string.music_search_failed)
+                                }
+                            }
                         }
                     )
                 }
