@@ -142,23 +142,33 @@ object ListeningStatsStore {
             true
         }.getOrDefault(false)
     }
-    // Keep the app's own usage bucket human-readable. This is intentionally
-    // local to statistics: MediaAppNames is also consumed by Rich Presence.
-    private fun statisticsAppName(packageOrLabel: String): String {
-        val value = packageOrLabel.trim()
-        val normalized = value.lowercase(Locale.ROOT)
-        return if (
-            normalized in setOf(
-                "ru.rbarty.ymusence",
-                "ru.rbarty.ymusence.debug",
-                "ru.rbxarty.y.musence",
-                "ru.rbxarty.y.musence.debug",
-                "r.musence",
-                "d.musence"
-            )
-        ) {
-            if (normalized.endsWith(".debug") || normalized == "d.musence") "D.MusEnce" else "R.MusEnce"
-        } else value.ifBlank { "Unknown" }
+    // Statistics use one bucket per app, regardless of whether Android supplied
+    // a package ID or a localized/display label. Keep this resolver local so the
+    // Rich Presence app-name behavior is not changed.
+    private fun statisticsAppName(packageOrLabel: String, displayLabel: String = ""): String {
+        val raw = packageOrLabel.trim()
+        val normalized = raw.lowercase(Locale.ROOT)
+        val ownApp = setOf(
+            "ru.rbarty.ymusence",
+            "ru.rbarty.ymusence.debug",
+            "ru.rbxarty.y.musence",
+            "ru.rbxarty.y.musence.debug",
+            "r.musence",
+            "d.musence"
+        )
+        if (normalized in ownApp) {
+            return if (normalized.endsWith(".debug") || normalized == "d.musence") "D.MusEnce" else "R.MusEnce"
+        }
+        // Reuse the existing read-only package/display-name mapping for known
+        // media apps (for example ru.yandex.music + Яндекс Музыка).
+        val resolved = MediaAppNames.displayName(raw, displayLabel.ifBlank { raw })
+        val resolvedKey = resolved.trim().lowercase(Locale.ROOT)
+        return when (resolvedKey) {
+            "ru.rbxarty.y.musence", "ru.rbarty.ymusence", "r.musence" -> "R.MusEnce"
+            "ru.rbxarty.y.musence.debug", "ru.rbarty.ymusence.debug", "d.musence" -> "D.MusEnce"
+            "ru.yandex.music", "yandex music", "яндекс музыка", "yandex музыка" -> "Яндекс Музыка"
+            else -> resolved.ifBlank { "Unknown" }
+        }
     }
 
     private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
@@ -198,7 +208,7 @@ object ListeningStatsStore {
         val artists = data.optJSONObject("artists") ?: JSONObject().also { data.put("artists", it) }
         val artist = artists.optJSONObject(artistKey) ?: JSONObject().also { artists.put(artistKey, it) }
         artist.put("name", track.artist).put("time", artist.optLong("time") + milliseconds)
-        val appName = statisticsAppName(track.packageName.ifBlank { track.sourceAppName })
+        val appName = statisticsAppName(track.packageName.ifBlank { track.sourceAppName }, track.sourceAppName)
         val apps = data.optJSONObject("apps") ?: JSONObject().also { data.put("apps", it) }
         apps.put(appName, apps.optLong(appName) + milliseconds)
         val item = trackEntry(data, track)
@@ -262,7 +272,7 @@ object ListeningStatsStore {
             val appKeys = dailyApps.keys()
             while (appKeys.hasNext()) {
                 val key = appKeys.next()
-                val displayName = statisticsAppName(key)
+                val displayName = statisticsAppName(key, key)
                 apps[displayName] = (apps[displayName] ?: 0L) + dailyApps.optLong(key)
             }
         }
