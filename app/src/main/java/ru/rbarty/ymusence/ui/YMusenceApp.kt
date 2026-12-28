@@ -1253,9 +1253,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 ) {
                     Column(
                         Modifier.fillMaxSize().then(
-                            if (page == "player") Modifier else Modifier.verticalScroll(rememberScrollState())
+                            if (page == "player" || page == "music_search") Modifier else Modifier.verticalScroll(rememberScrollState())
                         ),
-                        verticalArrangement = if (page == "player") Arrangement.Top else Arrangement.spacedBy(15.dp)
+                        verticalArrangement = if (page == "player" || page == "music_search") Arrangement.Top else Arrangement.spacedBy(15.dp)
                     ) {
                     AnimatedContent(
                         modifier = Modifier.fillMaxSize(),
@@ -1269,7 +1269,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         label = "main-page-transition"
                     ) { currentPage ->
                         Column(
-                            if (currentPage == "player") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+                            if (currentPage == "player" || currentPage == "music_search") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(15.dp)
                         ) {
                         CompositionLocalProvider(LocalCurrentPage provides currentPage) {
