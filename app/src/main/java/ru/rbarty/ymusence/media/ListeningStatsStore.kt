@@ -127,7 +127,7 @@ object ListeningStatsStore {
         }
         var current = 0
         if (currentEnd != null) {
-            var cursor = currentEnd
+            var cursor: LocalDate = currentEnd
             while (cursor in active) {
                 current++
                 cursor = cursor.minusDays(1)
