@@ -164,8 +164,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     fun play(track: PersonalLibraryTrack): Boolean {
         // Validate the target before stopping the current track. A stale library
         // row must not leave the UI showing a player that has already been torn down.
-        val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
-        require(file.isFile && file.length() > 0L) {
+        val localFile = track.localFileName.takeIf { it.isNotBlank() }?.let {
+            File(File(appContext.filesDir, "personal_media_library"), it)
+        }
+        val streamUrl = track.streamUrl?.takeIf { it.startsWith("https://api.audius.co/v1/tracks/") }
+        require(streamUrl != null || (localFile?.isFile == true && localFile.length() > 0L)) {
             appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable)
         }
         stopInternal()
@@ -232,7 +235,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             true
         }
         try {
-            next.setDataSource(file.absolutePath)
+            if (streamUrl != null) {
+                next.setDataSource(streamUrl)
+            } else {
+                next.setDataSource(requireNotNull(localFile).absolutePath)
+            }
             next.prepareAsync()
             return true
         } catch (error: Exception) {
