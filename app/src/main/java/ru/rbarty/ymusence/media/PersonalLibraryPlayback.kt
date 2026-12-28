@@ -551,8 +551,9 @@ internal fun PersonalLibraryFullPlayerScreen(
                         contentAlignment = Alignment.Center
                     ) { LibraryHeaderIcon("collapse", Muted) }
                     Text(
-                        androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_heading),
-                        color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                        state.track.title,
+                        color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
                     )
                     LibraryCloseButton(onClick = onStop)
                 }
