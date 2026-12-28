@@ -105,7 +105,8 @@ internal data class PersonalLibraryPlaybackState(
     val positionMs: Long,
     val durationMs: Long,
     val repeatMode: Int = 0,
-    val shuffle: Boolean = false
+    val shuffle: Boolean = false,
+    val audioSessionId: Int = 0
 )
 
 internal class PersonalLibraryPlaybackController(context: Context) {
@@ -182,7 +183,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val next = MediaPlayer()
         player = next
         prepared = false
-        _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L, repeatMode, shuffle)
+        _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L, repeatMode, shuffle, next.audioSessionId)
         next.setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -197,7 +198,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 return@setOnPreparedListener
             }
             val durationMs = media.duration.toLong().coerceAtLeast(0L)
-            _state.value = PersonalLibraryPlaybackState(track, true, 0L, durationMs, repeatMode, shuffle)
+            _state.value = PersonalLibraryPlaybackState(track, true, 0L, durationMs, repeatMode, shuffle, media.audioSessionId)
             publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = durationMs)
             startProgressUpdates()
         }
@@ -722,7 +723,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                             modifier = Modifier.fillMaxSize()
                         )
                     } else if (LocalPlayerVisualizerEnabled.current) {
-                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp), isPlaying = state.isPlaying, waveform = waveform, progressFraction = progressFraction)
+                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp), isPlaying = state.isPlaying, waveform = waveform, progressFraction = progressFraction, audioSessionId = state.audioSessionId)
                     } else if (displayArtwork != null) {
                         Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
