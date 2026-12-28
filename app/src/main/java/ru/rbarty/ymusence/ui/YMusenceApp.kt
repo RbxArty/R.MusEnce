@@ -786,8 +786,18 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         try {
             selectedTheme = remote.optString("theme", selectedTheme)
                 .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
-            lightAccent = remote.optLong("lightAccent", lightAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: lightAccent
-            darkAccent = remote.optLong("darkAccent", darkAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: darkAccent
+            val remoteLightAccent = remote.optLong("lightAccent", lightAccent)
+            val remoteDarkAccent = remote.optLong("darkAccent", darkAccent)
+            lightAccent = when {
+                remoteLightAccent == 0xFF7135C8L -> 0xFF000000L
+                remoteLightAccent in 0xFF000000L..0xFFFFFFFFL -> remoteLightAccent
+                else -> lightAccent
+            }
+            darkAccent = when {
+                remoteDarkAccent == 0xFFB38AFFL -> 0xFFFFFFFFL
+                remoteDarkAccent in 0xFF000000L..0xFFFFFFFFL -> remoteDarkAccent
+                else -> darkAccent
+            }
             themePrefs.edit()
                 .putString("theme", selectedTheme)
                 .putLong("lightAccent", lightAccent)
