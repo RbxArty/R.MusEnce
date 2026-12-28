@@ -657,10 +657,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                             onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
-                    } else if (displayArtwork != null) {
-                        Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
-                        MusicArtworkPlaceholder(Modifier.fillMaxSize())
+                        PersonalLibraryVisualizer(Modifier.fillMaxSize().padding(24.dp))
                     }
                 }
             }
