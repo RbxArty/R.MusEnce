@@ -218,8 +218,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val savedFamily = typographyPrefs.getString("family", "inter")
         mutableStateOf(
             when (savedFamily) {
-                "space_grotesk" -> "ibm_plex_sans"
-                "inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans", "serif", "monospace" -> savedFamily
+                // Migrate old near-identical presets to the new visibly distinct families.
+                "space_grotesk", "manrope", "onest", "ibm_plex_sans" -> "modern"
+                "rubik" -> "sakura"
+                "nunito" -> "jellybean"
+                "inter", "modern", "tempo", "sakura", "jellybean", "8bit", "mainframe",
+                "journal", "headbang", "serif", "monospace", "yandex_music" -> savedFamily
                 else -> "inter"
             }
         )
