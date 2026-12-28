@@ -390,11 +390,17 @@ internal suspend fun syncPersonalMediaLibrary(
     // Include tracks restored from cloud before persisting the merged library.
     local = PersonalMediaLibraryStore.load(context)
     val knownCloudIds = cloud.map { it.id }.toSet()
-    local.filter { it.id !in knownCloudIds }.forEach { item ->
+    // Streaming catalogue entries (for example Audius tracks) have no local audio file.
+    // They must stay device-local and must never enter the cloud file-upload path.
+    local.filter { it.id !in knownCloudIds && it.streamUrl.isNullOrBlank() }.forEach { item ->
+        val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
+        // A file can disappear between library loading and this sync pass (user deletion,
+        // storage cleanup, or another device-local operation). Skip it rather than aborting
+        // synchronization of every other track.
+        if (!file.isFile || file.length() <= 0L) return@forEach
+        require(file.length() <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit) }
         val extension = item.localFileName.substringAfterLast('.', "audio")
         val storagePath = "${session.userId}/${item.id}.$extension"
-        val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
-        require(file.length() <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit) }
         client.uploadPersonalLibraryFile(session, storagePath, file.readBytes(), item.mimeType)
         client.savePersonalLibraryTrack(
             session,
