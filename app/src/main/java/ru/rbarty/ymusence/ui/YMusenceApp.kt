@@ -214,8 +214,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         val savedFamily = typographyPrefs.getString("family", "inter")
         mutableStateOf(
             when (savedFamily) {
-                "space_grotesk" -> "ibm_plex_sans"
-                "inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans" -> savedFamily
+                "inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans", "space_grotesk" -> savedFamily
                 else -> "inter"
             }
         )
@@ -604,7 +603,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         selectedLanguage = remote.optString("language", selectedLanguage)
             .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
         selectedFontId = remote.optString("typographyFamily", selectedFontId)
-            .takeIf { it in setOf("inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans") } ?: selectedFontId
+            .takeIf { it in setOf("inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans", "space_grotesk") } ?: selectedFontId
         fontSizePercent = remote.optInt("typographySizePercent", fontSizePercent).coerceIn(80, 140)
         typographyPrefs.edit()
             .putString("family", selectedFontId)
