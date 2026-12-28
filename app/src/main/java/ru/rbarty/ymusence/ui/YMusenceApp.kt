@@ -16,6 +16,7 @@ import ru.rbarty.ymusence.media.PersonalMediaLibraryStore
 import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
 import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
 import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
+import ru.rbarty.ymusence.media.OnlineMusicSearchScreen
 import ru.rbarty.ymusence.media.MusicArtworkPlaceholder
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import ru.rbarty.ymusence.shared.SupabaseRequestException
@@ -1286,6 +1287,28 @@ when (currentPage) {
                                 onPlay = { selected ->
                                     runCatching { libraryPlayback.play(selected); navigateToPage("player") }
                                         .onFailure { accountMessage = it.message ?: context.getString(R.string.library_operation_failed) }
+                                },
+                                onSearch = { navigateToPage("music_search") }
+                            )
+                        }
+                        "music_search" -> {
+                            PageHeading(stringResource(R.string.music_search_title), stringResource(R.string.library_title))
+                            TextButton(onClick = { navigateBack() }) {
+                                Text("‹  " + stringResource(R.string.library_title), color = AccentText)
+                            }
+                            OnlineMusicSearchScreen(
+                                onAdded = { message ->
+                                    showAccountNotice(message)
+                                    navigateBack()
+                                },
+                                onPlay = { selected ->
+                                    runCatching {
+                                        navigateBack()
+                                        libraryPlayback.play(selected)
+                                        navigateToPage("player")
+                                    }.onFailure {
+                                        accountMessage = it.message ?: context.getString(R.string.library_operation_failed)
+                                    }
                                 }
                             )
                         }
