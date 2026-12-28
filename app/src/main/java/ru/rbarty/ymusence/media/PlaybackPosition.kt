@@ -51,3 +51,26 @@ internal fun selectNextTrackAfterCompletion(
     return trackIds.getOrNull(currentIndex - 1)
         ?: if (repeatAll) trackIds.lastOrNull() else null
 }
+
+
+/**
+ * Estimates listening time across delayed media-session callbacks. When the same
+ * track is continuously playing, the media position is a better clock than a
+ * capped callback interval (which otherwise loses time during Doze/backgrounding).
+ * Position jumps are bounded by real elapsed time to avoid counting seeks as listening.
+ */
+internal fun estimateListeningDeltaMs(
+    wallDeltaMs: Long,
+    previousPositionMs: Long,
+    currentPositionMs: Long,
+    sameTrackContinuouslyPlaying: Boolean,
+    maxFallbackDeltaMs: Long = 3_000L
+): Long {
+    val wallDelta = wallDeltaMs.coerceAtLeast(0L)
+    if (wallDelta == 0L) return 0L
+    if (sameTrackContinuouslyPlaying) {
+        val positionDelta = (currentPositionMs - previousPositionMs).coerceAtLeast(0L)
+        if (positionDelta > 0L) return minOf(positionDelta, wallDelta)
+    }
+    return minOf(wallDelta, maxFallbackDeltaMs.coerceAtLeast(0L))
+}
