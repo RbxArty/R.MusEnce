@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,10 +24,11 @@ import ru.rbarty.ymusence.media.YearlyWrappedSnapshot
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 internal fun ListeningStreakCard() {
-    val streak = remember { ListeningStatsStore.listeningStreak() }
+    val streak = ListeningStatsStore.listeningStreak()
     val today = LocalDate.now()
     val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
     Column(
@@ -72,7 +72,7 @@ internal fun ListeningStreakCard() {
 @Composable
 internal fun WrappedHomeCard(onOpen: () -> Unit) {
     val year = LocalDate.now().year
-    val snapshot = remember(year) { ListeningStatsStore.wrappedForYear(year) }
+    val snapshot = ListeningStatsStore.wrappedForYear(year)
     Column(
         Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Color(0xFF34105E), Color(0xFF751D73), Color(0xFF9B304F))), RoundedCornerShape(22.dp))
@@ -84,7 +84,7 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
         Text(stringResource(R.string.wrapped_title), color=Color.White, fontSize=22.sp, fontWeight=FontWeight.Bold)
         Text(stringResource(R.string.wrapped_home_description), color=Color.White.copy(alpha=.84f), fontSize=12.sp, lineHeight=17.sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
-            Text(stringResource(R.string.wrapped_time_summary, formatWrappedTime(snapshot.timeMs)), color=Color.White, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
+            Text(stringResource(R.string.wrapped_time_summary, snapshot.timeMs.coerceAtLeast(0L) / 60_000L), color=Color.White, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
             TextButton(onClick=onOpen) { Text(stringResource(R.string.wrapped_open), color=Color.White, fontWeight=FontWeight.Bold) }
         }
     }
@@ -103,8 +103,18 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
             Text(stringResource(R.string.wrapped_title), color=Color.White, fontSize=27.sp, fontWeight=FontWeight.Bold)
             Text(stringResource(if (archived) R.string.wrapped_archived_caption else R.string.wrapped_live_caption), color=Color.White.copy(alpha=.82f), fontSize=11.sp)
             Spacer(Modifier.height(6.dp))
-            Text(formatWrappedTime(snapshot.timeMs), color=Color.White, fontSize=32.sp, fontWeight=FontWeight.ExtraBold)
-            Text(stringResource(R.string.wrapped_total_time), color=Color.White.copy(alpha=.8f), fontSize=11.sp)
+            Text(stringResource(R.string.wrapped_total_minutes, snapshot.timeMs.coerceAtLeast(0L) / 60_000L), color=Color.White, fontSize=32.sp, fontWeight=FontWeight.ExtraBold)
+            if (snapshot.timeMs > 0L) {
+                val minutes = snapshot.timeMs / 60_000L
+                val foodTimeMinutes = 365L * 90L
+                val foodPercent = ((minutes * 100.0) / foodTimeMinutes).roundToInt().coerceAtLeast(1)
+                Text(
+                    stringResource(R.string.wrapped_food_fact, foodPercent),
+                    color=Color.White.copy(alpha=.78f),
+                    fontSize=10.sp,
+                    lineHeight=14.sp
+                )
+            }
         }
         Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
             WrappedMetric(stringResource(R.string.wrapped_plays), snapshot.plays.toString(), Modifier.weight(1f))
@@ -114,6 +124,7 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
             WrappedMetric(stringResource(R.string.wrapped_artists), snapshot.uniqueArtists.toString(), Modifier.weight(1f))
             WrappedMetric(stringResource(R.string.wrapped_active_days), snapshot.activeDays.toString(), Modifier.weight(1f))
         }
+        WrappedActivitySection(snapshot.activityByHour)
         if (snapshot.topArtists.isNotEmpty()) {
             WrappedSection(stringResource(R.string.wrapped_top_artists)) {
                 snapshot.topArtists.take(5).forEachIndexed { index, artist ->
@@ -161,6 +172,47 @@ internal fun MyWrappedsScreen(onOpen: (Int) -> Unit) {
                         Text(stringResource(R.string.wrapped_archive_item_caption), color=Muted, fontSize=10.sp)
                     }
                     TextButton(onClick={onOpen(year)}) { Text(stringResource(R.string.wrapped_open), color=AccentText) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WrappedActivitySection(activityByHour: List<Long>) {
+    val periods = listOf(
+        stringResource(R.string.wrapped_activity_night) to (0..5),
+        stringResource(R.string.wrapped_activity_morning) to (6..11),
+        stringResource(R.string.wrapped_activity_day) to (12..17),
+        stringResource(R.string.wrapped_activity_evening) to (18..23)
+    )
+    val totals = periods.map { (_, hours) -> hours.sumOf { activityByHour.getOrElse(it) { 0L } } }
+    val total = totals.sum()
+    WrappedSection(stringResource(R.string.wrapped_activity_title)) {
+        if (total <= 0L) {
+            Text(stringResource(R.string.wrapped_activity_empty), color=Muted, fontSize=11.sp)
+        } else {
+            val peakIndex = totals.indices.maxByOrNull { totals[it] } ?: 0
+            val peakPercent = (totals[peakIndex] * 100L / total).toInt()
+            Text(
+                stringResource(R.string.wrapped_activity_peak, periods[peakIndex].first, peakPercent),
+                color=Foreground,
+                fontSize=12.sp,
+                fontWeight=FontWeight.SemiBold
+            )
+            periods.forEachIndexed { index, (label, _) ->
+                val percent = (totals[index] * 100L / total).toInt()
+                Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween) {
+                        Text(label, color=Muted, fontSize=10.sp)
+                        Text("$percent%", color=Foreground, fontSize=10.sp, fontWeight=FontWeight.SemiBold)
+                    }
+                    Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(Foreground.copy(alpha=.08f))) {
+                        Box(
+                            Modifier.fillMaxWidth(percent / 100f).height(7.dp)
+                                .clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+                        )
+                    }
                 }
             }
         }
