@@ -255,7 +255,7 @@ private fun PieChart(v: Map<String, Long>, otherLabel: String) {
                         size = Size(size.width, size.height),
                         style = Stroke(17.dp.toPx(), cap = StrokeCap.Butt)
                     )
-                    angle = (angle + sweep).coerceAtMost(270f)
+                    angle += sweep
                 }
             }
         }
