@@ -170,15 +170,24 @@ class MainActivity : ComponentActivity() {
         val data = source?.data ?: return
         if (data.scheme != "rmusence" || data.host != "auth" || data.path != "/callback") return
         val code = data.getQueryParameter("code")
+        val authPrefs = getSharedPreferences("rmusence_oauth", MODE_PRIVATE)
         if (!code.isNullOrBlank()) {
-            getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit().putString("pending_code", code).commit()
+            authPrefs.edit()
+                .remove("callback_error")
+                .putString("pending_code", code)
+                .commit()
             authCallbackVersion++
         } else {
             val error = data.getQueryParameter("error_description")
                 ?: data.getQueryParameter("error")
                 ?: "Google returned to R.MusEnce without an authorization code. Check the Supabase redirect and Google OAuth configuration."
-            getSharedPreferences("rmusence_oauth", MODE_PRIVATE).edit()
-                .putString("callback_error", error).commit()
+            // A cancelled/new attempt must not retry a stale authorization code
+            // left behind if the process died during a previous exchange.
+            authPrefs.edit()
+                .remove("pending_code")
+                .remove("pkce_verifier")
+                .putString("callback_error", error)
+                .commit()
             authCallbackVersion++
         }
     }
