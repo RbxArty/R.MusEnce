@@ -40,7 +40,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun ListeningStreakCard() {
-    HideableUiSection(stringResource(R.string.streak_title)) {
+    HideableUiSection(stringResource(R.string.streak_title), stableKey = "listening_streak") {
     val stats by ListeningStatsStore.snapshot.collectAsState()
     val streak = remember(stats) { ListeningStatsStore.listeningStreak() }
     val today = LocalDate.now()
@@ -89,7 +89,7 @@ internal fun ListeningStreakCard() {
 internal fun WrappedHomeCard(onOpen: () -> Unit) {
     val year = LocalDate.now().year
     val snapshot = ListeningStatsStore.wrappedForYear(year)
-    HideableUiSection(stringResource(R.string.wrapped_title)) {
+    HideableUiSection(stringResource(R.string.wrapped_title), stableKey = "wrapped_home") {
     Column(
         Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Color(0xFF34105E), Color(0xFF751D73), Color(0xFF9B304F))), RoundedCornerShape(22.dp))
@@ -278,7 +278,7 @@ private fun WrappedMetric(label: String, value: String, modifier: Modifier) {
 
 @Composable
 private fun WrappedSection(title: String, content: @Composable ColumnScope.() -> Unit) {
-    HideableUiSection(title) {
+    HideableUiSection(title, stableKey = "wrapped_section_" + title.hashCode()) {
         Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Text(title, color=Foreground, fontSize=12.sp, fontWeight=FontWeight.Bold)
             content()
