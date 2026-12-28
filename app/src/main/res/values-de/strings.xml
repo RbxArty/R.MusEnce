@@ -88,8 +88,8 @@
     <string name="statistics_plays">WIEDERGABEN</string>
     <string name="statistics_empty">Noch keine Hördaten. Spiele Musik ab, um deinen Verlauf aufzubauen.</string>
     <string name="statistics_today">Heute</string>
-    <string name="statistics_week">7 Tage</string>
-    <string name="statistics_month">30 Tage</string>
+    <string name="statistics_week">Diese Woche</string>
+    <string name="statistics_month">Diesen Monat</string>
     <string name="statistics_year">Jahr</string>
     <string name="statistics_all_time">Gesamter Zeitraum</string>
     <string name="app_tagline">Deine Präsenz. Deine Atmosphäre.</string>
