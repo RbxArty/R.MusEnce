@@ -307,6 +307,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
     var lightAccent by remember { val stored = themePrefs.getLong("lightAccent", 0xFF000000L); mutableLongStateOf(if (stored == 0xFFFFFFFFL) 0xFF7135C8L else stored) }
     var darkAccent by remember { val stored = themePrefs.getLong("darkAccent", 0xFF9A35FFL); mutableLongStateOf(if (stored == 0xFFB38AFFL || stored == 0xFF000000L) 0xFF9A35FFL else stored) }
+    var lightAccentInput by remember { mutableStateOf(themeColorHex(lightAccent)) }
+    var darkAccentInput by remember { mutableStateOf(themeColorHex(darkAccent)) }
     var gradientStartColor by remember { mutableLongStateOf(themePrefs.getLong("gradient_start", 0xFF842BFFL)) }
     var gradientMiddleColor by remember { mutableLongStateOf(themePrefs.getLong("gradient_middle", 0xFFE000B8L)) }
     var gradientEndColor by remember { mutableLongStateOf(themePrefs.getLong("gradient_end", 0xFFFF244DL)) }
@@ -882,6 +884,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 remoteDarkAccent in 0xFF000000L..0xFFFFFFFFL -> remoteDarkAccent
                 else -> darkAccent
             }
+            lightAccentInput = themeColorHex(lightAccent)
+            darkAccentInput = themeColorHex(darkAccent)
             gradientStartColor = remote.optLong("gradientStart", gradientStartColor)
                 .takeIf { it in 0x00000000L..0xFFFFFFFFL && (it ushr 24) > 0L } ?: gradientStartColor
             gradientMiddleColor = remote.optLong("gradientMiddle", gradientMiddleColor)
@@ -1774,6 +1778,26 @@ when (page) {
                                                                         }
                                                                     }
                                                                 }
+                                                                GradientColorField(
+                                                                    label = "HEX",
+                                                                    value = if (selectedTheme == "light") lightAccentInput else darkAccentInput,
+                                                                    onValueChange = { raw ->
+                                                                        if (selectedTheme == "light") {
+                                                                            lightAccentInput = raw
+                                                                            parseThemeColor(raw)?.let { parsed ->
+                                                                                lightAccent = parsed
+                                                                                themePrefs.edit().putLong("lightAccent", parsed).apply()
+                                                                            }
+                                                                        } else {
+                                                                            darkAccentInput = raw
+                                                                            parseThemeColor(raw)?.let { parsed ->
+                                                                                darkAccent = parsed
+                                                                                themePrefs.edit().putLong("darkAccent", parsed).apply()
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    color = selectedAccent
+                                                                )
                                                             }
                                                             Spacer(Modifier.height(16.dp))
                                                             Text(stringResource(R.string.theme_custom_gradient), color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
