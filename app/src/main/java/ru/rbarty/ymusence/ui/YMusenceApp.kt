@@ -723,7 +723,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // and Android runtime grants are intentionally absent from this payload.
     LaunchedEffect(
         accountSession?.userId, settingsSyncReadyUser, selectedTheme, lightAccent, darkAccent, selectedLanguage,
-        discordPresenceEnabled, autoTrackDraft, collectStatistics,
+        selectedFontId, fontSizePercent, discordPresenceEnabled, autoTrackDraft, collectStatistics,
         appName, details, state, largeImage, smallImage, activeProfile, profileNames
     ) {
         val session = accountSession ?: return@LaunchedEffect
