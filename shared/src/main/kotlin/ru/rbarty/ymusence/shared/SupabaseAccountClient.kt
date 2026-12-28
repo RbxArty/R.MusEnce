@@ -381,11 +381,10 @@ class SupabaseAccountClient(
         try {
             connection.requestMethod = method
             connection.connectTimeout = connectTimeoutMs
-            connection.readTimeout = readTimeoutOverrideMs.coerceAtLeast(readTimeoutMs)
+            connection.readTimeout = readTimeoutMs
             connection.setRequestProperty("apikey", publishableKey)
             connection.setRequestProperty("Authorization", "Bearer $bearer")
             connection.setRequestProperty("Accept", "application/json")
-            connection.setRequestProperty("Accept-Encoding", "gzip")
             connection.setRequestProperty("Accept-Encoding", "gzip")
             contentType?.let { connection.setRequestProperty("Content-Type", it) }
             extraHeaders.forEach { (key, value) -> connection.setRequestProperty(key, value) }
@@ -476,7 +475,7 @@ class SupabaseAccountClient(
         try {
             connection.requestMethod = method
             connection.connectTimeout = connectTimeoutMs
-            connection.readTimeout = readTimeoutMs
+            connection.readTimeout = readTimeoutOverrideMs.coerceAtLeast(readTimeoutMs)
             connection.setRequestProperty("apikey", publishableKey)
             connection.setRequestProperty("Authorization", "Bearer ${bearer ?: publishableKey}")
             connection.setRequestProperty("Accept", "application/json")
