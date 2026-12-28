@@ -348,4 +348,6 @@
     <string name="font_family_space_grotesk">Space Grotesk</string>
     <string name="wrapped_next">Suivant</string>
     <string name="wrapped_previous">Retour</string>
+    <string name="library_search_hint">Rechercher dans toute la bibliothèque</string>
+    <string name="library_search_empty">Aucun morceau ne correspond à cette recherche.</string>
 </resources>
