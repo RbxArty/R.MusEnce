@@ -522,6 +522,11 @@ internal fun PersonalLibraryFullPlayerScreen(
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember(state.track.id) { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
+    val artworkScale by animateFloatAsState(
+        targetValue = if (state.isPlaying) 1f else 0.94f,
+        animationSpec = tween(380, easing = FastOutSlowInEasing),
+        label = "player_artwork_pause_zoom"
+    )
     BoxWithConstraints(
         modifier.fillMaxSize()
             .clip(RoundedCornerShape(26.dp))
@@ -554,8 +559,12 @@ internal fun PersonalLibraryFullPlayerScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
             androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxWidth().padding(horizontal = 10.dp)
+                Modifier.align(Alignment.CenterHorizontally)
                     .size(artworkSize)
+                    .graphicsLayer {
+                        scaleX = artworkScale
+                        scaleY = artworkScale
+                    }
                     .clip(RoundedCornerShape(25.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .pointerInput(state.track.id) {
