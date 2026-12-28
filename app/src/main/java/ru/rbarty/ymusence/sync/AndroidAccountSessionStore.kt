@@ -54,11 +54,7 @@ object AndroidAccountSessionStore {
             email = json.optString("email").takeIf { it.isNotBlank() },
             avatarUrl = json.optString("avatarUrl").takeIf { it.isNotBlank() }
         )
-    }.getOrElse {
-        // A reset or invalidated Keystore key must not permanently block a new sign-in.
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(SESSION_KEY).apply()
-        null
-    }
+    }.getOrNull()
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(SESSION_KEY).commit()
