@@ -348,4 +348,6 @@
     <string name="font_family_space_grotesk">Space Grotesk</string>
     <string name="wrapped_next">Weiter</string>
     <string name="wrapped_previous">Zurück</string>
+    <string name="library_search_hint">Gesamte Mediathek durchsuchen</string>
+    <string name="library_search_empty">Keine Titel für diese Suche gefunden.</string>
 </resources>
