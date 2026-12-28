@@ -48,9 +48,12 @@ object AndroidDeviceTokenStore {
 
     private fun getOrCreateKey(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        runCatching { keyStore.getKey(KEY_ALIAS, null) as? SecretKey }.getOrNull()?.let { return it }
-        // Remove a stale/inaccessible alias before generating a replacement key.
-        runCatching { keyStore.deleteEntry(KEY_ALIAS) }
+        // Do not rotate an existing key on a transient Keystore read failure:
+        // that would permanently invalidate the encrypted device token.
+        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        if (keyStore.containsAlias(KEY_ALIAS)) {
+            throw IllegalStateException("The existing device-token Keystore key is unavailable.")
+        }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(
             KeyGenParameterSpec.Builder(
