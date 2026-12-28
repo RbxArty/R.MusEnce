@@ -129,7 +129,10 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
     Brush.linearGradient(listOf(edge, edge))
 }
 
-private fun accentForeground(accent: Color): Color =\n    if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.58f) Color.Black else Color.White\n\nprivate fun appearanceColorScheme(appearance: String, accent: Color): ColorScheme = when (appearance) {
+private fun accentForeground(accent: Color): Color =
+    if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.58f) Color.Black else Color.White
+
+private fun appearanceColorScheme(appearance: String, accent: Color): ColorScheme = when (appearance) {
     "light" -> lightColorScheme(
         primary = accent,
         onPrimary = accentForeground(accent),
@@ -310,7 +313,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             .replace(Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+=*"), "$1[redacted]")
             .replace(Regex("(?i)(apikey|access_token|refresh_token|authorization)[=: ]+[^\\s,;]+"), "$1=[redacted]")
             .take(700)
-        showAccountNotice("$fallback\n$safeDetails")
+        showAccountNotice("$fallback
+$safeDetails")
     }
     LaunchedEffect(accountMessage) {
         if (accountMessage.isNotBlank()) { delay(3_000); accountMessage = "" }
@@ -1752,9 +1756,12 @@ when (page) {
                                                                         "Device model: " + android.os.Build.MODEL,
                                                                         "Supported ABIs: " + android.os.Build.SUPPORTED_ABIS.joinToString(),
                                                                         "Notification listener access: " + listenerAccess
-                                                                    ).joinToString("\n")
+                                                                    ).joinToString("
+")
                                                                 )
-                                                                pendingDiagnosticsText += "\n\n" + AppDiagnostics.buildReport(context, listenerAccess)
+                                                                pendingDiagnosticsText += "
+
+" + AppDiagnostics.buildReport(context, listenerAccess)
                                                                 createDiagnosticsLauncher.launch(appBrandName + "-diagnostics.txt")
                                                             }
                                                             if (diagnosticsExportMessage.isNotBlank()) Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
