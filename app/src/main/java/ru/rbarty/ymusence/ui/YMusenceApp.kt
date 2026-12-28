@@ -498,8 +498,19 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // Keep the personal media library synchronized even when its screen is not opened.
     // The sync helper serializes this with manual/library-screen sync requests.
     LaunchedEffect(accountSession?.userId, resumeSignal) {
-        val session = accountSession ?: return@LaunchedEffect
+        var session = accountSession ?: return@LaunchedEffect
         try {
+            // This effect runs alongside the general session-refresh effect. Refresh
+            // independently so a resumed app cannot start library requests with an
+            // expired token captured before the other effect finishes.
+            val refreshed = withContext(Dispatchers.IO) {
+                accountClient.refreshIfNeeded(session)
+            }
+            if (refreshed != session) {
+                session = refreshed
+                AndroidAccountSessionStore.save(context, refreshed)
+                accountSession = refreshed
+            }
             withContext(Dispatchers.IO) {
                 syncPersonalMediaLibrary(context, accountClient, session)
             }
