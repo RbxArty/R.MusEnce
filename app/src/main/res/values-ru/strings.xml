@@ -265,4 +265,5 @@
     <string name="library_notification_play">Воспроизвести</string>
     <string name="library_notification_pause">Пауза</string>
     <string name="library_notification_stop">Остановить</string>
+    <string name="library_reset_filters">Сбросить фильтры</string>
 </resources>
