@@ -2490,7 +2490,7 @@ private fun Panel(title: String, accent: Boolean = false, content: @Composable C
     val hiddenFlow = remember(context) { HiddenUiItems.observe(context) }
     val hiddenItems by hiddenFlow.collectAsState()
     val hideable = !page.startsWith("settings")
-    val panelKey = HiddenUiItems.key(page, title)
+    val panelKey = HiddenUiItems.key(page, HiddenUiItems.stableTitleKey(context, title))
     if (hideable && panelKey in hiddenItems) return
     Column(Modifier.fillMaxWidth()
         .background(if (accent) surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else surfaceGradient(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))

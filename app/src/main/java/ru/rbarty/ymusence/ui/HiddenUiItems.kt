@@ -1,6 +1,8 @@
 package ru.rbarty.ymusence.ui
 
 import android.content.Context
+import ru.rbarty.ymusence.R
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,8 +29,29 @@ internal object HiddenUiItems {
     private val lock = Any()
     private val mutableItems = MutableStateFlow<Set<String>>(emptySet())
     private var initialized = false
+    private var titleCacheLocale: String? = null
+    private val titleResourceCache = mutableMapOf<String, String>()
 
     fun key(page: String, title: String): String = "$page|$title"
+
+    fun stableTitleKey(context: Context, title: String): String = synchronized(lock) {
+        val localeTag = context.resources.configuration.locales[0].toLanguageTag()
+        if (titleCacheLocale != localeTag) {
+            titleResourceCache.clear()
+            titleCacheLocale = localeTag
+        }
+        titleResourceCache[title]?.let { return@synchronized it }
+        val resourceName = runCatching {
+            R.string::class.java.fields.firstNotNullOfOrNull { field ->
+                val id = field.getInt(null)
+                val value = context.getString(id)
+                if (value.equals(title.trim(), ignoreCase = true)) field.name else null
+            }
+        }.getOrNull()
+        val stable = resourceName ?: title.trim()
+        titleResourceCache[title] = stable
+        stable
+    }
 
     fun observe(context: Context): StateFlow<Set<String>> = synchronized(lock) {
         initialize(context)
@@ -69,7 +92,7 @@ internal fun HideableUiSection(title: String, modifier: Modifier = Modifier, sta
     val page = LocalCurrentPage.current
     val hiddenItems by HiddenUiItems.observe(context).collectAsState()
     val canHide = !page.startsWith("settings")
-    val itemKey = HiddenUiItems.key(page, stableKey)
+    val itemKey = HiddenUiItems.key(page, HiddenUiItems.stableTitleKey(context, stableKey))
     if (canHide && itemKey in hiddenItems) return
     Box(modifier.fillMaxWidth()) {
         content()
