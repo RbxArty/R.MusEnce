@@ -37,6 +37,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -228,11 +229,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var selectedLanguage by remember {
         mutableStateOf(localeManager.applicationLocales.toLanguageTags().ifBlank { "system" })
     }
-    var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "cosmic")?.takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic") }
+    var selectedTheme by remember { mutableStateOf(themePrefs.getString("theme", "system")?.takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: "system") }
     var lightAccent by remember { mutableLongStateOf(themePrefs.getLong("lightAccent", 0xFF7135C8L)) }
     var darkAccent by remember { mutableLongStateOf(themePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
     val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L)
-    val effectiveTheme = selectedTheme
+    val effectiveTheme = if (selectedTheme == "system") { if (isSystemInDarkTheme()) "dark" else "light" } else selectedTheme
     val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent); "dark" -> Color(darkAccent); else -> Color(0xFF9A35FF) }
     CompositionLocalProvider(
         LocalAppearance provides effectiveTheme,
@@ -592,7 +593,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     fun applyPortableSettings(json: String) {
         val remote = org.json.JSONObject(json)
         applyingCloudSettings = true
-        selectedTheme = remote.optString("theme", selectedTheme).takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic"
+        selectedTheme = remote.optString("theme", selectedTheme).takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
         lightAccent = remote.optLong("lightAccent", lightAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: lightAccent
         darkAccent = remote.optLong("darkAccent", darkAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: darkAccent
         themePrefs.edit()
@@ -1424,6 +1425,7 @@ when (currentPage) {
                                                         }
                                                         Panel(stringResource(R.string.settings_appearance), stableKey = "panel_settings_appearance") {
                                                             val themes = listOf(
+                                                                "system" to stringResource(R.string.theme_system),
                                                                 "light" to stringResource(R.string.theme_light),
                                                                 "dark" to stringResource(R.string.theme_dark),
                                                                 "cosmic" to "R.MusEnce"
@@ -1437,7 +1439,7 @@ when (currentPage) {
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                                 ) {
-                                                                    Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground, modifier = Modifier.weight(1f))
+                                                                    Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: stringResource(R.string.theme_system), color = Foreground, modifier = Modifier.weight(1f))
                                                                     Text("⌄", color = AccentText)
                                                                 }
                                                                 AnimatedVisibility(visible = themeMenuExpanded, enter = fadeIn(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
