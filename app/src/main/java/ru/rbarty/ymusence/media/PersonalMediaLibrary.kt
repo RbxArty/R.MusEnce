@@ -102,7 +102,7 @@ internal object PersonalMediaLibraryStore {
                 val item = array.getJSONObject(index)
                 PersonalLibraryTrack(
                     id = item.getString("id"),
-                    title = TrackMetadataSanitizer.cleanTitle(item.optString("title")).ifBlank { "Unknown track" },
+                    title = TrackMetadataSanitizer.cleanTitle(item.optString("title")).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
                     artist = TrackMetadataSanitizer.cleanArtist(item.optString("artist")),
                     album = TrackMetadataSanitizer.cleanOptional(item.optString("album")).ifBlank { null },
                     mimeType = item.optString("mimeType", "application/octet-stream"),
@@ -165,7 +165,7 @@ internal object PersonalMediaLibraryStore {
                 else -> ""
             }
         }
-        return parsedTitle.ifBlank { "Unknown track" } to parsedArtist
+        return parsedTitle.ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) } to parsedArtist
     }
 
     fun import(context: Context, uri: Uri): PersonalLibraryTrack {
@@ -229,7 +229,7 @@ internal object PersonalMediaLibraryStore {
         } ?: "application/octet-stream"
         return PersonalLibraryTrack(
             id = id,
-            title = TrackMetadataSanitizer.cleanTitle(resolvedTitle).ifBlank { "Unknown track" },
+            title = TrackMetadataSanitizer.cleanTitle(resolvedTitle).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
             artist = TrackMetadataSanitizer.cleanArtist(resolvedArtist),
             album = resolvedAlbum,
             mimeType = mime,
@@ -276,7 +276,7 @@ internal object PersonalMediaLibraryStore {
         }
         val existing = load(context).filterNot { it.id == track.id }
         save(context, existing + PersonalLibraryTrack(
-            track.id, TrackMetadataSanitizer.cleanTitle(track.title).ifBlank { "Unknown track" },
+            track.id, TrackMetadataSanitizer.cleanTitle(track.title).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
             TrackMetadataSanitizer.cleanArtist(track.artist.orEmpty()), TrackMetadataSanitizer.cleanOptional(track.album.orEmpty()),
             track.mimeType, fileName, track.storagePath
         ))
@@ -310,7 +310,7 @@ private suspend fun syncPersonalMediaLibrary(
     local = local.filterNot { it.id in deleted || it.id in remotelyDeletedIds }.map { item ->
         val remote = cloudById[item.id]
         if (remote != null) item.copy(
-            title = TrackMetadataSanitizer.cleanTitle(remote.title).ifBlank { "Unknown track" },
+            title = TrackMetadataSanitizer.cleanTitle(remote.title).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
             artist = TrackMetadataSanitizer.cleanArtist(remote.artist),
             album = TrackMetadataSanitizer.cleanOptional(remote.album.orEmpty()),
             mimeType = remote.mimeType,
