@@ -521,6 +521,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
+    var lyricsFullscreen by remember { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
     val artworkScale by animateFloatAsState(
         targetValue = if (state.isPlaying) 1f else 0.94f,
@@ -533,6 +534,45 @@ internal fun PersonalLibraryFullPlayerScreen(
             .background(surfaceGradient(listOf(Glass, Deep, Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
     ) {
+        if (lyricsFullscreen && showLyrics) {
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
+                            .clickable(onClick = onCollapse),
+                        contentAlignment = Alignment.Center
+                    ) { LibraryHeaderIcon("collapse", Muted) }
+                    Text(
+                        androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_heading),
+                        color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                    )
+                    LibraryCloseButton(onClick = onStop)
+                }
+                PersonalLibraryLyricsPanel(
+                    track = state.track,
+                    positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    isPlaying = state.isPlaying,
+                    fullScreen = true,
+                    onToggleFullscreen = { lyricsFullscreen = false },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                )
+                PersonalLibraryMiniPlayer(
+                    state = state,
+                    onOpen = { lyricsFullscreen = false },
+                    onToggle = onToggle,
+                    onDismiss = onStop
+                )
+            }
+        } else {
         val artworkSize = minOf(maxWidth - 56.dp, maxHeight * 0.42f).coerceAtLeast(180.dp)
         Column(
             Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
@@ -610,8 +650,16 @@ internal fun PersonalLibraryFullPlayerScreen(
                             positionMs = state.positionMs,
                             durationMs = state.durationMs,
                             isPlaying = state.isPlaying,
+                            onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.align(Alignment.TopEnd).padding(9.dp)
+                                .size(34.dp).clip(RoundedCornerShape(10.dp))
+                                .background(Color.Black.copy(alpha = .42f))
+                                .clickable { lyricsFullscreen = true },
+                            contentAlignment = Alignment.Center
+                        ) { LibraryHeaderIcon("expand", Color.White) }
                     } else if (displayArtwork != null) {
                         Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
@@ -778,6 +826,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                 )
             }
         }
+        }
     }
 }
 
@@ -847,6 +896,15 @@ private fun LibraryHeaderIcon(kind: String, tint: Color) {
         if (kind == "collapse") {
             drawLine(tint, Offset(5f*s, 9f*s), Offset(12f*s, 16f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
             drawLine(tint, Offset(12f*s, 16f*s), Offset(19f*s, 9f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        } else if (kind == "expand") {
+            drawLine(tint, Offset(5f*s, 10f*s), Offset(5f*s, 5f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(5f*s, 5f*s), Offset(10f*s, 5f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(14f*s, 5f*s), Offset(19f*s, 5f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(19f*s, 5f*s), Offset(19f*s, 10f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(5f*s, 14f*s), Offset(5f*s, 19f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(5f*s, 19f*s), Offset(10f*s, 19f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(14f*s, 19f*s), Offset(19f*s, 19f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(tint, Offset(19f*s, 19f*s), Offset(19f*s, 14f*s), stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
         }
     }
 }
