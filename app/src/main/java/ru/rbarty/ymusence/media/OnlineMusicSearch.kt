@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,7 +51,7 @@ private data class AudiusSearchTrack(
     val durationSeconds: Int
 ) {
     val streamUrl: String
-        get() = "https://api.audius.co/v1/tracks/${id}/stream?app_name=RMusEnce"
+        get() = "https://api.audius.co/v1/tracks/${URLEncoder.encode(id, "UTF-8")}/stream?app_name=RMusEnce"
 }
 
 @Composable
@@ -126,8 +123,8 @@ internal fun OnlineMusicSearchScreen(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                items(results, key = { it.id }) { track ->
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                results.forEach { track ->
                     AudiusTrackRow(
                         track = track,
                         onAdd = {
@@ -172,7 +169,7 @@ private fun AudiusTrackRow(
                 connection.readTimeout = 6000
                 connection.instanceFollowRedirects = true
                 try {
-                    if (connection.responseCode == 200) connection.inputStream.use(BitmapFactory::decodeStream) else null
+                    if (connection.responseCode == 200) connection.inputStream.use { BitmapFactory.decodeStream(it) } else null
                 } finally {
                     connection.disconnect()
                 }
