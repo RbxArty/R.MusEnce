@@ -108,7 +108,7 @@ private val SGlass: Color @Composable get() = Glass
    StatPanel("top_artists_time", stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Foreground,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
  }
  if(stats.topTracksByTime.isNotEmpty()||stats.topTracksByPlays.isNotEmpty()) {
-   HideableUiSection(stringResource(R.string.statistics_top_tracks)) { TopTracksPanel(stats,topTracksMode){topTracksMode=it} }
+   HideableUiSection(stringResource(R.string.statistics_top_tracks), stableKey = "statistics_top_tracks") { TopTracksPanel(stats,topTracksMode){topTracksMode=it} }
  }
  if(stats.apps.isNotEmpty()) StatPanel("by_apps", stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
