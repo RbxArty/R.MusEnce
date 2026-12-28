@@ -480,6 +480,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         fun swipeNextTrack() { activeController?.get()?.nextTrack() }
         fun cycleRepeatMode() { activeController?.get()?.cycleRepeatMode() }
         fun toggleShuffle() { activeController?.get()?.toggleShuffle() }
+        fun isBuiltInPlaybackActive(): Boolean = activeController?.get()?._state?.value?.isPlaying == true
 
         fun stopForExternalPlayback() {
             activeController?.get()?.let { controller ->
