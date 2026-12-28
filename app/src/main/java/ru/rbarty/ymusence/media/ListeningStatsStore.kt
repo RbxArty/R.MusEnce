@@ -330,7 +330,8 @@ object ListeningStatsStore {
             .put("format", "rmusence-listening-history")
             .put("version", 1)
             .put("history", JSONObject(root.toString()))
-            .toString(2)
+            // Compact JSON avoids transferring indentation whitespace for large histories.
+            .toString()
     }
 
     fun importHistoryJson(raw: String): Boolean = synchronized(lock) {
