@@ -46,3 +46,31 @@ drop trigger if exists rmusence_library_stream_touch_updated_at
 create trigger rmusence_library_stream_touch_updated_at
     before update on public.rmusence_library_streams
     for each row execute function public.rmusence_touch_library_stream_updated_at();
+
+-- Include the streaming metadata table in account-level data deletion.
+create or replace function public.rmusence_delete_my_cloud_data()
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+declare
+    v_user_id uuid := auth.uid();
+begin
+    if v_user_id is null then
+        raise exception 'authentication_required' using errcode = '28000';
+    end if;
+
+    delete from public.rmusence_library_streams where user_id = v_user_id;
+    delete from public.rmusence_user_listening_history_days where user_id = v_user_id;
+    delete from public.rmusence_library_tracks where user_id = v_user_id;
+    delete from public.rmusence_user_settings where user_id = v_user_id;
+    delete from public.rmusence_user_listening_stats where user_id = v_user_id;
+    delete from public.rmusence_global_users where user_id = v_user_id;
+
+    return jsonb_build_object('deleted', true);
+end;
+$;
+
+revoke all on function public.rmusence_delete_my_cloud_data() from public, anon;
+grant execute on function public.rmusence_delete_my_cloud_data() to authenticated;

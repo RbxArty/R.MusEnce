@@ -432,16 +432,40 @@ internal suspend fun syncPersonalMediaLibrary(
         PersonalMediaLibraryStore.clearDeleted(context, id)
     }
     val remotelyDeletedStreamIds = cloudStreams.filter { !it.deletedAt.isNullOrBlank() }
-        .map { it.trackId }.toSet()
-    local.filter { it.id in remotelyDeletedStreamIds }.forEach {
-        PersonalMediaLibraryStore.purge(context, it)
+        .associateBy { it.trackId }
+    val readdedLocalStreamIds = mutableSetOf<String>()
+    local.filter { it.streamUrl != null && it.id !in deleted }.forEach { item ->
+        val remoteTombstone = remotelyDeletedStreamIds[item.id] ?: return@forEach
+        val deletedAtMs = runCatching {
+            java.time.Instant.parse(remoteTombstone.deletedAt).toEpochMilli()
+        }.getOrDefault(Long.MAX_VALUE)
+        if (item.addedAt > deletedAtMs) {
+            // A newer local add is an intentional re-add, not an old copy to purge.
+            client.savePersonalLibraryStream(
+                session,
+                SupabaseAccountClient.CloudLibraryStreamTrack(
+                    trackId = item.id,
+                    title = item.title,
+                    artist = item.artist,
+                    streamUrl = item.streamUrl.orEmpty(),
+                    artworkUrl = item.artworkUrl,
+                    updatedAt = ""
+                )
+            )
+            readdedLocalStreamIds += item.id
+        } else {
+            PersonalMediaLibraryStore.purge(context, item)
+        }
     }
+    val deletedStreamIds = remotelyDeletedStreamIds.keys - readdedLocalStreamIds
     val activeCloudStreams = cloudStreams.filter {
         it.deletedAt.isNullOrBlank() && it.trackId !in deleted
     }
     local = PersonalMediaLibraryStore.load(context)
-    local.filter { it.streamUrl != null && it.id !in deleted && it.id !in remotelyDeletedStreamIds }
-        .forEach { item ->
+    local.filter {
+        it.streamUrl != null && it.id !in deleted &&
+            it.id !in deletedStreamIds && it.id !in readdedLocalStreamIds
+    }.forEach { item ->
             val remote = activeCloudStreams.firstOrNull { it.trackId == item.id }
             if (remote == null) {
                 client.savePersonalLibraryStream(
