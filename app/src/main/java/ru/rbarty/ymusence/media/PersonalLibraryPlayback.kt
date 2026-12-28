@@ -156,13 +156,13 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         }
     }
 
-    fun play(track: PersonalLibraryTrack) {
+    fun play(track: PersonalLibraryTrack): Boolean {
         stopInternal()
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
         require(file.isFile) { appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable) }
         if (!requestFocus()) {
             stop()
-            return
+            return false
         }
         // Audio focus asks well-behaved players to yield. Explicitly pause any
         // remaining active music sessions as a fallback for players that ignore it.
@@ -217,6 +217,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         try {
             next.setDataSource(file.absolutePath)
             next.prepareAsync()
+            return true
         } catch (error: Exception) {
             stop()
             throw error
