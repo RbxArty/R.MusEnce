@@ -438,7 +438,7 @@ class SupabaseAccountClient(
         try {
             connection.requestMethod = method
             connection.connectTimeout = connectTimeoutMs
-            connection.readTimeout = readTimeoutOverrideMs.coerceAtLeast(readTimeoutMs)
+            connection.readTimeout = readTimeoutMs
             connection.setRequestProperty("apikey", publishableKey)
             connection.setRequestProperty("Authorization", "Bearer $bearer")
             connection.setRequestProperty("Accept", "application/json")
@@ -523,7 +523,7 @@ class SupabaseAccountClient(
     private fun requestRaw(
         url: String,
         method: String,
-        body: JsonObject?,
+        body: JsonElement?,
         bearer: String?,
         extraHeaders: Map<String, String> = emptyMap(),
         readTimeoutOverrideMs: Int = readTimeoutMs
