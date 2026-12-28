@@ -624,7 +624,7 @@ $safeDetails")
                     }
                 }
             }
-            delay(15_000L)
+            delay(5_000L)
         }
     }
 
