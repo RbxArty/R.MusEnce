@@ -218,7 +218,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         mutableStateOf(
             when (savedFamily) {
                 "space_grotesk" -> "ibm_plex_sans"
-                "inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans" -> savedFamily
+                "inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans", "serif", "monospace" -> savedFamily
                 else -> "inter"
             }
         )
