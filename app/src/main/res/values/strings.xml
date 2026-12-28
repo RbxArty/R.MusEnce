@@ -135,7 +135,9 @@
 <string name="statistics_other">Other</string>
 <string name="statistics_today">Today</string><string name="statistics_week">This week</string><string name="statistics_month">This month</string><string name="statistics_year">Year</string><string name="statistics_all_time">All time</string>
 <string name="statistics_hours_minutes">%1$d h %2$d m</string><string name="statistics_minutes">%d m</string>
-\n<string name="statistics_weekday_mon">Mon</string><string name="statistics_weekday_tue">Tue</string><string name="statistics_weekday_wed">Wed</string><string name="statistics_weekday_thu">Thu</string><string name="statistics_weekday_fri">Fri</string><string name="statistics_weekday_sat">Sat</string><string name="statistics_weekday_sun">Sun</string>\n    <string name="statistics_backup">LISTENING HISTORY BACKUP</string>
+
+<string name="statistics_weekday_mon">Mon</string><string name="statistics_weekday_tue">Tue</string><string name="statistics_weekday_wed">Wed</string><string name="statistics_weekday_thu">Thu</string><string name="statistics_weekday_fri">Fri</string><string name="statistics_weekday_sat">Sat</string><string name="statistics_weekday_sun">Sun</string>
+    <string name="statistics_backup">LISTENING HISTORY BACKUP</string>
     <string name="statistics_backup_description">Export your listening history from the old installation, then import it into the new R.MusEnce app. Import replaces history on this device.</string>
     <string name="statistics_export">Export history</string>
     <string name="statistics_import">Import history</string>
