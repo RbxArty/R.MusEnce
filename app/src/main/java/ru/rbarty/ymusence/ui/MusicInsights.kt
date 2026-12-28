@@ -81,7 +81,7 @@ internal fun ListeningStreakCard() {
                             .background(if (active) MaterialTheme.colorScheme.primary else Foreground.copy(alpha = .07f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(if (active) "✓" else "·", color = if (active) Color.White else Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(if (active) "✓" else "·", color = if (active) MaterialTheme.colorScheme.onPrimary else Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), color = Muted, fontSize = 9.sp)
                 }
