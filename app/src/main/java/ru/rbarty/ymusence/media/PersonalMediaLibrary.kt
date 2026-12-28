@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
@@ -410,10 +411,19 @@ internal fun PersonalMediaLibraryScreen(
     var busy by remember { mutableStateOf(false) }
     var sortSheetVisible by remember { mutableStateOf(false) }
     var sortMode by remember { mutableStateOf("ADDED") }
+    var searchQuery by remember { mutableStateOf("") }
     val listeningStats by ListeningStatsStore.snapshot.collectAsState()
     val trackStats = remember(listeningStats) { ListeningStatsStore.libraryTrackStats() }
     val sortedTracks = remember(tracks.toList(), sortMode, trackStats) {
         sortPersonalLibraryTracks(tracks.toList(), sortMode, trackStats)
+    }
+    val filteredTracks = remember(sortedTracks, searchQuery) {
+        val query = searchQuery.trim()
+        if (query.isEmpty()) sortedTracks else sortedTracks.filter { track ->
+            track.title.contains(query, ignoreCase = true) ||
+                track.artist.contains(query, ignoreCase = true) ||
+                cleanOptionalTrackMetadata(track.album).orEmpty().contains(query, ignoreCase = true)
+        }
     }
     var deletingTrackIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
@@ -587,6 +597,23 @@ internal fun PersonalMediaLibraryScreen(
                 lineHeight = 16.sp
             )
         }
+        if (tracks.isNotEmpty()) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(15.dp),
+                placeholder = {
+                    Text(
+                        androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_search_hint),
+                        color = Muted,
+                        fontSize = 13.sp
+                    )
+                },
+                leadingIcon = { Text("⌕", color = AccentText, fontSize = 22.sp) }
+            )
+        }
         if (tracks.isEmpty()) {
             Column(
                 Modifier.fillMaxWidth()
@@ -609,6 +636,13 @@ internal fun PersonalMediaLibraryScreen(
                     fontSize = 12.sp
                 )
             }
+        } else if (filteredTracks.isEmpty()) {
+            Text(
+                androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_search_empty),
+                color = Muted,
+                fontSize = 12.sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp)
+            )
         } else {
             Row(
                 Modifier.fillMaxWidth(),
@@ -616,7 +650,7 @@ internal fun PersonalMediaLibraryScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_track_count, tracks.size),
+                    androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_track_count, filteredTracks.size),
                     color = Muted,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
@@ -723,7 +757,7 @@ internal fun PersonalMediaLibraryScreen(
                     }
                 }
             }
-            sortedTracks.forEach { track ->
+            filteredTracks.forEach { track ->
                 val artwork = remember(track.id) { PersonalMediaLibraryStore.loadArtwork(context, track) }
                 Row(
                     Modifier.fillMaxWidth()
