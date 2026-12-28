@@ -129,7 +129,7 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
     Brush.linearGradient(listOf(edge, edge))
 }
 
-private fun appearanceColorScheme(appearance: String, accent: Color): ColorScheme = when (appearance) {
+private fun accentForeground(accent: Color): Color =\n    if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.58f) Color.Black else Color.White\n\nprivate fun appearanceColorScheme(appearance: String, accent: Color): ColorScheme = when (appearance) {
     "light" -> lightColorScheme(
         primary = accent,
         onPrimary = Color.White,
