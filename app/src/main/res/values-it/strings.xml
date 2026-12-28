@@ -86,7 +86,13 @@
     <string name="account_google_sign_in">Continua con Google</string>
     <string name="account_sign_out">Esci</string>
     <string name="global_tab">Statistiche globali</string>
-    <string name="statistics_overview">PANORAMICA ASCOLTI</string>
+        <string name="statistics_streak_title">Serie di ascolto</string>
+    <string name="statistics_streak_current">Serie attuale</string>
+    <string name="statistics_streak_best">Serie migliore</string>
+    <string name="statistics_streak_active_days">Giorni attivi</string>
+    <string name="statistics_streak_days">%1$d giorni</string>
+    <string name="statistics_streak_hint">Un giorno viene conteggiato dopo almeno 5 minuti di ascolto.</string>
+<string name="statistics_overview">PANORAMICA ASCOLTI</string>
     <string name="statistics_total_time">TEMPO TOTALE</string>
     <string name="statistics_plays">RIPRODUZIONI</string>
     <string name="statistics_empty">Nessun dato di ascolto. Riproduci musica per creare la tua cronologia.</string>
