@@ -12,6 +12,9 @@ create table if not exists public.rmusence_library_streams (
     primary key (user_id, track_id)
 );
 
+alter table public.rmusence_library_streams
+    add column if not exists added_at timestamptz not null default now();
+
 create index if not exists rmusence_library_streams_user_updated
     on public.rmusence_library_streams(user_id, updated_at desc);
 
@@ -19,12 +22,15 @@ alter table public.rmusence_library_streams enable row level security;
 revoke all on public.rmusence_library_streams from anon;
 revoke all on public.rmusence_library_streams from authenticated;
 
+drop policy if exists "Users can read their own streaming library" on public.rmusence_library_streams;
 create policy "Users can read their own streaming library"
     on public.rmusence_library_streams for select
     to authenticated using (auth.uid() = user_id);
+drop policy if exists "Users can add to their own streaming library" on public.rmusence_library_streams;
 create policy "Users can add to their own streaming library"
     on public.rmusence_library_streams for insert
     to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Users can update their own streaming library" on public.rmusence_library_streams;
 create policy "Users can update their own streaming library"
     on public.rmusence_library_streams for update
     to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
