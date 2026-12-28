@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.ProvideTextStyle
@@ -30,6 +31,7 @@ internal fun TypographySettingsScreen(
     onFontSelected: (String) -> Unit,
     onFontSizeChanged: (Int) -> Unit
 ) {
+    val compactLayout = LocalDensity.current.fontScale >= 1.2f
     val choices = listOf(
         "inter" to stringResource(R.string.font_family_inter),
         "manrope" to stringResource(R.string.font_family_manrope),
@@ -51,12 +53,12 @@ internal fun TypographySettingsScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(stringResource(R.string.typography_family), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-            choices.chunked(2).forEach { rowChoices ->
+            choices.chunked(if (compactLayout) 1 else 2).forEach { rowChoices ->
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                     rowChoices.forEach { (id, label) ->
                         val selected = selectedFontId == id
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                            (if (compactLayout) Modifier.fillMaxWidth() else Modifier.weight(1f)).clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
                                 .border(
                                     if (selected) 1.5.dp else .7.dp,
