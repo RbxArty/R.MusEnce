@@ -618,25 +618,23 @@ internal fun PersonalMediaLibraryScreen(
         }
     }
 
+    // Load the cloud merge once when the library screen is opened. The app-level
+    // lifecycle sync handles later resumes; a screen-local polling loop used to
+    // keep the same busy flag active and compete with manual imports/refreshes.
     LaunchedEffect(accountSession?.userId) {
         val session = accountSession ?: return@LaunchedEffect
-        var firstSync = true
-        while (true) {
-            busy = true
-            try {
-                val merged = syncPersonalMediaLibrary(context, accountClient, session)
-                tracks.clear()
-                tracks.addAll(merged)
-                if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
-            } finally {
-                busy = false
-            }
-            firstSync = false
-            delay(45_000)
+        busy = true
+        try {
+            val merged = syncPersonalMediaLibrary(context, accountClient, session)
+            tracks.clear()
+            tracks.addAll(merged)
+            onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_complete))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
+        } finally {
+            busy = false
         }
     }
 
