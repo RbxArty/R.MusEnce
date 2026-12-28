@@ -623,7 +623,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                 }
             }
-            delay(5_000L)
+            // History checks are deliberately throttled; the remote row is version-checked before any full download.
+            delay(60_000L)
         }
     }
 
