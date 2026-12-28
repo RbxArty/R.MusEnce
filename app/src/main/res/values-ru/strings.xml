@@ -312,4 +312,5 @@
     <string name="ui_player_pause">Пауза</string>
     <string name="ui_player_previous">Предыдущий трек</string>
     <string name="ui_player_next">Следующий трек</string>
+    <string name="account_sign_in_label">Вход в аккаунт R.MusEnce</string>
 </resources>

@@ -323,4 +323,5 @@
     <string name="ui_player_pause">Pause</string>
     <string name="ui_player_previous">Vorheriger Titel</string>
     <string name="ui_player_next">Nächster Titel</string>
+    <string name="account_sign_in_label">Bei R.MusEnce anmelden</string>
 </resources>

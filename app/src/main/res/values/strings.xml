@@ -315,4 +315,5 @@
     <string name="ui_player_pause">Pause</string>
     <string name="ui_player_previous">Previous track</string>
     <string name="ui_player_next">Next track</string>
+    <string name="account_sign_in_label">R.MusEnce account sign-in</string>
 </resources>
