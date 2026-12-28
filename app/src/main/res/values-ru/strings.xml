@@ -389,4 +389,14 @@
     <string name="wrapped_archive_title">Мои Wrapped</string>
     <string name="wrapped_archive_missing">Этот выпуск Wrapped недоступен.</string>
     <string name="statistics_top_tracks">Топ треков</string>
+    <string name="music_search_title">Поиск музыки в интернете</string>
+    <string name="music_search_description">Ищи музыку в каталоге Audius, слушай онлайн или добавляй композиции в медиатеку.</string>
+    <string name="music_search_hint">Трек или исполнитель</string>
+    <string name="music_search_button">Найти</string>
+    <string name="music_search_empty">Не найдено доступных для воспроизведения треков.</string>
+    <string name="music_search_failed">Не удалось загрузить результаты. Попробуй позже.</string>
+    <string name="music_search_results">Результатов: %1$d</string>
+    <string name="music_search_added">Добавлено: %1$s</string>
+    <string name="music_search_play">Слушать</string>
+    <string name="music_search_add">В медиатеку</string>
 </resources>
