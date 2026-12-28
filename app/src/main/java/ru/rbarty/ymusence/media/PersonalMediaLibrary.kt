@@ -392,7 +392,7 @@ internal suspend fun syncPersonalMediaLibrary(
     val knownCloudIds = cloud.map { it.id }.toSet()
     // Streaming catalogue entries (for example Audius tracks) have no local audio file.
     // They must stay device-local and must never enter the cloud file-upload path.
-    local.filter { it.id !in knownCloudIds && it.streamUrl.isNullOrBlank() }.forEach { item ->
+    local.filter { it.id !in knownCloudIds }.forEach { item ->
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
         // A file can disappear between library loading and this sync pass (user deletion,
         // storage cleanup, or another device-local operation). Skip it rather than aborting
