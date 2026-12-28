@@ -1826,7 +1826,7 @@ when (page) {
                                                                 },
                                                                 gradientMiddleColor
                                                             )
-                                                            gradientColorField(
+                                                            GradientColorField(
                                                                 stringResource(R.string.theme_gradient_third),
                                                                 gradientEndInput,
                                                                 { raw ->
