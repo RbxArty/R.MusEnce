@@ -127,15 +127,17 @@ class SupabaseAccountClient(
     fun refreshIfNeeded(session: AccountSession, leewaySeconds: Long = 120L): AccountSession =
         synchronized(refreshLock) {
             val now = System.currentTimeMillis() / 1000L
+            // Check the rotation cache first: another coroutine may already have
+            // replaced this token even if this caller's old expiry timestamp looks valid.
+            val cached = refreshResults[session.refreshToken]
+            if (cached != null && cached.expiresAtEpochSeconds > now + leewaySeconds) {
+                return@synchronized cached
+            }
             if (session.expiresAtEpochSeconds > now + leewaySeconds) return@synchronized session
 
             // Several app jobs can notice expiry at the same time. Supabase
             // rotates refresh tokens, so serialize refreshes and reuse the result
             // for every coroutine still holding the same previous token.
-            val cached = refreshResults[session.refreshToken]
-            if (cached != null && cached.expiresAtEpochSeconds > now + leewaySeconds) {
-                return@synchronized cached
-            }
             val tokenToRefresh = cached?.refreshToken ?: session.refreshToken
             val refreshed = refreshSession(tokenToRefresh)
             refreshResults[session.refreshToken] = refreshed
