@@ -65,6 +65,7 @@ import kotlin.math.sin
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -103,7 +104,7 @@ internal object LyricsRepository {
             document
         }
 
-    private fun requestRecord(track: PersonalLibraryTrack, durationMs: Long): JSONObject? {
+    private suspend fun requestRecord(track: PersonalLibraryTrack, durationMs: Long): JSONObject? {
         val exactParams = linkedMapOf("track_name" to track.title, "artist_name" to track.artist)
         track.album?.takeIf { it.isNotBlank() }?.let { exactParams["album_name"] = it }
         if (durationMs > 0L) exactParams["duration"] = (durationMs / 1000L).coerceAtLeast(1L).toString()
@@ -112,7 +113,7 @@ internal object LyricsRepository {
         }
         requestJson(exactUrl)?.let { return it }
         // LRCLIB asks clients to space sequential fallback requests.
-        Thread.sleep(250)
+        delay(250L)
 
         val searchParams = linkedMapOf("track_name" to track.title)
         track.artist.takeIf { it.isNotBlank() }?.let { searchParams["artist_name"] = it }
