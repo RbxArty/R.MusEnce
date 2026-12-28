@@ -550,7 +550,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                         .clickable(onClick = onCollapse),
                     contentAlignment = Alignment.Center
                 ) { LibraryHeaderIcon("collapse", Muted) }
-                Text("Сейчас играет", color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_now), color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 LibraryCloseButton(onClick = onStop)
             }
 
@@ -685,7 +685,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                                 ) {
                                     Text("⌫", color = MaterialTheme.colorScheme.error, fontSize = 18.sp)
                                     Text(
-                                        "Удалить из медиатеки",
+                                        androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_remove),
                                         color = MaterialTheme.colorScheme.error,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium
@@ -756,9 +756,9 @@ internal fun PersonalLibraryFullPlayerScreen(
                     selected = state.repeatMode != 0,
                     badge = if (state.repeatMode == 2) "1" else null,
                     description = when (state.repeatMode) {
-                        1 -> "Повтор всего списка"
-                        2 -> "Повтор одного трека"
-                        else -> "Повтор выключен"
+                        1 -> androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_repeat_all)
+                        2 -> androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_repeat_one)
+                        else -> androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_repeat_off)
                     },
                     onClick = { PersonalLibraryPlaybackController.cycleRepeatMode() }
                 )
@@ -766,14 +766,14 @@ internal fun PersonalLibraryFullPlayerScreen(
                     modifier = Modifier.weight(1f),
                     kind = "lyrics",
                     selected = showLyrics,
-                    description = "Текст песни",
+                    description = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_lyrics),
                     onClick = { showLyrics = !showLyrics }
                 )
                 LibraryPlayerModeButton(
                     modifier = Modifier.weight(1f),
                     kind = "shuffle",
                     selected = state.shuffle,
-                    description = "Перемешать",
+                    description = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_shuffle),
                     onClick = { PersonalLibraryPlaybackController.toggleShuffle() }
                 )
             }
