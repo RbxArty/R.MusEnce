@@ -332,4 +332,18 @@
     <string name="library_sync_now">Synchroniser la bibliothèque</string>
     <string name="library_play_track">Lire le titre</string>
     <string name="library_remove_track">Supprimer le titre</string>
+    <string name="typography_title">Style du texte</string>
+    <string name="typography_family">Famille de polices</string>
+    <string name="typography_size">Taille du texte</string>
+    <string name="typography_preview">Aperçu en direct</string>
+    <string name="typography_preview_title">Ta musique, ton style</string>
+    <string name="typography_preview_track">Titre du morceau</string>
+    <string name="typography_preview_artist">Artiste · Album</string>
+    <string name="typography_reset">Réinitialiser</string>
+    <string name="font_family_inter">Inter · R.MusEnce</string>
+    <string name="font_family_manrope">Manrope</string>
+    <string name="font_family_rubik">Rubik</string>
+    <string name="font_family_onest">Onest</string>
+    <string name="font_family_nunito">Nunito</string>
+    <string name="font_family_space_grotesk">Space Grotesk</string>
 </resources>
