@@ -1311,7 +1311,7 @@ when (currentPage) {
                                 stringResource(R.string.settings_sync_status, stringResource(syncStatusLabel)),
                                 color = Muted, fontSize = 11.sp
                             )
-                            Panel(stringResource(R.string.settings_title), accent = , accent = true, stableKey = "panel_settings_title") {
+                            Panel(stringResource(R.string.settings_title), accent = true, stableKey = "panel_settings_title") {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
                                 GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
                                 GradientButton(stringResource(R.string.player_visualizer_title)) { navigateToPage("settings_player") }
@@ -1325,7 +1325,7 @@ when (currentPage) {
                         "settings_player" -> {
                             PageHeading(stringResource(R.string.player_visualizer_title), stringResource(R.string.settings_title))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
-                            Panel(stringResource(R.string.player_visualizer_title), accent = , accent = true, stableKey = "panel_player_visualizer_title") {
+                            Panel(stringResource(R.string.player_visualizer_title), accent = true, stableKey = "panel_player_visualizer_title") {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Text(stringResource(R.string.player_visualizer_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
@@ -1584,7 +1584,7 @@ when (currentPage) {
                                                             Text(stringResource(R.string.unique_users), color = Muted, fontSize = 11.sp)
                                                             Text(if (uniqueDeviceCountLoading) stringResource(R.string.installations_loading) else uniqueDeviceCount?.toString() ?: stringResource(R.string.installations_unavailable), color = AccentText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                                         }
-                                                        Panel(stringResource(R.string.diagnostics_title), accent = , accent = true, stableKey = "panel_diagnostics_title") {
+                                                        Panel(stringResource(R.string.diagnostics_title), accent = true, stableKey = "panel_diagnostics_title") {
                                                             Text(stringResource(R.string.diagnostics_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
                                                             Spacer(Modifier.height(9.dp))
                                                             GradientButton(stringResource(R.string.diagnostics_test_full_payload)) {
@@ -1644,7 +1644,7 @@ when (currentPage) {
                                                             }
                                                             if (diagnosticsExportMessage.isNotBlank()) Text(diagnosticsExportMessage, color = SuccessText, fontSize = 11.sp)
                                                         }
-                                                        Panel(stringResource(R.string.legal_documents_title), accent = , accent = true, stableKey = "panel_legal_documents_title") {
+                                                        Panel(stringResource(R.string.legal_documents_title), accent = true, stableKey = "panel_legal_documents_title") {
                                                             Text(stringResource(R.string.legal_documents_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                                                             Spacer(Modifier.height(8.dp))
                                                             GradientButton(stringResource(R.string.legal_privacy_policy)) { openLegalDocument(PRIVACY_POLICY_URL) }
@@ -1663,7 +1663,7 @@ when (currentPage) {
                                 PageButton(stringResource(R.string.home_tab), true, Modifier.weight(1f)) { navigateToPage("home") }
                                 PageButton(stringResource(R.string.editor_tab), false, Modifier.weight(1f)) { navigateToPage("editor") }
                             }
-                            Panel(stringResource(R.string.music_access_title).uppercase(), accent = , accent = true, stableKey = "panel_music_access_title") {
+                            Panel(stringResource(R.string.music_access_title).uppercase(), accent = true, stableKey = "panel_music_access_title") {
                                 Text(stringResource(if (listenerAccess) R.string.music_access_enabled else R.string.music_access_disabled),
                                     color = if (listenerAccess) SuccessText else WarningText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(6.dp))
@@ -1671,7 +1671,7 @@ when (currentPage) {
                                 Spacer(Modifier.height(14.dp))
                                 GradientButton(stringResource(R.string.grant_access), onOpenNotificationSettings)
                             }
-                            Panel(stringResource(R.string.background_activity_title).uppercase(), accent = , accent = true, stableKey = "panel_background_activity_title") {
+                            Panel(stringResource(R.string.background_activity_title).uppercase(), accent = true, stableKey = "panel_background_activity_title") {
                                 Text(
                                     stringResource(if (batteryOptimizationIgnored) R.string.background_activity_enabled else R.string.background_activity_limited),
                                     color = if (batteryOptimizationIgnored) SuccessText else WarningText,
@@ -1761,7 +1761,7 @@ when (currentPage) {
                         }
                         "contact" -> {
                             PageHeading(stringResource(R.string.connect_with_us), stringResource(R.string.connect_with_us_description))
-                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = , accent = true, stableKey = "panel_connect_with_us") {
+                            Panel(stringResource(R.string.connect_with_us).uppercase(), accent = true, stableKey = "panel_connect_with_us") {
                                                             Text(stringResource(R.string.connect_with_us_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                                                             Spacer(Modifier.height(8.dp))
                                                             GradientButton(stringResource(R.string.contact_me_telegram)) {
@@ -1854,7 +1854,7 @@ when (currentPage) {
                         }
                         "profiles" -> {
                             PageHeading(stringResource(R.string.profiles_tab), stringResource(R.string.profiles_description))
-                            Panel(stringResource(R.string.profile_backup_title).uppercase(), accent = , accent = true, stableKey = "panel_profile_backup_title") {
+                            Panel(stringResource(R.string.profile_backup_title).uppercase(), accent = true, stableKey = "panel_profile_backup_title") {
                                 Text(stringResource(R.string.profile_backup_description), color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
                                 Spacer(Modifier.height(10.dp))
                                 GradientButton(stringResource(R.string.export_profiles)) {
@@ -1950,7 +1950,7 @@ when (currentPage) {
                         }
                         "automation" -> {
                             PageHeading(stringResource(R.string.automation), stringResource(R.string.automation_screen_description))
-                            Panel(stringResource(R.string.track_automation_title).uppercase(), accent = , accent = true, stableKey = "panel_track_automation_title") {
+                            Panel(stringResource(R.string.track_automation_title).uppercase(), accent = true, stableKey = "panel_track_automation_title") {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(stringResource(R.string.auto_track_draft), color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -1966,7 +1966,7 @@ when (currentPage) {
                                     )
                                 }
                             }
-                            Panel(stringResource(R.string.discord_presence_title).uppercase(), accent = , accent = true, stableKey = "panel_discord_presence_title") {
+                            Panel(stringResource(R.string.discord_presence_title).uppercase(), accent = true, stableKey = "panel_discord_presence_title") {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text(stringResource(R.string.discord_presence_enable), color = Foreground, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
@@ -2010,7 +2010,7 @@ when (currentPage) {
                         }
                         "account" -> {
                             PageHeading(stringResource(R.string.account_title), stringResource(R.string.account_description))
-                            Panel(stringResource(R.string.account_google_title).uppercase(), accent = , accent = true, stableKey = "panel_account_google_title") {
+                            Panel(stringResource(R.string.account_google_title).uppercase(), accent = true, stableKey = "panel_account_google_title") {
                                 if (accountSession == null) {
                                     Text(stringResource(R.string.account_not_connected), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
                                     Spacer(Modifier.height(10.dp))
