@@ -27,6 +27,9 @@
     <string name="music_presence">Présence musicale</string>
     <string name="custom_presence">Présence personnalisée</string>
     <string name="automation">Automatisation</string>
+    <string name="home_feature_media">MÉDIA</string>
+    <string name="home_feature_editor">ÉDITEUR</string>
+    <string name="home_feature_rules">RÈGLES</string>
     <string name="editor_title">Éditeur de présence</string>
     <string name="presence_preview">Aperçu</string>
     <string name="playing_status">EN COURS DE LECTURE</string>

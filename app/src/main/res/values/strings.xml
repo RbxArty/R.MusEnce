@@ -30,6 +30,9 @@
     <string name="custom_presence">Custom presence</string>
     <string name="custom_presence_desc">Build your own Rich Presence</string>
     <string name="automation">Automation</string>
+    <string name="home_feature_media">MEDIA</string>
+    <string name="home_feature_editor">EDITOR</string>
+    <string name="home_feature_rules">RULES</string>
     <string name="automation_desc">Rules and automatic switching</string>
     <string name="editor_title">Presence editor</string>
     <string name="editor_description">Configure activity text and image keys for future publishing.</string>

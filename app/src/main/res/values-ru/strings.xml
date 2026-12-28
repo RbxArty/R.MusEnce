@@ -29,6 +29,9 @@
     <string name="custom_presence">Своя активность</string>
     <string name="custom_presence_desc">Создание собственного Rich Presence</string>
     <string name="automation">Автоматизация</string>
+    <string name="home_feature_media">МЕДИА</string>
+    <string name="home_feature_editor">РЕДАКТОР</string>
+    <string name="home_feature_rules">ПРАВИЛА</string>
     <string name="automation_desc">Правила и автоматическое переключение</string>
     <string name="editor_title">Редактор активности</string>
     <string name="editor_description">Настрой текст и ключи изображений для будущей публикации.</string>

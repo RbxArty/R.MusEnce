@@ -1658,13 +1658,13 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                 }
                             }
                             Text(stringResource(R.string.workspace).uppercase(), color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                            FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", "MEDIA") {
+                            FeatureCard(stringResource(R.string.music_presence), stringResource(R.string.music_presence_desc), "♫", stringResource(R.string.home_feature_media)) {
                                 discordPresenceEnabled = true
                                 DiscordPresenceRuntime.setEnabled(true, prefs)
                                 navigateToPage("automation")
                             }
-                            FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", "EDITOR") { navigateToPage("editor") }
-                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", "RULES") { navigateToPage("automation") }
+                            FeatureCard(stringResource(R.string.custom_presence), stringResource(R.string.custom_presence_desc), "✦", stringResource(R.string.home_feature_editor)) { navigateToPage("editor") }
+                            FeatureCard(stringResource(R.string.automation), stringResource(R.string.automation_desc), "⌁", stringResource(R.string.home_feature_rules)) { navigateToPage("automation") }
                             GradientButton(stringResource(R.string.connect_with_us)) { navigateToPage("contact") }
                         }
                         "contact" -> {
