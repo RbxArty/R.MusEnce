@@ -32,8 +32,10 @@ object AndroidAccountSessionStore {
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val encrypted = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
         val encoded = Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(SESSION_KEY, encoded).commit()
+        check(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(SESSION_KEY, encoded).commit()
+        ) { "Could not persist the encrypted account session." }
     }
 
     fun load(context: Context): SupabaseAccountClient.AccountSession? = runCatching {
@@ -52,7 +54,11 @@ object AndroidAccountSessionStore {
             email = json.optString("email").takeIf { it.isNotBlank() },
             avatarUrl = json.optString("avatarUrl").takeIf { it.isNotBlank() }
         )
-    }.getOrNull()
+    }.getOrElse {
+        // A reset or invalidated Keystore key must not permanently block a new sign-in.
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(SESSION_KEY).apply()
+        null
+    }
 
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(SESSION_KEY).commit()
@@ -60,7 +66,9 @@ object AndroidAccountSessionStore {
 
     private fun key(): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (store.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        runCatching { store.getKey(KEY_ALIAS, null) as? SecretKey }.getOrNull()?.let { return it }
+        // Remove a stale/inaccessible alias before generating a replacement key.
+        runCatching { store.deleteEntry(KEY_ALIAS) }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(
             KeyGenParameterSpec.Builder(
