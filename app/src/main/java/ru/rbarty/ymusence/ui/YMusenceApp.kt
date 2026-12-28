@@ -209,7 +209,16 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val typographyPrefs = remember(context) { context.getSharedPreferences("app_typography", Context.MODE_PRIVATE) }
     val playerPrefs = remember(context) { context.getSharedPreferences("player_preferences", Context.MODE_PRIVATE) }
     var visualizerEnabled by remember { mutableStateOf(playerPrefs.getBoolean("visualizer_enabled", true)) }
-    var selectedFontId by remember { mutableStateOf(typographyPrefs.getString("family", "inter")?.takeIf { it in setOf("inter", "manrope", "rubik", "onest", "nunito", "space_grotesk") } ?: "inter") }
+    var selectedFontId by remember {
+        val savedFamily = typographyPrefs.getString("family", "inter")
+        mutableStateOf(
+            when (savedFamily) {
+                "space_grotesk" -> "ibm_plex_sans"
+                "inter", "manrope", "rubik", "onest", "nunito", "ibm_plex_sans" -> savedFamily
+                else -> "inter"
+            }
+        )
+    }
     var fontSizePercent by remember { mutableIntStateOf(typographyPrefs.getInt("size_percent", 100).coerceIn(80, 140)) }
     val appFontScale = fontSizePercent / 100f
     val selectedFontFamily = remember(selectedFontId) { appFontFamily(selectedFontId) }
