@@ -532,8 +532,24 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         AndroidAccountSessionStore.save(context, session)
                         accountSession = session
                     }
-                    val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
-                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                    val localStats = ListeningStatsStore.snapshotFor("all")
+                    val cloudHistory = withContext(Dispatchers.IO) {
+                        accountClient.loadListeningHistory(session)
+                    }
+                    if (localStats.timeMs == 0L && localStats.plays == 0 && cloudHistory != null) {
+                        // Never let an empty/new installation overwrite an existing cloud backup.
+                        val restored = withContext(Dispatchers.IO) {
+                            ListeningStatsStore.importHistoryJson(cloudHistory)
+                        }
+                        if (!restored) error("Cloud listening history could not be restored.")
+                        AppDiagnostics.record("cloud_sync", "sync_cycle_restored_history")
+                    } else if (localStats.timeMs > 0L || localStats.plays > 0) {
+                        val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                        withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
+                    } else {
+                        // No local or cloud history yet; do not create an empty snapshot.
+                        AppDiagnostics.record("cloud_sync", "sync_cycle_no_history")
+                    }
                     AppDiagnostics.record("cloud_sync", "sync_cycle_succeeded")
                     cloudSyncFailureNotifiedForUser = ""
                 } catch (cancelled: CancellationException) {
