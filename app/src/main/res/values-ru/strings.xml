@@ -400,4 +400,9 @@
     <string name="music_search_added">Добавлено: %1$s</string>
     <string name="music_search_play">Слушать</string>
     <string name="music_search_add">В медиатеку</string>
+    <string name="theme_custom_gradient">Свой градиент</string>
+    <string name="theme_gradient_first">Первый цвет</string>
+    <string name="theme_gradient_second">Средний цвет</string>
+    <string name="theme_gradient_third">Последний цвет</string>
+    <string name="theme_color_hex_hint">Введи HEX-цвет, например #AABBCC.</string>
 </resources>

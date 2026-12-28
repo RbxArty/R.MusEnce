@@ -403,4 +403,9 @@
     <string name="music_search_added">Added: %1$s</string>
     <string name="music_search_play">Play</string>
     <string name="music_search_add">Add to library</string>
+    <string name="theme_custom_gradient">Custom gradient</string>
+    <string name="theme_gradient_first">Start colour</string>
+    <string name="theme_gradient_second">Middle colour</string>
+    <string name="theme_gradient_third">End colour</string>
+    <string name="theme_color_hex_hint">Enter a hex colour such as #AABBCC.</string>
 </resources>

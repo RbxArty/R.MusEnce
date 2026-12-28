@@ -111,6 +111,9 @@ import kotlinx.coroutines.delay
 // Avoid overlapping cloud-history cycles when lifecycle/resume effects restart.
 private val listeningHistorySyncLock = java.util.concurrent.atomic.AtomicBoolean(false)
 
+internal val LocalCosmicGradient = compositionLocalOf {
+    listOf(Color(0xFF842BFF), Color(0xFFE000B8), Color(0xFFFF244D))
+}
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
 internal val LocalCurrentPage = compositionLocalOf { "home" }
 internal val LocalPlayerVisualizerEnabled = compositionLocalOf { true }
@@ -133,6 +136,21 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
     val edge = if (LocalAppearance.current == "light") Color(0xFFD8D8DC) else Color(0xFF3B3B40)
     Brush.linearGradient(listOf(edge, edge))
 }
+
+private fun parseThemeColor(raw: String): Long? {
+    val hex = raw.trim().removePrefix("#")
+    val value = runCatching {
+        when (hex.length) {
+            6 -> 0xFF000000L or hex.toLong(16)
+            8 -> hex.toLong(16)
+            else -> return null
+        }
+    }.getOrNull() ?: return null
+    return value.takeIf { (it ushr 24) > 0L }
+}
+
+private fun themeColorHex(value: Long): String =
+    "#" + java.lang.Long.toHexString(value).takeLast(8).uppercase().padStart(8, '0')
 
 private fun accentForeground(accent: Color): Color =
     if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.58f) Color.Black else Color.White
@@ -194,11 +212,20 @@ private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/priv
 private const val TERMS_OF_USE_URL = "https://rbxarty.github.io/R.MusEnce/terms.html"
 private const val LICENSE_URL = "https://rbxarty.github.io/R.MusEnce/license.html"
 
-private fun diagonal(colors: List<Color>) = Brush.linearGradient(
-    colors = colors,
-    start = Offset.Zero,
-    end = Offset(900f, 900f)
-)
+@Composable
+private fun diagonal(colors: List<Color>): Brush {
+    val resolvedColors = if (LocalAppearance.current == "cosmic") {
+        val custom = LocalCosmicGradient.current
+        colors.mapIndexed { index, original ->
+            custom[index.coerceAtMost(custom.lastIndex)].copy(alpha = original.alpha)
+        }
+    } else colors
+    return Brush.linearGradient(
+        colors = resolvedColors,
+        start = Offset.Zero,
+        end = Offset(900f, 900f)
+    )
+}
 
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
@@ -252,6 +279,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     }
     var lightAccent by remember { val stored = themePrefs.getLong("lightAccent", 0xFF000000L); mutableLongStateOf(if (stored == 0xFFFFFFFFL) 0xFF7135C8L else stored) }
     var darkAccent by remember { val stored = themePrefs.getLong("darkAccent", 0xFF9A35FFL); mutableLongStateOf(if (stored == 0xFFB38AFFL || stored == 0xFF000000L) 0xFF9A35FFL else stored) }
+    var gradientStartColor by remember { mutableLongStateOf(themePrefs.getLong("gradient_start", 0xFF842BFFL)) }
+    var gradientMiddleColor by remember { mutableLongStateOf(themePrefs.getLong("gradient_middle", 0xFFE000B8L)) }
+    var gradientEndColor by remember { mutableLongStateOf(themePrefs.getLong("gradient_end", 0xFFFF244DL)) }
+    var gradientStartInput by remember { mutableStateOf(themeColorHex(gradientStartColor)) }
+    var gradientMiddleInput by remember { mutableStateOf(themeColorHex(gradientMiddleColor)) }
+    var gradientEndInput by remember { mutableStateOf(themeColorHex(gradientEndColor)) }
     val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L, 0xFF000000L, 0xFFFFFFFFL)
     val effectiveTheme = when (selectedTheme) {
         "system" -> if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
@@ -260,6 +293,11 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent.toInt()); "dark" -> Color(darkAccent.toInt()); else -> Color(0xFF9A35FF) }
     CompositionLocalProvider(
         LocalAppearance provides effectiveTheme,
+        LocalCosmicGradient provides listOf(
+            Color(gradientStartColor.toInt()),
+            Color(gradientMiddleColor.toInt()),
+            Color(gradientEndColor.toInt())
+        ),
         LocalPlayerVisualizerEnabled provides visualizerEnabled,
         LocalDensity provides Density(systemDensity.density, effectiveFontScale)
     ) {
@@ -773,6 +811,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         .put("theme", selectedTheme)
         .put("lightAccent", lightAccent)
         .put("darkAccent", darkAccent)
+        .put("gradientStart", gradientStartColor)
+        .put("gradientMiddle", gradientMiddleColor)
+        .put("gradientEnd", gradientEndColor)
         .put("language", selectedLanguage)
         .put("discordPresenceEnabled", discordPresenceEnabled)
         .put("autoTrackDraft", autoTrackDraft)
@@ -813,10 +854,22 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 remoteDarkAccent in 0xFF000000L..0xFFFFFFFFL -> remoteDarkAccent
                 else -> darkAccent
             }
+            gradientStartColor = remote.optLong("gradientStart", gradientStartColor)
+                .takeIf { it in 0x00000000L..0xFFFFFFFFL && (it ushr 24) > 0L } ?: gradientStartColor
+            gradientMiddleColor = remote.optLong("gradientMiddle", gradientMiddleColor)
+                .takeIf { it in 0x00000000L..0xFFFFFFFFL && (it ushr 24) > 0L } ?: gradientMiddleColor
+            gradientEndColor = remote.optLong("gradientEnd", gradientEndColor)
+                .takeIf { it in 0x00000000L..0xFFFFFFFFL && (it ushr 24) > 0L } ?: gradientEndColor
+            gradientStartInput = themeColorHex(gradientStartColor)
+            gradientMiddleInput = themeColorHex(gradientMiddleColor)
+            gradientEndInput = themeColorHex(gradientEndColor)
             themePrefs.edit()
                 .putString("theme", selectedTheme)
                 .putLong("lightAccent", lightAccent)
                 .putLong("darkAccent", darkAccent)
+                .putLong("gradient_start", gradientStartColor)
+                .putLong("gradient_middle", gradientMiddleColor)
+                .putLong("gradient_end", gradientEndColor)
                 .apply()
             selectedLanguage = remote.optString("language", selectedLanguage)
                 .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
@@ -934,7 +987,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // Push preference changes shortly after the user changes them. The allowlist
     // and Android runtime grants are intentionally absent from this payload.
     LaunchedEffect(
-        accountSession?.userId, settingsSyncReadyUser, selectedTheme, lightAccent, darkAccent, selectedLanguage,
+        accountSession?.userId, settingsSyncReadyUser, selectedTheme, lightAccent, darkAccent,
+        gradientStartColor, gradientMiddleColor, gradientEndColor, selectedLanguage,
         discordPresenceEnabled, autoTrackDraft, collectStatistics,
         appName, details, state, largeImage, smallImage, activeProfile, profileNames
     ) {
@@ -1280,7 +1334,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 colors = when (effectiveTheme) {
                     "light" -> listOf(Color(0xFFF7F7F8), Color(0xFFF7F7F8))
                     "dark" -> listOf(Color(0xFF111113), Color(0xFF111113))
-                    else -> listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510))
+                    else -> listOf(
+                        LocalCosmicGradient.current[0].copy(alpha = .34f),
+                        Night,
+                        LocalCosmicGradient.current[1].copy(alpha = .28f),
+                        LocalCosmicGradient.current[2].copy(alpha = .22f)
+                    )
                 },
                 start = Offset.Zero, end = Offset(1100f, 1800f)
             )
@@ -1688,6 +1747,72 @@ when (page) {
                                                                     }
                                                                 }
                                                             }
+                                                            Spacer(Modifier.height(16.dp))
+                                                            Text(stringResource(R.string.theme_custom_gradient), color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                                            Text(stringResource(R.string.theme_color_hex_hint), color = Muted, fontSize = 11.sp)
+                                                            @Composable
+                                                            fun gradientColorField(
+                                                                label: String,
+                                                                value: String,
+                                                                onValueChange: (String) -> Unit,
+                                                                color: Long
+                                                            ) {
+                                                                Row(
+                                                                    Modifier.fillMaxWidth(),
+                                                                    verticalAlignment = Alignment.CenterVertically,
+                                                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                                                                ) {
+                                                                    OutlinedTextField(
+                                                                        value = value,
+                                                                        onValueChange = onValueChange,
+                                                                        modifier = Modifier.weight(1f),
+                                                                        singleLine = true,
+                                                                        label = { Text(label) },
+                                                                        colors = fieldColors()
+                                                                    )
+                                                                    Box(
+                                                                        Modifier.size(34.dp).clip(CircleShape)
+                                                                            .background(Color(color.toInt()))
+                                                                            .border(1.dp, standardThemeOutline(), CircleShape)
+                                                                    )
+                                                                }
+                                                            }
+                                                            gradientColorField(
+                                                                stringResource(R.string.theme_gradient_first),
+                                                                gradientStartInput,
+                                                                { raw ->
+                                                                    gradientStartInput = raw
+                                                                    parseThemeColor(raw)?.let { parsed ->
+                                                                        gradientStartColor = parsed
+                                                                        themePrefs.edit().putLong("gradient_start", parsed).apply()
+                                                                    }
+                                                                },
+                                                                gradientStartColor
+                                                            )
+                                                            gradientColorField(
+                                                                stringResource(R.string.theme_gradient_second),
+                                                                gradientMiddleInput,
+                                                                { raw ->
+                                                                    gradientMiddleInput = raw
+                                                                    parseThemeColor(raw)?.let { parsed ->
+                                                                        gradientMiddleColor = parsed
+                                                                        themePrefs.edit().putLong("gradient_middle", parsed).apply()
+                                                                    }
+                                                                },
+                                                                gradientMiddleColor
+                                                            )
+                                                            gradientColorField(
+                                                                stringResource(R.string.theme_gradient_third),
+                                                                gradientEndInput,
+                                                                { raw ->
+                                                                    gradientEndInput = raw
+                                                                    parseThemeColor(raw)?.let { parsed ->
+                                                                        gradientEndColor = parsed
+                                                                        themePrefs.edit().putLong("gradient_end", parsed).apply()
+                                                                    }
+                                                                },
+                                                                gradientEndColor
+                                                            )
                                                         }
                             Panel(stringResource(R.string.typography_title), accent = true, stableKey = "panel_typography_settings") {
                                 TypographySettingsScreen(
