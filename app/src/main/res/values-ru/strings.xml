@@ -108,6 +108,12 @@
     <string name="background_activity_limited">Оптимизация батареи может ограничивать обновления в фоне</string>
     <string name="background_activity_open">Открыть настройки батареи</string>
     <string name="later">Позже</string>
+    <string name="statistics_streak_title">Серии прослушивания</string>
+    <string name="statistics_streak_current">Текущая серия</string>
+    <string name="statistics_streak_best">Лучшая серия</string>
+    <string name="statistics_streak_active_days">Активных дней</string>
+    <string name="statistics_streak_days">%1$d дн.</string>
+    <string name="statistics_streak_hint">День засчитывается после минимум 5 минут прослушивания.</string>
 <string name="statistics_overview">СТАТИСТИКА ПРОСЛУШИВАНИЯ</string>
 <string name="statistics_total_time">ОБЩЕЕ ВРЕМЯ</string>
 <string name="statistics_plays">ПРОСЛУШИВАНИЙ</string>
