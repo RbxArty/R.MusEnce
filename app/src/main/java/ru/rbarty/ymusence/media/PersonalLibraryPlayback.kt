@@ -653,13 +653,6 @@ internal fun PersonalLibraryFullPlayerScreen(
                             onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
-                        androidx.compose.foundation.layout.Box(
-                            Modifier.align(Alignment.TopEnd).padding(9.dp)
-                                .size(34.dp).clip(RoundedCornerShape(10.dp))
-                                .background(Color.Black.copy(alpha = .42f))
-                                .clickable { lyricsFullscreen = true },
-                            contentAlignment = Alignment.Center
-                        ) { LibraryHeaderIcon("expand", Color.White) }
                     } else if (displayArtwork != null) {
                         Image(displayArtwork.asImageBitmap(), contentDescription = displayTrack.title, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     } else {
