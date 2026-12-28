@@ -86,7 +86,9 @@ internal data class PersonalLibraryTrack(
     val mimeType: String,
     val localFileName: String,
     val storagePath: String = "",
-    val addedAt: Long = System.currentTimeMillis()
+    val addedAt: Long = System.currentTimeMillis(),
+    val streamUrl: String? = null,
+    val artworkUrl: String? = null
 )
 
 internal object PersonalMediaLibraryStore {
@@ -95,6 +97,46 @@ internal object PersonalMediaLibraryStore {
 
     fun directory(context: Context): File =
         File(context.filesDir, "personal_media_library").apply { mkdirs() }
+
+    fun addOnline(
+        context: Context,
+        title: String,
+        artist: String,
+        streamUrl: String,
+        artworkUrl: String?
+    ): PersonalLibraryTrack {
+        require(streamUrl.startsWith("https://")) { "Invalid music stream URL" }
+        val id = "audius-" + UUID.randomUUID().toString()
+        val artworkFile = File(directory(context), "$id.jpg")
+        if (!artworkUrl.isNullOrBlank() && artworkUrl.startsWith("https://")) {
+            runCatching {
+                val connection = java.net.URL(artworkUrl).openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 7000
+                connection.readTimeout = 7000
+                connection.instanceFollowRedirects = true
+                try {
+                    require(connection.responseCode == 200)
+                    val bytes = connection.inputStream.use { it.readBytes() }
+                    require(bytes.size <= 5 * 1024 * 1024)
+                    FileOutputStream(artworkFile).use { it.write(bytes) }
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
+        val track = PersonalLibraryTrack(
+            id = id,
+            title = TrackMetadataSanitizer.cleanTitle(title),
+            artist = TrackMetadataSanitizer.cleanArtist(artist),
+            album = null,
+            mimeType = "audio/mpeg",
+            localFileName = "",
+            streamUrl = streamUrl,
+            artworkUrl = artworkUrl
+        )
+        save(context, load(context).filterNot { it.id == id } + track)
+        return track
+    }
 
     fun load(context: Context): List<PersonalLibraryTrack> {
         val array = runCatching {
@@ -111,10 +153,12 @@ internal object PersonalMediaLibraryStore {
                     mimeType = item.optString("mimeType", "application/octet-stream"),
                     localFileName = item.getString("localFileName"),
                     storagePath = item.optString("storagePath"),
-                    addedAt = item.optLong("addedAt", File(directory(context), item.getString("localFileName")).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis())
+                    addedAt = item.optLong("addedAt", System.currentTimeMillis()),
+                    streamUrl = item.optString("streamUrl").takeIf { it.startsWith("https://") },
+                    artworkUrl = item.optString("artworkUrl").takeIf { it.startsWith("https://") }
                 )
             }.getOrNull()
-        }.filter { File(directory(context), it.localFileName).isFile }
+        }.filter { it.streamUrl?.startsWith("https://") == true || (it.localFileName.isNotBlank() && File(directory(context), it.localFileName).isFile) }
     }
 
     fun save(context: Context, tracks: List<PersonalLibraryTrack>) {
@@ -129,6 +173,8 @@ internal object PersonalMediaLibraryStore {
                 put("localFileName", track.localFileName)
                 put("storagePath", track.storagePath)
                 put("addedAt", track.addedAt)
+                put("streamUrl", track.streamUrl ?: JSONObject.NULL)
+                put("artworkUrl", track.artworkUrl ?: JSONObject.NULL)
             })
         }
         prefs(context).edit().putString(LIBRARY_ITEMS_KEY, array.toString()).apply()
@@ -248,7 +294,7 @@ internal object PersonalMediaLibraryStore {
 
     /** Removes a cloud-deleted copy locally without creating a new deletion request. */
     fun purge(context: Context, track: PersonalLibraryTrack) {
-        File(directory(context), track.localFileName).delete()
+        if (track.localFileName.isNotBlank()) File(directory(context), track.localFileName).delete()
         File(directory(context), "${track.id}.jpg").delete()
         save(context, load(context).filterNot { it.id == track.id })
     }
@@ -329,7 +375,7 @@ private suspend fun syncPersonalMediaLibrary(
     // Include tracks restored from cloud before persisting the merged library.
     local = PersonalMediaLibraryStore.load(context)
     val knownCloudIds = cloud.map { it.id }.toSet()
-    local.filter { it.id !in knownCloudIds }.forEach { item ->
+    local.filter { it.id !in knownCloudIds && it.streamUrl.isNullOrBlank() }.forEach { item ->
         val extension = item.localFileName.substringAfterLast('.', "audio")
         val storagePath = "${session.userId}/${item.id}.$extension"
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
@@ -400,7 +446,8 @@ internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
     accountClient: SupabaseAccountClient,
     onMessage: (String) -> Unit,
-    onPlay: (PersonalLibraryTrack) -> Unit
+    onPlay: (PersonalLibraryTrack) -> Unit,
+    onSearch: () -> Unit
 ) {
     val context = LocalContext.current
     val syncNowDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_sync_now)
@@ -500,6 +547,14 @@ internal fun PersonalMediaLibraryScreen(
             fontSize = 12.sp,
             lineHeight = 18.sp
         )
+        Button(
+            onClick = onSearch,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(15.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+        ) {
+            Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.music_search_open), color = MaterialTheme.colorScheme.onSecondary)
+        }
         if (tracks.isNotEmpty()) {
             OutlinedTextField(
                 value = searchQuery,
@@ -794,7 +849,7 @@ internal fun PersonalMediaLibraryScreen(
                             PersonalMediaLibraryStore.remove(context, track)
                             tracks.remove(track)
                             val session = accountSession
-                            if (session != null) {
+                            if (session != null && track.streamUrl.isNullOrBlank()) {
                                 deletingTrackIds = deletingTrackIds + track.id
                                 scope.launch {
                                     try {
