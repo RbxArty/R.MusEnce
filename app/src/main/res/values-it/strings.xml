@@ -352,4 +352,5 @@
     <string name="library_search_empty">Nessun brano corrisponde alla ricerca.</string>
     <string name="player_visualizer_title">Visualizzatore audio</string>
     <string name="player_visualizer_description">Mostra barre animate nel lettore integrato quando i testi non sono disponibili o sono disattivati.</string>
+    <string name="restore_hidden_items">Mostra di nuovo gli elementi nascosti</string>
 </resources>

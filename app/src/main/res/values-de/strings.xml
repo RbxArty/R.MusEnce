@@ -352,4 +352,5 @@
     <string name="library_search_empty">Keine Titel für diese Suche gefunden.</string>
     <string name="player_visualizer_title">Audio-Visualizer</string>
     <string name="player_visualizer_description">Animierte Balken im integrierten Player anzeigen, wenn keine Liedtexte verfügbar oder aktiviert sind.</string>
+    <string name="restore_hidden_items">Ausgeblendete Elemente wieder anzeigen</string>
 </resources>

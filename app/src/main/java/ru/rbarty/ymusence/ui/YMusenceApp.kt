@@ -106,6 +106,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
+internal val LocalCurrentPage = compositionLocalOf { "home" }
 internal val LocalPlayerVisualizerEnabled = compositionLocalOf { true }
 private val Night: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFF7F7F8); "dark" -> Color(0xFF111113); else -> Color(0xFF07040F) }
 internal val Deep: Color @Composable get() = when (LocalAppearance.current) { "light" -> Color(0xFFFFFFFF); "dark" -> Color(0xFF252529); else -> Color(0xFF10091F) }
@@ -1253,7 +1254,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             if (currentPage == "player") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(15.dp)
                         ) {
-                        when (currentPage) {
+                        CompositionLocalProvider(LocalCurrentPage provides currentPage) {
+when (currentPage) {
                         "library" -> {
                             PageHeading(stringResource(R.string.library_title), stringResource(R.string.library_subtitle))
                             PersonalMediaLibraryScreen(
@@ -2081,6 +2083,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         "about" -> { navigateToPage("settings") }
                         else -> {}
                         }
+}
                         }
                     }
                     if (page != "player") Spacer(Modifier.height(8.dp))
@@ -2392,9 +2395,20 @@ private fun ensureProfileMetadata(
 
 @Composable
 private fun PageHeading(title: String, subtitle: String) {
+    val context = LocalContext.current
+    val page = LocalCurrentPage.current
+    val hiddenFlow = remember(context) { HiddenUiItems.observe(context) }
+    val hiddenItems by hiddenFlow.collectAsState()
+    val hasHiddenItems = !page.startsWith("settings") && hiddenItems.any { it.startsWith("$page|") }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, color = Foreground, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
         Text(subtitle, color = Muted, fontSize = 12.sp)
+        if (hasHiddenItems) {
+            TextButton(
+                onClick = { HiddenUiItems.restorePage(context, page) },
+                modifier = Modifier.align(Alignment.End)
+            ) { Text(stringResource(R.string.restore_hidden_items), color = AccentText, fontSize = 11.sp) }
+        }
     }
 }
 
@@ -2471,11 +2485,29 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
 
 @Composable
 private fun Panel(title: String, accent: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    val context = LocalContext.current
+    val page = LocalCurrentPage.current
+    val hiddenFlow = remember(context) { HiddenUiItems.observe(context) }
+    val hiddenItems by hiddenFlow.collectAsState()
+    val hideable = !page.startsWith("settings")
+    val panelKey = HiddenUiItems.key(page, title)
+    if (hideable && panelKey in hiddenItems) return
     Column(Modifier.fillMaxWidth()
         .background(if (accent) surfaceGradient(listOf(Color(0xCC30104F), Glass, Color(0xCC4A1238))) else surfaceGradient(listOf(Color(0xCC211632), Glass, Color(0xCC29132C))), RoundedCornerShape(24.dp))
         .border(1.dp, standardThemeOutline(), RoundedCornerShape(24.dp))
          .padding(if (LocalDensity.current.fontScale >= 1.1f) 14.dp else 18.dp)) {
-        Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, modifier = Modifier.weight(1f))
+            if (hideable) {
+                Text(
+                    "×",
+                    color = Muted,
+                    fontSize = 18.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { HiddenUiItems.hide(context, panelKey) }
+                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                )
+            }
+        }
         Spacer(Modifier.height(12.dp))
         content()
     }
