@@ -24,7 +24,7 @@ val downloadSpaceGroteskFont by tasks.registering {
         if (!fontFile.isFile || fontFile.length() < 50_000L) {
             fontFile.parentFile.mkdirs()
             val connection = URL(
-                "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+                "https://raw.githubusercontent.com/google/fonts/2861cb7b12f90c0a294a12ed666e381e2211872f/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
             ).openConnection() as HttpURLConnection
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
