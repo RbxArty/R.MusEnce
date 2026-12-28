@@ -37,6 +37,7 @@ private val SMuted: Color @Composable get() = Muted
 private val SGlass: Color @Composable get() = Glass
 @Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
+ ComparisonCard(period, live)
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
    Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Foreground,fontWeight=FontWeight.Bold,fontSize=12.sp)
    var expanded by remember{mutableStateOf(false)}
@@ -296,5 +297,67 @@ private val SGlass: Color @Composable get() = Glass
    }
  }
 }
+
+@Composable
+private fun ComparisonCard(period: String, live: StatsSnapshot) {
+    val (current, previous) = remember(period, live) { ListeningStatsStore.comparisonFor(period) }
+    val shape = RoundedCornerShape(19.dp)
+    Column(
+        Modifier.fillMaxWidth().background(SGlass, shape)
+            .border(1.dp, Brush.linearGradient(listOf(SV.copy(alpha = .55f), SM.copy(alpha = .38f), SR.copy(alpha = .3f))), shape)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.statistics_comparison), color = Foreground, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.statistics_comparison_previous), color = SMuted, fontSize = 9.sp)
+        }
+        ComparisonMetric(stringResource(R.string.statistics_total_time), formatTime(current.timeMs), formatTime(previous.timeMs), current.timeMs, previous.timeMs)
+        ComparisonMetric(stringResource(R.string.statistics_plays), current.plays.toString(), previous.plays.toString(), current.plays.toLong(), previous.plays.toLong())
+        ComparisonMetric(stringResource(R.string.statistics_unique_tracks), current.tracks.toString(), previous.tracks.toString(), current.tracks.toLong(), previous.tracks.toLong())
+        ComparisonMetric(stringResource(R.string.statistics_artists), current.artists.size.toString(), previous.artists.size.toString(), current.artists.size.toLong(), previous.artists.size.toLong())
+        val currentTrack = current.topTracksByTime.firstOrNull()
+        val previousTrack = previous.topTracksByTime.firstOrNull()
+        if (currentTrack != null || previousTrack != null) {
+            Divider(color = Foreground.copy(alpha = .09f))
+            Text(stringResource(R.string.statistics_comparison_top_track), color = SMuted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+            Text(currentTrack?.let { "${it.title} · ${it.artist}" } ?: "—", color = Foreground, fontSize = 11.sp, maxLines = 2)
+            Text(stringResource(R.string.statistics_comparison_previous) + ": " + (previousTrack?.let { "${it.title} · ${it.artist}" } ?: "—"), color = SMuted, fontSize = 10.sp, maxLines = 2)
+        }
+        val currentArtist = current.artists.firstOrNull()
+        val previousArtist = previous.artists.firstOrNull()
+        if (currentArtist != null || previousArtist != null) {
+            Text(stringResource(R.string.statistics_comparison_top_artist), color = SMuted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+            Text(currentArtist?.name ?: "—", color = Foreground, fontSize = 11.sp, maxLines = 1)
+            Text(stringResource(R.string.statistics_comparison_previous) + ": " + (previousArtist?.name ?: "—"), color = SMuted, fontSize = 10.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun ComparisonMetric(label: String, currentLabel: String, previousLabel: String, current: Long, previous: Long) {
+    val difference = current - previous
+    val changeLabel = when {
+        previous == 0L && current == 0L -> "0%"
+        previous == 0L -> "NEW"
+        else -> (if (difference > 0) "+" else "") + ((difference * 100.0 / previous).toInt()).toString() + "%"
+    }
+    val changeColor = when {
+        difference > 0L -> SuccessText
+        difference < 0L -> WarningText
+        else -> SMuted
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = Foreground, fontSize = 10.sp, modifier = Modifier.weight(1f))
+            Text(changeLabel, color = changeColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(currentLabel, color = Foreground, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.statistics_comparison_previous) + ": " + previousLabel, color = SMuted, fontSize = 10.sp)
+        }
+    }
+}
+
 @Composable private fun periodName(p:String)=stringResource(when(p){"day"->R.string.statistics_today;"week"->R.string.statistics_week;"month"->R.string.statistics_month;"year"->R.string.statistics_year;else->R.string.statistics_all_time})
 @Composable private fun formatTime(ms:Long):String{val h=(ms/3600000).toInt();val m=(ms%3600000/60000).toInt();return if(h>0)stringResource(R.string.statistics_hours_minutes,h,m) else stringResource(R.string.statistics_minutes,m)}
