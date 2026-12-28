@@ -58,38 +58,47 @@ fun main() = application {
 @Composable
 private fun DesktopApp() {
     val appearancePrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("appearance") }
-    var selectedTheme by remember { mutableStateOf(appearancePrefs.get("theme", "cosmic").takeIf { it == "light" || it == "dark" || it == "cosmic" } ?: "cosmic") }
+    var selectedTheme by remember {
+        mutableStateOf(
+            appearancePrefs.get("theme", "system")
+                .takeIf { it == "system" || it == "light" || it == "dark" || it == "cosmic" }
+                ?: "system"
+        )
+    }
     var lightAccent by remember { mutableLongStateOf(appearancePrefs.getLong("lightAccent", 0xFF7135C8L)) }
     var darkAccent by remember { mutableLongStateOf(appearancePrefs.getLong("darkAccent", 0xFFB38AFFL)) }
-    val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
+    val effectiveTheme = if (selectedTheme == "system") {
+        if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
+    } else selectedTheme
+    val selectedAccent = if (effectiveTheme == "light") lightAccent else darkAccent
     val accent = Color(selectedAccent)
-    val scheme = if (selectedTheme == "light") lightColorScheme(
+    val scheme = if (effectiveTheme == "light") lightColorScheme(
         primary = accent, onPrimary = Color.White, primaryContainer = accent.copy(alpha = 0.16f),
         onPrimaryContainer = accent, secondary = accent, onSecondary = Color.White,
         background = Color(0xFFF7F7F8), surface = Color.White, onBackground = Color(0xFF19191B),
         onSurface = Color(0xFF19191B), onSurfaceVariant = Color(0xFF66666B)
     ) else darkColorScheme(
-        primary = if (selectedTheme == "cosmic") Color(0xFFB65CFF) else accent,
+        primary = if (effectiveTheme == "cosmic") Color(0xFFB65CFF) else accent,
         onPrimary = Color.White,
-        primaryContainer = if (selectedTheme == "cosmic") Color(0xFF42136F) else accent.copy(alpha = 0.28f),
-        onPrimaryContainer = if (selectedTheme == "cosmic") Color(0xFFF2DFFF) else accent,
-        secondary = if (selectedTheme == "cosmic") Color(0xFFE000B8) else accent,
+        primaryContainer = if (effectiveTheme == "cosmic") Color(0xFF42136F) else accent.copy(alpha = 0.28f),
+        onPrimaryContainer = if (effectiveTheme == "cosmic") Color(0xFFF2DFFF) else accent,
+        secondary = if (effectiveTheme == "cosmic") Color(0xFFE000B8) else accent,
         onSecondary = Color.White,
-        tertiary = if (selectedTheme == "cosmic") Color(0xFFFF244D) else accent,
-        background = if (selectedTheme == "cosmic") Color(0xFF07040F) else Color(0xFF090711),
-        surface = if (selectedTheme == "cosmic") Color(0xFF171024) else Color(0xFF171020),
-        surfaceVariant = if (selectedTheme == "cosmic") Color(0xFF2A1739) else Color(0xFF211A2B),
+        tertiary = if (effectiveTheme == "cosmic") Color(0xFFFF244D) else accent,
+        background = if (effectiveTheme == "cosmic") Color(0xFF07040F) else Color(0xFF090711),
+        surface = if (effectiveTheme == "cosmic") Color(0xFF171024) else Color(0xFF171020),
+        surfaceVariant = if (effectiveTheme == "cosmic") Color(0xFF2A1739) else Color(0xFF211A2B),
         onBackground = Color.White, onSurface = Color.White,
-        onSurfaceVariant = if (selectedTheme == "cosmic") Color(0xFFB9A6D0) else Color(0xFFAAA0B8)
+        onSurfaceVariant = if (effectiveTheme == "cosmic") Color(0xFFB9A6D0) else Color(0xFFAAA0B8)
     )
-    CompositionLocalProvider(LocalDesktopAppearance provides selectedTheme) {
+    CompositionLocalProvider(LocalDesktopAppearance provides effectiveTheme) {
       MaterialTheme(colorScheme = scheme) {
         DesktopAppContent(
             selectedTheme,
             { value -> selectedTheme = value; appearancePrefs.put("theme", value) },
             selectedAccent,
             { value ->
-                if (selectedTheme == "light") { lightAccent = value; appearancePrefs.putLong("lightAccent", value) }
+                if (effectiveTheme == "light") { lightAccent = value; appearancePrefs.putLong("lightAccent", value) }
                 else { darkAccent = value; appearancePrefs.putLong("darkAccent", value) }
             }
         )
@@ -105,7 +114,7 @@ private fun DesktopAppContent(
     onAccentChange: (Long) -> Unit
 ) {
     val editorPrefs = remember { Preferences.userNodeForPackage(DesktopDeviceTokenStore::class.java).node("presence-editor") }
-    var legalConsentAccepted by remember { mutableStateOf(editorPrefs.get("legalConsentVersion", "") == "1.0") }
+    var legalConsentAccepted by remember { mutableStateOf(editorPrefs.get("legalConsentVersion", "") == "1.1") }
     var acceptPrivacyPolicy by remember { mutableStateOf(false) }
     var acceptTermsOfUse by remember { mutableStateOf(false) }
     fun openLegalDocument(url: String) {
@@ -115,7 +124,17 @@ private fun DesktopAppContent(
     val pageHistory = remember { mutableStateListOf<String>() }
     fun navigateToPage(target: String) {
         if (target == page) return
-        if (target == "Home") pageHistory.clear() else pageHistory.add(page)
+        if (target == "Home") {
+            pageHistory.clear()
+            page = "Home"
+            return
+        }
+        val existingIndex = pageHistory.indexOfLast { it == target }
+        if (existingIndex >= 0) {
+            while (pageHistory.size > existingIndex) pageHistory.removeAt(pageHistory.lastIndex)
+        } else {
+            pageHistory.add(page)
+        }
         page = target
     }
     fun navigateBack() {
@@ -426,7 +445,7 @@ private fun DesktopAppContent(
                     GlassPanel("APPEARANCE") {
                         Text("Theme", color = Muted, fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("light" to "Light", "dark" to "Dark", "cosmic" to "R.MusEnce").forEach { (key, label) ->
+                            listOf("system" to "System", "light" to "Light", "dark" to "Dark", "cosmic" to "R.MusEnce").forEach { (key, label) ->
                                 OutlinedButton(onClick = { onThemeChange(key) }) {
                                     Text(if (selectedTheme == key) "✓ $label" else label)
                                 }
@@ -621,7 +640,7 @@ private fun DesktopAppContent(
             },
             confirmButton = {
                 Button(enabled = acceptPrivacyPolicy && acceptTermsOfUse, onClick = {
-                    editorPrefs.put("legalConsentVersion", "1.0")
+                    editorPrefs.put("legalConsentVersion", "1.1")
                     legalConsentAccepted = true
                 }) { Text("Accept and continue") }
             },
