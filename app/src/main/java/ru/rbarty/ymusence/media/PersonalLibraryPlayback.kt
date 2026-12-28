@@ -441,7 +441,6 @@ internal fun PersonalLibraryMiniPlayer(
 ) {
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
-    val artworkTint = remember(artwork) { artwork?.let(::dominantArtworkColor) ?: MaterialTheme.colorScheme.primary }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
     Row(
         Modifier.fillMaxWidth()
@@ -521,6 +520,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     if (state == null) return
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
+    val artworkTint = remember(artwork) { artwork?.let(::dominantArtworkColor) } ?: MaterialTheme.colorScheme.primary
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
     var lyricsFullscreen by remember { mutableStateOf(false) }
