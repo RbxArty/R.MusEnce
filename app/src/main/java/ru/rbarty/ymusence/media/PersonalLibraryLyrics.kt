@@ -63,6 +63,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import kotlin.math.sqrt
+import kotlin.math.pow
+import kotlin.math.log10
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.Dispatchers
@@ -517,10 +519,12 @@ internal fun PersonalLibraryVisualizer(
     progressFraction: Float = 0f,
     audioSessionId: Int = 0
 ) {
-    var liveLevels by remember(audioSessionId) { mutableStateOf(emptyList<Float>()) }
+    // Use the live frequency spectrum, not a decoded track waveform. A track
+    // waveform resembles a voice-message scrubber and does not react to sound.
+    var spectrum by remember(audioSessionId) { mutableStateOf(List(32) { 0.035f }) }
     LaunchedEffect(audioSessionId, isPlaying) {
         if (!isPlaying || audioSessionId <= 0) {
-            liveLevels = emptyList()
+            spectrum = List(32) { 0.035f }
             return@LaunchedEffect
         }
         val effect = runCatching {
@@ -529,27 +533,33 @@ internal fun PersonalLibraryVisualizer(
                 enabled = true
             }
         }.getOrNull() ?: return@LaunchedEffect
-        val samples = ByteArray(effect.captureSize)
+        val fft = ByteArray(effect.captureSize)
         try {
             while (isActive) {
-                val captured = runCatching {
-                    effect.getWaveForm(samples) == Visualizer.SUCCESS
-                }.getOrDefault(false)
+                val captured = runCatching { effect.getFft(fft) == Visualizer.SUCCESS }.getOrDefault(false)
                 if (captured) {
-                    liveLevels = List(fortyTwo) { bucket ->
-                        val start = bucket * samples.size / fortyTwo
-                        val end = ((bucket + 1) * samples.size / fortyTwo).coerceAtMost(samples.size)
-                        if (end <= start) 0.05f else {
-                            var energy = 0.0
-                            for (index in start until end) {
-                                val value = (samples[index].toInt() - 128) / 128.0
-                                energy += value * value
-                            }
-                            sqrt(energy / (end - start)).toFloat().coerceIn(0.05f, 1f)
+                    val half = fft.size / 2
+                    val minBin = 1
+                    val maxBin = (half - 1).coerceAtLeast(minBin + 1)
+                    spectrum = List(32) { index ->
+                        val fraction = index / 31f
+                        val low = (minBin * (maxBin.toFloat() / minBin).pow(fraction)).toInt().coerceIn(minBin, maxBin)
+                        val high = (minBin * (maxBin.toFloat() / minBin).pow((index + 1) / 32f))
+                            .toInt().coerceIn(low + 1, maxBin + 1)
+                        var magnitude = 0.0
+                        var count = 0
+                        for (bin in low until high) {
+                            val real = fft[bin * 2].toInt().toDouble()
+                            val imaginary = fft[bin * 2 + 1].toInt().toDouble()
+                            magnitude += kotlin.math.sqrt(real * real + imaginary * imaginary)
+                            count++
                         }
+                        val average = if (count == 0) 0.0 else magnitude / count
+                        ((log10(1.0 + average) / log10(129.0)) * 1.65)
+                            .toFloat().coerceIn(0.035f, 1f)
                     }
                 }
-                delay(55)
+                delay(45)
             }
         } finally {
             runCatching { effect.enabled = false }
@@ -566,26 +576,23 @@ internal fun PersonalLibraryVisualizer(
             listOf(primary, secondary)
         }
     )
-    val progress = progressFraction.coerceIn(0f, 1f)
     Canvas(modifier = modifier) {
-        val slot = size.width / fortyTwo
-        val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
+        val bars = 32
+        val slot = size.width / bars
+        val barWidth = (slot * .58f).coerceAtLeast(2.dp.toPx())
         val centerY = size.height / 2f
-        for (i in 0 until fortyTwo) {
-            val envelope = (liveLevels.getOrNull(i) ?: waveform.getOrNull(i))
-                ?.coerceIn(.04f, 1f) ?: .08f
-            val barHeight = (size.height * .88f * envelope).coerceAtLeast(3.dp.toPx())
-            val x = i * slot + (slot - barWidth) / 2f
-            val played = (i + .5f) / fortyTwo <= progress
+        for (index in 0 until bars) {
+            val level = spectrum.getOrNull(index) ?: 0.035f
+            val barHeight = (size.height * .88f * level).coerceAtLeast(2.dp.toPx())
+            val x = index * slot + (slot - barWidth) / 2f
             drawRoundRect(
                 brush = gradient,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth),
-                alpha = if (played) 1f else if (isPlaying) .34f else .22f
+                alpha = if (isPlaying) 1f else .3f
             )
         }
     }
 }
 
-private const val fortyTwo = 42
