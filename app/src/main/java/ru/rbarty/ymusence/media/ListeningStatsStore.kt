@@ -96,6 +96,45 @@ object ListeningStatsStore {
 
     fun snapshotFor(period: String) = synchronized(lock) { build(period) }
 
+    /** Returns this period-to-date and the matching previous time window. */
+    fun comparisonFor(period: String): Pair<StatsSnapshot, StatsSnapshot> = synchronized(lock) {
+        val today = LocalDate.now()
+        val currentStart: LocalDate
+        val previousStart: LocalDate
+        val previousEnd: LocalDate
+        when (period) {
+            "day" -> {
+                currentStart = today
+                previousStart = today.minusDays(1)
+                previousEnd = previousStart
+            }
+            "week" -> {
+                currentStart = today.with(java.time.DayOfWeek.MONDAY)
+                previousStart = currentStart.minusWeeks(1)
+                previousEnd = currentStart.minusDays(1)
+            }
+            "month" -> {
+                currentStart = today.withDayOfMonth(1)
+                previousStart = currentStart.minusMonths(1)
+                val elapsedDays = today.dayOfMonth.coerceAtMost(previousStart.lengthOfMonth())
+                previousEnd = previousStart.plusDays(elapsedDays.toLong() - 1L)
+            }
+            "year", "all" -> {
+                currentStart = today.withDayOfYear(1)
+                previousStart = currentStart.minusYears(1)
+                val elapsedDays = today.dayOfYear.coerceAtMost(previousStart.lengthOfYear())
+                previousEnd = previousStart.plusDays(elapsedDays.toLong() - 1L)
+            }
+            else -> {
+                currentStart = today
+                previousStart = today.minusDays(1)
+                previousEnd = previousStart
+            }
+        }
+        build("all", rangeStart = currentStart, rangeEnd = today) to
+            build("all", rangeStart = previousStart, rangeEnd = previousEnd)
+    }
+
     private const val ACTIVE_DAY_THRESHOLD_MS = 5 * 60 * 1000L
     private const val WRAPPED_ARCHIVE_KEY = "wrapped_archive_v1"
 
@@ -408,17 +447,18 @@ object ListeningStatsStore {
 
     private fun refresh() { flow.value = build("all") }
 
-    private fun build(period: String, selectedDate: String? = null): StatsSnapshot {
+    private fun build(period: String, selectedDate: String? = null, rangeStart: LocalDate? = null, rangeEnd: LocalDate? = null): StatsSnapshot {
         val today = LocalDate.now()
         // Periods follow calendar boundaries, not rolling 7/30/365-day windows.
         // The all-time view always aggregates the complete stored history.
-        val from = when (period) {
+        val from = rangeStart ?: when (period) {
             "day" -> today
             "week" -> today.with(java.time.DayOfWeek.MONDAY)
             "month" -> today.withDayOfMonth(1)
             "year" -> today.withDayOfYear(1)
             else -> LocalDate.MIN
         }
+        val through = rangeEnd ?: today
         val artists = linkedMapOf<String, MutableList<Any>>()
         val tracks = linkedMapOf<String, MutableList<Any>>()
         val apps = linkedMapOf<String, Long>()
@@ -430,7 +470,7 @@ object ListeningStatsStore {
         while (dayKeys.hasNext()) {
             val dateKey = dayKeys.next()
             val parsedDate = runCatching { LocalDate.parse(dateKey) }.getOrNull() ?: continue
-            if (parsedDate < from || parsedDate > today) continue
+            if (parsedDate < from || parsedDate > through) continue
             if (selectedDate != null && dateKey != selectedDate) continue
             val data = dailyData.optJSONObject(dateKey) ?: continue
             val time = data.optLong("time")
