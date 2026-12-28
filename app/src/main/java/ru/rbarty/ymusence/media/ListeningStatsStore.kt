@@ -48,6 +48,7 @@ object ListeningStatsStore {
     private var last: MusicTrack? = null
     private var lastKey: String? = null
     private var wasPlaying = false
+    private var collectionEnabled = true
     private var lastElapsed = 0L
     private var lastWall = 0L
     private val flow = MutableStateFlow(StatsSnapshot())
@@ -56,13 +57,33 @@ object ListeningStatsStore {
     fun initialize(context: Context) = synchronized(lock) {
         if (prefs != null) return@synchronized
         prefs = context.applicationContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        collectionEnabled = context.applicationContext
+            .getSharedPreferences("presence_draft", Context.MODE_PRIVATE)
+            .getBoolean("collect_statistics", true)
         root = runCatching { JSONObject(prefs!!.getString(KEY, "{}")!!) }.getOrElse { JSONObject() }
         archiveCompletedWrappedYears()
         refresh()
     }
 
+    fun setCollectionEnabled(enabled: Boolean) = synchronized(lock) {
+        if (collectionEnabled == enabled) return@synchronized
+        if (!enabled && prefs != null && last != null && wasPlaying) {
+            val elapsed = android.os.SystemClock.elapsedRealtime()
+            val wall = System.currentTimeMillis()
+            val delta = (elapsed - lastElapsed).coerceIn(0L, MAX_DELTA)
+            if (delta > 0L) addTime(last!!, delta, lastWall)
+            prefs?.edit()?.putString(KEY, root.toString())?.apply()
+            last = null
+            lastKey = null
+            wasPlaying = false
+            lastElapsed = elapsed
+            lastWall = wall
+        }
+        collectionEnabled = enabled
+    }
+
     fun record(track: MusicTrack?) = synchronized(lock) {
-        if (prefs == null) return@synchronized
+        if (prefs == null || !collectionEnabled) return@synchronized
         val normalizedTrack = track?.copy(
             title = TrackMetadataSanitizer.cleanTitle(track.title),
             artist = TrackMetadataSanitizer.cleanArtist(track.artist)
