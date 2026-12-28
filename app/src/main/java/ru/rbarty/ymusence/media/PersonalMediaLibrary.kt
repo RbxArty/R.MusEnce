@@ -107,7 +107,9 @@ internal object PersonalMediaLibraryStore {
         title: String,
         artist: String,
         streamUrl: String,
-        artworkUrl: String?
+        artworkUrl: String?,
+        addedAt: Long? = null,
+        preserveExistingAddedAt: Boolean = false
     ): PersonalLibraryTrack {
         require(streamUrl.startsWith("https://api.audius.co/v1/tracks/")) {
             "Invalid music stream URL"
@@ -139,7 +141,9 @@ internal object PersonalMediaLibraryStore {
             album = null,
             mimeType = "audio/mpeg",
             localFileName = "",
-            addedAt = existing?.addedAt ?: System.currentTimeMillis(),
+            addedAt = addedAt?.takeIf { it > 0L }
+                ?: if (preserveExistingAddedAt) existing?.addedAt ?: System.currentTimeMillis()
+                else System.currentTimeMillis(),
             streamUrl = streamUrl,
             artworkUrl = artworkUrl
         )
@@ -449,6 +453,7 @@ internal suspend fun syncPersonalMediaLibrary(
                     artist = item.artist,
                     streamUrl = item.streamUrl.orEmpty(),
                     artworkUrl = item.artworkUrl,
+                    addedAt = java.time.Instant.ofEpochMilli(item.addedAt).toString(),
                     updatedAt = ""
                 )
             )
@@ -476,24 +481,50 @@ internal suspend fun syncPersonalMediaLibrary(
                         artist = item.artist,
                         streamUrl = item.streamUrl.orEmpty(),
                         artworkUrl = item.artworkUrl,
+                        addedAt = java.time.Instant.ofEpochMilli(item.addedAt).toString(),
                         updatedAt = ""
                     )
                 )
-            } else if (remote.streamUrl != item.streamUrl ||
-                remote.title != item.title ||
-                remote.artist != item.artist ||
-                remote.artworkUrl != item.artworkUrl
-            ) {
-                PersonalMediaLibraryStore.addOnline(
-                    context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl
-                )
+            } else {
+                val remoteAddedAt = runCatching {
+                    java.time.Instant.parse(remote.addedAt).toEpochMilli()
+                }.getOrNull()
+                when {
+                    remote.streamUrl != item.streamUrl ||
+                        remote.title != item.title ||
+                        remote.artist != item.artist ||
+                        remote.artworkUrl != item.artworkUrl ||
+                        (remoteAddedAt != null && item.addedAt < remoteAddedAt) -> {
+                        PersonalMediaLibraryStore.addOnline(
+                            context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl,
+                            addedAt = remoteAddedAt,
+                            preserveExistingAddedAt = true
+                        )
+                    }
+                    remoteAddedAt != null && item.addedAt > remoteAddedAt -> {
+                        client.savePersonalLibraryStream(
+                            session,
+                            SupabaseAccountClient.CloudLibraryStreamTrack(
+                                trackId = item.id,
+                                title = item.title,
+                                artist = item.artist,
+                                streamUrl = item.streamUrl.orEmpty(),
+                                artworkUrl = item.artworkUrl,
+                                addedAt = java.time.Instant.ofEpochMilli(item.addedAt).toString(),
+                                updatedAt = ""
+                            )
+                        )
+                    }
+                }
             }
         }
     local = PersonalMediaLibraryStore.load(context)
     activeCloudStreams.filterNot { remote -> local.any { it.id == remote.trackId } }
         .forEach { remote ->
             PersonalMediaLibraryStore.addOnline(
-                context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl
+                context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl,
+                addedAt = runCatching { java.time.Instant.parse(remote.addedAt).toEpochMilli() }.getOrNull(),
+                preserveExistingAddedAt = true
             )
         }
     local = PersonalMediaLibraryStore.load(context)

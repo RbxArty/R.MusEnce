@@ -380,6 +380,7 @@ class SupabaseAccountClient(
         val artist: String,
         val streamUrl: String,
         val artworkUrl: String?,
+        val addedAt: String,
         val updatedAt: String,
         val deletedAt: String? = null
     )
@@ -433,7 +434,7 @@ class SupabaseAccountClient(
         var offset = 0
         while (true) {
             val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams" +
-                "?select=track_id,title,artist,stream_url,artwork_url,updated_at,deleted_at" +
+                "?select=track_id,title,artist,stream_url,artwork_url,added_at,updated_at,deleted_at" +
                 "&user_id=eq.${urlEncode(session.userId)}&order=track_id.asc&limit=$pageSize&offset=$offset"
             val rows = JsonParser.parseString(
                 requestRaw(url, "GET", null, session.accessToken)
@@ -454,6 +455,7 @@ class SupabaseAccountClient(
                     artist = row.get("artist").asString,
                     streamUrl = streamUrl,
                     artworkUrl = row.get("artwork_url")?.takeUnless { it.isJsonNull }?.asString,
+                    addedAt = row.get("added_at").asString,
                     updatedAt = row.get("updated_at").asString,
                     deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
                 )
@@ -482,6 +484,10 @@ class SupabaseAccountClient(
             } else {
                 addProperty("artwork_url", track.artworkUrl)
             }
+            addProperty(
+                "added_at",
+                track.addedAt.ifBlank { java.time.Instant.now().toString() }
+            )
             add("deleted_at", com.google.gson.JsonNull.INSTANCE)
         }
         request(

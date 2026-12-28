@@ -6,6 +6,7 @@ create table if not exists public.rmusence_library_streams (
     artist text not null default '' check (length(artist) <= 240),
     stream_url text not null check (stream_url like 'https://api.audius.co/v1/tracks/%'),
     artwork_url text check (artwork_url is null or artwork_url like 'https://%'),
+    added_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     deleted_at timestamptz,
     primary key (user_id, track_id)
