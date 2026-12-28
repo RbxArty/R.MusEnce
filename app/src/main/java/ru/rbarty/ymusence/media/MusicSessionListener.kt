@@ -126,7 +126,7 @@ class MusicSessionListener : NotificationListenerService() {
                 )
             }
             val suppressionAgeMs = System.currentTimeMillis() - (takeoverSuppressedAt[pkg] ?: 0L)
-            if (isActiveAgain && suppressionAgeMs >= EXTERNAL_RESUME_UNLOCK_DELAY_MS) {
+            if (isActiveAgain && suppressionAgeMs >= EXTERNAL_RESUME_UNLOCK_DELAY_MS &&\n                !PersonalLibraryPlaybackController.isBuiltInPlaybackActive()) {
                 takeoverPausedPackages.remove(pkg)
                 takeoverObservedMissingPackages.remove(pkg)
                 takeoverSuppressedAt.remove(pkg)
