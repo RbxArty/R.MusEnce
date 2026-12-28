@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         }
         refreshListenerAccess()
         setContent {
-            var appVisible by remember { mutableStateOf(false) }
+            var appVisible by remember { mutableStateOf(true) }
             var offlinePrompt by remember { mutableStateOf(false) }
             var retryToken by remember { mutableStateOf(0) }
             var startupStatus by remember { mutableStateOf(getString(R.string.ui_startup_local)) }
@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
             // Local stores are initialized before Compose. Verify the actual cloud
             // endpoint separately; Android's network flag alone is not enough.
             LaunchedEffect(retryToken) {
-                appVisible = false
+                // The app remains usable immediately; network probing is diagnostic only.
                 offlinePrompt = false
                 startupStatus = getString(R.string.ui_startup_local)
                 val startedAt = android.os.SystemClock.elapsedRealtime()
