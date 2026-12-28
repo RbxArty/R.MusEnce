@@ -655,6 +655,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                     isPlaying = state.isPlaying,
                     fullScreen = true,
                     waveform = waveform,
+                    audioSessionId = state.audioSessionId,
                     onToggleFullscreen = { lyricsFullscreen = false },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
@@ -728,7 +729,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                             durationMs = state.durationMs,
                             isPlaying = state.isPlaying,
                             waveform = waveform,
-                            onToggleFullscreen = { lyricsFullscreen = true },
+                            audioSessionId = state.audioSessionId,
+                    onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
                     } else if (LocalPlayerVisualizerEnabled.current) {

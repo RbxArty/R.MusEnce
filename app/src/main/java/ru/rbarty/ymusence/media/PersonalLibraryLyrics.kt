@@ -259,7 +259,8 @@ internal fun PersonalLibraryLyricsPanel(
     fullScreen: Boolean = false,
     waveform: List<Float>? = null,
     onToggleFullscreen: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    audioSessionId: Int = 0
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val waveformData = waveform ?: rememberPersonalLibraryWaveform(track, durationMs)
@@ -402,13 +403,13 @@ internal fun PersonalLibraryLyricsPanel(
                 }
             }
             LyricsUiState.Missing -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction, audioSessionId = audioSessionId)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
             LyricsUiState.Failed -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction, audioSessionId = audioSessionId)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_failed), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
@@ -503,7 +504,7 @@ internal fun PersonalLibraryLyricsPanel(
                     }
                     }
                 }
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction, audioSessionId = audioSessionId)
             }
         }
     }
