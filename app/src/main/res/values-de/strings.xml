@@ -249,6 +249,8 @@
     <string name="library_title">Meine Mediathek</string>
     <string name="library_subtitle">Deine persönliche Sammlung auf allen Geräten</string>
     <string name="library_description">Füge Audiodateien von deinem Gerät hinzu. Nach der Anmeldung werden Sammlung und Audiodateien privat mit deinem Konto synchronisiert.</string>
+    <string name="library_search_hint">Mediathek durchsuchen</string>
+    <string name="library_search_empty">Keine passenden Titel gefunden.</string>
     <string name="library_add_tracks">Audio hinzufügen</string>
     <string name="library_imported_synced">Titel hinzugefügt und synchronisiert.</string>
     <string name="library_imported_local">Titel zu diesem Gerät hinzugefügt.</string>
