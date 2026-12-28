@@ -527,41 +527,88 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         }
     }
 
-    // Once the user chooses upload/restore, keep a private cloud backup current.
-    // The per-account opt-in prevents overwriting an existing cloud history before
-    // the first-device conflict has been resolved explicitly.
+    // Sync only changed history. The old loop downloaded and uploaded the entire
+    // JSON document every minute, even when nothing had changed; large histories
+    // could therefore time out and keep the refresh indicator active.
     LaunchedEffect(accountSession?.userId, resumeSignal) {
         var session = accountSession ?: return@LaunchedEffect
         val syncPrefs = context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
         val enabledKey = "enabled:${session.userId}"
+        val uploadedHashKey = "history_hash:${session.userId}"
+        val cloudVersionKey = "history_updated_at:${session.userId}"
         while (true) {
             if (syncPrefs.getBoolean(enabledKey, false)) {
                 try {
-                    AppDiagnostics.record("cloud_sync", "sync_cycle_started")
                     session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
                     if (session != accountSession) {
                         AndroidAccountSessionStore.save(context, session)
                         accountSession = session
                     }
                     val localStats = ListeningStatsStore.snapshotFor("all")
-                    val cloudHistory = withContext(Dispatchers.IO) {
-                        accountClient.loadListeningHistory(session)
+                    val localHistory = if (localStats.timeMs > 0L || localStats.plays > 0) {
+                        withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                    } else null
+                    val localHash = localHistory?.let { history ->
+                        MessageDigest.getInstance("SHA-256")
+                            .digest(history.toByteArray(Charsets.UTF_8))
+                            .joinToString("") { byte -> "%02x".format(byte) }
+                    }.orEmpty()
+                    val lastUploadedHash = syncPrefs.getString(uploadedHashKey, "").orEmpty()
+                    val lastCloudVersion = syncPrefs.getString(cloudVersionKey, "").orEmpty()
+                    val cloudVersion = withContext(Dispatchers.IO) {
+                        accountClient.loadListeningHistoryUpdatedAt(session)
                     }
-                    if (localStats.timeMs == 0L && localStats.plays == 0 && cloudHistory != null) {
-                        // Never let an empty/new installation overwrite an existing cloud backup.
-                        val restored = withContext(Dispatchers.IO) {
-                            ListeningStatsStore.importHistoryJson(cloudHistory)
+
+                    val localChanged = localHash.isNotBlank() && localHash != lastUploadedHash
+                    val cloudChanged = !cloudVersion.isNullOrBlank() && cloudVersion != lastCloudVersion
+                    if (localChanged) {
+                        // Explicit opt-in already resolved the first-device conflict.
+                        // Upload only when the local document actually changed.
+                        withContext(Dispatchers.IO) {
+                            accountClient.saveListeningHistory(session, localHistory!!)
                         }
-                        if (!restored) error("Cloud listening history could not be restored.")
-                        AppDiagnostics.record("cloud_sync", "sync_cycle_restored_history")
-                    } else if (localStats.timeMs > 0L || localStats.plays > 0) {
-                        val history = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
-                        withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, history) }
-                    } else {
-                        // No local or cloud history yet; do not create an empty snapshot.
-                        AppDiagnostics.record("cloud_sync", "sync_cycle_no_history")
+                        syncPrefs.edit().putString(uploadedHashKey, localHash).apply()
+                        val savedVersion = withContext(Dispatchers.IO) {
+                            accountClient.loadListeningHistoryUpdatedAt(session)
+                        }
+                        if (!savedVersion.isNullOrBlank()) {
+                            syncPrefs.edit().putString(cloudVersionKey, savedVersion).apply()
+                        }
+                        AppDiagnostics.record("cloud_sync", "history_uploaded_changed_only")
+                    } else if (cloudChanged && !localChanged) {
+                        // Pull only when another device has actually changed the row.
+                        val cloudHistory = withContext(Dispatchers.IO) {
+                            accountClient.loadListeningHistory(session)
+                        }
+                        if (!cloudHistory.isNullOrBlank()) {
+                            val restored = withContext(Dispatchers.IO) {
+                                ListeningStatsStore.importHistoryJson(cloudHistory)
+                            }
+                            if (!restored) error("Cloud listening history could not be restored.")
+                            val restoredJson = withContext(Dispatchers.IO) {
+                                ListeningStatsStore.exportHistoryJson()
+                            }
+                            val restoredHash = MessageDigest.getInstance("SHA-256")
+                                .digest(restoredJson.toByteArray(Charsets.UTF_8))
+                                .joinToString("") { byte -> "%02x".format(it) }
+                            syncPrefs.edit()
+                                .putString(uploadedHashKey, restoredHash)
+                                .putString(cloudVersionKey, cloudVersion)
+                                .apply()
+                            AppDiagnostics.record("cloud_sync", "history_restored_remote_change")
+                        }
+                    } else if (cloudVersion.isNullOrBlank() && localHash.isNotBlank()) {
+                        withContext(Dispatchers.IO) {
+                            accountClient.saveListeningHistory(session, localHistory!!)
+                        }
+                        syncPrefs.edit().putString(uploadedHashKey, localHash).apply()
+                        val savedVersion = withContext(Dispatchers.IO) {
+                            accountClient.loadListeningHistoryUpdatedAt(session)
+                        }
+                        if (!savedVersion.isNullOrBlank()) {
+                            syncPrefs.edit().putString(cloudVersionKey, savedVersion).apply()
+                        }
                     }
-                    AppDiagnostics.record("cloud_sync", "sync_cycle_succeeded")
                     cloudSyncFailureNotifiedForUser = ""
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -573,7 +620,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                 }
             }
-            delay(60_000L)
+            delay(15_000L)
         }
     }
 
