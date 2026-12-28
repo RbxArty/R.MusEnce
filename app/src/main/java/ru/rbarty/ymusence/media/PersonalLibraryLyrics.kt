@@ -289,11 +289,11 @@ internal fun PersonalLibraryLyricsPanel(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("ТЕКСТ ПЕСНИ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_heading), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             if (manualScroll && document?.isSynced == true) {
                 Text(
-                    "К текущей строке",
+                    androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_current),
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -307,14 +307,14 @@ internal fun PersonalLibraryLyricsPanel(
             LyricsUiState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     CircularProgressIndicator(modifier = Modifier.size(34.dp), strokeWidth = 2.5.dp)
-                    Text("Ищем текст в LRCLIB…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
+                    Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                 }
             }
             LyricsUiState.Missing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Текст этой песни не найден", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
             }
             LyricsUiState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Не удалось загрузить текст. Проверь подключение к интернету.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
+                Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_failed), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
             }
             is LyricsUiState.Ready -> {
                 val lines = state.document.lines
