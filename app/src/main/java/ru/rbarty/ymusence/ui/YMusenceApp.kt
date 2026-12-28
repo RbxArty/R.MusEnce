@@ -1097,7 +1097,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(appBrandName, color = Foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(appBrandName, color = Foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = if (largeFontScale) 2 else 1)
                         if (!largeFontScale) Text(stringResource(R.string.app_tagline), color = Muted, fontSize = 9.sp)
                     }
                     if (!largeFontScale) {
@@ -1222,9 +1222,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         targetState = page,
                         transitionSpec = {
                             (fadeIn(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
-                                slideInHorizontally(tween(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 18 }) togetherWith
+                                slideInHorizontally(tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 24 }) togetherWith
                                 (fadeOut(tween(190, easing = androidx.compose.animation.core.FastOutSlowInEasing)) +
-                                    slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it / 22 })
+                                    slideOutHorizontally(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { -it / 28 })
                         },
                         label = "main-page-transition"
                     ) { currentPage ->
@@ -1301,7 +1301,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 "it" to stringResource(R.string.language_italian)
                                                             )
                                                             var languageMenuExpanded by remember { mutableStateOf(false) }
-                                                            Column(Modifier.animateContentSize()) {
+                                                            Column {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                         .background(Glass).clickable { languageMenuExpanded = !languageMenuExpanded }
@@ -1309,10 +1309,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                                 ) {
-                                                                    Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground)
+                                                                    Text(languageChoices.firstOrNull { it.first == selectedLanguage }?.second ?: stringResource(R.string.language_system), color = Foreground, modifier = Modifier.weight(1f))
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                AnimatedVisibility(visible = languageMenuExpanded, enter = fadeIn(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(170, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
+                                                                AnimatedVisibility(visible = languageMenuExpanded, enter = fadeIn(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
                                                                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
                                                                         languageChoices.forEach { (tag, label) ->
                                                                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
@@ -1336,7 +1336,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 "cosmic" to "R.MusEnce"
                                                             )
                                                             var themeMenuExpanded by remember { mutableStateOf(false) }
-                                                            Column(Modifier.animateContentSize()) {
+                                                            Column {
                                                                 Row(
                                                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                         .background(Glass).clickable { themeMenuExpanded = !themeMenuExpanded }
@@ -1344,10 +1344,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                     verticalAlignment = Alignment.CenterVertically,
                                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                                 ) {
-                                                                    Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground)
+                                                                    Text(themes.firstOrNull { it.first == selectedTheme }?.second ?: "R.MusEnce", color = Foreground, modifier = Modifier.weight(1f))
                                                                     Text("⌄", color = AccentText)
                                                                 }
-                                                                AnimatedVisibility(visible = themeMenuExpanded, enter = fadeIn(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(170, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
+                                                                AnimatedVisibility(visible = themeMenuExpanded, enter = fadeIn(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
                                                                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(6.dp)) {
                                                                         themes.forEach { (key, label) ->
                                                                             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).clickable {
@@ -1455,7 +1455,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                 })
                                                             }
                                                             if (enabled) {
-                                                                Column(Modifier.animateContentSize()) {
+                                                                Column {
                                                                     Row(
                                                                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
                                                                             .background(Glass).clickable { appsMenuExpanded = !appsMenuExpanded }
@@ -1466,7 +1466,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                                                                         Text(stringResource(R.string.settings_app_allowlist) + " · " + allowed.size, color = Foreground)
                                                                         Text("⌄", color = AccentText)
                                                                     }
-                                                                    AnimatedVisibility(visible = appsMenuExpanded, enter = fadeIn(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(170, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
+                                                                    AnimatedVisibility(visible = appsMenuExpanded, enter = fadeIn(tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + expandVertically(tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)), exit = fadeOut(tween(180, easing = androidx.compose.animation.core.FastOutSlowInEasing)) + shrinkVertically(tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))) {
                                                                         Column(Modifier.fillMaxWidth().heightIn(max = 420.dp).clip(RoundedCornerShape(16.dp)).background(Glass).border(1.dp, standardThemeOutline(), RoundedCornerShape(16.dp)).padding(8.dp)) {
                                                                             OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors())
                                                                             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
@@ -2344,7 +2344,7 @@ private fun BottomItem(icon: String, label: String, target: String, page: String
         .padding(horizontal = 3.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(icon, color = if (selected) Color.White else Foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        Text(label, color = if (selected) Color.White else Muted, fontSize = 9.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(label, color = if (selected) Color.White else Muted, fontSize = 9.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -2381,7 +2381,7 @@ private fun PageButton(label: String, selected: Boolean, modifier: Modifier, onC
             },
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
 }
