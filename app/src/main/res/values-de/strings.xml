@@ -86,7 +86,13 @@
     <string name="account_google_sign_in">Mit Google fortfahren</string>
     <string name="account_sign_out">Abmelden</string>
     <string name="global_tab">Globale Statistiken</string>
-    <string name="statistics_overview">HÖRÜBERSICHT</string>
+        <string name="statistics_streak_title">Hörserien</string>
+    <string name="statistics_streak_current">Aktuelle Serie</string>
+    <string name="statistics_streak_best">Längste Serie</string>
+    <string name="statistics_streak_active_days">Aktive Tage</string>
+    <string name="statistics_streak_days">%1$d Tage</string>
+    <string name="statistics_streak_hint">Ein Tag zählt ab mindestens 5 Minuten Musikhören.</string>
+<string name="statistics_overview">HÖRÜBERSICHT</string>
     <string name="statistics_total_time">GESAMTZEIT</string>
     <string name="statistics_plays">WIEDERGABEN</string>
     <string name="statistics_empty">Noch keine Hördaten. Spiele Musik ab, um deinen Verlauf aufzubauen.</string>
