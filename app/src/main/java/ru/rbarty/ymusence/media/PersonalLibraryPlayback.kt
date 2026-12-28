@@ -441,6 +441,7 @@ internal fun PersonalLibraryMiniPlayer(
 ) {
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
+    val artworkTint = remember(artwork) { artwork?.let(::dominantArtworkColor) ?: MaterialTheme.colorScheme.primary }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
     Row(
         Modifier.fillMaxWidth()
@@ -533,7 +534,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     BoxWithConstraints(
         modifier.fillMaxSize()
             .clip(RoundedCornerShape(26.dp))
-            .background(surfaceGradient(listOf(Glass, Deep, Glass)))
+            .background(Brush.linearGradient(listOf(Deep, artworkTint.copy(alpha = .22f), Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
     ) {
         if (lyricsFullscreen && showLyrics) {
@@ -1186,3 +1187,40 @@ internal fun MusicArtworkPlaceholder(modifier: Modifier = Modifier) {
     }
 }
 
+
+
+private fun dominantArtworkColor(bitmap: android.graphics.Bitmap): Color {
+    val stepX = (bitmap.width / 24).coerceAtLeast(1)
+    val stepY = (bitmap.height / 24).coerceAtLeast(1)
+    var red = 0.0
+    var green = 0.0
+    var blue = 0.0
+    var totalWeight = 0.0
+    var x = 0
+    while (x < bitmap.width) {
+        var y = 0
+        while (y < bitmap.height) {
+            val pixel = bitmap.getPixel(x, y)
+            val r = android.graphics.Color.red(pixel)
+            val g = android.graphics.Color.green(pixel)
+            val b = android.graphics.Color.blue(pixel)
+            val maximum = maxOf(r, g, b)
+            val minimum = minOf(r, g, b)
+            val saturation = if (maximum == 0) 0.0 else (maximum - minimum).toDouble() / maximum
+            val weight = 1.0 + saturation * 1.8
+            red += r * weight
+            green += g * weight
+            blue += b * weight
+            totalWeight += weight
+            y += stepY
+        }
+        x += stepX
+    }
+    if (totalWeight <= 0.0) return Color(0xFF7135C8)
+    return Color(
+        red = (red / totalWeight / 255.0).toFloat().coerceIn(0f, 1f),
+        green = (green / totalWeight / 255.0).toFloat().coerceIn(0f, 1f),
+        blue = (blue / totalWeight / 255.0).toFloat().coerceIn(0f, 1f),
+        alpha = 1f
+    )
+}
