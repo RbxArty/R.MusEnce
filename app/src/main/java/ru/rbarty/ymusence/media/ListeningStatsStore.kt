@@ -13,6 +13,22 @@ data class ArtistStat(val name: String, val timeMs: Long, val plays: Int)
 data class TrackStat(val title: String, val artist: String, val timeMs: Long, val plays: Int)
 data class LibraryListeningStat(val plays: Int = 0, val lastPlayedAt: Long = 0L)
 data class DayStat(val date: String, val timeMs: Long, val plays: Int)
+data class ListeningStreakSnapshot(
+    val currentDays: Int = 0,
+    val bestDays: Int = 0,
+    val activeDays: Int = 0,
+    val lastActiveDate: String? = null
+)
+data class YearlyWrappedSnapshot(
+    val year: Int,
+    val timeMs: Long,
+    val plays: Int,
+    val uniqueTracks: Int,
+    val uniqueArtists: Int,
+    val activeDays: Int,
+    val topArtists: List<ArtistStat>,
+    val topTracks: List<TrackStat>
+)
 data class StatsSnapshot(
     val timeMs: Long = 0, val plays: Int = 0, val tracks: Int = 0,
     val artists: List<ArtistStat> = emptyList(),
@@ -40,6 +56,7 @@ object ListeningStatsStore {
         if (prefs != null) return@synchronized
         prefs = context.applicationContext.getSharedPreferences(PREF, Context.MODE_PRIVATE)
         root = runCatching { JSONObject(prefs!!.getString(KEY, "{}")!!) }.getOrElse { JSONObject() }
+        archiveCompletedWrappedYears()
         refresh()
     }
 
@@ -77,6 +94,154 @@ object ListeningStatsStore {
     }
 
     fun snapshotFor(period: String) = synchronized(lock) { build(period) }
+
+    private const val ACTIVE_DAY_THRESHOLD_MS = 5 * 60 * 1000L
+    private const val WRAPPED_ARCHIVE_KEY = "wrapped_archive_v1"
+
+    fun listeningStreak(): ListeningStreakSnapshot = synchronized(lock) {
+        val today = LocalDate.now()
+        val daysObject = root.optJSONObject("days") ?: JSONObject()
+        val active = mutableSetOf<LocalDate>()
+        val keys = daysObject.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val date = runCatching { LocalDate.parse(key) }.getOrNull() ?: continue
+            val data = daysObject.optJSONObject(key) ?: continue
+            if (data.optLong("time") >= ACTIVE_DAY_THRESHOLD_MS) active += date
+        }
+        val ordered = active.sorted()
+        var best = 0
+        var run = 0
+        var previous: LocalDate? = null
+        ordered.forEach { date ->
+            run = if (previous != null && previous!!.plusDays(1) == date) run + 1 else 1
+            best = maxOf(best, run)
+            previous = date
+        }
+        val lastActive = ordered.lastOrNull()
+        val currentEnd = when {
+            today in active -> today
+            today.minusDays(1) in active -> today.minusDays(1)
+            else -> null
+        }
+        var current = 0
+        if (currentEnd != null) {
+            var cursor = currentEnd
+            while (cursor in active) {
+                current++
+                cursor = cursor.minusDays(1)
+            }
+        }
+        ListeningStreakSnapshot(current, best, active.size, lastActive?.toString())
+    }
+
+    fun wrappedForYear(year: Int): YearlyWrappedSnapshot = synchronized(lock) {
+        buildWrapped(year)
+    }
+
+    fun archiveCompletedWrappedYears() = synchronized(lock) {
+        val currentYear = LocalDate.now().year
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        val previousYear = currentYear - 1
+        if (!archive.has(previousYear.toString())) {
+            archive.put(previousYear.toString(), wrappedToJson(buildWrapped(previousYear)))
+            prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
+        }
+    }
+
+    fun archivedWrappedYears(): List<Int> = synchronized(lock) {
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        val years = mutableListOf<Int>()
+        val keys = archive.keys()
+        while (keys.hasNext()) keys.next().toIntOrNull()?.let(years::add)
+        years.sortedDescending()
+    }
+
+    fun archivedWrapped(year: Int): YearlyWrappedSnapshot? = synchronized(lock) {
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        val data = archive.optJSONObject(year.toString()) ?: return@synchronized null
+        wrappedFromJson(data)
+    }
+
+    private fun buildWrapped(year: Int): YearlyWrappedSnapshot {
+        val daysObject = root.optJSONObject("days") ?: JSONObject()
+        var time = 0L
+        var plays = 0
+        val trackRows = linkedMapOf<String, MutableList<Any>>()
+        val artistRows = linkedMapOf<String, MutableList<Any>>()
+        var activeDays = 0
+        val keys = daysObject.keys()
+        while (keys.hasNext()) {
+            val dateKey = keys.next()
+            val date = runCatching { LocalDate.parse(dateKey) }.getOrNull() ?: continue
+            if (date.year != year) continue
+            val data = daysObject.optJSONObject(dateKey) ?: continue
+            val dailyTime = data.optLong("time")
+            time += dailyTime
+            plays += data.optInt("plays")
+            if (dailyTime >= ACTIVE_DAY_THRESHOLD_MS) activeDays++
+            val dailyArtists = data.optJSONObject("artists") ?: JSONObject()
+            val artistKeys = dailyArtists.keys()
+            while (artistKeys.hasNext()) {
+                val key = artistKeys.next()
+                val artist = dailyArtists.optJSONObject(key) ?: continue
+                val row = artistRows.getOrPut(key) { mutableListOf(artist.optString("name"), 0L, 0) }
+                row[1] = (row[1] as Long) + artist.optLong("time")
+                row[2] = (row[2] as Int) + artist.optInt("plays")
+            }
+            val dailyTracks = data.optJSONObject("tracks") ?: JSONObject()
+            val trackKeys = dailyTracks.keys()
+            while (trackKeys.hasNext()) {
+                val key = trackKeys.next()
+                val track = dailyTracks.optJSONObject(key) ?: continue
+                val row = trackRows.getOrPut(key) { mutableListOf(track.optString("title"), track.optString("artist"), 0L, 0) }
+                row[2] = (row[2] as Long) + track.optLong("time")
+                row[3] = (row[3] as Int) + track.optInt("plays")
+            }
+        }
+        val artists = artistRows.values.mapNotNull {
+            val name = TrackMetadataSanitizer.cleanArtist(it[0] as String)
+            if (name.isBlank()) null else ArtistStat(name, it[1] as Long, it[2] as Int)
+        }.sortedByDescending { it.timeMs }
+        val tracks = trackRows.values.mapNotNull {
+            val title = TrackMetadataSanitizer.cleanTitle(it[0] as String)
+            if (title.isBlank()) null else TrackStat(title, TrackMetadataSanitizer.cleanArtist(it[1] as String), it[2] as Long, it[3] as Int)
+        }.sortedByDescending { it.timeMs }
+        return YearlyWrappedSnapshot(year, time, plays, trackRows.size, artistRows.size, activeDays, artists.take(10), tracks.take(10))
+    }
+
+    private fun wrappedToJson(value: YearlyWrappedSnapshot) = JSONObject()
+        .put("year", value.year).put("timeMs", value.timeMs).put("plays", value.plays)
+        .put("uniqueTracks", value.uniqueTracks).put("uniqueArtists", value.uniqueArtists)
+        .put("activeDays", value.activeDays)
+        .put("topArtists", org.json.JSONArray().apply {
+            value.topArtists.forEach { put(JSONObject().put("name", it.name).put("timeMs", it.timeMs).put("plays", it.plays)) }
+        })
+        .put("topTracks", org.json.JSONArray().apply {
+            value.topTracks.forEach { put(JSONObject().put("title", it.title).put("artist", it.artist).put("timeMs", it.timeMs).put("plays", it.plays)) }
+        })
+
+    private fun wrappedFromJson(data: JSONObject): YearlyWrappedSnapshot {
+        val artistsJson = data.optJSONArray("topArtists") ?: org.json.JSONArray()
+        val tracksJson = data.optJSONArray("topTracks") ?: org.json.JSONArray()
+        val artists = (0 until artistsJson.length()).mapNotNull { i ->
+            artistsJson.optJSONObject(i)?.let { ArtistStat(it.optString("name"), it.optLong("timeMs"), it.optInt("plays")) }
+        }
+        val tracks = (0 until tracksJson.length()).mapNotNull { i ->
+            tracksJson.optJSONObject(i)?.let { TrackStat(it.optString("title"), it.optString("artist"), it.optLong("timeMs"), it.optInt("plays")) }
+        }
+        return YearlyWrappedSnapshot(
+            data.optInt("year"), data.optLong("timeMs"), data.optInt("plays"),
+            data.optInt("uniqueTracks"), data.optInt("uniqueArtists"), data.optInt("activeDays"),
+            artists, tracks
+        )
+    }
 
     /** Aggregate play count and most recent play timestamp for library sorting. */
     fun libraryTrackStats(): Map<String, LibraryListeningStat> = synchronized(lock) {
