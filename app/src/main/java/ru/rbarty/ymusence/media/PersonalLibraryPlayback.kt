@@ -313,9 +313,10 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     }
 
     fun release() {
-        // Use the full stop path so the MediaSession, foreground notification,
-        // UI state and shared playback state cannot remain stale after disposal.
-        stop()
+        // Clear shared playback state only when this controller actually owns
+        // a built-in track. Otherwise an external player's activity must survive
+        // an Activity recreation or the library screen leaving composition.
+        if (_state.value != null || player != null) stop() else stopInternal()
         mediaSession.release()
         scope.coroutineContext[Job]?.cancel()
         if (activeController?.get() === this) activeController = null
