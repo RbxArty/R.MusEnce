@@ -249,6 +249,8 @@
     <string name="library_title">Ma bibliothèque</string>
     <string name="library_subtitle">Votre collection personnelle sur vos appareils</string>
     <string name="library_description">Ajoutez des fichiers audio depuis votre appareil. Après connexion, votre collection et les fichiers audio seront synchronisés en privé avec votre compte.</string>
+    <string name="library_search_hint">Rechercher dans la médiathèque</string>
+    <string name="library_search_empty">Aucun titre correspondant trouvé.</string>
     <string name="library_add_tracks">Ajouter des fichiers audio</string>
     <string name="library_imported_synced">Titres ajoutés et synchronisés.</string>
     <string name="library_imported_local">Titres ajoutés à cet appareil.</string>
