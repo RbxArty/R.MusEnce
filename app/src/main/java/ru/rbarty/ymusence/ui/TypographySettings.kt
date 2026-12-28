@@ -37,13 +37,16 @@ internal fun TypographySettingsScreen(
     val previewScale = draftSize / 100f
     val choices = listOf(
         "inter" to stringResource(R.string.font_family_inter),
-        "manrope" to stringResource(R.string.font_family_manrope),
-        "rubik" to stringResource(R.string.font_family_rubik),
-        "onest" to stringResource(R.string.font_family_onest),
-        "nunito" to stringResource(R.string.font_family_nunito),
-        "ibm_plex_sans" to stringResource(R.string.font_family_ibm_plex_sans),
+        "modern" to stringResource(R.string.font_family_modern),
+        "tempo" to stringResource(R.string.font_family_tempo),
+        "sakura" to stringResource(R.string.font_family_sakura),
+        "jellybean" to stringResource(R.string.font_family_jellybean),
+        "8bit" to stringResource(R.string.font_family_8bit),
+        "mainframe" to stringResource(R.string.font_family_mainframe),
+        "journal" to stringResource(R.string.font_family_journal),
+        "headbang" to stringResource(R.string.font_family_headbang),
         "serif" to stringResource(R.string.font_family_serif),
-        "monospace" to stringResource(R.string.font_family_monospace)
+        "yandex_music" to stringResource(R.string.font_family_yandex_music)
     )
     Column(
         Modifier.fillMaxWidth(),
@@ -62,7 +65,7 @@ internal fun TypographySettingsScreen(
                     rowChoices.forEach { (id, label) ->
                         val selected = selectedFontId == id
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                            Modifier.weight(if (rowChoices.size == 1) 2f else 1f).clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
                                 .border(
                                     if (selected) 1.5.dp else .7.dp,
@@ -74,10 +77,9 @@ internal fun TypographySettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(label, fontFamily = appFontFamily(id), color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                            Text("Aa Бб 123", color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = appFontFamily(id), fontSize = 18.sp)
+                            Text(if (id == "8bit") "Aa 12" else "Aa Бб 123", color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = appFontFamily(id), fontSize = if (id == "8bit") 13.sp else 18.sp, maxLines = 1)
                         }
                     }
-                    if (rowChoices.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
