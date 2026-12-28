@@ -438,20 +438,33 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                             )
                         }
                 }
-                val cloudHistory = withContext(Dispatchers.IO) { accountClient.loadListeningHistory(session) }
                 val localStats = ListeningStatsStore.snapshotFor("all")
-                if (cloudHistory == null) {
-                    val localHistory = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
-                    withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
-                    context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
-                        .edit().putBoolean("enabled:${session.userId}", true).apply()
+                // Check the tiny version column first. Do not download the full
+                // history blob merely to discover that this device already has data.
+                val cloudVersion = withContext(Dispatchers.IO) {
+                    accountClient.loadListeningHistoryUpdatedAt(session)
+                }
+                val localHasHistory = localStats.timeMs > 0L || localStats.plays > 0
+                if (cloudVersion.isNullOrBlank()) {
+                    if (localHasHistory) {
+                        val localHistory = withContext(Dispatchers.IO) { ListeningStatsStore.exportHistoryJson() }
+                        withContext(Dispatchers.IO) { accountClient.saveListeningHistory(session, localHistory) }
+                        context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+                            .edit().putBoolean("enabled:${session.userId}", true).apply()
+                    }
                     showAccountNotice(context.getString(R.string.account_signed_in))
-                } else if (localStats.timeMs == 0L && localStats.plays == 0) {
-                    val restored = ListeningStatsStore.importHistoryJson(cloudHistory)
+                } else if (!localHasHistory) {
+                    val cloudHistory = withContext(Dispatchers.IO) {
+                        accountClient.loadListeningHistory(session)
+                    }
+                    val restored = !cloudHistory.isNullOrBlank() &&
+                        ListeningStatsStore.importHistoryJson(cloudHistory)
                     if (restored) context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
                         .edit().putBoolean("enabled:${session.userId}", true).apply()
                     showAccountNotice(context.getString(if (restored) R.string.account_restored else R.string.account_sync_failed))
                 } else {
+                    // Preserve the explicit first-device conflict choice. Background
+                    // sync remains disabled until the user chooses the source of truth.
                     showAccountNotice(context.getString(R.string.account_choose_sync))
                 }
             } catch (cancelled: CancellationException) {
@@ -1373,7 +1386,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     ) {
                     // Key each destination so outgoing settings/statistics content is disposed
                     // before a new page is composed after appearance or density changes.
-                    androidx.compose.runtime.key(page) {
+                    androidx.compose.runtime.key(page, effectiveTheme, selectedFontId, fontSizePercent) {
                         Column(
                             if (page == "player") Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(15.dp)
