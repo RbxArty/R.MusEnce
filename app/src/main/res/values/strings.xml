@@ -385,4 +385,15 @@
     <string name="statistics_comparison_previous">Previous period</string>
     <string name="statistics_comparison_top_track">Top track</string>
     <string name="statistics_comparison_top_artist">Top artist</string>
+    <string name="music_search_open">Search online</string>
+    <string name="music_search_title">Online music search</string>
+    <string name="music_search_description">Find music from the Audius catalog, play it online, or add it to your library.</string>
+    <string name="music_search_hint">Track or artist</string>
+    <string name="music_search_button">Search</string>
+    <string name="music_search_empty">No streamable tracks found.</string>
+    <string name="music_search_failed">Could not load search results. Try again later.</string>
+    <string name="music_search_results">%1$d results</string>
+    <string name="music_search_added">Added: %1$s</string>
+    <string name="music_search_play">Play</string>
+    <string name="music_search_add">Add to library</string>
 </resources>
