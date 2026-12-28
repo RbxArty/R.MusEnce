@@ -370,7 +370,7 @@ internal fun PersonalLibraryLyricsPanel(
                 }
             }
             LyricsUiState.Missing -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize())
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
@@ -468,7 +468,7 @@ internal fun PersonalLibraryLyricsPanel(
                         )
                     }
                 }
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp))
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying)
             }
         }
     }
@@ -477,15 +477,17 @@ internal fun PersonalLibraryLyricsPanel(
 
 
 @Composable
-internal fun PersonalLibraryVisualizer(modifier: Modifier = Modifier) {
+internal fun PersonalLibraryVisualizer(modifier: Modifier = Modifier, isPlaying: Boolean = true) {
     val transition = rememberInfiniteTransition(label = "rmusence_audio_visualizer")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = (Math.PI * 2.0).toFloat(),
-        animationSpec = infiniteRepeatable(
+    val phaseSpec: androidx.compose.animation.core.AnimationSpec<Float> =
+        if (isPlaying) infiniteRepeatable(
             animation = tween(1_650, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Restart
-        ),
+        ) else tween(260, easing = FastOutSlowInEasing)
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = if (isPlaying) (Math.PI * 2.0).toFloat() else 0f,
+        animationSpec = phaseSpec,
         label = "visualizer_phase"
     )
     val primary = MaterialTheme.colorScheme.primary
