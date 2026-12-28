@@ -132,13 +132,13 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
 private fun accentForeground(accent: Color): Color =\n    if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.58f) Color.Black else Color.White\n\nprivate fun appearanceColorScheme(appearance: String, accent: Color): ColorScheme = when (appearance) {
     "light" -> lightColorScheme(
         primary = accent,
-        onPrimary = Color.White,
+        onPrimary = accentForeground(accent),
         primaryContainer = accent.copy(alpha = 0.16f),
-        onPrimaryContainer = accent,
+        onPrimaryContainer = accentForeground(accent),
         secondary = accent,
-        onSecondary = Color.White,
+        onSecondary = accentForeground(accent),
         tertiary = accent,
-        onTertiary = Color.White,
+        onTertiary = accentForeground(accent),
         background = Color(0xFFF7F7F8),
         surface = Color.White,
         surfaceVariant = Color(0xFFF1F1F2),
