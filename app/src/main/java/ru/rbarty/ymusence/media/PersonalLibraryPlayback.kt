@@ -192,7 +192,10 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         next.setOnPreparedListener { media ->
             if (player !== media) return@setOnPreparedListener
             prepared = true
-            media.start()
+            if (runCatching { media.start() }.isFailure) {
+                stop()
+                return@setOnPreparedListener
+            }
             val durationMs = media.duration.toLong().coerceAtLeast(0L)
             _state.value = PersonalLibraryPlaybackState(track, true, 0L, durationMs, repeatMode, shuffle)
             publishMediaSession(track, isPlaying = true, positionMs = 0L, durationMs = durationMs)
@@ -284,7 +287,10 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val media = player ?: return
         if (!prepared || runCatching { media.isPlaying }.getOrDefault(false)) return
         if (!requestFocus()) return
-        media.start()
+        if (runCatching { media.start() }.isFailure) {
+            stop()
+            return
+        }
         _state.value = current.copy(isPlaying = true)
         publishMediaSession(current.track, true, current.positionMs, current.durationMs)
         startProgressUpdates()
