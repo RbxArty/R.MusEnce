@@ -209,7 +209,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             val completed = _state.value?.track ?: track
             // Completion is a queue transition, not a stopped-player state.
             if (repeatMode == 2) {
-                play(completed)
+                if (runCatching { play(completed) }.getOrDefault(false).not()) stop()
             } else {
                 val tracks = PersonalMediaLibraryStore.load(appContext)
                 val shuffledId = if (shuffle) {
@@ -223,7 +223,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                     shuffledTrackId = shuffledId
                 )
                 val nextTrack = nextId?.let { id -> tracks.firstOrNull { it.id == id } }
-                if (nextTrack != null) play(nextTrack) else stop()
+                if (nextTrack == null || !runCatching { play(nextTrack) }.getOrDefault(false)) stop()
             }
         }
         next.setOnErrorListener { media, _, _ ->
@@ -259,7 +259,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             tracks.getOrNull(index + offset)
                 ?: if (repeatMode == 1) tracks.getOrNull(Math.floorMod(index + offset, tracks.size)) else null
         }
-        target?.let(::play)
+        target?.let { selected -> runCatching { play(selected) } }
     }
 
     private fun publishModeState() {
