@@ -468,7 +468,8 @@ internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
     accountClient: SupabaseAccountClient,
     onMessage: (String) -> Unit,
-    onPlay: (PersonalLibraryTrack) -> Unit
+    onPlay: (PersonalLibraryTrack) -> Unit,
+    onSearch: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val syncNowDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_sync_now)
@@ -583,6 +584,14 @@ internal fun PersonalMediaLibraryScreen(
             fontSize = 12.sp,
             lineHeight = 18.sp
         )
+        Button(
+            onClick = onSearch,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+        ) {
+            Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.music_search_title), color = MaterialTheme.colorScheme.onSecondary)
+        }
         if (tracks.isNotEmpty()) {
             OutlinedTextField(
                 value = searchQuery,
