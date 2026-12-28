@@ -211,13 +211,13 @@ private val SGlass: Color @Composable get() = Glass
  }
 }
 
-@Composable private fun StatTile(t:String,v:String,m:Modifier)=HideableUiSection(t,m) {
+@Composable private fun StatTile(id:String,t:String,v:String,m:Modifier)=HideableUiSection(t,m,"stat_tile_$id") {
     Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(17.dp)).border(1.dp,SV.copy(alpha=if(LocalAppearance.current=="cosmic") .22f else .30f),RoundedCornerShape(17.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
         Text(t,color=SMuted,fontSize=9.sp,fontWeight=FontWeight.SemiBold)
         Text(v,color=Foreground,fontSize=20.sp,fontWeight=FontWeight.Bold)
     }
 }
-@Composable private fun StatPanel(t:String,c:@Composable ColumnScope.()->Unit)=HideableUiSection(t) {
+@Composable private fun StatPanel(id:String,t:String,c:@Composable ColumnScope.()->Unit)=HideableUiSection(t,stableKey="stat_panel_$id") {
     Column(Modifier.fillMaxWidth().background(SGlass,RoundedCornerShape(19.dp)).border(1.dp,Brush.linearGradient(listOf(SV.copy(alpha=.5f),SM.copy(alpha=.35f),SR.copy(alpha=.3f))),RoundedCornerShape(19.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
         Text(t,color=Foreground,fontSize=11.sp,fontWeight=FontWeight.Bold)
         c()
