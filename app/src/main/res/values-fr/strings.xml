@@ -346,6 +346,8 @@
     <string name="font_family_onest">Onest</string>
     <string name="font_family_nunito">Nunito</string>
     <string name="font_family_ibm_plex_sans">IBM Plex Sans</string>
+    <string name="font_family_serif">Avec empattement</string>
+    <string name="font_family_monospace">Monospace</string>
     <string name="wrapped_next">Suivant</string>
     <string name="wrapped_previous">Retour</string>
     <string name="library_search_hint">Rechercher dans toute la bibliothèque</string>
