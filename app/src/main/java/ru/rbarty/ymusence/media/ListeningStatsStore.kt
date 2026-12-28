@@ -38,6 +38,46 @@ data class StatsSnapshot(
     val apps: Map<String, Long> = emptyMap(), val days: List<DayStat> = emptyList()
 )
 
+/**
+ * Collapses package/build variants into the same statistics bucket without
+ * changing the display-name resolver used by Rich Presence.
+ */
+internal fun canonicalStatisticsAppName(packageOrLabel: String, displayLabel: String = ""): String {
+    val raw = packageOrLabel.trim()
+    val normalized = raw.lowercase(Locale.ROOT)
+    val label = displayLabel.trim().lowercase(Locale.ROOT)
+
+    val ownPackages = setOf(
+        "ru.rbarty.ymusence",
+        "ru.rbarty.ymusence.debug",
+        "ru.rbarty.ymusence.release",
+        "ru.rbxarty.y.musence",
+        "ru.rbxarty.y.musence.debug",
+        "ru.rbxarty.y.musence.release",
+        "r.musence",
+        "d.musence"
+    )
+    if (normalized in ownPackages) return "R.MusEnce"
+
+    val resolved = MediaAppNames.displayName(raw, displayLabel.ifBlank { raw })
+    val resolvedKey = resolved.trim().lowercase(Locale.ROOT)
+    if (resolvedKey in setOf("r.musence", "d.musence") || resolvedKey in ownPackages) {
+        return "R.MusEnce"
+    }
+
+    if (normalized == "ru.yandex.music" ||
+        normalized.startsWith("ru.yandex.music.") ||
+        label.startsWith("яндекс музыка") ||
+        label.startsWith("yandex music") ||
+        label.startsWith("yandex музыка") ||
+        resolvedKey.startsWith("яндекс музыка") ||
+        resolvedKey.startsWith("yandex music") ||
+        resolvedKey.startsWith("yandex музыка")
+    ) return "Яндекс Музыка"
+
+    return resolved.ifBlank { "Unknown" }
+}
+
 object ListeningStatsStore {
     private const val PREF = "listening_statistics"
     private const val KEY = "history_v1"
@@ -384,32 +424,9 @@ object ListeningStatsStore {
             true
         }.getOrDefault(false)
     }
-    // Statistics use one bucket per app, regardless of whether Android supplied
-    // a package ID or a localized/display label. Keep this resolver local so the
-    // Rich Presence app-name behavior is not changed.
-    private fun statisticsAppName(packageOrLabel: String, displayLabel: String = ""): String {
-        val raw = packageOrLabel.trim()
-        val normalized = raw.lowercase(Locale.ROOT)
-        val ownApp = setOf(
-            "ru.rbarty.ymusence",
-            "ru.rbarty.ymusence.debug",
-            "ru.rbxarty.y.musence",
-            "ru.rbxarty.y.musence.debug",
-            "r.musence",
-            "d.musence"
-        )
-        if (normalized in ownApp) return "R.MusEnce"
-        // Reuse the existing read-only package/display-name mapping for known
-        // media apps (for example ru.yandex.music + Яндекс Музыка).
-        val resolved = MediaAppNames.displayName(raw, displayLabel.ifBlank { raw })
-        val resolvedKey = resolved.trim().lowercase(Locale.ROOT)
-        return when (resolvedKey) {
-            "ru.rbxarty.y.musence", "ru.rbarty.ymusence", "r.musence" -> "R.MusEnce"
-            "ru.rbxarty.y.musence.debug", "ru.rbarty.ymusence.debug", "d.musence" -> "R.MusEnce"
-            "ru.yandex.music", "yandex music", "яндекс музыка", "yandex музыка" -> "Яндекс Музыка"
-            else -> resolved.ifBlank { "Unknown" }
-        }
-    }
+    // Keep statistics aliases independent from Rich Presence's app-name mapping.
+    private fun statisticsAppName(packageOrLabel: String, displayLabel: String = ""): String =
+        canonicalStatisticsAppName(packageOrLabel, displayLabel)
 
     private fun isExcludedStatisticsSource(packageName: String, sourceAppName: String): Boolean {
         val pkg = packageName.trim().lowercase(Locale.ROOT)

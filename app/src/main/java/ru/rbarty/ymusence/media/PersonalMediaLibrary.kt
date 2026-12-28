@@ -481,6 +481,15 @@ private enum class LibrarySortMode(val label: Int) {
     RECENT(ru.rbarty.ymusence.R.string.ui_sort_recent)
 }
 
+internal fun libraryTitleSortGroup(title: String): Int {
+    val first = title.trim().firstOrNull() ?: return 0
+    return when {
+        first in 'А'..'Я' || first in 'а'..'я' || first == 'Ё' || first == 'ё' -> 1
+        first.isLetter() -> 2
+        else -> 0
+    }
+}
+
 private fun libraryTrackKey(track: PersonalLibraryTrack): String =
     "${track.artist.trim().lowercase(Locale.ROOT).ifBlank { "unknown artist" }}|${track.title.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")}"
 
@@ -494,15 +503,10 @@ internal fun sortPersonalLibraryTracks(
             val russian = Collator.getInstance(Locale("ru")).apply { strength = Collator.PRIMARY }
             val english = Collator.getInstance(Locale.ENGLISH).apply { strength = Collator.PRIMARY }
             // Requested order: numeric/symbol-prefixed titles first,
-            // then Russian titles, then English titles.
-            fun group(title: String): Int = when {
-                title.firstOrNull()?.let { it in 'А'..'я' || it in 'Ё'..'ё' } == true -> 1
-                title.firstOrNull()?.isLetter() == true -> 2
-                else -> 0
-            }
+            // then the exact Russian alphabet, then all other letters.
             tracks.sortedWith { a, b ->
-                val ga = group(a.title.trim())
-                val gb = group(b.title.trim())
+                val ga = libraryTitleSortGroup(a.title)
+                val gb = libraryTitleSortGroup(b.title)
                 if (ga != gb) ga.compareTo(gb) else {
                     val collator = if (ga == 1) russian else english
                     collator.compare(a.title.trim(), b.title.trim())
