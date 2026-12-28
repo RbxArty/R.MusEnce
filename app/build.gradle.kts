@@ -1,3 +1,6 @@
+import java.net.HttpURLConnection
+import java.net.URL
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -20,14 +23,17 @@ val downloadSpaceGroteskFont by tasks.registering {
     doLast {
         if (!fontFile.isFile || fontFile.length() < 50_000L) {
             fontFile.parentFile.mkdirs()
-            val connection = java.net.URL(
+            val connection = URL(
                 "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
-            ).openConnection().apply {
-                connectTimeout = 15_000
-                readTimeout = 30_000
-            }
-            connection.getInputStream().use { input ->
-                fontFile.outputStream().use { output -> input.copyTo(output) }
+            ).openConnection() as HttpURLConnection
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 30_000
+            try {
+                connection.inputStream.use { input ->
+                    fontFile.outputStream().use { output -> input.copyTo(output) }
+                }
+            } finally {
+                connection.disconnect()
             }
             check(fontFile.length() >= 50_000L) { "Space Grotesk font download was incomplete" }
         }
