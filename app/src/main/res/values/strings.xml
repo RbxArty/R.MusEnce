@@ -324,4 +324,18 @@
     <string name="library_sync_now">Synchronize library</string>
     <string name="library_play_track">Play track</string>
     <string name="library_remove_track">Remove track</string>
+    <string name="typography_title">Text appearance</string>
+    <string name="typography_family">Font family</string>
+    <string name="typography_size">Text size</string>
+    <string name="typography_preview">Live preview</string>
+    <string name="typography_preview_title">Your music, your style</string>
+    <string name="typography_preview_track">A song title</string>
+    <string name="typography_preview_artist">Artist name · Album</string>
+    <string name="typography_reset">Reset to default</string>
+    <string name="font_family_inter">Inter · R.MusEnce</string>
+    <string name="font_family_manrope">Manrope</string>
+    <string name="font_family_rubik">Rubik</string>
+    <string name="font_family_onest">Onest</string>
+    <string name="font_family_nunito">Nunito</string>
+    <string name="font_family_space_grotesk">Space Grotesk</string>
 </resources>
