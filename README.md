@@ -43,15 +43,18 @@ The shared mapper handles track title, artist, album, source application, playba
 - GitHub Actions workflows build Android APKs and Windows/Linux desktop installers.
 
 
-## Legal documents and licensing
+## Official website and legal documents
 
-The official English-language legal pages are stored in the `docs/` directory. To publish them, open **Repository Settings → Pages**, choose **Deploy from a branch**, select branch `main` and folder `/docs`, then save. GitHub Pages will publish the site at `https://rbxarty.github.io/R.MusEnce/`:
+The product landing page and legal documents are maintained in `docs/`. Once GitHub Pages is enabled for this repository with branch `main` and folder `/docs`, the site will be available at:
 
-- [Privacy Policy](https://rbxarty.github.io/R.MusEnce/privacy.html)
-- [Terms of Use](https://rbxarty.github.io/R.MusEnce/terms.html)
-- [License & Copyright](https://rbxarty.github.io/R.MusEnce/license.html)
+- Website: https://rbxarty.github.io/R.MusEnce/
+- Privacy Policy: https://rbxarty.github.io/R.MusEnce/privacy.html
+- Terms of Use: https://rbxarty.github.io/R.MusEnce/terms.html
+- License & Copyright: https://rbxarty.github.io/R.MusEnce/license.html
 
-Both the Android and Desktop clients require acceptance of the Privacy Policy and Terms of Use before the user can continue. Acceptance is stored against a document version so a future material update can request consent again. The repository source code is licensed under the MIT License in `LICENSE`. The R.MusEnce/Y.MusEnce names, official logos, app icons, original brand artwork and visual identity are reserved separately; the MIT License does not grant rights to those brand assets. Third-party components retain their own licenses and notices in `NOTICE`.
+The download section currently links to the Android GitHub Actions workflow. Build artifacts expire (14 days for Debug and 30 days for signed Release); a permanent direct-download storage location still needs to be configured. APKs are not published to GitHub Releases.
+
+The repository source code is licensed under the MIT License in `LICENSE`. The R.MusEnce, D.MusEnce and Y.MusEnce names, official logos, app icons, original brand artwork and visual identity are reserved separately. Third-party components retain their own licenses and notices in `NOTICE`.
 
 ## Privacy
 
