@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -8,9 +9,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -95,62 +105,90 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
 
 @Composable
 internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Column(
-            Modifier.fillMaxWidth()
-                .background(Brush.linearGradient(listOf(Color(0xFF34105E), Color(0xFF751D73), Color(0xFF9B304F))), RoundedCornerShape(24.dp))
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            Text(stringResource(R.string.wrapped_eyebrow, snapshot.year), color=Color.White.copy(alpha=.78f), fontSize=10.sp, fontWeight=FontWeight.Bold)
-            Text(stringResource(R.string.wrapped_title), color=Color.White, fontSize=27.sp, fontWeight=FontWeight.Bold)
-            Text(stringResource(if (archived) R.string.wrapped_archived_caption else R.string.wrapped_live_caption), color=Color.White.copy(alpha=.82f), fontSize=11.sp)
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.wrapped_total_minutes, snapshot.timeMs.coerceAtLeast(0L) / 60_000L), color=Color.White, fontSize=32.sp, fontWeight=FontWeight.ExtraBold)
-            if (snapshot.timeMs > 0L) {
-                val minutes = snapshot.timeMs / 60_000L
-                val foodTimeMinutes = 365L * 90L
-                val foodPercent = ((minutes * 100.0) / foodTimeMinutes).roundToInt().coerceAtLeast(1)
-                Text(
-                    stringResource(R.string.wrapped_food_fact, foodPercent),
-                    color=Color.White.copy(alpha=.78f),
-                    fontSize=10.sp,
-                    lineHeight=14.sp
+    var page by remember(snapshot.year, archived) { mutableIntStateOf(0) }
+    val pageCount = 5
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            repeat(pageCount) { index ->
+                Box(
+                    Modifier.weight(1f).height(4.dp).clip(CircleShape)
+                        .background(if (index <= page) MaterialTheme.colorScheme.primary else Foreground.copy(alpha = .12f))
                 )
             }
         }
-        Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            WrappedMetric(stringResource(R.string.wrapped_plays), snapshot.plays.toString(), Modifier.weight(1f))
-            WrappedMetric(stringResource(R.string.wrapped_tracks), snapshot.uniqueTracks.toString(), Modifier.weight(1f))
-        }
-        Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-            WrappedMetric(stringResource(R.string.wrapped_artists), snapshot.uniqueArtists.toString(), Modifier.weight(1f))
-            WrappedMetric(stringResource(R.string.wrapped_active_days), snapshot.activeDays.toString(), Modifier.weight(1f))
-        }
-        WrappedActivitySection(snapshot.activityByHour)
-        if (snapshot.topArtists.isNotEmpty()) {
-            WrappedSection(stringResource(R.string.wrapped_top_artists)) {
-                snapshot.topArtists.take(5).forEachIndexed { index, artist ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
-                        Text("${index + 1}", color=MaterialTheme.colorScheme.primary, fontSize=15.sp, fontWeight=FontWeight.Bold, modifier=Modifier.width(27.dp))
-                        Text(artist.name, color=Foreground, fontSize=12.sp, modifier=Modifier.weight(1f))
-                        Text(formatWrappedTime(artist.timeMs), color=Muted, fontSize=10.sp)
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                (slideInHorizontally(tween(320) { it / 5 }) + fadeIn(tween(260)))
+                    .togetherWith(slideOutHorizontally(tween(240) { -it / 6 }) + fadeOut(tween(180)))
+            },
+            label = "wrapped_story_slide"
+        ) { slide ->
+            when (slide) {
+                0 -> Column(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.linearGradient(listOf(Color(0xFF34105E), Color(0xFF751D73), Color(0xFF9B304F))), RoundedCornerShape(24.dp))
+                        .padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(stringResource(R.string.wrapped_eyebrow, snapshot.year), color=Color.White.copy(alpha=.78f), fontSize=10.sp, fontWeight=FontWeight.Bold)
+                    Text(stringResource(R.string.wrapped_title), color=Color.White, fontSize=29.sp, fontWeight=FontWeight.Bold)
+                    Text(stringResource(if (archived) R.string.wrapped_archived_caption else R.string.wrapped_live_caption), color=Color.White.copy(alpha=.82f), fontSize=11.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.wrapped_total_minutes, snapshot.timeMs.coerceAtLeast(0L) / 60_000L), color=Color.White, fontSize=32.sp, fontWeight=FontWeight.ExtraBold)
+                    if (snapshot.timeMs > 0L) {
+                        val minutes = snapshot.timeMs / 60_000L
+                        val foodTimeMinutes = 365L * 90L
+                        val foodPercent = ((minutes * 100.0) / foodTimeMinutes).roundToInt().coerceAtLeast(1)
+                        Text(
+                            stringResource(R.string.wrapped_food_fact, foodPercent),
+                            color=Color.White.copy(alpha=.82f),
+                            fontSize=11.sp,
+                            lineHeight=15.sp
+                        )
+                    }
+                }
+                1 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WrappedMetric(stringResource(R.string.wrapped_plays), snapshot.plays.toString(), Modifier.fillMaxWidth())
+                    Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                        WrappedMetric(stringResource(R.string.wrapped_tracks), snapshot.uniqueTracks.toString(), Modifier.weight(1f))
+                        WrappedMetric(stringResource(R.string.wrapped_artists), snapshot.uniqueArtists.toString(), Modifier.weight(1f))
+                    }
+                    WrappedMetric(stringResource(R.string.wrapped_active_days), snapshot.activeDays.toString(), Modifier.fillMaxWidth())
+                }
+                2 -> WrappedActivitySection(snapshot.activityByHour)
+                3 -> WrappedSection(stringResource(R.string.wrapped_top_artists)) {
+                    if (snapshot.topArtists.isEmpty()) Text(stringResource(R.string.wrapped_empty), color=Muted, fontSize=12.sp)
+                    snapshot.topArtists.take(5).forEachIndexed { index, artist ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                            Text("${index + 1}", color=MaterialTheme.colorScheme.primary, fontSize=15.sp, fontWeight=FontWeight.Bold, modifier=Modifier.width(27.dp))
+                            Text(artist.name, color=Foreground, fontSize=12.sp, modifier=Modifier.weight(1f))
+                            Text(formatWrappedTime(artist.timeMs), color=Muted, fontSize=10.sp)
+                        }
+                    }
+                }
+                else -> WrappedSection(stringResource(R.string.wrapped_top_tracks)) {
+                    if (snapshot.topTracks.isEmpty()) Text(stringResource(R.string.wrapped_empty), color=Muted, fontSize=12.sp)
+                    snapshot.topTracks.take(5).forEachIndexed { index, track ->
+                        Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                            Text("${index + 1}. ${track.title}", color=Foreground, fontSize=12.sp, fontWeight=FontWeight.SemiBold)
+                            Text(track.artist, color=Muted, fontSize=10.sp)
+                        }
                     }
                 }
             }
         }
-        if (snapshot.topTracks.isNotEmpty()) {
-            WrappedSection(stringResource(R.string.wrapped_top_tracks)) {
-                snapshot.topTracks.take(5).forEachIndexed { index, track ->
-                    Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Text("${index + 1}. ${track.title}", color=Foreground, fontSize=12.sp, fontWeight=FontWeight.SemiBold)
-                        Text(track.artist, color=Muted, fontSize=10.sp)
-                    }
-                }
+        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.SpaceBetween) {
+            TextButton(onClick = { page = (page - 1).coerceAtLeast(0) }, enabled = page > 0) {
+                Text(stringResource(R.string.wrapped_previous))
             }
-        }
-        if (snapshot.timeMs == 0L && snapshot.plays == 0) {
-            Text(stringResource(R.string.wrapped_empty), color=Muted, fontSize=12.sp)
+            Text("${page + 1}/$pageCount", color=Muted, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
+            TextButton(onClick = { page = (page + 1).coerceAtMost(pageCount - 1) }, enabled = page < pageCount - 1) {
+                Text(stringResource(R.string.wrapped_next))
+            }
         }
     }
 }
