@@ -291,8 +291,6 @@ internal fun PersonalLibraryLyricsPanel(
         }
     }
 
-    val syncPositionMs = positionMs + 250L
-
     // The countdown only needs the player's coarse progress samples; line tracking
     // above stays interpolated independently to avoid repainting the lyrics list.
     val syncPositionMs = positionMs + 250L
