@@ -1772,7 +1772,7 @@ when (currentPage) {
                         "wrapped" -> {
                             PageHeading(stringResource(R.string.wrapped_title), stringResource(R.string.wrapped_live_caption))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.home_tab), color = AccentText) }
-                            WrappedStoryScreen(ListeningStatsStore.wrappedForYear(java.time.LocalDate.now().year))
+                            WrappedStoryScreen(ListeningStatsStore.wrappedForYear(java.time.LocalDate.now().year)) { navigateToPage("home") }
                         }
                         "my_wrappeds" -> {
                             PageHeading(stringResource(R.string.wrapped_archive_title), stringResource(R.string.settings_title))
@@ -1786,7 +1786,7 @@ when (currentPage) {
                             PageHeading(stringResource(R.string.wrapped_title), stringResource(R.string.wrapped_archived_caption))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.wrapped_archive_title), color = AccentText) }
                             val archived = ListeningStatsStore.archivedWrapped(selectedWrappedYear)
-                            if (archived != null) WrappedStoryScreen(archived, archived = true)
+                            if (archived != null) WrappedStoryScreen(archived, archived = true) { navigateToPage("home") }
                             else Text(stringResource(R.string.wrapped_archive_missing), color = Muted, fontSize = 12.sp)
                         }
                         "contact" -> {
