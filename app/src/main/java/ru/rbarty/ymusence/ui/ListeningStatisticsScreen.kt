@@ -11,6 +11,15 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +44,7 @@ private val SM: Color @Composable get() = if (LocalAppearance.current == "cosmic
 private val SR: Color @Composable get() = if (LocalAppearance.current == "cosmic") Color(0xFFFF244D) else MaterialTheme.colorScheme.primary.copy(alpha = .56f)
 private val SMuted: Color @Composable get() = Muted
 private val SGlass: Color @Composable get() = Glass
-@Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};val live by ListeningStatsStore.snapshot.collectAsState();val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
+@Composable fun ListeningStatisticsScreen(){var topTracksMode by remember{mutableStateOf("time")};var period by remember{mutableStateOf("all")};var selectedDate by remember{mutableStateOf<String?>(null)};var showWrapped by remember{mutableStateOf(false)};val live by ListeningStatsStore.snapshot.collectAsState();val yearStats=remember(live){ListeningStatsStore.snapshotFor("year")};val currentYear=LocalDate.now().year;val locale=LocalConfiguration.current.locales[0];val selectedDateLabel=selectedDate?.let{date->runCatching{LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM",locale))}.getOrDefault(date)};val stats=remember(period,live,selectedDate){selectedDate?.let{ListeningStatsStore.snapshotForDate(it)}?:ListeningStatsStore.snapshotFor(period)}
  Column(verticalArrangement=Arrangement.spacedBy(13.dp)){
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
    Text(selectedDateLabel?.let { "${stringResource(R.string.statistics_overview)} · $it" } ?: stringResource(R.string.statistics_overview),color=Foreground,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -93,7 +102,13 @@ private val SGlass: Color @Composable get() = Glass
      }
    }
  }
- if(period=="year"||period=="all") StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(live.days,selectedDate){selectedDate=it}}
+ Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.End) {
+    TextButton(onClick={showWrapped=true}) {
+      Text(stringResource(R.string.wrapped_open), color=AccentText, fontWeight=FontWeight.SemiBold)
+    }
+  }
+  if(showWrapped) MusicWrappedDialog(yearStats,currentYear){showWrapped=false}
+  if(period=="year"||period=="all") StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(live.days,selectedDate){selectedDate=it}}
  ListeningHistoryBackupControls()
  if(stats.timeMs>0L||stats.plays>0) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
    if(stats.timeMs>0L) StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f))
@@ -113,6 +128,93 @@ private val SGlass: Color @Composable get() = Glass
  if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
 
+
+@Composable
+private fun MusicWrappedDialog(stats: StatsSnapshot, year: Int, onDismiss: () -> Unit) {
+    var page by remember { mutableIntStateOf(0) }
+    val pageCount = 5
+    val topArtist = stats.artists.firstOrNull()
+    val topTrack = stats.topTracksByTime.firstOrNull()
+    val topApp = stats.apps.maxByOrNull { it.value }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Column(
+            Modifier.fillMaxWidth(.94f).widthIn(max = 520.dp).fillMaxHeight(.86f)
+                .clip(RoundedCornerShape(30.dp))
+                .background(Brush.linearGradient(listOf(SV.copy(alpha=.96f), SM.copy(alpha=.88f), SR.copy(alpha=.78f))))
+                .border(1.dp, Color.White.copy(alpha=.25f), RoundedCornerShape(30.dp))
+                .padding(22.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("R.MusEnce", color=Color.White, fontWeight=FontWeight.Bold, fontSize=15.sp)
+                TextButton(onClick=onDismiss) { Text(stringResource(R.string.wrapped_close), color=Color.White) }
+            }
+            AnimatedContent(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                targetState=page,
+                transitionSpec={
+                    (fadeIn(tween(240)) + scaleIn(initialScale=.96f, animationSpec=tween(280)))
+                        .togetherWith(fadeOut(tween(180)) + scaleOut(targetScale=.98f, animationSpec=tween(180)))
+                },
+                label="music_wrapped_story"
+            ) { current ->
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment=Alignment.CenterHorizontally,
+                    verticalArrangement=Arrangement.Center
+                ) {
+                    when(current) {
+                        0 -> {
+                            Text(year.toString(), color=Color.White.copy(alpha=.82f), fontSize=19.sp, fontWeight=FontWeight.SemiBold)
+                            Spacer(Modifier.height(18.dp))
+                            Text(stringResource(R.string.wrapped_title), color=Color.White, fontSize=34.sp, lineHeight=40.sp, fontWeight=FontWeight.ExtraBold, textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                            Spacer(Modifier.height(12.dp))
+                            Text(stringResource(R.string.wrapped_year_label), color=Color.White.copy(alpha=.78f), fontSize=11.sp, fontWeight=FontWeight.Bold, letterSpacing=1.5.sp)
+                        }
+                        1 -> {
+                            Text(stringResource(R.string.wrapped_total_time), color=Color.White.copy(alpha=.82f), fontSize=14.sp)
+                            Spacer(Modifier.height(14.dp))
+                            Text(formatTime(stats.timeMs), color=Color.White, fontSize=42.sp, fontWeight=FontWeight.ExtraBold, textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                            Spacer(Modifier.height(22.dp))
+                            Text(stringResource(R.string.wrapped_plays, stats.plays), color=Color.White, fontSize=17.sp, fontWeight=FontWeight.SemiBold)
+                        }
+                        2 -> {
+                            Text(stringResource(R.string.wrapped_top_artist), color=Color.White.copy(alpha=.82f), fontSize=14.sp)
+                            Spacer(Modifier.height(18.dp))
+                            Text(topArtist?.name ?: stringResource(R.string.wrapped_empty), color=Color.White, fontSize=30.sp, lineHeight=36.sp, fontWeight=FontWeight.ExtraBold, textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                            topArtist?.let { Spacer(Modifier.height(12.dp)); Text(formatTime(it.timeMs), color=Color.White.copy(alpha=.82f), fontSize=16.sp) }
+                        }
+                        3 -> {
+                            Text(stringResource(R.string.wrapped_top_track), color=Color.White.copy(alpha=.82f), fontSize=14.sp)
+                            Spacer(Modifier.height(18.dp))
+                            Text(topTrack?.title ?: stringResource(R.string.wrapped_empty), color=Color.White, fontSize=28.sp, lineHeight=34.sp, fontWeight=FontWeight.ExtraBold, textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                            topTrack?.let { Spacer(Modifier.height(9.dp)); Text(it.artist, color=Color.White.copy(alpha=.84f), fontSize=15.sp, textAlign=androidx.compose.ui.text.style.TextAlign.Center); Spacer(Modifier.height(12.dp)); Text(formatTime(it.timeMs), color=Color.White.copy(alpha=.82f), fontSize=14.sp) }
+                        }
+                        else -> {
+                            Text(stringResource(R.string.wrapped_top_app), color=Color.White.copy(alpha=.82f), fontSize=14.sp)
+                            Spacer(Modifier.height(18.dp))
+                            Text(topApp?.key ?: stringResource(R.string.wrapped_empty), color=Color.White, fontSize=30.sp, lineHeight=36.sp, fontWeight=FontWeight.ExtraBold, textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                            Spacer(Modifier.height(12.dp))
+                            Text(stringResource(R.string.wrapped_year_summary, stats.tracks, stats.artists.size), color=Color.White.copy(alpha=.84f), fontSize=14.sp, textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween, verticalAlignment=Alignment.CenterVertically) {
+                Text("${page+1}/$pageCount", color=Color.White.copy(alpha=.75f), fontSize=11.sp)
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    if(page>0) TextButton(onClick={page--}) { Text(stringResource(R.string.wrapped_previous), color=Color.White) }
+                    TextButton(onClick={if(page<pageCount-1) page++ else onDismiss()}) {
+                        Text(if(page<pageCount-1) stringResource(R.string.wrapped_next) else stringResource(R.string.wrapped_close), color=Color.White, fontWeight=FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 private fun StreakPanel(days: List<DayStat>) {
