@@ -140,6 +140,14 @@ internal object TrackArtworkResolver {
                 while (true) {
                     val count = input.read(buffer)
                     if (count < 0) break
+                    if (count == 0) {
+                        val singleByte = input.read()
+                        if (singleByte < 0) break
+                        total++
+                        if (total > maxBytes) return null
+                        output.write(singleByte)
+                        continue
+                    }
                     total += count
                     if (total > maxBytes) return null
                     output.write(buffer, 0, count)
@@ -176,6 +184,14 @@ internal object TrackArtworkResolver {
                 while (true) {
                     val count = input.read(buffer)
                     if (count < 0) break
+                    if (count == 0) {
+                        val singleByte = input.read()
+                        if (singleByte < 0) break
+                        total++
+                        if (total > MAX_IMAGE_BYTES) return null
+                        output.write(singleByte)
+                        continue
+                    }
                     total += count
                     if (total > MAX_IMAGE_BYTES) return null
                     output.write(buffer, 0, count)
