@@ -589,10 +589,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         .put("profiles", org.json.JSONArray().apply {
             profileNames.sorted().forEach { name ->
                 val raw = prefs.getString("profile:" + name, null) ?: return@forEach
-                val portableProfile = org.json.JSONObject(raw).apply {
-                    // Device identity is local metadata and must not travel with account settings.
-                    remove("modifiedByDeviceId")
-                }
+                val portableProfile = runCatching { org.json.JSONObject(raw) }.getOrNull()
+                    ?: return@forEach
+                // Device identity is local metadata and must not travel with account settings.
+                portableProfile.remove("modifiedByDeviceId")
                 put(org.json.JSONObject().put("name", name).put("data", portableProfile))
             }
         })
@@ -601,63 +601,66 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     fun applyPortableSettings(json: String) {
         val remote = org.json.JSONObject(json)
         applyingCloudSettings = true
-        selectedTheme = remote.optString("theme", selectedTheme)
-            .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
-        lightAccent = remote.optLong("lightAccent", lightAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: lightAccent
-        darkAccent = remote.optLong("darkAccent", darkAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: darkAccent
-        themePrefs.edit()
-            .putString("theme", selectedTheme)
-            .putLong("lightAccent", lightAccent)
-            .putLong("darkAccent", darkAccent)
-            .apply()
-        selectedLanguage = remote.optString("language", selectedLanguage)
-            .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
-        val languageTags = if (selectedLanguage == "system") "" else selectedLanguage
-        if (localeManager.applicationLocales.toLanguageTags() != languageTags) {
-            localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(languageTags)
-        }
-        discordPresenceEnabled = remote.optBoolean("discordPresenceEnabled", discordPresenceEnabled)
-        prefs.edit().putBoolean("discordPresenceEnabled", discordPresenceEnabled).apply()
-        DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
-        autoTrackDraft = remote.optBoolean("autoTrackDraft", autoTrackDraft)
-        prefs.edit().putBoolean("autoTrackDraft", autoTrackDraft).apply()
-        collectStatistics = remote.optBoolean("collectStatistics", collectStatistics)
-        prefs.edit().putBoolean("collect_statistics", collectStatistics).apply()
-        appName = remote.optString("appName", appName)
-        details = remote.optString("details", details)
-        state = remote.optString("state", state)
-        largeImage = remote.optString("largeImage", largeImage)
-        smallImage = remote.optString("smallImage", smallImage)
-        activeProfile = remote.optString("activeProfile", activeProfile)
-        val remoteProfiles = remote.optJSONArray("profiles")
-        if (remoteProfiles != null) {
-            val editor = prefs.edit()
-            prefs.all.keys.filter { it.startsWith("profile:") }.forEach(editor::remove)
-            val restoredNames = mutableListOf<String>()
-            for (index in 0 until remoteProfiles.length()) {
-                val entry = remoteProfiles.optJSONObject(index) ?: continue
-                val name = entry.optString("name").trim()
-                val data = entry.optJSONObject("data") ?: continue
-                if (name.isBlank()) continue
-                // Rebind profile ownership metadata to this installation after cloud restore.
-                data.put("modifiedByDeviceId", localDeviceId)
-                editor.putString("profile:" + name, data.toString())
-                restoredNames += name
+        try {
+            selectedTheme = remote.optString("theme", selectedTheme)
+                .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
+            lightAccent = remote.optLong("lightAccent", lightAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: lightAccent
+            darkAccent = remote.optLong("darkAccent", darkAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: darkAccent
+            themePrefs.edit()
+                .putString("theme", selectedTheme)
+                .putLong("lightAccent", lightAccent)
+                .putLong("darkAccent", darkAccent)
+                .apply()
+            selectedLanguage = remote.optString("language", selectedLanguage)
+                .takeIf { it in setOf("system", "en", "ru", "de", "fr", "it") } ?: selectedLanguage
+            val languageTags = if (selectedLanguage == "system") "" else selectedLanguage
+            if (localeManager.applicationLocales.toLanguageTags() != languageTags) {
+                localeManager.applicationLocales = android.os.LocaleList.forLanguageTags(languageTags)
             }
-            profileNames = restoredNames.distinct().sorted()
-            editor.putStringSet("profiles", profileNames.toSet())
-            editor.apply()
+            discordPresenceEnabled = remote.optBoolean("discordPresenceEnabled", discordPresenceEnabled)
+            prefs.edit().putBoolean("discordPresenceEnabled", discordPresenceEnabled).apply()
+            DiscordPresenceRuntime.setEnabled(discordPresenceEnabled, prefs)
+            autoTrackDraft = remote.optBoolean("autoTrackDraft", autoTrackDraft)
+            prefs.edit().putBoolean("autoTrackDraft", autoTrackDraft).apply()
+            collectStatistics = remote.optBoolean("collectStatistics", collectStatistics)
+            prefs.edit().putBoolean("collect_statistics", collectStatistics).apply()
+            appName = remote.optString("appName", appName)
+            details = remote.optString("details", details)
+            state = remote.optString("state", state)
+            largeImage = remote.optString("largeImage", largeImage)
+            smallImage = remote.optString("smallImage", smallImage)
+            activeProfile = remote.optString("activeProfile", activeProfile)
+            val remoteProfiles = remote.optJSONArray("profiles")
+            if (remoteProfiles != null) {
+                val editor = prefs.edit()
+                prefs.all.keys.filter { it.startsWith("profile:") }.forEach(editor::remove)
+                val restoredNames = mutableListOf<String>()
+                for (index in 0 until remoteProfiles.length()) {
+                    val entry = remoteProfiles.optJSONObject(index) ?: continue
+                    val name = entry.optString("name").trim()
+                    val data = entry.optJSONObject("data") ?: continue
+                    if (name.isBlank()) continue
+                    // Rebind profile ownership metadata to this installation after cloud restore.
+                    data.put("modifiedByDeviceId", localDeviceId)
+                    editor.putString("profile:" + name, data.toString())
+                    restoredNames += name
+                }
+                profileNames = restoredNames.distinct().sorted()
+                editor.putStringSet("profiles", profileNames.toSet())
+                editor.apply()
+            }
+            prefs.edit()
+                .putString("appName", appName)
+                .putString("details", details)
+                .putString("state", state)
+                .putString("largeImage", largeImage)
+                .putString("smallImage", smallImage)
+                .putString("activeProfile", activeProfile)
+                .apply()
+            lastAppliedCloudSettingsJson = portableSettingsJson()
+        } finally {
+            applyingCloudSettings = false
         }
-        prefs.edit()
-            .putString("appName", appName)
-            .putString("details", details)
-            .putString("state", state)
-            .putString("largeImage", largeImage)
-            .putString("smallImage", smallImage)
-            .putString("activeProfile", activeProfile)
-            .apply()
-        applyingCloudSettings = false
-        lastAppliedCloudSettingsJson = portableSettingsJson()
     }
 
     // First sign-in: restore an existing cloud snapshot; if none exists, seed it
