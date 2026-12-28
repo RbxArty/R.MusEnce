@@ -190,11 +190,13 @@ object ListeningStatsStore {
 
     private fun build(period: String, selectedDate: String? = null): StatsSnapshot {
         val today = LocalDate.now()
+        // Periods follow calendar boundaries, not rolling 7/30/365-day windows.
+        // The all-time view always aggregates the complete stored history.
         val from = when (period) {
             "day" -> today
-            "week" -> today.minusDays(6)
-            "month" -> today.minusDays(29)
-            "year" -> today.minusDays(364)
+            "week" -> today.with(java.time.DayOfWeek.MONDAY)
+            "month" -> today.withDayOfMonth(1)
+            "year" -> today.withDayOfYear(1)
             else -> LocalDate.MIN
         }
         val artists = linkedMapOf<String, MutableList<Any>>()
