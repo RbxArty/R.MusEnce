@@ -88,10 +88,58 @@ internal data class PersonalLibraryTrack(
     val mimeType: String,
     val localFileName: String,
     val storagePath: String = "",
-    val addedAt: Long = System.currentTimeMillis()
+    val addedAt: Long = System.currentTimeMillis(),
+    val streamUrl: String? = null,
+    val artworkUrl: String? = null
 )
 
 internal object PersonalMediaLibraryStore {
+
+    fun addOnline(
+        context: Context,
+        title: String,
+        artist: String,
+        streamUrl: String,
+        artworkUrl: String?
+    ): PersonalLibraryTrack {
+        require(streamUrl.startsWith("https://api.audius.co/v1/tracks/")) {
+            "Invalid music stream URL"
+        }
+        val remoteId = streamUrl.substringAfter("/tracks/").substringBefore("/stream")
+            .takeIf { it.isNotBlank() && it.all { character -> character.isLetterOrDigit() || character == '-' || character == '_' } }
+            ?: error("Invalid online track ID")
+        val id = "audius-$remoteId"
+        val artworkFile = File(directory(context), "$id.jpg")
+        if (!artworkUrl.isNullOrBlank() && artworkUrl.startsWith("https://")) {
+            runCatching {
+                val connection = java.net.URL(artworkUrl).openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 7000
+                connection.readTimeout = 7000
+                connection.instanceFollowRedirects = true
+                try {
+                    require(connection.responseCode == 200)
+                    val bytes = connection.inputStream.use { it.readBytes() }
+                    require(bytes.size <= 5 * 1024 * 1024)
+                    FileOutputStream(artworkFile).use { it.write(bytes) }
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
+        val track = PersonalLibraryTrack(
+            id = id,
+            title = TrackMetadataSanitizer.cleanTitle(title),
+            artist = TrackMetadataSanitizer.cleanArtist(artist),
+            album = null,
+            mimeType = "audio/mpeg",
+            localFileName = "",
+            streamUrl = streamUrl,
+            artworkUrl = artworkUrl
+        )
+        save(context, load(context).filterNot { it.id == id } + track)
+        return track
+    }
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(LIBRARY_PREFS, Context.MODE_PRIVATE)
 
@@ -106,10 +154,16 @@ internal object PersonalMediaLibraryStore {
             runCatching {
                 val item = array.getJSONObject(index)
                 val id = item.getString("id")
-                val localFileName = item.getString("localFileName")
-                require(id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")))
-                require(localFileName.isNotBlank() && localFileName != "." && localFileName != "..")
-                require('/' !in localFileName && '\\' !in localFileName)
+                val localFileName = item.optString("localFileName")
+                val streamUrl = item.optString("streamUrl").takeIf { it.startsWith("https://api.audius.co/v1/tracks/") }
+                require(
+                    id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) ||
+                        (id.startsWith("audius-") && id.removePrefix("audius-").all { it.isLetterOrDigit() || it == '-' || it == '_' })
+                )
+                if (streamUrl == null) {
+                    require(localFileName.isNotBlank() && localFileName != "." && localFileName != "..")
+                    require('/' !in localFileName && '\\' !in localFileName)
+                }
                 PersonalLibraryTrack(
                     id = id,
                     title = TrackMetadataSanitizer.cleanTitle(item.optString("title")).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
@@ -118,12 +172,14 @@ internal object PersonalMediaLibraryStore {
                     mimeType = item.optString("mimeType", "application/octet-stream"),
                     localFileName = localFileName,
                     storagePath = item.optString("storagePath"),
-                    addedAt = item.optLong("addedAt", File(directory(context), item.getString("localFileName")).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis())
+                    addedAt = item.optLong("addedAt", File(directory(context), localFileName).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis()),
+                    streamUrl = streamUrl,
+                    artworkUrl = item.optString("artworkUrl").takeIf { it.startsWith("https://") }
                 )
             }.getOrNull()
-        }.filter {
-            val file = File(directory(context), it.localFileName)
-            file.isFile && file.length() > 0L
+        }.filter { track ->
+            track.streamUrl?.startsWith("https://api.audius.co/v1/tracks/") == true ||
+                (track.localFileName.isNotBlank() && File(directory(context), track.localFileName).let { it.isFile && it.length() > 0L })
         }
     }
 
@@ -139,6 +195,8 @@ internal object PersonalMediaLibraryStore {
                 put("localFileName", track.localFileName)
                 put("storagePath", track.storagePath)
                 put("addedAt", track.addedAt)
+                put("streamUrl", track.streamUrl ?: JSONObject.NULL)
+                put("artworkUrl", track.artworkUrl ?: JSONObject.NULL)
             })
         }
         prefs(context).edit().putString(LIBRARY_ITEMS_KEY, array.toString()).apply()
