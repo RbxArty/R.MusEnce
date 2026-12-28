@@ -1130,7 +1130,15 @@ private fun LibraryModeButton(
 
 @Composable
 private fun LibraryTransportIcon(kind: String, color: Color) {
-    val transportDescription = androidx.compose.ui.res.stringResource(\n        when (kind) {\n            "pause" -> ru.rbarty.ymusence.R.string.ui_player_pause\n            "previous" -> ru.rbarty.ymusence.R.string.ui_player_previous\n            "next" -> ru.rbarty.ymusence.R.string.ui_player_next\n            else -> ru.rbarty.ymusence.R.string.ui_player_play\n        }\n    )\n    Canvas(Modifier.size(24.dp).semantics { contentDescription = transportDescription }) {
+    val transportDescription = androidx.compose.ui.res.stringResource(
+        when (kind) {
+            "pause" -> ru.rbarty.ymusence.R.string.ui_player_pause
+            "previous" -> ru.rbarty.ymusence.R.string.ui_player_previous
+            "next" -> ru.rbarty.ymusence.R.string.ui_player_next
+            else -> ru.rbarty.ymusence.R.string.ui_player_play
+        }
+    )
+    Canvas(Modifier.size(24.dp).semantics { contentDescription = transportDescription }) {
         val u = size.width / 24f
         fun bar(x: Float, width: Float) {
             drawRect(color, Offset(x * u, 5f * u), Size(width * u, 14f * u))
