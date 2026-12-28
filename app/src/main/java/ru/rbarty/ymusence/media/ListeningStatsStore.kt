@@ -78,6 +78,7 @@ object ListeningStatsStore {
             wasPlaying = false
             lastElapsed = elapsed
             lastWall = wall
+            refresh()
         }
         collectionEnabled = enabled
     }
