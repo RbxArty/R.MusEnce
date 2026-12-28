@@ -27,6 +27,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import android.content.Context
+import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -119,6 +120,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
+    private var publishedMetadataKey: String? = null
+    private var publishedArtwork: Bitmap? = null
+    private var publishedArtworkUrl: String? = null
     private var repeatMode = 0
     private var shuffle = false
     private val mediaSession = MediaSession(appContext, "R.MusEnce.PersonalLibrary").apply {
@@ -310,6 +314,9 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 .build()
         )
         mediaSession.setMetadata(null)
+        publishedMetadataKey = null
+        publishedArtwork = null
+        publishedArtworkUrl = null
         mediaSession.isActive = false
         MusicSessionState.publish(null)
     }
@@ -355,20 +362,27 @@ internal class PersonalLibraryPlaybackController(context: Context) {
 
 
     private fun publishMediaSession(track: PersonalLibraryTrack, isPlaying: Boolean, positionMs: Long, durationMs: Long) {
-        val artwork = PersonalMediaLibraryStore.loadArtwork(appContext, track)
-        val artworkUrl = TrackArtworkResolver.cachedArtworkUrl(File(File(appContext.filesDir, "personal_media_library"), "${track.id}.jpg"))
-        val metadata = MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, track.id)
-            .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist)
-            .putString(MediaMetadata.METADATA_KEY_ALBUM, cleanOptionalTrackMetadata(track.album).orEmpty())
-            .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs.coerceAtLeast(0L))
-            .apply {
-                if (artwork != null) putBitmap(MediaMetadata.METADATA_KEY_ART, artwork)
-                artworkUrl?.let { putString(MediaMetadata.METADATA_KEY_ART_URI, it) }
-            }
-            .build()
-        mediaSession.setMetadata(metadata)
+        // MediaSession position is refreshed twice per second. Decode artwork and
+        // rebuild metadata only when the actual track metadata changes.
+        val metadataKey = listOf(track.id, track.title, track.artist, track.album.orEmpty(), durationMs).joinToString("|")
+        if (metadataKey != publishedMetadataKey) {
+            val artworkFile = File(File(appContext.filesDir, "personal_media_library"), "${track.id}.jpg")
+            publishedArtwork = PersonalMediaLibraryStore.loadArtwork(appContext, track)
+            publishedArtworkUrl = TrackArtworkResolver.cachedArtworkUrl(artworkFile)
+            val metadata = MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_MEDIA_ID, track.id)
+                .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, track.artist)
+                .putString(MediaMetadata.METADATA_KEY_ALBUM, cleanOptionalTrackMetadata(track.album).orEmpty())
+                .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs.coerceAtLeast(0L))
+                .apply {
+                    publishedArtwork?.let { putBitmap(MediaMetadata.METADATA_KEY_ART, it) }
+                    publishedArtworkUrl?.let { putString(MediaMetadata.METADATA_KEY_ART_URI, it) }
+                }
+                .build()
+            mediaSession.setMetadata(metadata)
+            publishedMetadataKey = metadataKey
+        }
         val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
             PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP or PlaybackState.ACTION_SEEK_TO or
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
