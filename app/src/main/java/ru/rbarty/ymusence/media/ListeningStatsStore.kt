@@ -142,6 +142,25 @@ object ListeningStatsStore {
             true
         }.getOrDefault(false)
     }
+    // Keep the app's own usage bucket human-readable. This is intentionally
+    // local to statistics: MediaAppNames is also consumed by Rich Presence.
+    private fun statisticsAppName(packageOrLabel: String): String {
+        val value = packageOrLabel.trim()
+        val normalized = value.lowercase(Locale.ROOT)
+        return if (
+            normalized in setOf(
+                "ru.rbarty.ymusence",
+                "ru.rbarty.ymusence.debug",
+                "ru.rbxarty.y.musence",
+                "ru.rbxarty.y.musence.debug",
+                "r.musence",
+                "d.musence"
+            )
+        ) {
+            if (normalized.endsWith(".debug") || normalized == "d.musence") "D.MusEnce" else "R.MusEnce"
+        } else value.ifBlank { "Unknown" }
+    }
+
     private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
     private fun trackKey(artist: String, title: String): String =
         "${norm(artist).ifBlank { "unknown artist" }}|${norm(title)}"
@@ -179,7 +198,7 @@ object ListeningStatsStore {
         val artists = data.optJSONObject("artists") ?: JSONObject().also { data.put("artists", it) }
         val artist = artists.optJSONObject(artistKey) ?: JSONObject().also { artists.put(artistKey, it) }
         artist.put("name", track.artist).put("time", artist.optLong("time") + milliseconds)
-        val appName = MediaAppNames.displayName(track.packageName, track.sourceAppName.ifBlank { track.packageName.ifBlank { "Unknown" } })
+        val appName = statisticsAppName(track.packageName.ifBlank { track.sourceAppName })
         val apps = data.optJSONObject("apps") ?: JSONObject().also { data.put("apps", it) }
         apps.put(appName, apps.optLong(appName) + milliseconds)
         val item = trackEntry(data, track)
@@ -243,7 +262,7 @@ object ListeningStatsStore {
             val appKeys = dailyApps.keys()
             while (appKeys.hasNext()) {
                 val key = appKeys.next()
-                val displayName = MediaAppNames.displayName(key, key)
+                val displayName = statisticsAppName(key)
                 apps[displayName] = (apps[displayName] ?: 0L) + dailyApps.optLong(key)
             }
         }
