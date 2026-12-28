@@ -270,7 +270,11 @@ internal fun PersonalLibraryLyricsPanel(
         uiState = try {
             LyricsRepository.load(context.applicationContext, track, durationMs)?.let { LyricsUiState.Ready(it) }
                 ?: LyricsUiState.Missing
-        } catch (_: Exception) { LyricsUiState.Failed }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            LyricsUiState.Failed
+        }
     }
 
     val document = (uiState as? LyricsUiState.Ready)?.document
