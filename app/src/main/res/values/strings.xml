@@ -116,6 +116,12 @@
     <string name="legal_terms_accept">I have read and accept the Terms of Use</string>
     <string name="legal_accept_continue">Accept and continue</string>
     <string name="legal_documents">Legal documents</string>
+    <string name="statistics_streak_title">Listening streaks</string>
+    <string name="statistics_streak_current">Current streak</string>
+    <string name="statistics_streak_best">Best streak</string>
+    <string name="statistics_streak_active_days">Active days</string>
+    <string name="statistics_streak_days">%1$d days</string>
+    <string name="statistics_streak_hint">A day counts after at least 5 minutes of listening.</string>
 <string name="statistics_overview">LISTENING OVERVIEW</string>
 <string name="statistics_total_time">TOTAL TIME</string>
 <string name="statistics_plays">PLAYS</string>
