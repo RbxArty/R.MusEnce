@@ -238,6 +238,8 @@
     <string name="library_title">Моя медиатека</string>
     <string name="library_subtitle">Ваша личная коллекция на всех устройствах</string>
     <string name="library_description">Добавляйте аудиофайлы с устройства. После входа в аккаунт коллекция и аудиофайлы будут приватно синхронизироваться с ним.</string>
+    <string name="library_search_hint">Поиск по медиатеке</string>
+    <string name="library_search_empty">Подходящих композиций не найдено.</string>
     <string name="library_add_tracks">Добавить аудио</string>
     <string name="library_imported_synced">Треки добавлены и синхронизированы.</string>
     <string name="library_imported_local">Треки добавлены на это устройство.</string>
