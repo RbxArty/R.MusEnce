@@ -133,12 +133,6 @@ private fun StreakPanel(days: List<DayStat>) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            val labels = listOf(
-                R.string.statistics_weekday_mon, R.string.statistics_weekday_tue,
-                R.string.statistics_weekday_wed, R.string.statistics_weekday_thu,
-                R.string.statistics_weekday_fri, R.string.statistics_weekday_sat,
-                R.string.statistics_weekday_sun
-            )
             val today = LocalDate.now()
             streak.recentDays.forEachIndexed { index, active ->
                 val date = today.minusDays((6 - index).toLong())
