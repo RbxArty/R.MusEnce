@@ -328,4 +328,8 @@
     <string name="ui_player_seek">Titelposition</string>
     <string name="ui_lyrics_expand">Liedtext vergrößern</string>
     <string name="ui_lyrics_collapse">Vollbild-Liedtext schließen</string>
+    <string name="menu_open">Menü öffnen</string>
+    <string name="library_sync_now">Mediathek synchronisieren</string>
+    <string name="library_play_track">Titel wiedergeben</string>
+    <string name="library_remove_track">Titel entfernen</string>
 </resources>

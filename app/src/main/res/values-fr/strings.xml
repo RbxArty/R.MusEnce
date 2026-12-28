@@ -328,4 +328,8 @@
     <string name="ui_player_seek">Position dans le titre</string>
     <string name="ui_lyrics_expand">Agrandir les paroles</string>
     <string name="ui_lyrics_collapse">Quitter le plein écran des paroles</string>
+    <string name="menu_open">Ouvrir le menu</string>
+    <string name="library_sync_now">Synchroniser la bibliothèque</string>
+    <string name="library_play_track">Lire le titre</string>
+    <string name="library_remove_track">Supprimer le titre</string>
 </resources>

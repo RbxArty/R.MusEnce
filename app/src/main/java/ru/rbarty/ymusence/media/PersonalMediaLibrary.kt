@@ -51,6 +51,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
@@ -400,6 +402,9 @@ internal fun PersonalMediaLibraryScreen(
     onPlay: (PersonalLibraryTrack) -> Unit
 ) {
     val context = LocalContext.current
+    val syncNowDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_sync_now)
+    val playTrackDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_play_track)
+    val removeTrackDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_remove_track)
     val scope = rememberCoroutineScope()
     val tracks = remember { mutableStateListOf<PersonalLibraryTrack>().apply { addAll(PersonalMediaLibraryStore.load(context)) } }
     var busy by remember { mutableStateOf(false) }
@@ -521,6 +526,7 @@ internal fun PersonalMediaLibraryScreen(
                     }
                 },
                 enabled = !busy,
+                modifier = Modifier.semantics { contentDescription = syncNowDescription },
                 shape = RoundedCornerShape(15.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
             ) {
@@ -562,6 +568,7 @@ internal fun PersonalMediaLibraryScreen(
                     }
                 },
                 enabled = !busy,
+                modifier = Modifier.semantics { contentDescription = syncNowDescription },
                 shape = RoundedCornerShape(15.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
             ) {
@@ -751,6 +758,7 @@ internal fun PersonalMediaLibraryScreen(
                     Text(
                         "▶",
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { onPlay(track) }
+                            .semantics { contentDescription = playTrackDescription }
                             .padding(horizontal = 8.dp, vertical = 7.dp),
                         color = MaterialTheme.colorScheme.primary,
                         fontSize = 15.sp,
@@ -785,7 +793,8 @@ internal fun PersonalMediaLibraryScreen(
                                     }
                                 }
                             }
-                        }.padding(horizontal = 10.dp, vertical = 7.dp),
+                        }.semantics { contentDescription = removeTrackDescription }
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Bold

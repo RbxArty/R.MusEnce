@@ -1023,6 +1023,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         )) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = if (largeFontScale) 10.dp else 16.dp, vertical = if (largeFontScale) 6.dp else 9.dp)) {
                 // Persistent Quello-inspired glass header.
+                val menuOpenDescription = stringResource(R.string.menu_open)
                 Row(
                     Modifier.fillMaxWidth()
                         .background(surfaceGradient(listOf(Color(0xFF35105F), Color(0xFF21102F), Color(0xFF5A103E))), RoundedCornerShape(24.dp))
@@ -1032,7 +1033,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 ) {
                     Box {
                         Box(Modifier.size(39.dp).clip(CircleShape)
-                            .background(if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass).clickable { menuExpanded = !menuExpanded },
+                            .background(if (LocalAppearance.current == "cosmic") Color(0xFF32144F) else Glass)
+                            .clickable { menuExpanded = !menuExpanded }
+                            .semantics { contentDescription = menuOpenDescription },
                             contentAlignment = Alignment.Center) {
                             Text("☰", color = Foreground, fontSize = 21.sp)
                         }
