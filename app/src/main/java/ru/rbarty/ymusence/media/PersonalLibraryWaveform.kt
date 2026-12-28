@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -134,6 +135,8 @@ internal object PersonalLibraryWaveformCache {
                 val result = raw.map { (0.12f + (it / peak) * 0.88f).coerceIn(0.12f, 1f) }
                 cache[track.id] = result
                 result
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 emptyList()
             } finally {
