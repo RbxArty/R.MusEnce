@@ -111,7 +111,8 @@ object ListeningStatsStore {
             "week" -> {
                 currentStart = today.with(java.time.DayOfWeek.MONDAY)
                 previousStart = currentStart.minusWeeks(1)
-                previousEnd = currentStart.minusDays(1)
+                val elapsedDays = java.time.temporal.ChronoUnit.DAYS.between(currentStart, today)
+                previousEnd = previousStart.plusDays(elapsedDays)
             }
             "month" -> {
                 currentStart = today.withDayOfMonth(1)
