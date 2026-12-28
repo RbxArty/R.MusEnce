@@ -370,6 +370,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // before Compose starts, so tracking never depends on Google sign-in or tab navigation.
     var collectStatistics by remember { mutableStateOf(prefs.getBoolean("collect_statistics", true)) }
     LaunchedEffect(track, collectStatistics) {
+        ListeningStatsStore.setCollectionEnabled(collectStatistics)
         if (collectStatistics) ListeningStatsStore.record(track)
     }
 
