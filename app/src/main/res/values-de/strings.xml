@@ -313,4 +313,14 @@
     <string name="ui_startup_offline_body">Du kannst offline fortfahren. Lokale Mediathek und gespeicherte Einstellungen bleiben verfügbar; Onlinefunktionen werden später verbunden.</string>
     <string name="ui_startup_offline_continue">Offline fortfahren</string>
     <string name="ui_startup_retry">Erneut versuchen</string>
+    <string name="library_audio_file">Audiodatei</string>
+    <string name="library_open_audio_failed">Die ausgewählte Audiodatei kann nicht geöffnet werden.</string>
+    <string name="library_audio_size_limit">Audiodateien dürfen höchstens 50 MB groß sein.</string>
+    <string name="library_cloud_audio_size_limit">Eine Audiodatei aus der Cloud überschreitet das Geräte-Limit von 50 MB.</string>
+    <string name="playback_file_unavailable">Die Audiodatei ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="playback_audio_focus_unavailable">Der Audiofokus ist derzeit nicht verfügbar.</string>
+    <string name="ui_player_play">Wiedergeben</string>
+    <string name="ui_player_pause">Pause</string>
+    <string name="ui_player_previous">Vorheriger Titel</string>
+    <string name="ui_player_next">Nächster Titel</string>
 </resources>

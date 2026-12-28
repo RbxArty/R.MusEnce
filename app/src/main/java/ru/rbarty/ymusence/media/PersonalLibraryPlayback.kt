@@ -158,7 +158,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     fun play(track: PersonalLibraryTrack) {
         stopInternal()
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
-        require(file.isFile) { "The audio file is not available on this device." }
+        require(file.isFile) { appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable) }
         requestFocus()
         // Audio focus asks well-behaved players to yield. Explicitly pause any
         // remaining active music sessions as a fallback for players that ignore it.
@@ -389,7 +389,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             .build()
         focusRequest = request
         val result = audioManager.requestAudioFocus(request)
-        check(result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { "Audio focus is currently unavailable." }
+        check(result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { appContext.getString(ru.rbarty.ymusence.R.string.playback_audio_focus_unavailable) }
     }
 
     private fun abandonFocus() {
@@ -1125,7 +1125,7 @@ private fun LibraryModeButton(
 
 @Composable
 private fun LibraryTransportIcon(kind: String, color: Color) {
-    Canvas(Modifier.size(24.dp).semantics { contentDescription = kind }) {
+    val transportDescription = androidx.compose.ui.res.stringResource(\n        when (kind) {\n            "pause" -> ru.rbarty.ymusence.R.string.ui_player_pause\n            "previous" -> ru.rbarty.ymusence.R.string.ui_player_previous\n            "next" -> ru.rbarty.ymusence.R.string.ui_player_next\n            else -> ru.rbarty.ymusence.R.string.ui_player_play\n        }\n    )\n    Canvas(Modifier.size(24.dp).semantics { contentDescription = transportDescription }) {
         val u = size.width / 24f
         fun bar(x: Float, width: Float) {
             drawRect(color, Offset(x * u, 5f * u), Size(width * u, 14f * u))

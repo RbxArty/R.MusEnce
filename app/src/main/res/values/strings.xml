@@ -305,4 +305,14 @@
     <string name="ui_startup_offline_body">You can continue offline. Your local library and saved settings remain available; online features will reconnect later.</string>
     <string name="ui_startup_offline_continue">Continue offline</string>
     <string name="ui_startup_retry">Try again</string>
+    <string name="library_audio_file">Audio file</string>
+    <string name="library_open_audio_failed">Cannot open the selected audio file.</string>
+    <string name="library_audio_size_limit">Audio files must be 50 MB or smaller.</string>
+    <string name="library_cloud_audio_size_limit">A cloud audio file exceeds the 50 MB device limit.</string>
+    <string name="playback_file_unavailable">The audio file is not available on this device.</string>
+    <string name="playback_audio_focus_unavailable">Audio focus is currently unavailable.</string>
+    <string name="ui_player_play">Play</string>
+    <string name="ui_player_pause">Pause</string>
+    <string name="ui_player_previous">Previous track</string>
+    <string name="ui_player_next">Next track</string>
 </resources>

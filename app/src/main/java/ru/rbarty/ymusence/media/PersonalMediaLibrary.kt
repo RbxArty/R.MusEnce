@@ -173,13 +173,13 @@ internal object PersonalMediaLibraryStore {
         val displayName = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor ->
                 if (cursor.moveToFirst()) cursor.getString(0) else null
-            }?.takeIf { it.isNotBlank() } ?: "Audio file"
+            }?.takeIf { it.isNotBlank() } ?: context.getString(ru.rbarty.ymusence.R.string.library_audio_file)
         val id = UUID.randomUUID().toString()
         val extension = displayName.substringAfterLast('.', "audio").lowercase()
             .filter { it.isLetterOrDigit() }.take(8).ifBlank { "audio" }
         val localName = "$id.$extension"
         val target = File(directory(context), localName)
-        val input = resolver.openInputStream(uri) ?: error("Cannot open selected audio file.")
+        val input = resolver.openInputStream(uri) ?: error(context.getString(ru.rbarty.ymusence.R.string.library_open_audio_failed))
         input.use { source ->
             FileOutputStream(target).use { output ->
                 val buffer = ByteArray(64 * 1024)
@@ -188,7 +188,7 @@ internal object PersonalMediaLibraryStore {
                     val count = source.read(buffer)
                     if (count < 0) break
                     total += count
-                    require(total <= MAX_TRACK_BYTES) { "Audio files must be 50 MB or smaller." }
+                    require(total <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit) }
                     output.write(buffer, 0, count)
                 }
             }
@@ -320,7 +320,7 @@ private suspend fun syncPersonalMediaLibrary(
     val localIds = local.map { it.id }.toSet()
     activeCloud.filterNot { it.id in localIds }.forEach { remote ->
         val bytes = client.downloadPersonalLibraryFile(session, remote.storagePath)
-        require(bytes.size.toLong() <= MAX_TRACK_BYTES) { "A cloud audio file exceeds the 50 MB device limit." }
+        require(bytes.size.toLong() <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_cloud_audio_size_limit) }
         PersonalMediaLibraryStore.storeDownloaded(context, remote, bytes)
     }
     // Include tracks restored from cloud before persisting the merged library.
@@ -330,7 +330,7 @@ private suspend fun syncPersonalMediaLibrary(
         val extension = item.localFileName.substringAfterLast('.', "audio")
         val storagePath = "${session.userId}/${item.id}.$extension"
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
-        require(file.length() <= MAX_TRACK_BYTES) { "Audio files must be 50 MB or smaller." }
+        require(file.length() <= MAX_TRACK_BYTES) { context.getString(ru.rbarty.ymusence.R.string.library_audio_size_limit) }
         client.uploadPersonalLibraryFile(session, storagePath, file.readBytes(), item.mimeType)
         client.savePersonalLibraryTrack(
             session,
