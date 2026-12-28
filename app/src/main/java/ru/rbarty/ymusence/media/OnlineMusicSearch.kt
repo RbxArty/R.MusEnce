@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -70,7 +68,7 @@ internal fun OnlineMusicSearchScreen(
     var searched by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
 
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(ru.rbarty.ymusence.R.string.music_search_description),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -126,11 +124,11 @@ internal fun OnlineMusicSearchScreen(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            LazyColumn(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
+            Column(
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
-                items(results, key = { it.id }) { track ->
+                results.forEach { track ->
                     AudiusTrackRow(
                         track = track,
                         onAdd = {
