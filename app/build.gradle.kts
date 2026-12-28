@@ -13,6 +13,31 @@ val hasReleaseSigning = listOf(
     "RELEASE_KEY_PASSWORD"
 ).all { !System.getenv(it).isNullOrBlank() }
 
+// Bundle Space Grotesk from the upstream Google Fonts repository when building.
+val downloadSpaceGroteskFont by tasks.registering {
+    val fontFile = layout.projectDirectory.file("src/main/res/font/space_grotesk.ttf").asFile
+    outputs.file(fontFile)
+    doLast {
+        if (!fontFile.isFile || fontFile.length() < 50_000L) {
+            fontFile.parentFile.mkdirs()
+            val connection = java.net.URL(
+                "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf"
+            ).openConnection().apply {
+                connectTimeout = 15_000
+                readTimeout = 30_000
+            }
+            connection.getInputStream().use { input ->
+                fontFile.outputStream().use { output -> input.copyTo(output) }
+            }
+            check(fontFile.length() >= 50_000L) { "Space Grotesk font download was incomplete" }
+        }
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(downloadSpaceGroteskFont)
+}
+
 android {
     namespace = "ru.rbarty.ymusence"
     compileSdk = 36
