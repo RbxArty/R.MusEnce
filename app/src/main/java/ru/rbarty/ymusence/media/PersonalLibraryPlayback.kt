@@ -170,7 +170,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val next = MediaPlayer()
         player = next
         prepared = false
-        _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L)
+        _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L, repeatMode, shuffle)
         next.setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -520,7 +520,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     val context = LocalContext.current
     val artwork = remember(state.track.id) { PersonalMediaLibraryStore.loadArtwork(context, state.track) }
     var menuExpanded by remember(state.track.id) { mutableStateOf(false) }
-    var showLyrics by remember(state.track.id) { mutableStateOf(false) }
+    var showLyrics by remember { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
     val artworkScale by animateFloatAsState(
         targetValue = if (state.isPlaying) 1f else 0.94f,
