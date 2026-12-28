@@ -23,3 +23,31 @@ internal fun estimatePlaybackPositionMs(
     }
     return base + advance.toLong()
 }
+
+
+/**
+ * Resolves the next item after natural completion. The library is ordered newest
+ * to oldest, so normal forward playback moves toward index zero. Repeat-all is
+ * the only mode allowed to wrap the queue.
+ */
+internal fun selectNextTrackAfterCompletion(
+    trackIds: List<String>,
+    completedTrackId: String,
+    shuffle: Boolean,
+    repeatAll: Boolean,
+    shuffledTrackId: String?
+): String? {
+    if (trackIds.isEmpty()) return null
+    val currentIndex = trackIds.indexOf(completedTrackId)
+    if (currentIndex < 0) return null
+
+    if (shuffle) {
+        val candidate = shuffledTrackId?.takeIf {
+            it != completedTrackId && it in trackIds
+        }
+        return candidate ?: if (repeatAll) completedTrackId else null
+    }
+
+    return trackIds.getOrNull(currentIndex - 1)
+        ?: if (repeatAll) trackIds.lastOrNull() else null
+}
