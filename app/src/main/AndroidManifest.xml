@@ -10,6 +10,11 @@
     <!-- Discord Social SDK needs package visibility for the installed Discord Android client. -->
     <queries>
         <package android:name="com.discord" />
+        <!-- The app allowlist enumerates launchable apps without QUERY_ALL_PACKAGES. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
     <!-- This app does not capture audio. Remove microphone permission contributed by SDK manifests. -->
     <uses-permission
