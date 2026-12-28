@@ -388,7 +388,7 @@ internal fun PersonalLibraryLyricsPanel(
                 ) {
                     itemsIndexed(lines) { index, line ->
                         AnimatedVisibility(
-                            visible = index >= currentIndex.coerceAtLeast(0),
+                            visible = manualScroll || index >= currentIndex.coerceAtLeast(0),
                             enter = fadeIn(tween(180, easing = FastOutSlowInEasing)),
                             exit = fadeOut(tween(420, easing = FastOutSlowInEasing))
                         ) {
