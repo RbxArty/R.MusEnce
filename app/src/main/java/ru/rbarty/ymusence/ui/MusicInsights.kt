@@ -9,6 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,7 +30,8 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun ListeningStreakCard() {
-    val streak = ListeningStatsStore.listeningStreak()
+    val stats by ListeningStatsStore.snapshot.collectAsState()
+    val streak = remember(stats) { ListeningStatsStore.listeningStreak() }
     val today = LocalDate.now()
     val days = (6 downTo 0).map { today.minusDays(it.toLong()) }
     Column(
