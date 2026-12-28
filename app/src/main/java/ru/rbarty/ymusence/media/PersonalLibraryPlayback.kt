@@ -157,9 +157,13 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     }
 
     fun play(track: PersonalLibraryTrack): Boolean {
-        stopInternal()
+        // Validate the target before stopping the current track. A stale library
+        // row must not leave the UI showing a player that has already been torn down.
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
-        require(file.isFile) { appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable) }
+        require(file.isFile && file.length() > 0L) {
+            appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable)
+        }
+        stopInternal()
         if (!requestFocus()) {
             stop()
             return false
