@@ -386,4 +386,5 @@
     <string name="wrapped_activity_peak">Hai ascoltato soprattutto di %1$s (%2$d%% del tempo registrato).</string>
     <string name="wrapped_archive_title">I miei Wrappeds</string>
     <string name="wrapped_archive_missing">Questa edizione Wrapped non è disponibile.</string>
+    <string name="statistics_top_tracks">Brani principali</string>
 </resources>
