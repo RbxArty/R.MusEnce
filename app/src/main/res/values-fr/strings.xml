@@ -391,4 +391,15 @@
     <string name="statistics_comparison_previous">Période précédente</string>
     <string name="statistics_comparison_top_track">Morceau principal</string>
     <string name="statistics_comparison_top_artist">Artiste principal</string>
+    <string name="music_search_open">Rechercher en ligne</string>
+    <string name="music_search_title">Recherche musicale en ligne</string>
+    <string name="music_search_description">Recherche de la musique dans le catalogue Audius, écoute-la en ligne ou ajoute-la à ta bibliothèque.</string>
+    <string name="music_search_hint">Titre ou artiste</string>
+    <string name="music_search_button">Rechercher</string>
+    <string name="music_search_empty">Aucun morceau disponible à la lecture.</string>
+    <string name="music_search_failed">Impossible de charger les résultats. Réessaie plus tard.</string>
+    <string name="music_search_results">%1$d résultats</string>
+    <string name="music_search_added">Ajouté : %1$s</string>
+    <string name="music_search_play">Lire</string>
+    <string name="music_search_add">Ajouter à la bibliothèque</string>
 </resources>
