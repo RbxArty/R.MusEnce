@@ -386,4 +386,5 @@
     <string name="wrapped_activity_peak">Am meisten hast du am %1$s gehört (%2$d%% der erfassten Zeit).</string>
     <string name="wrapped_archive_title">Meine Wrappeds</string>
     <string name="wrapped_archive_missing">Diese Wrapped-Ausgabe ist nicht verfügbar.</string>
+    <string name="statistics_top_tracks">Top-Titel</string>
 </resources>
