@@ -292,7 +292,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var uniqueDeviceCount by remember { mutableStateOf<Long?>(null) }
     var installCountLoading by remember { mutableStateOf(true) }
     var uniqueDeviceCountLoading by remember { mutableStateOf(true) }
-    var statsRefreshing by remember { mutableStateOf(true) }
+    var statsRefreshing by remember { mutableStateOf(false) }
     var statsRefreshKey by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
     var accountMenuExpanded by remember { mutableStateOf(false) }
