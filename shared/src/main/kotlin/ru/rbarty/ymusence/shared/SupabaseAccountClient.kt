@@ -168,9 +168,40 @@ class SupabaseAccountClient(
     }
 
     fun loadListeningHistory(session: AccountSession): String? {
-        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_stats" +
+        // Prefer the day-partitioned store. Each response is capped to a small
+        // page, so restoring a long history never depends on one huge JSONB row.
+        val days = JsonObject()
+        val pageSize = 50
+        var offset = 0
+        while (true) {
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days" +
+                "?select=day,history_day&user_id=eq.${urlEncode(session.userId)}" +
+                "&order=day.asc&limit=$pageSize&offset=$offset"
+            val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                val day = row.get("day")?.takeUnless { it.isJsonNull }?.asString ?: return@forEach
+                val dayJson = row.get("history_day")?.takeUnless { it.isJsonNull } ?: return@forEach
+                days.add(day, dayJson)
+            }
+            if (rows.size() < pageSize) break
+            offset += rows.size()
+        }
+        if (days.size() > 0) {
+            return JsonObject().apply {
+                addProperty("format", "rmusence-listening-history")
+                addProperty("version", 1)
+                add("history", JsonObject().apply { add("days", days) })
+            }.toString()
+        }
+
+        // Compatibility with accounts that have not yet been migrated.
+        val legacyUrl = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_stats" +
             "?select=history&user_id=eq.${urlEncode(session.userId)}&limit=1"
-        val response = requestRaw(url, "GET", null, session.accessToken, readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS)
+        val response = requestRaw(
+            legacyUrl, "GET", null, session.accessToken,
+            readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS
+        )
         val rows = JsonParser.parseString(response).asJsonArray
         if (rows.size() == 0) return null
         return gson.toJson(rows[0].asJsonObject.get("history"))
