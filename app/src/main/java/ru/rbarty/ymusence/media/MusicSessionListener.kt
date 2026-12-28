@@ -64,6 +64,7 @@ class MusicSessionListener : NotificationListenerService() {
     // an explicit return to PLAYING even when Android reuses the same MediaSession.
     private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverObservedMissingPackages = ConcurrentHashMap.newKeySet<String>()
+    private val takeoverObservedPausedPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
     // External PAUSED sessions are accepted only after this process has observed
     // that package actively playing. This prevents Android-restored stale sessions
@@ -83,6 +84,7 @@ class MusicSessionListener : NotificationListenerService() {
         ).orEmpty().isNotEmpty()
         takeoverPausedPackages.clear()
         takeoverObservedMissingPackages.clear()
+        takeoverObservedPausedPackages.clear()
         takeoverSuppressedAt.clear()
         preferences.edit().remove("takeover_paused_packages").apply()
         if (hadPersistedLocks) {
@@ -105,6 +107,7 @@ class MusicSessionListener : NotificationListenerService() {
     private fun markTakeoverPaused(packageName: String) {
         takeoverPausedPackages.add(packageName)
         takeoverObservedMissingPackages.remove(packageName)
+        takeoverObservedPausedPackages.remove(packageName)
         takeoverSuppressedAt[packageName] = System.currentTimeMillis()
         persistTakeoverPausedPackages()
     }
@@ -118,6 +121,14 @@ class MusicSessionListener : NotificationListenerService() {
                 takeoverObservedMissingPackages.add(pkg)
                 return@forEach
             }
+            val packageStates = packageSessions.mapNotNull { it.playbackState?.state }.toSet()
+            if (packageStates.any { it in setOf(
+                    PlaybackState.STATE_PAUSED,
+                    PlaybackState.STATE_STOPPED,
+                    PlaybackState.STATE_NONE
+                ) }) {
+                takeoverObservedPausedPackages.add(pkg)
+            }
             val isActiveAgain = packageSessions.any { controller ->
                 controller.playbackState?.state in setOf(
                     PlaybackState.STATE_PLAYING,
@@ -125,14 +136,21 @@ class MusicSessionListener : NotificationListenerService() {
                     PlaybackState.STATE_CONNECTING
                 )
             }
+            val observedPauseOrRemoval = takeoverObservedPausedPackages.contains(pkg) ||
+                takeoverObservedMissingPackages.contains(pkg)
             val suppressionAgeMs = System.currentTimeMillis() - (takeoverSuppressedAt[pkg] ?: 0L)
-            if (isActiveAgain && suppressionAgeMs >= EXTERNAL_RESUME_UNLOCK_DELAY_MS &&
+            // Do not unlock merely because the old session ignored pause and still
+            // reports PLAYING. Require an observed paused/stopped state or removal,
+            // followed by a fresh active state from the user.
+            if (isActiveAgain && observedPauseOrRemoval &&
+                suppressionAgeMs >= EXTERNAL_RESUME_UNLOCK_DELAY_MS &&
                 !PersonalLibraryPlaybackController.isBuiltInPlaybackActive()) {
                 takeoverPausedPackages.remove(pkg)
                 takeoverObservedMissingPackages.remove(pkg)
+                takeoverObservedPausedPackages.remove(pkg)
                 takeoverSuppressedAt.remove(pkg)
                 ru.rbarty.ymusence.presence.PresenceDiagnostics.record(
-                    "External takeover lock released after a new active MediaSession appeared: $pkg"
+                    "External takeover lock released after an observed pause/removal and new playback: $pkg"
                 )
             }
         }
