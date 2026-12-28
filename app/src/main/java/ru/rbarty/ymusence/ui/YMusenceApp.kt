@@ -222,8 +222,9 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 "space_grotesk", "manrope", "onest", "ibm_plex_sans" -> "modern"
                 "rubik" -> "sakura"
                 "nunito" -> "jellybean"
+                "monospace" -> "mainframe"
                 "inter", "modern", "tempo", "sakura", "jellybean", "8bit", "mainframe",
-                "journal", "headbang", "serif", "monospace", "yandex_music" -> savedFamily
+                "journal", "headbang", "serif", "yandex_music" -> savedFamily
                 else -> "inter"
             }
         )
