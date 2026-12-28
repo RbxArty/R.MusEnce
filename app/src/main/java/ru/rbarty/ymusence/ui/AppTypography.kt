@@ -23,14 +23,14 @@ private val ManropeFamily = variableFont(R.font.manrope)
 private val RubikFamily = variableFont(R.font.rubik)
 private val OnestFamily = variableFont(R.font.onest)
 private val NunitoFamily = variableFont(R.font.nunito)
-private val SpaceGroteskFamily = variableFont(R.font.space_grotesk)
+private val IbmPlexSansFamily = variableFont(R.font.ibm_plex_sans)
 
 internal fun appFontFamily(id: String): FontFamily = when (id) {
     "manrope" -> ManropeFamily
     "rubik" -> RubikFamily
     "onest" -> OnestFamily
     "nunito" -> NunitoFamily
-    "space_grotesk" -> SpaceGroteskFamily
+    "ibm_plex_sans" -> IbmPlexSansFamily
     else -> InterFamily
 }
 
