@@ -64,12 +64,12 @@ internal object HiddenUiItems {
 }
 
 @Composable
-internal fun HideableUiSection(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun HideableUiSection(title: String, modifier: Modifier = Modifier, stableKey: String = title, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val page = LocalCurrentPage.current
     val hiddenItems by HiddenUiItems.observe(context).collectAsState()
     val canHide = !page.startsWith("settings")
-    val itemKey = HiddenUiItems.key(page, title)
+    val itemKey = HiddenUiItems.key(page, stableKey)
     if (canHide && itemKey in hiddenItems) return
     Box(modifier.fillMaxWidth()) {
         content()
