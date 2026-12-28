@@ -247,6 +247,19 @@ class SupabaseAccountClient(
         return gson.toJson(rows[0].asJsonObject.get("history_day"))
     }
 
+    /** Splits an exported history backup into bounded per-day uploads. */
+    fun saveListeningHistoryAsDays(session: AccountSession, historyJson: String): String {
+        val history = JsonParser.parseString(historyJson).asJsonObject
+            .getAsJsonObject("history")
+        val daysObject = history?.getAsJsonObject("days")
+            ?: throw IllegalArgumentException("Listening history has no day buckets")
+        val days = linkedMapOf<String, String>()
+        daysObject.entrySet().forEach { (day, value) ->
+            days[day] = gson.toJson(value)
+        }
+        return saveListeningHistoryDays(session, days)
+    }
+
     /** Upserts changed day buckets in small batches to keep requests bounded. */
     fun saveListeningHistoryDays(session: AccountSession, days: Map<String, String>): String {
         if (days.isEmpty()) return java.time.Instant.now().toString()
