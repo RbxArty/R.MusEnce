@@ -92,23 +92,13 @@ internal fun TypographySettingsScreen(
                 Text(stringResource(R.string.typography_size), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                 Text("${draftSize.toInt()}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
-            Slider(
-                value = draftSize,
-                onValueChange = { draftSize = it },
-                onValueChangeFinished = { onFontSizeChanged(draftSize.toInt().coerceIn(80, 140)) },
-                valueRange = 80f..140f,
-                steps = 11,
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = .28f),
-                    activeTickColor = MaterialTheme.colorScheme.onPrimary,
-                    inactiveTickColor = MaterialTheme.colorScheme.surface
-                )
-            )
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Box(
-                    Modifier.size(34.dp).clip(RoundedCornerShape(50))
+                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable {
                             val next = (draftSize.toInt() - 5).coerceAtLeast(80)
@@ -116,11 +106,24 @@ internal fun TypographySettingsScreen(
                             onFontSizeChanged(next)
                         },
                     contentAlignment = Alignment.Center
-                ) { Text("−", color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp) }
-                Text("80%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                Text("140%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                ) { Text("−", color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        stringResource(R.string.typography_preview_title),
+                        fontFamily = appFontFamily(selectedFontId),
+                        fontSize = 18.sp * previewScale,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                    Text(
+                        "80%                                      140%",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 9.sp
+                    )
+                }
                 Box(
-                    Modifier.size(34.dp).clip(RoundedCornerShape(50))
+                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable {
                             val next = (draftSize.toInt() + 5).coerceAtMost(140)
@@ -128,7 +131,29 @@ internal fun TypographySettingsScreen(
                             onFontSizeChanged(next)
                         },
                     contentAlignment = Alignment.Center
-                ) { Text("+", color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp) }
+                ) { Text("+", color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(80, 90, 100, 110, 120, 130, 140).forEach { size ->
+                    val selected = draftSize.toInt() == size
+                    Box(
+                        Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
+                            .clickable {
+                                draftSize = size.toFloat()
+                                onFontSizeChanged(size)
+                            }
+                            .padding(vertical = 7.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            size.toString(),
+                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 9.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        )
+                    }
+                }
             }
         }
         Column(
