@@ -13,6 +13,7 @@ import ru.rbarty.ymusence.sync.AndroidAccountSessionStore
 import ru.rbarty.ymusence.media.ListeningStatsStore
 import ru.rbarty.ymusence.media.PersonalMediaLibraryScreen
 import ru.rbarty.ymusence.media.PersonalMediaLibraryStore
+import ru.rbarty.ymusence.media.syncPersonalMediaLibrary
 import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
 import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
 import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
@@ -490,6 +491,27 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                     throw cancelled
                 } catch (error: Exception) {
             AppDiagnostics.record("auth", "session_refresh_failed", "exception=${error.javaClass.simpleName}")
+            showAccountFailure(context.getString(R.string.account_sync_failed), error)
+        }
+    }
+
+    // Keep the personal media library synchronized even when its screen is not opened.
+    // The sync helper serializes this with manual/library-screen sync requests.
+    LaunchedEffect(accountSession?.userId, resumeSignal) {
+        val session = accountSession ?: return@LaunchedEffect
+        try {
+            withContext(Dispatchers.IO) {
+                syncPersonalMediaLibrary(context, accountClient, session)
+            }
+            AppDiagnostics.record("library_sync", "background_sync_succeeded")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AppDiagnostics.record(
+                "library_sync",
+                "background_sync_failed",
+                "exception=${error.javaClass.simpleName}"
+            )
             showAccountFailure(context.getString(R.string.account_sync_failed), error)
         }
     }
