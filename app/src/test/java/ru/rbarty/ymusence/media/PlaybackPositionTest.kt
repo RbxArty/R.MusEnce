@@ -150,3 +150,34 @@ class PlaybackQueueCompletionTest {
         )
     }
 }
+
+
+class ListeningDeltaTest {
+    @Test
+    fun usesMediaPositionWhenCallbacksAreDelayed() {
+        assertEquals(
+            25_000L,
+            estimateListeningDeltaMs(26_000L, 10_000L, 35_000L, true)
+        )
+    }
+
+    @Test
+    fun neverCountsMoreTimeThanActuallyElapsed() {
+        assertEquals(
+            2_000L,
+            estimateListeningDeltaMs(2_000L, 10_000L, 90_000L, true)
+        )
+    }
+
+    @Test
+    fun fallsBackToSmallBoundForTrackChangesAndBackwardSeeks() {
+        assertEquals(3_000L, estimateListeningDeltaMs(20_000L, 10_000L, 0L, false))
+        assertEquals(3_000L, estimateListeningDeltaMs(20_000L, 10_000L, 5_000L, true))
+    }
+
+    @Test
+    fun handlesZeroAndNegativeClockDeltas() {
+        assertEquals(0L, estimateListeningDeltaMs(-5L, 0L, 1_000L, true))
+        assertEquals(0L, estimateListeningDeltaMs(0L, 0L, 1_000L, true))
+    }
+}
