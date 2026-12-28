@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.media
 
 import android.content.Context
+import android.media.audiofx.Visualizer
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 import ru.rbarty.ymusence.ui.LocalAppearance
 import android.util.Log
@@ -61,13 +62,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import kotlin.math.sin
+import kotlin.math.sqrt
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -512,8 +514,48 @@ internal fun PersonalLibraryVisualizer(
     modifier: Modifier = Modifier,
     isPlaying: Boolean = true,
     waveform: List<Float> = emptyList(),
-    progressFraction: Float = 0f
+    progressFraction: Float = 0f,
+    audioSessionId: Int = 0
 ) {
+    var liveLevels by remember(audioSessionId) { mutableStateOf(emptyList<Float>()) }
+    LaunchedEffect(audioSessionId, isPlaying) {
+        if (!isPlaying || audioSessionId <= 0) {
+            liveLevels = emptyList()
+            return@LaunchedEffect
+        }
+        val effect = runCatching {
+            Visualizer(audioSessionId).apply {
+                captureSize = Visualizer.getCaptureSizeRange()[1]
+                enabled = true
+            }
+        }.getOrNull() ?: return@LaunchedEffect
+        val samples = ByteArray(effect.captureSize)
+        try {
+            while (isActive) {
+                val captured = runCatching {
+                    effect.getWaveForm(samples) == Visualizer.SUCCESS
+                }.getOrDefault(false)
+                if (captured) {
+                    liveLevels = List(fortyTwo) { bucket ->
+                        val start = bucket * samples.size / fortyTwo
+                        val end = ((bucket + 1) * samples.size / fortyTwo).coerceAtMost(samples.size)
+                        if (end <= start) 0.05f else {
+                            var energy = 0.0
+                            for (index in start until end) {
+                                val value = (samples[index].toInt() - 128) / 128.0
+                                energy += value * value
+                            }
+                            sqrt(energy / (end - start)).toFloat().coerceIn(0.05f, 1f)
+                        }
+                    }
+                }
+                delay(55)
+            }
+        } finally {
+            runCatching { effect.enabled = false }
+            runCatching { effect.release() }
+        }
+    }
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val isRMusEnceTheme = LocalAppearance.current == "cosmic"
@@ -526,17 +568,15 @@ internal fun PersonalLibraryVisualizer(
     )
     val progress = progressFraction.coerceIn(0f, 1f)
     Canvas(modifier = modifier) {
-        val count = fortyTwo
-        val slot = size.width / count
+        val slot = size.width / fortyTwo
         val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
         val centerY = size.height / 2f
-        for (i in 0 until count) {
-            // Heights come from decoded PCM samples of this track, not a random
-            // sine-wave animation. The moving highlight follows real playback time.
-            val envelope = waveform.getOrNull(i)?.coerceIn(.04f, 1f) ?: .08f
+        for (i in 0 until fortyTwo) {
+            val envelope = (liveLevels.getOrNull(i) ?: waveform.getOrNull(i))
+                ?.coerceIn(.04f, 1f) ?: .08f
             val barHeight = (size.height * .88f * envelope).coerceAtLeast(3.dp.toPx())
             val x = i * slot + (slot - barWidth) / 2f
-            val played = (i + .5f) / count <= progress
+            val played = (i + .5f) / fortyTwo <= progress
             drawRoundRect(
                 brush = gradient,
                 topLeft = Offset(x, centerY - barHeight / 2f),
