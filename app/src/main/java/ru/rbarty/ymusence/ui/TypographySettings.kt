@@ -73,7 +73,7 @@ internal fun TypographySettingsScreen(
                             Text("Aa Бб 123", color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = appFontFamily(id), fontSize = 17.sp)
                         }
                     }
-                    if (rowChoices.size == 1) Spacer(Modifier.weight(1f))
+                    if (rowChoices.size == 1 && !compactLayout) Spacer(Modifier.weight(1f))
                 }
             }
         }
