@@ -54,7 +54,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $function$
 declare
     v_user_id uuid := auth.uid();
 begin
@@ -71,7 +71,7 @@ begin
 
     return jsonb_build_object('deleted', true);
 end;
-$;
+$function$;
 
 revoke all on function public.rmusence_delete_my_cloud_data() from public, anon;
 grant execute on function public.rmusence_delete_my_cloud_data() to authenticated;

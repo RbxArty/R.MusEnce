@@ -1764,9 +1764,11 @@ when (page) {
                                                                                         .clickable {
                                                                                             if (selectedTheme == "light") {
                                                                                                 lightAccent = colorValue
+                                                                                                lightAccentInput = themeColorHex(colorValue)
                                                                                                 themePrefs.edit().putLong("lightAccent", colorValue).apply()
                                                                                             } else {
                                                                                                 darkAccent = colorValue
+                                                                                                darkAccentInput = themeColorHex(colorValue)
                                                                                                 themePrefs.edit().putLong("darkAccent", colorValue).apply()
                                                                                             }
                                                                                         },
