@@ -93,24 +93,24 @@ private val SGlass: Color @Composable get() = Glass
      }
    }
  }
- if(period=="year"||period=="all") StatPanel(stringResource(R.string.statistics_activity_year)){ActivityCalendar(live.days,selectedDate){selectedDate=it}}
+ if(period=="year"||period=="all") StatPanel("activity_year", stringResource(R.string.statistics_activity_year)){ActivityCalendar(live.days,selectedDate){selectedDate=it}}
  ListeningHistoryBackupControls()
  if(stats.timeMs>0L||stats.plays>0) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
-   if(stats.timeMs>0L) StatTile(stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f))
-   if(stats.plays>0) StatTile(stringResource(R.string.statistics_plays),stats.plays.toString(),Modifier.weight(1f))
+   if(stats.timeMs>0L) StatTile("total_time",stringResource(R.string.statistics_total_time),formatTime(stats.timeMs),Modifier.weight(1f))
+   if(stats.plays>0) StatTile("plays",stringResource(R.string.statistics_plays),stats.plays.toString(),Modifier.weight(1f))
  }
  if(stats.tracks>0||stats.artists.isNotEmpty()) Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){
-   if(stats.tracks>0) StatTile(stringResource(R.string.statistics_unique_tracks),stats.tracks.toString(),Modifier.weight(1f))
-   if(stats.artists.isNotEmpty()) StatTile(stringResource(R.string.statistics_artists),stats.artists.size.toString(),Modifier.weight(1f))
+   if(stats.tracks>0) StatTile("unique_tracks",stringResource(R.string.statistics_unique_tracks),stats.tracks.toString(),Modifier.weight(1f))
+   if(stats.artists.isNotEmpty()) StatTile("artists",stringResource(R.string.statistics_artists),stats.artists.size.toString(),Modifier.weight(1f))
  }
  if(stats.artists.isNotEmpty()){
-   StatPanel(stringResource(R.string.statistics_favourite_artists)){PieChart(stats.artists.associate{it.name to it.timeMs}, stringResource(R.string.statistics_other))}
-   StatPanel(stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Foreground,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
+   StatPanel("favorite_artists", stringResource(R.string.statistics_favourite_artists)){PieChart(stats.artists.associate{it.name to it.timeMs}, stringResource(R.string.statistics_other))}
+   StatPanel("top_artists_time", stringResource(R.string.statistics_top_artists_time)){stats.artists.take(10).forEachIndexed{i,a->Column(verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text("${i+1}. ${a.name}",color=Foreground,fontSize=12.sp,modifier=Modifier.weight(1f));Text(formatTime(a.timeMs),color=SMuted,fontSize=11.sp)};LinearProgressIndicator(progress={a.timeMs.toFloat()/stats.artists.first().timeMs.coerceAtLeast(1)},modifier=Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),color=SM,trackColor=Foreground.copy(alpha=.07f))}}}
  }
  if(stats.topTracksByTime.isNotEmpty()||stats.topTracksByPlays.isNotEmpty()) {
    HideableUiSection(stringResource(R.string.statistics_top_tracks)) { TopTracksPanel(stats,topTracksMode){topTracksMode=it} }
  }
- if(stats.apps.isNotEmpty()) StatPanel(stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
+ if(stats.apps.isNotEmpty()) StatPanel("by_apps", stringResource(R.string.statistics_by_apps)){PieChart(stats.apps, stringResource(R.string.statistics_other))}
  }}
 
 
@@ -193,7 +193,7 @@ private val SGlass: Color @Composable get() = Glass
      message=context.getString(if(restored) R.string.statistics_backup_imported else R.string.statistics_backup_invalid)
    }
  }
- StatPanel(stringResource(R.string.statistics_backup)){
+ StatPanel("backup", stringResource(R.string.statistics_backup)){
    Text(stringResource(R.string.statistics_backup_description),color=SMuted,fontSize=11.sp,lineHeight=16.sp)
    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
      TextButton(onClick={
