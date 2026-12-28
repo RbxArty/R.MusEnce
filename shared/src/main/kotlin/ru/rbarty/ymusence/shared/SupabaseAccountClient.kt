@@ -179,13 +179,30 @@ class SupabaseAccountClient(
         expectedUpdatedAt: String? = null
     ): UserSettingsSnapshot {
         val settings = JsonParser.parseString(settingsJson).asJsonObject
-        val requestBody = JsonObject().apply {
-            add("p_settings", settings)
-            if (expectedUpdatedAt.isNullOrBlank()) add("p_expected_updated_at", com.google.gson.JsonNull.INSTANCE)
-            else addProperty("p_expected_updated_at", expectedUpdatedAt)
-        }
         val url = "${projectUrl.trimEnd('/')}/rest/v1/rpc/rmusence_compare_and_set_user_settings"
-        val response = request(url, "POST", requestBody, session.accessToken)
+        val response = if (expectedUpdatedAt.isNullOrBlank()) {
+            // The first snapshot has no version yet. Prefer the one-argument
+            // compatibility RPC so PostgREST does not have to resolve a JSON null
+            // across overloaded signatures. Older deployments may expose only the
+            // two-argument function, so fall back only when that signature is absent.
+            val initialBody = JsonObject().apply { add("p_settings", settings) }
+            try {
+                request(url, "POST", initialBody, session.accessToken)
+            } catch (error: SupabaseRequestException) {
+                if (error.serverCode != "PGRST202") throw error
+                val legacyBody = JsonObject().apply {
+                    add("p_settings", settings)
+                    add("p_expected_updated_at", com.google.gson.JsonNull.INSTANCE)
+                }
+                request(url, "POST", legacyBody, session.accessToken)
+            }
+        } else {
+            val versionedBody = JsonObject().apply {
+                add("p_settings", settings)
+                addProperty("p_expected_updated_at", expectedUpdatedAt)
+            }
+            request(url, "POST", versionedBody, session.accessToken)
+        }
         val row = response.asJsonArray.firstOrNull()?.asJsonObject
             ?: throw UserSettingsConflictException()
         return UserSettingsSnapshot(
