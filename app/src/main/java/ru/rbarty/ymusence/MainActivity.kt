@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
         }
         refreshListenerAccess()
         setContent {
-            var appVisible by remember { mutableStateOf(true) }
+            var appVisible by remember { mutableStateOf(false) }
             var offlinePrompt by remember { mutableStateOf(false) }
             var retryToken by remember { mutableStateOf(0) }
             var startupStatus by remember { mutableStateOf(getString(R.string.ui_startup_local)) }
