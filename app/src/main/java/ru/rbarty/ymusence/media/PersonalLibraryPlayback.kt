@@ -160,7 +160,10 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         stopInternal()
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
         require(file.isFile) { appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable) }
-        requestFocus()
+        if (!requestFocus()) {
+            stop()
+            return
+        }
         // Audio focus asks well-behaved players to yield. Explicitly pause any
         // remaining active music sessions as a fallback for players that ignore it.
         MusicSessionListener.pauseExternalSessionsForBuiltInPlayback()
@@ -266,7 +269,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val current = _state.value ?: return
         val media = player ?: return
         if (!prepared || runCatching { media.isPlaying }.getOrDefault(false)) return
-        requestFocus()
+        if (!requestFocus()) return
         media.start()
         _state.value = current.copy(isPlaying = true)
         publishMediaSession(current.track, true, current.positionMs, current.durationMs)
@@ -380,7 +383,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         )
     }
 
-    private fun requestFocus() {
+    private fun requestFocus(): Boolean {
         val attributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -390,9 +393,13 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             .setOnAudioFocusChangeListener(focusListener)
             .setWillPauseWhenDucked(true)
             .build()
-        focusRequest = request
         val result = audioManager.requestAudioFocus(request)
-        check(result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { appContext.getString(ru.rbarty.ymusence.R.string.playback_audio_focus_unavailable) }
+        if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            focusRequest = null
+            return false
+        }
+        focusRequest = request
+        return true
     }
 
     private fun abandonFocus() {
