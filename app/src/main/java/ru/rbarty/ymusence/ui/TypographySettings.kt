@@ -39,7 +39,9 @@ internal fun TypographySettingsScreen(
         "rubik" to stringResource(R.string.font_family_rubik),
         "onest" to stringResource(R.string.font_family_onest),
         "nunito" to stringResource(R.string.font_family_nunito),
-        "ibm_plex_sans" to stringResource(R.string.font_family_ibm_plex_sans),\n        "serif" to stringResource(R.string.font_family_serif),\n        "monospace" to stringResource(R.string.font_family_monospace)
+        "ibm_plex_sans" to stringResource(R.string.font_family_ibm_plex_sans),
+        "serif" to stringResource(R.string.font_family_serif),
+        "monospace" to stringResource(R.string.font_family_monospace)
     )
     Column(
         Modifier.fillMaxWidth(),
