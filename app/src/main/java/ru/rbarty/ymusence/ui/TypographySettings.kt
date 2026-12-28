@@ -33,7 +33,9 @@ internal fun TypographySettingsScreen(
     onFontSelected: (String) -> Unit,
     onFontSizeChanged: (Int) -> Unit
 ) {
-    var draftSize by androidx.compose.runtime.remember(fontSizePercent) { androidx.compose.runtime.mutableStateOf(fontSizePercent.toFloat()) }
+    var draftSize by androidx.compose.runtime.remember(fontSizePercent) {
+        androidx.compose.runtime.mutableFloatStateOf(fontSizePercent.coerceIn(80, 140).toFloat())
+    }
     val previewScale = draftSize / 100f
     val choices = listOf(
         "inter" to stringResource(R.string.font_family_inter),
@@ -46,7 +48,7 @@ internal fun TypographySettingsScreen(
         "monospace" to stringResource(R.string.font_family_monospace)
     )
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Column(
@@ -74,7 +76,7 @@ internal fun TypographySettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Text(label, fontFamily = appFontFamily(id), color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-                            Text("Aa Бб 123", color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = appFontFamily(id), fontSize = 17.sp)
+                            Text("Aa Бб 123", color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = appFontFamily(id), fontSize = 18.sp)
                         }
                     }
                     if (rowChoices.size == 1) Spacer(Modifier.weight(1f))
@@ -85,76 +87,48 @@ internal fun TypographySettingsScreen(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surface)
                 .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f), RoundedCornerShape(18.dp))
-                .padding(15.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+                .padding(horizontal = 15.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.typography_size), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                Text("${draftSize.toInt()}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.typography_size), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("${draftSize.toInt()}%", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             }
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable {
-                            val next = (draftSize.toInt() - 5).coerceAtLeast(80)
-                            draftSize = next.toFloat()
-                            onFontSizeChanged(next)
-                        },
-                    contentAlignment = Alignment.Center
-                ) { Text("−", color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp) }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        stringResource(R.string.typography_preview_title),
-                        fontFamily = appFontFamily(selectedFontId),
-                        fontSize = 18.sp * previewScale,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                    Text(
-                        "80%                                      140%",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 9.sp
-                    )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SizeStepButton("−", enabled = draftSize > 80f) {
+                    draftSize = (draftSize - 5f).coerceAtLeast(80f)
+                    onFontSizeChanged(draftSize.toInt())
                 }
-                Box(
-                    Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable {
-                            val next = (draftSize.toInt() + 5).coerceAtMost(140)
-                            draftSize = next.toFloat()
-                            onFontSizeChanged(next)
-                        },
-                    contentAlignment = Alignment.Center
-                ) { Text("+", color = MaterialTheme.colorScheme.onSurface, fontSize = 23.sp) }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(80, 90, 100, 110, 120, 130, 140).forEach { size ->
-                    val selected = draftSize.toInt() == size
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
-                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
-                            .clickable {
-                                draftSize = size.toFloat()
-                                onFontSizeChanged(size)
-                            }
-                            .padding(vertical = 7.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            size.toString(),
-                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 9.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                        )
-                    }
+                Slider(
+                    value = draftSize,
+                    onValueChange = { draftSize = it.coerceIn(80f, 140f) },
+                    onValueChangeFinished = { onFontSizeChanged(draftSize.toInt()) },
+                    valueRange = 80f..140f,
+                    steps = 11,
+                    modifier = Modifier.weight(1f),
+                    colors = SliderDefaults.colors(
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                )
+                SizeStepButton("+", enabled = draftSize < 140f) {
+                    draftSize = (draftSize + 5f).coerceAtMost(140f)
+                    onFontSizeChanged(draftSize.toInt())
                 }
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("80%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+                Text("140%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
+            }
+            Text(
+                stringResource(R.string.typography_preview_title),
+                fontFamily = appFontFamily(selectedFontId),
+                fontSize = 18.sp * previewScale,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
         }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
@@ -171,8 +145,23 @@ internal fun TypographySettingsScreen(
                 Text("Aa Bb Cc · Аа Бб Вв · 0123456789", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp * previewScale)
             }
         }
-        TextButton(onClick = { draftSize = 100f; onFontSelected("inter"); onFontSizeChanged(100) }, modifier = Modifier.align(Alignment.End)) {
+        TextButton(
+            onClick = { draftSize = 100f; onFontSelected("inter"); onFontSizeChanged(100) },
+            modifier = Modifier.align(Alignment.End)
+        ) {
             Text(stringResource(R.string.typography_reset))
         }
+    }
+}
+
+@Composable
+private fun SizeStepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(34.dp).clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(label, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .4f), fontSize = 20.sp)
     }
 }
