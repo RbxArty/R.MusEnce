@@ -224,7 +224,53 @@ private val SGlass: Color @Composable get() = Glass
     }
 }
 @Composable private fun EmptyStats()=Text(stringResource(R.string.statistics_empty),color=SMuted,fontSize=12.sp)
-@Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=when(LocalAppearance.current){ "cosmic" -> listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70)); "light" -> listOf(Color(0xFF5B21B6),Color(0xFFC026D3),Color(0xFFE11D48),Color(0xFF0E7490),Color(0xFF65A30D),Color(0xFFD97706)); else -> listOf(Color(0xFFA78BFA),Color(0xFFF472B6),Color(0xFFFB7185),Color(0xFF67E8F9),Color(0xFFA3E635),Color(0xFFFBBF24))};val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Foreground,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=2);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
+@Composable
+private fun PieChart(v: Map<String, Long>, otherLabel: String) {
+    val colors = when (LocalAppearance.current) {
+        "cosmic" -> listOf(SV, SM, SR, Color(0xFF9B63F0), Color(0xFFC64A9D), Color(0xFFE06A70))
+        "light" -> listOf(Color(0xFF5B21B6), Color(0xFFC026D3), Color(0xFFE11D48), Color(0xFF0E7490), Color(0xFF65A30D), Color(0xFFD97706))
+        else -> listOf(Color(0xFFA78BFA), Color(0xFFF472B6), Color(0xFFFB7185), Color(0xFF67E8F9), Color(0xFFA3E635), Color(0xFFFBBF24))
+    }
+    val sorted = v.entries.filter { it.value > 0L }.sortedByDescending { it.value }
+    if (sorted.isEmpty()) {
+        EmptyStats()
+        return
+    }
+    val top = sorted.take(5).map { it.key to it.value.toDouble() }.toMutableList()
+    val rest = sorted.drop(5).sumOf { it.value.toDouble() }
+    if (rest > 0.0) top.add(otherLabel to rest)
+    val total = top.sumOf { it.second }.takeIf { it.isFinite() && it > 0.0 } ?: 1.0
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Canvas(Modifier.size(112.dp)) {
+            var angle = -90f
+            top.forEachIndexed { index, entry ->
+                val sweep = ((entry.second / total) * 360.0).toFloat().coerceIn(0f, 360f)
+                if (sweep > 0f && sweep.isFinite()) {
+                    drawArc(
+                        colors[index % colors.size],
+                        angle,
+                        sweep,
+                        false,
+                        topLeft = Offset.Zero,
+                        size = Size(size.width, size.height),
+                        style = Stroke(17.dp.toPx(), cap = StrokeCap.Butt)
+                    )
+                    angle = (angle + sweep).coerceAtMost(270f)
+                }
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            top.forEachIndexed { index, entry ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(colors[index % colors.size], RoundedCornerShape(2.dp)))
+                    Spacer(Modifier.width(5.dp))
+                    Text(entry.first, color = Foreground, fontSize = 10.sp, modifier = Modifier.weight(1f), maxLines = 2)
+                    Text("${((entry.second / total) * 100.0).toInt().coerceIn(0, 100)}%", color = SMuted, fontSize = 10.sp)
+                }
+            }
+        }
+    }
+}
 @Composable private fun activityHeatBrush(alpha: Float): Brush = if (LocalAppearance.current == "cosmic") Brush.linearGradient(listOf(SV.copy(alpha = alpha), SM.copy(alpha = alpha), SR.copy(alpha = alpha))) else Brush.linearGradient(listOf(SV.copy(alpha = alpha)))
 
 @Composable private fun ActivityCalendar(days:List<DayStat>,selectedDate:String?,onDateSelected:(String)->Unit){
