@@ -110,7 +110,7 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
 }
 
 @Composable
-internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false) {
+internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false, onHome: () -> Unit) {
     var page by remember(snapshot.year, archived) { mutableIntStateOf(0) }
     val pageCount = 5
     Column(
@@ -192,8 +192,8 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                 Text(stringResource(R.string.wrapped_previous))
             }
             Text("${page + 1}/$pageCount", color=Muted, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
-            TextButton(onClick = { page = (page + 1).coerceAtMost(pageCount - 1) }, enabled = page < pageCount - 1) {
-                Text(stringResource(R.string.wrapped_next))
+            TextButton(onClick = { if (page == pageCount - 1) onHome() else page++ }) {
+                Text(stringResource(if (page == pageCount - 1) R.string.home_tab else R.string.wrapped_next))
             }
         }
     }
@@ -270,21 +270,17 @@ private fun WrappedActivitySection(activityByHour: List<Long>) {
 
 @Composable
 private fun WrappedMetric(id: String, label: String, value: String, modifier: Modifier) {
-    HideableUiSection(label, modifier, "wrapped_metric_$id") {
-        Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(17.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(17.dp)).padding(13.dp), verticalArrangement=Arrangement.spacedBy(5.dp)) {
+    Column(modifier.background(Glass, RoundedCornerShape(17.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(17.dp)).padding(13.dp), verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Text(label, color=Muted, fontSize=9.sp)
             Text(value, color=Foreground, fontSize=21.sp, fontWeight=FontWeight.Bold)
-        }
     }
 }
 
 @Composable
 private fun WrappedSection(id: String, title: String, content: @Composable ColumnScope.() -> Unit) {
-    HideableUiSection(title, stableKey = "wrapped_section_" + id) {
-        Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().background(Glass, RoundedCornerShape(18.dp)).border(1.dp, standardThemeOutline(), RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Text(title, color=Foreground, fontSize=12.sp, fontWeight=FontWeight.Bold)
             content()
-        }
     }
 }
 
