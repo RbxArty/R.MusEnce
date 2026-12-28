@@ -88,8 +88,8 @@
     <string name="statistics_plays">RIPRODUZIONI</string>
     <string name="statistics_empty">Nessun dato di ascolto. Riproduci musica per creare la tua cronologia.</string>
     <string name="statistics_today">Oggi</string>
-    <string name="statistics_week">7 giorni</string>
-    <string name="statistics_month">30 giorni</string>
+    <string name="statistics_week">Questa settimana</string>
+    <string name="statistics_month">Questo mese</string>
     <string name="statistics_year">Anno</string>
     <string name="statistics_all_time">Da sempre</string>
     <string name="app_tagline">La tua presenza. La tua atmosfera.</string>
