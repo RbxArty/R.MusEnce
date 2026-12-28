@@ -2539,7 +2539,7 @@ private fun ImageKeyPreview(value: String) {
 
 @Composable
 private fun FeatureCard(title: String, description: String, symbol: String, tag: String, onClick: () -> Unit) {
-    HideableUiSection(title) {
+    HideableUiSection(title, stableKey = "feature_" + symbol) {
     val largeFontScale = LocalDensity.current.fontScale >= 1.1f
     val cardModifier = Modifier.fillMaxWidth()
         .background(surfaceGradient(listOf(Color(0xCC28133C), Color(0xCC171126), Color(0xCC3B122D))), RoundedCornerShape(21.dp))
