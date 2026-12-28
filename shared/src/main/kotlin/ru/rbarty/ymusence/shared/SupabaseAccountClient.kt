@@ -510,7 +510,7 @@ class SupabaseAccountClient(
     private fun urlEncode(value: String) = URLEncoder.encode(value, "UTF-8")
 
     companion object {
-        private const val HISTORY_TRANSFER_TIMEOUT_MS = 90_000
+        private const val HISTORY_TRANSFER_TIMEOUT_MS = 120_000
         const val REDIRECT_URI = "rmusence://auth/callback"
         private const val PROJECT_URL = "https://jkhzyymsmdtrziithhyf.supabase.co"
         private const val PUBLISHABLE_KEY = "sb_publishable_H82hbVmw9FM1WI26cgp4Sg_1rRBH7lJ"
