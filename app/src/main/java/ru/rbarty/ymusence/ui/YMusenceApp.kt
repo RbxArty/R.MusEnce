@@ -247,7 +247,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         )
     }
     var lightAccent by remember { val stored = themePrefs.getLong("lightAccent", 0xFF000000L); mutableLongStateOf(if (stored == 0xFFFFFFFFL) 0xFF7135C8L else stored) }
-    var darkAccent by remember { val stored = themePrefs.getLong("darkAccent", 0xFFFFFFFFL); mutableLongStateOf(if (stored == 0xFFB38AFFL) 0xFFFFFFFFL else stored) }
+    var darkAccent by remember { val stored = themePrefs.getLong("darkAccent", 0xFF9A35FFL); mutableLongStateOf(if (stored == 0xFFB38AFFL || stored == 0xFF000000L) 0xFF9A35FFL else stored) }
     val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L, 0xFF000000L, 0xFFFFFFFFL)
     val effectiveTheme = when (selectedTheme) {
         "system" -> if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
@@ -805,7 +805,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 else -> lightAccent
             }
             darkAccent = when {
-                remoteDarkAccent == 0xFFB38AFFL -> 0xFFFFFFFFL
+                remoteDarkAccent == 0xFFB38AFFL || remoteDarkAccent == 0xFF000000L -> 0xFF9A35FFL
                 remoteDarkAccent in 0xFF000000L..0xFFFFFFFFL -> remoteDarkAccent
                 else -> darkAccent
             }
@@ -1636,7 +1636,7 @@ when (page) {
                                                                 Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_accent_color), color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                                                 val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
                                                                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                                                    accentPalette.filter { selectedTheme != "light" || it != 0xFFFFFFFFL }.chunked(4).forEach { rowColors ->
+                                                                    accentPalette.filter { (effectiveTheme != "light" || it != 0xFFFFFFFFL) && (effectiveTheme != "dark" || it != 0xFF000000L) }.chunked(4).forEach { rowColors ->
                                                                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                                                             rowColors.forEach { colorValue ->
                                                                                 Box(
