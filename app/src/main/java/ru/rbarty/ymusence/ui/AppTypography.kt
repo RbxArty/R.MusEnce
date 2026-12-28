@@ -34,6 +34,7 @@ private val HeadbangFamily = FontFamily(Font(R.font.russo_one, FontWeight.Normal
 private val SerifFamily = FontFamily(Font(R.font.yeseva_one, FontWeight.Normal))
 
 internal fun appFontFamily(id: String): FontFamily = when (id) {
+    "system" -> FontFamily.Default
     // Current style presets.
     "modern", "golos_text" -> ModernFamily
     "tempo", "oswald" -> TempoFamily
