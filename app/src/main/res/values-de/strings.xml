@@ -391,4 +391,15 @@
     <string name="statistics_comparison_previous">Vorheriger Zeitraum</string>
     <string name="statistics_comparison_top_track">Top-Titel</string>
     <string name="statistics_comparison_top_artist">Top-Künstler</string>
+    <string name="music_search_open">Online suchen</string>
+    <string name="music_search_title">Online-Musiksuche</string>
+    <string name="music_search_description">Suche Musik im Audius-Katalog, spiele sie online ab oder füge sie deiner Mediathek hinzu.</string>
+    <string name="music_search_hint">Titel oder Künstler</string>
+    <string name="music_search_button">Suchen</string>
+    <string name="music_search_empty">Keine abspielbaren Titel gefunden.</string>
+    <string name="music_search_failed">Suchergebnisse konnten nicht geladen werden. Versuche es später erneut.</string>
+    <string name="music_search_results">%1$d Ergebnisse</string>
+    <string name="music_search_added">Hinzugefügt: %1$s</string>
+    <string name="music_search_play">Abspielen</string>
+    <string name="music_search_add">Zur Mediathek</string>
 </resources>
