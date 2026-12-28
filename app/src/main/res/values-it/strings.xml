@@ -324,4 +324,8 @@
     <string name="ui_player_previous">Brano precedente</string>
     <string name="ui_player_next">Brano successivo</string>
     <string name="account_sign_in_label">Accesso all’account R.MusEnce</string>
+    <string name="ui_player_collapse">Riduci il lettore</string>
+    <string name="ui_player_seek">Posizione nel brano</string>
+    <string name="ui_lyrics_expand">Espandi il testo</string>
+    <string name="ui_lyrics_collapse">Esci dal testo a schermo intero</string>
 </resources>

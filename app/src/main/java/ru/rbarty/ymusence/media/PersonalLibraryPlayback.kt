@@ -523,6 +523,7 @@ internal fun PersonalLibraryFullPlayerScreen(
     var showLyrics by remember { mutableStateOf(false) }
     var lyricsFullscreen by remember { mutableStateOf(false) }
     val unknownArtist = stringResource(ru.rbarty.ymusence.R.string.library_unknown_artist)
+    val collapseDescription = stringResource(ru.rbarty.ymusence.R.string.ui_player_collapse)
     val artworkScale by animateFloatAsState(
         targetValue = if (state.isPlaying) 1f else 0.94f,
         animationSpec = tween(380, easing = FastOutSlowInEasing),
@@ -547,7 +548,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                     androidx.compose.foundation.layout.Box(
                         Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
-                            .clickable(onClick = onCollapse),
+                            .clickable(onClick = onCollapse)
+                            .semantics { contentDescription = collapseDescription },
                         contentAlignment = Alignment.Center
                     ) { LibraryHeaderIcon("collapse", Muted) }
                     Text(
@@ -588,7 +590,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                 androidx.compose.foundation.layout.Box(
                     Modifier.size(40.dp).clip(RoundedCornerShape(13.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f))
-                        .clickable(onClick = onCollapse),
+                        .clickable(onClick = onCollapse)
+                            .semantics { contentDescription = collapseDescription },
                     contentAlignment = Alignment.Center
                 ) { LibraryHeaderIcon("collapse", Muted) }
                 Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_now), color = Foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)

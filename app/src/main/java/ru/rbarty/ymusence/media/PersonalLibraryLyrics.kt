@@ -46,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.withContext
@@ -310,6 +312,10 @@ internal fun PersonalLibraryLyricsPanel(
                 )
             }
             if (onToggleFullscreen != null) {
+                val fullscreenDescription = androidx.compose.ui.res.stringResource(
+                    if (fullScreen) ru.rbarty.ymusence.R.string.ui_lyrics_collapse
+                    else ru.rbarty.ymusence.R.string.ui_lyrics_expand
+                )
                 Text(
                     if (fullScreen) "↙" else "⛶",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -317,6 +323,7 @@ internal fun PersonalLibraryLyricsPanel(
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.size(34.dp).clip(RoundedCornerShape(9.dp))
                         .clickable(onClick = onToggleFullscreen)
+                        .semantics { contentDescription = fullscreenDescription }
                         .padding(3.dp)
                 )
             }

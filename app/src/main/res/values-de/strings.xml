@@ -324,4 +324,8 @@
     <string name="ui_player_previous">Vorheriger Titel</string>
     <string name="ui_player_next">Nächster Titel</string>
     <string name="account_sign_in_label">Bei R.MusEnce anmelden</string>
+    <string name="ui_player_collapse">Player minimieren</string>
+    <string name="ui_player_seek">Titelposition</string>
+    <string name="ui_lyrics_expand">Liedtext vergrößern</string>
+    <string name="ui_lyrics_collapse">Vollbild-Liedtext schließen</string>
 </resources>

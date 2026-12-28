@@ -313,4 +313,8 @@
     <string name="ui_player_previous">Предыдущий трек</string>
     <string name="ui_player_next">Следующий трек</string>
     <string name="account_sign_in_label">Вход в аккаунт R.MusEnce</string>
+    <string name="ui_player_collapse">Свернуть плеер</string>
+    <string name="ui_player_seek">Перемотка трека</string>
+    <string name="ui_lyrics_expand">Развернуть текст песни</string>
+    <string name="ui_lyrics_collapse">Выйти из полноэкранного режима текста</string>
 </resources>

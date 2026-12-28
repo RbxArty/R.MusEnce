@@ -316,4 +316,8 @@
     <string name="ui_player_previous">Previous track</string>
     <string name="ui_player_next">Next track</string>
     <string name="account_sign_in_label">R.MusEnce account sign-in</string>
+    <string name="ui_player_collapse">Collapse player</string>
+    <string name="ui_player_seek">Seek through track</string>
+    <string name="ui_lyrics_expand">Expand lyrics</string>
+    <string name="ui_lyrics_collapse">Exit fullscreen lyrics</string>
 </resources>
