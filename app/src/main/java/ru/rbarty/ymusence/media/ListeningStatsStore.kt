@@ -145,11 +145,21 @@ object ListeningStatsStore {
         val archive = runCatching {
             JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
         }.getOrElse { JSONObject() }
-        val previousYear = currentYear - 1
-        if (!archive.has(previousYear.toString())) {
-            archive.put(previousYear.toString(), wrappedToJson(buildWrapped(previousYear)))
-            prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
+        val days = root.optJSONObject("days") ?: JSONObject()
+        val completedYears = mutableSetOf<Int>()
+        val keys = days.keys()
+        while (keys.hasNext()) {
+            val date = runCatching { LocalDate.parse(keys.next()) }.getOrNull() ?: continue
+            if (date.year < currentYear) completedYears += date.year
         }
+        var changed = false
+        completedYears.sorted().forEach { year ->
+            if (!archive.has(year.toString())) {
+                archive.put(year.toString(), wrappedToJson(buildWrapped(year)))
+                changed = true
+            }
+        }
+        if (changed) prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
     }
 
     fun archivedWrappedYears(): List<Int> = synchronized(lock) {
