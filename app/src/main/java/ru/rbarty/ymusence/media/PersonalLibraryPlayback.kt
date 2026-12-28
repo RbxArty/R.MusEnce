@@ -158,8 +158,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
 
     fun play(track: PersonalLibraryTrack) {
         stopInternal()
+        val streamUrl = track.streamUrl?.takeIf { it.startsWith("https://") }
         val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
-        require(file.isFile) { appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable) }
+        require(streamUrl != null || (track.localFileName.isNotBlank() && file.isFile)) {
+            appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable)
+        }
         requestFocus()
         // Audio focus asks well-behaved players to yield. Explicitly pause any
         // remaining active music sessions as a fallback for players that ignore it.
@@ -210,7 +213,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             true
         }
         try {
-            next.setDataSource(file.absolutePath)
+            if (streamUrl != null) next.setDataSource(streamUrl) else next.setDataSource(file.absolutePath)
             next.prepareAsync()
         } catch (error: Exception) {
             stop()
