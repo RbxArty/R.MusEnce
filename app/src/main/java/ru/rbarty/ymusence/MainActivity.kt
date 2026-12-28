@@ -63,8 +63,7 @@ class MainActivity : ComponentActivity() {
             var retryToken by remember { mutableStateOf(0) }
             var startupStatus by remember { mutableStateOf(getString(R.string.ui_startup_local)) }
 
-            // Local stores are initialized before Compose. Verify the actual cloud
-            // endpoint separately; Android's network flag alone is not enough.
+            // Initialize local stores first; cloud health is checked only when a cloud feature is used.
             LaunchedEffect(retryToken) {
                 appVisible = false
                 offlinePrompt = false
@@ -96,12 +95,7 @@ class MainActivity : ComponentActivity() {
                 val connectionLooksUnreliable = !hasInternetCapability
 
                 if (connectionLooksUnreliable) {
-                    startupStatus = when {
-                        !hasInternetCapability -> getString(R.string.ui_startup_no_network)
-                        !internetValidated -> getString(R.string.ui_startup_unvalidated)
-                        bandwidthLooksWeak || probeLooksSlow -> getString(R.string.ui_startup_weak)
-                        else -> getString(R.string.ui_startup_unavailable)
-                    }
+                    startupStatus = getString(R.string.ui_startup_no_network)
                     offlinePrompt = true
                 } else {
                     startupStatus = getString(R.string.ui_startup_ready)
