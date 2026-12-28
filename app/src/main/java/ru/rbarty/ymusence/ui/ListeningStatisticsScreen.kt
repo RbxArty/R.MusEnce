@@ -227,74 +227,121 @@ private val SGlass: Color @Composable get() = Glass
 @Composable private fun PieChart(v:Map<String,Long>,otherLabel:String){val colors=when(LocalAppearance.current){ "cosmic" -> listOf(SV,SM,SR,Color(0xFF9B63F0),Color(0xFFC64A9D),Color(0xFFE06A70)); "light" -> listOf(Color(0xFF5B21B6),Color(0xFFC026D3),Color(0xFFE11D48),Color(0xFF0E7490),Color(0xFF65A30D),Color(0xFFD97706)); else -> listOf(Color(0xFFA78BFA),Color(0xFFF472B6),Color(0xFFFB7185),Color(0xFF67E8F9),Color(0xFFA3E635),Color(0xFFFBBF24))};val sorted=v.entries.sortedByDescending{it.value};val top=sorted.take(5).map{it.key to it.value}.toMutableList();val rest=sorted.drop(5).sumOf{it.value};if(rest>0)top.add(otherLabel to rest);val e=top;val total=e.sumOf{it.second}.coerceAtLeast(1).toFloat();Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Canvas(Modifier.size(112.dp)){var angle=-90f;e.forEachIndexed{i,x->val sweep=x.second/total*360;drawArc(colors[i%colors.size],angle,sweep,false,topLeft=Offset.Zero,size=Size(size.width,size.height),style=Stroke(17.dp.toPx(),cap=StrokeCap.Butt));angle+=sweep}};Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){e.forEachIndexed{i,x->Row(verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(8.dp).background(colors[i%colors.size],RoundedCornerShape(2.dp)));Spacer(Modifier.width(5.dp));Text(x.first,color=Foreground,fontSize=10.sp,modifier=Modifier.weight(1f),maxLines=2);Text("${(x.second*100/total).toInt()}%",color=SMuted,fontSize=10.sp)}}}}}
 @Composable private fun activityHeatBrush(alpha: Float): Brush = if (LocalAppearance.current == "cosmic") Brush.linearGradient(listOf(SV.copy(alpha = alpha), SM.copy(alpha = alpha), SR.copy(alpha = alpha))) else Brush.linearGradient(listOf(SV.copy(alpha = alpha)))
 
-@Composable private fun ActivityCalendar(days:List<DayStat>,selectedDate:String?,onDateSelected:(String)->Unit){
- val values=days.associate{it.date to it.timeMs}
- val today=LocalDate.now()
- val start=today.minusDays(364).with(java.time.DayOfWeek.MONDAY)
- val dates=(0 until 371).map{start.plusDays(it.toLong())}
- val weeks=dates.chunked(7)
- val max=values.values.maxOrNull()?.coerceAtLeast(1)?:1
- val cell=14.dp
- val gap=3.dp
- val columnWidth=cell+gap
- val scrollState=androidx.compose.foundation.rememberScrollState()
- val locale=LocalConfiguration.current.locales[0]
- val monthLabels=weeks.mapIndexedNotNull{index,week->
-   week.firstOrNull{it.dayOfMonth==1}?.let{index to it.month.getDisplayName(java.time.format.TextStyle.SHORT,locale)}
- }
- Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
-   Row(verticalAlignment=Alignment.CenterVertically){
-     Spacer(Modifier.width(36.dp))
-     Row(Modifier.horizontalScroll(scrollState)){
-       Box(Modifier.width(columnWidth*weeks.size).height(17.dp)){
-         monthLabels.forEach{(index,label)->
-           Text(label,color=SMuted,fontSize=9.sp,modifier=Modifier.offset(x=columnWidth*index).width(38.dp),maxLines=1)
-         }
-       }
-     }
-   }
-   Row(verticalAlignment=Alignment.Top){
-     Column(Modifier.width(36.dp).height(cell*7+gap*6),verticalArrangement=Arrangement.spacedBy(gap)){
-       listOf(R.string.statistics_weekday_mon,R.string.statistics_weekday_tue,R.string.statistics_weekday_wed,R.string.statistics_weekday_thu,R.string.statistics_weekday_fri,R.string.statistics_weekday_sat,R.string.statistics_weekday_sun).forEach{label->
-         Box(Modifier.size(width=36.dp,height=cell),contentAlignment=Alignment.CenterStart){
-           Text(stringResource(label),color=SMuted,fontSize=9.sp,maxLines=1)
-         }
-       }
-     }
-     Row(Modifier.horizontalScroll(scrollState),horizontalArrangement=Arrangement.spacedBy(gap)){
-       weeks.forEach{week->
-         Column(verticalArrangement=Arrangement.spacedBy(gap)){
-           week.forEach{date->
-             val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
-             val intensity = if (ms == 0L) 0f else (ms.toDouble() / max.toDouble()).toFloat().coerceIn(0f, 1f)
-             val alpha = if (ms == 0L) 0f else (.32f + .68f * kotlin.math.sqrt(intensity)).coerceIn(.32f, 1f)
-             val isSelected = selectedDate == date.toString()
-             Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
-               when {
-                 isSelected -> Modifier
-                   .background(activityHeatBrush(1f))
-                   .border(1.5.dp, Color.Gray, RoundedCornerShape(2.dp))
-                 ms == 0L -> Modifier
-                   .background(Color.Transparent)
-                   .border(1.dp, Color.Gray.copy(alpha = .7f), RoundedCornerShape(2.dp))
-                 else -> Modifier.background(activityHeatBrush(alpha))
-               }
-             ))
-           }
-         }
-       }
-     }
-   }
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
-     Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp)
-     Spacer(Modifier.width(4.dp))
-     listOf(.08f,.25f,.5f,.75f,1f).forEach{alpha->
-       Box(Modifier.size(10.dp).background(activityHeatBrush(alpha),RoundedCornerShape(1.dp)))
-       Spacer(Modifier.width(3.dp))
-     }
-     Text(stringResource(R.string.statistics_more),color=SMuted,fontSize=9.sp)
-   }
- }
+@Composable private fun ActivityCalendar(
+    days: List<DayStat>,
+    selectedDate: String?,
+    onDateSelected: (String) -> Unit
+) {
+    val values = days.associate { it.date to it.timeMs }
+    val today = LocalDate.now()
+    val start = today.minusDays(364).with(java.time.DayOfWeek.MONDAY)
+    val dates = (0 until 371).map { start.plusDays(it.toLong()) }
+    val weeks = dates.chunked(7)
+    val max = values.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
+    val cell = 14.dp
+    val gap = 3.dp
+    val columnWidth = cell + gap
+    // Keep month labels and day cells in one horizontal scroll container.
+    // Sharing a ScrollState between two separate horizontalScroll modifiers
+    // can attach it to multiple scrollables and crash during first composition.
+    val scrollState = androidx.compose.foundation.rememberScrollState()
+    val locale = LocalConfiguration.current.locales[0]
+    val monthLabels = weeks.mapIndexedNotNull { index, week ->
+        week.firstOrNull { it.dayOfMonth == 1 }
+            ?.let { index to it.month.getDisplayName(java.time.format.TextStyle.SHORT, locale) }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(
+                Modifier.width(36.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
+                Spacer(Modifier.height(17.dp))
+                Column(
+                    Modifier.height(cell * 7 + gap * 6),
+                    verticalArrangement = Arrangement.spacedBy(gap)
+                ) {
+                    listOf(
+                        R.string.statistics_weekday_mon,
+                        R.string.statistics_weekday_tue,
+                        R.string.statistics_weekday_wed,
+                        R.string.statistics_weekday_thu,
+                        R.string.statistics_weekday_fri,
+                        R.string.statistics_weekday_sat,
+                        R.string.statistics_weekday_sun
+                    ).forEach { label ->
+                        Box(
+                            Modifier.size(width = 36.dp, height = cell),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            Text(stringResource(label), color = SMuted, fontSize = 9.sp, maxLines = 1)
+                        }
+                    }
+                }
+            }
+            Column(Modifier.horizontalScroll(scrollState)) {
+                Box(
+                    Modifier.width(columnWidth * weeks.size).height(17.dp)
+                ) {
+                    monthLabels.forEach { (index, label) ->
+                        Text(
+                            label,
+                            color = SMuted,
+                            fontSize = 9.sp,
+                            modifier = Modifier.offset(x = columnWidth * index).width(38.dp),
+                            maxLines = 1
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    weeks.forEach { week ->
+                        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                            week.forEach { date ->
+                                val ms = if (date.isAfter(today)) 0L else values[date.toString()] ?: 0L
+                                val intensity = if (ms == 0L) 0f
+                                    else (ms.toDouble() / max.toDouble()).toFloat().coerceIn(0f, 1f)
+                                val alpha = if (ms == 0L) 0f
+                                    else (.32f + .68f * kotlin.math.sqrt(intensity)).coerceIn(.32f, 1f)
+                                val isSelected = selectedDate == date.toString()
+                                Box(
+                                    Modifier.size(cell)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .clickable(enabled = !date.isAfter(today)) {
+                                            onDateSelected(date.toString())
+                                        }
+                                        .then(
+                                            when {
+                                                isSelected -> Modifier
+                                                    .background(activityHeatBrush(1f))
+                                                    .border(1.5.dp, Color.Gray, RoundedCornerShape(2.dp))
+                                                ms == 0L -> Modifier
+                                                    .background(Color.Transparent)
+                                                    .border(1.dp, Color.Gray.copy(alpha = .7f), RoundedCornerShape(2.dp))
+                                                else -> Modifier.background(activityHeatBrush(alpha))
+                                            }
+                                        )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.statistics_less), color = SMuted, fontSize = 9.sp)
+            Spacer(Modifier.width(4.dp))
+            listOf(.08f, .25f, .5f, .75f, 1f).forEach { alpha ->
+                Box(Modifier.size(10.dp).background(activityHeatBrush(alpha), RoundedCornerShape(1.dp)))
+                Spacer(Modifier.width(3.dp))
+            }
+            Text(stringResource(R.string.statistics_more), color = SMuted, fontSize = 9.sp)
+        }
+    }
 }
 
 @Composable private fun periodName(p:String)=stringResource(when(p){"day"->R.string.statistics_today;"week"->R.string.statistics_week;"month"->R.string.statistics_month;"year"->R.string.statistics_year;else->R.string.statistics_all_time})
