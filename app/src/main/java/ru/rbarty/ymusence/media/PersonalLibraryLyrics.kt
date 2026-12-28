@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -302,14 +303,12 @@ internal fun PersonalLibraryLyricsPanel(
 
     // A backward seek must leave manual-scroll mode so the lyrics follow the
     // newly selected playback position instead of remaining on an old line.
-    LaunchedEffect(track.id) {
-        var previousPositionMs = positionMs
-        snapshotFlow { positionMs }.collect { currentPositionMs ->
-            if (currentPositionMs + 300L < previousPositionMs) {
-                manualScroll = false
-            }
-            previousPositionMs = currentPositionMs
+    var previousPositionMs by remember(track.id) { mutableLongStateOf(positionMs) }
+    LaunchedEffect(track.id, positionMs) {
+        if (positionMs + 300L < previousPositionMs) {
+            manualScroll = false
         }
+        previousPositionMs = positionMs
     }
 
     LaunchedEffect(listState) {
