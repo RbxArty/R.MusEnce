@@ -103,6 +103,7 @@ import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
@@ -1072,13 +1073,17 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         installCountLoading = true
         uniqueDeviceCountLoading = true
         try {
-            val results = withContext(Dispatchers.IO) {
-                val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
-                val devices = runCatching { accountClient.globalUserCount() }.getOrNull()
-                installs to devices
+            val results = withTimeoutOrNull(8_000L) {
+                withContext(Dispatchers.IO) {
+                    val installs = runCatching { InstallCounter.registerAndGet(installRegistrationId) }.getOrNull()
+                    val devices = runCatching { accountClient.globalUserCount() }.getOrNull()
+                    installs to devices
+                }
             }
-            installCount = results.first
-            uniqueDeviceCount = results.second
+            results?.let {
+                installCount = it.first
+                uniqueDeviceCount = it.second
+            }
         } finally {
             installCountLoading = false
             uniqueDeviceCountLoading = false
