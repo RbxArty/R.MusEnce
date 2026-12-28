@@ -228,6 +228,34 @@ private fun diagonal(colors: List<Color>): Brush {
 }
 
 @Composable
+private fun GradientColorField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    color: Long
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            label = { Text(label) },
+            colors = fieldColors()
+        )
+        Box(
+            Modifier.size(34.dp).clip(CircleShape)
+                .background(Color(color.toInt()))
+                .border(1.dp, standardThemeOutline(), CircleShape)
+        )
+    }
+}
+
+@Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Foreground,
     unfocusedTextColor = Foreground,
@@ -1750,34 +1778,7 @@ when (page) {
                                                             Spacer(Modifier.height(16.dp))
                                                             Text(stringResource(R.string.theme_custom_gradient), color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                                             Text(stringResource(R.string.theme_color_hex_hint), color = Muted, fontSize = 11.sp)
-                                                            @Composable
-                                                            fun gradientColorField(
-                                                                label: String,
-                                                                value: String,
-                                                                onValueChange: (String) -> Unit,
-                                                                color: Long
-                                                            ) {
-                                                                Row(
-                                                                    Modifier.fillMaxWidth(),
-                                                                    verticalAlignment = Alignment.CenterVertically,
-                                                                    horizontalArrangement = Arrangement.spacedBy(9.dp)
-                                                                ) {
-                                                                    OutlinedTextField(
-                                                                        value = value,
-                                                                        onValueChange = onValueChange,
-                                                                        modifier = Modifier.weight(1f),
-                                                                        singleLine = true,
-                                                                        label = { Text(label) },
-                                                                        colors = fieldColors()
-                                                                    )
-                                                                    Box(
-                                                                        Modifier.size(34.dp).clip(CircleShape)
-                                                                            .background(Color(color.toInt()))
-                                                                            .border(1.dp, standardThemeOutline(), CircleShape)
-                                                                    )
-                                                                }
-                                                            }
-                                                            gradientColorField(
+                                                            GradientColorField(
                                                                 stringResource(R.string.theme_gradient_first),
                                                                 gradientStartInput,
                                                                 { raw ->
@@ -1789,7 +1790,7 @@ when (page) {
                                                                 },
                                                                 gradientStartColor
                                                             )
-                                                            gradientColorField(
+                                                            GradientColorField(
                                                                 stringResource(R.string.theme_gradient_second),
                                                                 gradientMiddleInput,
                                                                 { raw ->
