@@ -833,6 +833,7 @@ private fun LibraryTrackProgress(
     durationMs: Long,
     onSeek: (Long) -> Unit
 ) {
+    val seekDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_seek)
     val duration = durationMs.coerceAtLeast(1L)
     val progress = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
     // Playback position is refreshed twice per second; keep interpolation short
@@ -862,6 +863,7 @@ private fun LibraryTrackProgress(
                     onSeek((change.position.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
                 }
             }
+            .semantics { contentDescription = seekDescription }
     ) {
         val centerY = size.height / 2f
         val thumbX = (size.width * animatedProgress).coerceIn(0f, size.width)
