@@ -1298,7 +1298,6 @@ when (currentPage) {
                             OnlineMusicSearchScreen(
                                 onAdded = { message ->
                                     showAccountNotice(message)
-                                    navigateBack()
                                 },
                                 onPlay = { selected ->
                                     runCatching {
