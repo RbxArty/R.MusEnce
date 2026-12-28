@@ -62,9 +62,12 @@ object AndroidAccountSessionStore {
 
     private fun key(): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        runCatching { store.getKey(KEY_ALIAS, null) as? SecretKey }.getOrNull()?.let { return it }
-        // Remove a stale/inaccessible alias before generating a replacement key.
-        runCatching { store.deleteEntry(KEY_ALIAS) }
+        // Never replace an existing alias after a transient Keystore read failure:
+        // doing so would make the already-persisted encrypted session undecryptable.
+        (store.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        if (store.containsAlias(KEY_ALIAS)) {
+            throw IllegalStateException("The existing account-session Keystore key is unavailable.")
+        }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(
             KeyGenParameterSpec.Builder(
