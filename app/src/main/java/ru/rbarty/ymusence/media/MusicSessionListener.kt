@@ -60,10 +60,8 @@ object MusicSessionState {
 class MusicSessionListener : NotificationListenerService() {
     private lateinit var sessionManager: MediaSessionManager
     private val controllers = mutableMapOf<MediaController, MediaController.Callback>()
-    // Once the built-in player takes over, keep the external package suppressed
-    // even after the built-in player closes. A stale/automatically resumed
-    // MediaSession must not restore its old Rich Presence. We only accept a
-    // later active session after Android has removed that package's old session.
+    // Suppress the session while the built-in player owns audio focus, but accept
+    // an explicit return to PLAYING even when Android reuses the same MediaSession.
     private val takeoverPausedPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverObservedMissingPackages = ConcurrentHashMap.newKeySet<String>()
     private val takeoverSuppressedAt = ConcurrentHashMap<String, Long>()
@@ -127,7 +125,8 @@ class MusicSessionListener : NotificationListenerService() {
                     PlaybackState.STATE_CONNECTING
                 )
             }
-            if (pkg in takeoverObservedMissingPackages && isActiveAgain) {
+            val suppressionAgeMs = System.currentTimeMillis() - (takeoverSuppressedAt[pkg] ?: 0L)
+            if (isActiveAgain && suppressionAgeMs >= EXTERNAL_RESUME_UNLOCK_DELAY_MS) {
                 takeoverPausedPackages.remove(pkg)
                 takeoverObservedMissingPackages.remove(pkg)
                 takeoverSuppressedAt.remove(pkg)
@@ -167,6 +166,7 @@ class MusicSessionListener : NotificationListenerService() {
     // tracking half-initialized until the user reopens the app.
     private val listenerSetupRetry = Runnable { setupTracking() }
     private val transientSessionGracePeriod = 2_000L
+    private val EXTERNAL_RESUME_UNLOCK_DELAY_MS = 1_500L
     private var sessionsListenerRegistered = false
     private var trackingActive = false
     private var screenReceiverRegistered = false
