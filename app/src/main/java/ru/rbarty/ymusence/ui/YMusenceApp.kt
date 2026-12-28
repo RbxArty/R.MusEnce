@@ -1343,30 +1343,11 @@ when (currentPage) {
                             )
                             Panel(stringResource(R.string.settings_title), accent = true, stableKey = "panel_settings_title") {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
-                                GradientButton(stringResource(R.string.player_visualizer_title)) { navigateToPage("settings_player") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
                                 GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
                                 GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
                                 GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
-                            }
-                        }
-                        "settings_player" -> {
-                            PageHeading(stringResource(R.string.player_visualizer_title), stringResource(R.string.settings_title))
-                            TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
-                            Panel(stringResource(R.string.player_visualizer_title), accent = true, stableKey = "panel_player_visualizer_title") {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(stringResource(R.string.player_visualizer_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
-                                    }
-                                    Switch(
-                                        checked = visualizerEnabled,
-                                        onCheckedChange = { enabled ->
-                                            visualizerEnabled = enabled
-                                            playerPrefs.edit().putBoolean("visualizer_enabled", enabled).apply()
-                                        }
-                                    )
-                                }
                             }
                         }
                         "settings_typography" -> {
@@ -1389,6 +1370,20 @@ when (currentPage) {
                             PageHeading(stringResource(R.string.settings_section_personalization), stringResource(R.string.settings_title))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_title), color = AccentText) }
                                                         GradientButton(stringResource(R.string.typography_title)) { navigateToPage("settings_typography") }
+                                                        Panel(stringResource(R.string.player_visualizer_title), stableKey = "panel_player_visualizer_title") {
+                                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                                    Text(stringResource(R.string.player_visualizer_description), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+                                                                }
+                                                                Switch(
+                                                                    checked = visualizerEnabled,
+                                                                    onCheckedChange = { enabled ->
+                                                                        visualizerEnabled = enabled
+                                                                        playerPrefs.edit().putBoolean("visualizer_enabled", enabled).apply()
+                                                                    }
+                                                                )
+                                                            }
+                                                        }
                                                         Panel(stringResource(R.string.language_setting_title), stableKey = "panel_language_setting_title") {
                                                             val languageChoices = listOf(
                                                                 "system" to stringResource(R.string.language_system),
