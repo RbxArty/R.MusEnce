@@ -628,6 +628,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                     val uploads = linkedMapOf<String, String>()
                     val pulled = mutableSetOf<String>()
+                    val pulls = linkedMapOf<String, String>()
 
                     // Local edits are uploaded as only the changed day JSON objects.
                     for ((day, localDayJson) in localDays) {
@@ -641,37 +642,26 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         when {
                             remoteVersion == null -> uploads[day] = localDayJson
                             localHash != previousHash -> uploads[day] = localDayJson
-                            remoteVersion != previousRemoteVersion -> {
-                                val remoteDay = withContext(Dispatchers.IO) {
-                                    accountClient.loadListeningHistoryDay(session, day)
-                                }
-                                if (!remoteDay.isNullOrBlank()) {
-                                    val restored = withContext(Dispatchers.IO) {
-                                        ListeningStatsStore.replaceHistoryDay(day, remoteDay)
-                                    }
-                                    if (!restored) error("Cloud history day $day could not be restored.")
-                                    syncPrefs.edit()
-                                        .putString(hashKey, hashHistoryValue(remoteDay))
-                                        .putString(versionKey, remoteVersion)
-                                        .apply()
-                                    pulled += day
-                                }
-                            }
+                            remoteVersion != previousRemoteVersion -> pulls[day] = remoteVersion
                             else -> Unit
                         }
                     }
 
-                    // Also fetch remote-only days (for example on a newly paired device).
+                    // Collect remote-only days first, then download all changed
+                    // days in bounded requests instead of issuing one request per day.
                     for ((day, remoteVersion) in remoteVersions) {
-                        if (day in localDays || day in pulled) continue
-                        val remoteDay = withContext(Dispatchers.IO) {
-                            accountClient.loadListeningHistoryDay(session, day)
+                        if (day !in localDays && day !in pulled) pulls.putIfAbsent(day, remoteVersion)
+                    }
+                    if (pulls.isNotEmpty()) {
+                        val remoteDays = withContext(Dispatchers.IO) {
+                            accountClient.loadListeningHistoryDays(session, pulls.keys)
                         }
-                        if (!remoteDay.isNullOrBlank()) {
+                        remoteDays.forEach { (day, remoteDay) ->
                             val restored = withContext(Dispatchers.IO) {
                                 ListeningStatsStore.replaceHistoryDay(day, remoteDay)
                             }
                             if (!restored) error("Cloud history day $day could not be restored.")
+                            val remoteVersion = pulls[day] ?: return@forEach
                             syncPrefs.edit()
                                 .putString("history_day_hash:${session.userId}:$day", hashHistoryValue(remoteDay))
                                 .putString("history_day_updated_at:${session.userId}:$day", remoteVersion)

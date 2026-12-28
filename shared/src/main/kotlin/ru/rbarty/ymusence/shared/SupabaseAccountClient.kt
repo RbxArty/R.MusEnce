@@ -247,6 +247,36 @@ class SupabaseAccountClient(
         return gson.toJson(rows[0].asJsonObject.get("history_day"))
     }
 
+    /**
+     * Downloads a bounded set of changed history days in batches. This avoids
+     * one HTTP round-trip per day when restoring a device with a long history.
+     */
+    fun loadListeningHistoryDays(session: AccountSession, requestedDays: Collection<String>): Map<String, String> {
+        val validDays = requestedDays.distinct().filter { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+        if (validDays.isEmpty()) return emptyMap()
+
+        val result = linkedMapOf<String, String>()
+        validDays.chunked(HISTORY_DAY_BATCH_SIZE).forEach { batch ->
+            val dayFilter = "in.()})"
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days" +
+                "?select=day,history_day&user_id=eq.${urlEncode(session.userId)}" +
+                "&day=${urlEncode(dayFilter)}"
+            val rows = JsonParser.parseString(
+                requestRaw(
+                    url, "GET", null, session.accessToken,
+                    readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS
+                )
+            ).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                val day = row.get("day")?.takeUnless { it.isJsonNull }?.asString ?: return@forEach
+                val historyDay = row.get("history_day")?.takeUnless { it.isJsonNull } ?: return@forEach
+                result[day] = gson.toJson(historyDay)
+            }
+        }
+        return result
+    }
+
     /** Splits an exported history backup into bounded per-day uploads. */
     fun saveListeningHistoryAsDays(session: AccountSession, historyJson: String): String {
         val history = JsonParser.parseString(historyJson).asJsonObject
@@ -278,7 +308,8 @@ class SupabaseAccountClient(
             val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days?on_conflict=user_id,day"
             requestRaw(
                 url, "POST", body, session.accessToken,
-                extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+                extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal"),
+                readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS
             )
         }
         return updatedAt
@@ -612,6 +643,7 @@ class SupabaseAccountClient(
 
     companion object {
         private const val HISTORY_TRANSFER_TIMEOUT_MS = 120_000
+        private const val HISTORY_DAY_BATCH_SIZE = 25
         const val REDIRECT_URI = "rmusence://auth/callback"
         private const val PROJECT_URL = "https://jkhzyymsmdtrziithhyf.supabase.co"
         private const val PUBLISHABLE_KEY = "sb_publishable_H82hbVmw9FM1WI26cgp4Sg_1rRBH7lJ"
