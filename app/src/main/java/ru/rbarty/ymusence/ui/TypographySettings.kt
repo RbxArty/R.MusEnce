@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -96,13 +97,38 @@ internal fun TypographySettingsScreen(
                 onValueChange = { draftSize = it },
                 onValueChangeFinished = { onFontSizeChanged(draftSize.toInt().coerceIn(80, 140)) },
                 valueRange = 80f..140f,
-                steps = 11
+                steps = 11,
+                colors = SliderDefaults.colors(
+                    thumbColor = MaterialTheme.colorScheme.primary,
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = MaterialTheme.colorScheme.outline.copy(alpha = .28f),
+                    activeTickColor = MaterialTheme.colorScheme.onPrimary,
+                    inactiveTickColor = MaterialTheme.colorScheme.surface
+                )
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { onFontSizeChanged((draftSize.toInt() - 5).coerceAtLeast(80)) }) { Text("−") }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Box(
+                    Modifier.size(34.dp).clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clickable {
+                            val next = (draftSize.toInt() - 5).coerceAtLeast(80)
+                            draftSize = next.toFloat()
+                            onFontSizeChanged(next)
+                        },
+                    contentAlignment = Alignment.Center
+                ) { Text("−", color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp) }
                 Text("80%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
                 Text("140%", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
-                TextButton(onClick = { onFontSizeChanged((draftSize.toInt() + 5).coerceAtMost(140)) }) { Text("+") }
+                Box(
+                    Modifier.size(34.dp).clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clickable {
+                            val next = (draftSize.toInt() + 5).coerceAtMost(140)
+                            draftSize = next.toFloat()
+                            onFontSizeChanged(next)
+                        },
+                    contentAlignment = Alignment.Center
+                ) { Text("+", color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp) }
             }
         }
         Column(
