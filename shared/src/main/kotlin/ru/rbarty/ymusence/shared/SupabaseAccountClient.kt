@@ -65,6 +65,8 @@ class SupabaseAccountClient(
     private val readTimeoutMs: Int = 20_000
 ) {
     private val gson = Gson()
+    private val refreshLock = Any()
+    private val refreshResults = LinkedHashMap<String, AccountSession>()
 
     /** Lightweight startup probe; does not require an authenticated user session. */
     fun checkServiceAvailability(): Boolean = runCatching {
@@ -122,12 +124,26 @@ class SupabaseAccountClient(
     }
 
     /** Refresh before expiry so background sync does not keep using an expired access token. */
-    fun refreshIfNeeded(session: AccountSession, leewaySeconds: Long = 120L): AccountSession {
-        val now = System.currentTimeMillis() / 1000L
-        return if (session.expiresAtEpochSeconds <= now + leewaySeconds) {
-            refreshSession(session.refreshToken)
-        } else session
-    }
+    fun refreshIfNeeded(session: AccountSession, leewaySeconds: Long = 120L): AccountSession =
+        synchronized(refreshLock) {
+            val now = System.currentTimeMillis() / 1000L
+            if (session.expiresAtEpochSeconds > now + leewaySeconds) return@synchronized session
+
+            // Several app jobs can notice expiry at the same time. Supabase
+            // rotates refresh tokens, so serialize refreshes and reuse the result
+            // for every coroutine still holding the same previous token.
+            val cached = refreshResults[session.refreshToken]
+            if (cached != null && cached.expiresAtEpochSeconds > now + leewaySeconds) {
+                return@synchronized cached
+            }
+            val tokenToRefresh = cached?.refreshToken ?: session.refreshToken
+            val refreshed = refreshSession(tokenToRefresh)
+            refreshResults[session.refreshToken] = refreshed
+            while (refreshResults.size > 8) {
+                refreshResults.remove(refreshResults.keys.first())
+            }
+            refreshed
+        }
 
     fun saveListeningHistory(session: AccountSession, historyJson: String) {
         val history = JsonParser.parseString(historyJson).asJsonObject
@@ -206,22 +222,33 @@ class SupabaseAccountClient(
 
     /** Lists only the signed-in user's personal media library metadata. */
     fun loadPersonalLibrary(session: AccountSession): List<CloudLibraryTrack> {
-        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks" +
-            "?select=id,title,artist,album,mime_type,storage_path,updated_at,deleted_at&user_id=eq.${urlEncode(session.userId)}&order=updated_at.desc"
-        val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
-        return rows.map { element ->
-            val row = element.asJsonObject
-            CloudLibraryTrack(
-                id = row.get("id").asString,
-                title = row.get("title").asString,
-                artist = row.get("artist").asString,
-                album = row.get("album")?.takeUnless { it.isJsonNull }?.asString,
-                mimeType = row.get("mime_type").asString,
-                storagePath = row.get("storage_path").asString,
-                updatedAt = row.get("updated_at").asString,
-                deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
-            )
+        val tracks = mutableListOf<CloudLibraryTrack>()
+        val pageSize = 500
+        var offset = 0
+        while (true) {
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_tracks" +
+                "?select=id,title,artist,album,mime_type,storage_path,updated_at,deleted_at" +
+                "&user_id=eq.${urlEncode(session.userId)}&order=id.asc&limit=$pageSize&offset=$offset"
+            val rows = JsonParser.parseString(
+                requestRaw(url, "GET", null, session.accessToken)
+            ).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                tracks += CloudLibraryTrack(
+                    id = row.get("id").asString,
+                    title = row.get("title").asString,
+                    artist = row.get("artist").asString,
+                    album = row.get("album")?.takeUnless { it.isJsonNull }?.asString,
+                    mimeType = row.get("mime_type").asString,
+                    storagePath = row.get("storage_path").asString,
+                    updatedAt = row.get("updated_at").asString,
+                    deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
+                )
+            }
+            if (rows.size() < pageSize) break
+            offset += rows.size()
         }
+        return tracks
     }
 
     /** Uploads a media object to the private account-scoped Storage bucket. */
