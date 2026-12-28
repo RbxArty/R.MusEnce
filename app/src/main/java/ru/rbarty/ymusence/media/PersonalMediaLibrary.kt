@@ -105,8 +105,11 @@ internal object PersonalMediaLibraryStore {
         streamUrl: String,
         artworkUrl: String?
     ): PersonalLibraryTrack {
-        require(streamUrl.startsWith("https://")) { "Invalid music stream URL" }
-        val id = "audius-" + UUID.randomUUID().toString()
+        require(streamUrl.startsWith("https://api.audius.co/v1/tracks/")) { "Invalid music stream URL" }
+        val remoteId = streamUrl.substringAfter("/tracks/").substringBefore("/stream")
+            .takeIf { it.isNotBlank() && it.all { character -> character.isLetterOrDigit() || character == '-' || character == '_' } }
+            ?: UUID.randomUUID().toString()
+        val id = "audius-" + remoteId
         val artworkFile = File(directory(context), "$id.jpg")
         if (!artworkUrl.isNullOrBlank() && artworkUrl.startsWith("https://")) {
             runCatching {
