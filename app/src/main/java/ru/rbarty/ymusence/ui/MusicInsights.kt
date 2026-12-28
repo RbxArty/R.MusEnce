@@ -1,7 +1,6 @@
 package ru.rbarty.ymusence.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -122,8 +121,8 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
         AnimatedContent(
             targetState = page,
             transitionSpec = {
-                (slideInHorizontally(tween(320) { it / 5 }) + fadeIn(tween(260)))
-                    .togetherWith(slideOutHorizontally(tween(240) { -it / 6 }) + fadeOut(tween(180)))
+                (slideInHorizontally(animationSpec = tween(320), initialOffsetX = { it / 5 }) + fadeIn(tween(260)))
+                    .togetherWith(slideOutHorizontally(animationSpec = tween(240), targetOffsetX = { -it / 6 }) + fadeOut(tween(180)))
             },
             label = "wrapped_story_slide"
         ) { slide ->
