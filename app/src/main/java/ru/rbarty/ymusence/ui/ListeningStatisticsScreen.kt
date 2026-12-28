@@ -114,6 +114,54 @@ private val SGlass: Color @Composable get() = Glass
  }}
 
 
+@Composable
+private fun StreakPanel(days: List<DayStat>) {
+    val streak = remember(days) { calculateListeningStreak(days) }
+    StatPanel(stringResource(R.string.statistics_streak_title)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.statistics_streak_current), color = SMuted, fontSize = 10.sp)
+                Text(stringResource(R.string.statistics_streak_days, streak.currentDays), color = Foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.statistics_streak_best), color = SMuted, fontSize = 10.sp)
+                Text(stringResource(R.string.statistics_streak_days, streak.bestDays), color = Foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.statistics_streak_active_days), color = SMuted, fontSize = 10.sp)
+                Text(streak.activeDays.toString(), color = Foreground, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            val labels = listOf(
+                R.string.statistics_weekday_mon, R.string.statistics_weekday_tue,
+                R.string.statistics_weekday_wed, R.string.statistics_weekday_thu,
+                R.string.statistics_weekday_fri, R.string.statistics_weekday_sat,
+                R.string.statistics_weekday_sun
+            )
+            val today = LocalDate.now()
+            streak.recentDays.forEachIndexed { index, active ->
+                val date = today.minusDays((6 - index).toLong())
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(
+                        Modifier.size(27.dp)
+                            .background(if (active) SM.copy(alpha = .9f) else SGlass, RoundedCornerShape(50)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(if (active) "✓" else "·", color = if (active) Color.White else SMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, LocalConfiguration.current.locales[0]),
+                        color = SMuted,
+                        fontSize = 9.sp
+                    )
+                }
+            }
+        }
+        Text(stringResource(R.string.statistics_streak_hint), color = SMuted, fontSize = 10.sp)
+    }
+}
+
 @Composable private fun TopTracksPanel(stats:StatsSnapshot,mode:String,onModeChange:(String)->Unit){
  val byTime=mode=="time"
  val tracks=if(byTime) stats.topTracksByTime else stats.topTracksByPlays
