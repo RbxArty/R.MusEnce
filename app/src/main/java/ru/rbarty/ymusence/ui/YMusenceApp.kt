@@ -293,6 +293,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     var installCountLoading by remember { mutableStateOf(true) }
     var uniqueDeviceCountLoading by remember { mutableStateOf(true) }
     var statsRefreshing by remember { mutableStateOf(false) }
+    var manualStatsRefreshRequested by remember { mutableStateOf(false) }
     var statsRefreshKey by remember { mutableIntStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
     var accountMenuExpanded by remember { mutableStateOf(false) }
@@ -1064,9 +1065,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             installCountLoading = false
             uniqueDeviceCountLoading = false
             statsRefreshing = false
+            manualStatsRefreshRequested = false
             return@LaunchedEffect
         }
-        statsRefreshing = true
+        statsRefreshing = manualStatsRefreshRequested
         installCountLoading = true
         uniqueDeviceCountLoading = true
         try {
@@ -1081,6 +1083,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             installCountLoading = false
             uniqueDeviceCountLoading = false
             statsRefreshing = false
+            manualStatsRefreshRequested = false
         }
     }
 
@@ -1454,7 +1457,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 Spacer(Modifier.height(15.dp))
                 PullToRefreshBox(
                     isRefreshing = statsRefreshing,
-                    onRefresh = { if (!statsRefreshing) statsRefreshKey++ },
+                    onRefresh = {
+                        if (!statsRefreshing) {
+                            manualStatsRefreshRequested = true
+                            statsRefreshKey++
+                        }
+                    },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 ) {
                     Column(
