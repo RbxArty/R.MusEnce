@@ -149,7 +149,7 @@ internal object PersonalMediaLibraryStore {
             .replace('_', ' ')
     )
 
-    private fun parseTrackName(title: String, artist: String, filename: String): Pair<String, String> {
+    private fun parseTrackName(context: Context, title: String, artist: String, filename: String): Pair<String, String> {
         val cleanTitle = cleanTrackName(title)
         val cleanArtist = cleanTrackName(artist)
         val cleanFile = cleanTrackName(filename)
@@ -207,7 +207,7 @@ internal object PersonalMediaLibraryStore {
         }.getOrNull()
         runCatching { retriever.release() }
         val (resolvedTitle, resolvedArtist) = parseTrackName(
-            metadata?.first.orEmpty(), metadata?.second.orEmpty(), displayName
+            context, metadata?.first.orEmpty(), metadata?.second.orEmpty(), displayName
         )
         val resolvedAlbum = cleanOptionalTrackMetadata(metadata?.third)
         if (resolvedArtist.isNotBlank()) {
