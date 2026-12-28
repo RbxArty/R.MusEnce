@@ -86,7 +86,13 @@
     <string name="account_google_sign_in">Continuer avec Google</string>
     <string name="account_sign_out">Se déconnecter</string>
     <string name="global_tab">Statistiques globales</string>
-    <string name="statistics_overview">APERÇU DE L’ÉCOUTE</string>
+        <string name="statistics_streak_title">Séries d’écoute</string>
+    <string name="statistics_streak_current">Série actuelle</string>
+    <string name="statistics_streak_best">Meilleure série</string>
+    <string name="statistics_streak_active_days">Jours actifs</string>
+    <string name="statistics_streak_days">%1$d jours</string>
+    <string name="statistics_streak_hint">Une journée compte après au moins 5 minutes d’écoute.</string>
+<string name="statistics_overview">APERÇU DE L’ÉCOUTE</string>
     <string name="statistics_total_time">DURÉE TOTALE</string>
     <string name="statistics_plays">ÉCOUTES</string>
     <string name="statistics_empty">Aucune donnée d’écoute pour le moment. Lance de la musique pour créer ton historique.</string>
