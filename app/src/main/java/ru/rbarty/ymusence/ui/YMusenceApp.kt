@@ -601,7 +601,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     fun applyPortableSettings(json: String) {
         val remote = org.json.JSONObject(json)
         applyingCloudSettings = true
-        selectedTheme = remote.optString("theme", selectedTheme).takeIf { it in setOf("light", "dark", "cosmic") } ?: "cosmic"
+        selectedTheme = remote.optString("theme", selectedTheme)
+            .takeIf { it in setOf("system", "light", "dark", "cosmic") } ?: selectedTheme
         lightAccent = remote.optLong("lightAccent", lightAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: lightAccent
         darkAccent = remote.optLong("darkAccent", darkAccent).takeIf { it in 0xFF000000L..0xFFFFFFFFL } ?: darkAccent
         themePrefs.edit()
