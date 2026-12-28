@@ -346,4 +346,6 @@
     <string name="font_family_onest">Onest</string>
     <string name="font_family_nunito">Nunito</string>
     <string name="font_family_space_grotesk">Space Grotesk</string>
+    <string name="wrapped_next">Suivant</string>
+    <string name="wrapped_previous">Retour</string>
 </resources>
