@@ -257,7 +257,7 @@ class SupabaseAccountClient(
 
         val result = linkedMapOf<String, String>()
         validDays.chunked(HISTORY_DAY_BATCH_SIZE).forEach { batch ->
-            val dayFilter = "in.()})"
+            val dayFilter = "in.(${batch.joinToString(",")})"
             val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days" +
                 "?select=day,history_day&user_id=eq.${urlEncode(session.userId)}" +
                 "&day=${urlEncode(dayFilter)}"
