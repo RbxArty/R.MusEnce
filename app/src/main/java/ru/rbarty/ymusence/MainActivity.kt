@@ -61,18 +61,18 @@ class MainActivity : ComponentActivity() {
             var appVisible by remember { mutableStateOf(false) }
             var offlinePrompt by remember { mutableStateOf(false) }
             var retryToken by remember { mutableStateOf(0) }
-            var startupStatus by remember { mutableStateOf("Подготавливаем локальные данные…") }
+            var startupStatus by remember { mutableStateOf(getString(R.string.ui_startup_local)) }
 
             // Local stores are initialized before Compose. Verify the actual cloud
             // endpoint separately; Android's network flag alone is not enough.
             LaunchedEffect(retryToken) {
                 appVisible = false
                 offlinePrompt = false
-                startupStatus = "Подготавливаем локальные данные…"
+                startupStatus = getString(R.string.ui_startup_local)
                 val startedAt = android.os.SystemClock.elapsedRealtime()
                 delay(500L)
 
-                startupStatus = "Проверяем подключение к интернету…"
+                startupStatus = getString(R.string.ui_startup_network)
                 val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
                 val network = connectivity.activeNetwork
                 val capabilities = network?.let(connectivity::getNetworkCapabilities)
@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
                     (downstreamKbps > 0 && downstreamKbps < 1_000) ||
                         (upstreamKbps > 0 && upstreamKbps < 256)
 
-                startupStatus = "Проверяем доступность онлайн-сервисов…"
+                startupStatus = getString(R.string.ui_startup_services)
                 val probeStartedAt = android.os.SystemClock.elapsedRealtime()
                 val cloudAvailable = if (hasInternetCapability) {
                     withContext(Dispatchers.IO) {
@@ -114,14 +114,14 @@ class MainActivity : ComponentActivity() {
 
                 if (connectionLooksUnreliable) {
                     startupStatus = when {
-                        !hasInternetCapability -> "Не обнаружено активного подключения к интернету"
-                        !internetValidated -> "Интернет пока не подтверждён системой"
-                        bandwidthLooksWeak || probeLooksSlow -> "Соединение медленное или нестабильное"
-                        else -> "Онлайн-сервисы временно не отвечают"
+                        !hasInternetCapability -> getString(R.string.ui_startup_no_network)
+                        !internetValidated -> getString(R.string.ui_startup_unvalidated)
+                        bandwidthLooksWeak || probeLooksSlow -> getString(R.string.ui_startup_weak)
+                        else -> getString(R.string.ui_startup_unavailable)
                     }
                     offlinePrompt = true
                 } else {
-                    startupStatus = "Готово"
+                    startupStatus = getString(R.string.ui_startup_ready)
                     appVisible = true
                 }
             }
@@ -245,7 +245,7 @@ private fun StartupLoadingSurface(
                 }
                 Text("R.MusEnce", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Bold)
                 Text(
-                    if (offline) "Не удалось подключиться к онлайн-сервисам" else "Подготавливаем приложение",
+                    if (offline) androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_startup_offline_title) else androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_startup_preparing),
                     color = Color(0xFFD8C9EA),
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center
@@ -265,7 +265,7 @@ private fun StartupLoadingSurface(
                     )
                 } else {
                     Text(
-                        "Можно продолжить без сети. Локальная медиатека и сохранённые настройки останутся доступны; онлайн-функции подключатся позже.",
+                        androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_startup_offline_body),
                         color = Color(0xFFB9A6D0),
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center
@@ -274,12 +274,12 @@ private fun StartupLoadingSurface(
                         onClick = onContinueOffline,
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF842BFF)),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Продолжить офлайн", color = Color.White) }
+                    ) { Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_startup_offline_continue), color = Color.White) }
                     Button(
                         onClick = onRetry,
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White.copy(alpha = .10f)),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Повторить попытку", color = Color.White) }
+                    ) { Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_startup_retry), color = Color.White) }
                 }
             }
         }
