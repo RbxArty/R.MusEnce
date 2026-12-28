@@ -169,6 +169,15 @@ class SupabaseAccountClient(
         return gson.toJson(rows[0].asJsonObject.get("history"))
     }
 
+    /** Lightweight change check; avoids downloading the full JSON history every sync cycle. */
+    fun loadListeningHistoryUpdatedAt(session: AccountSession): String? {
+        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_stats" +
+            "?select=updated_at&user_id=eq.${urlEncode(session.userId)}&limit=1"
+        val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+        if (rows.size() == 0) return null
+        return rows[0].asJsonObject.get("updated_at")?.takeUnless { it.isJsonNull }?.asString
+    }
+
     /**
      * Stores account-level application preferences. Device permissions and
      * per-device app allowlists must never be included in this JSON object.
