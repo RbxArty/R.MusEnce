@@ -244,7 +244,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         "system" -> if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
         else -> selectedTheme
     }
-    val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent); "dark" -> Color(darkAccent); else -> Color(0xFF9A35FF) }
+    val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent.toInt()); "dark" -> Color(darkAccent.toInt()); else -> Color(0xFF9A35FF) }
     CompositionLocalProvider(
         LocalAppearance provides effectiveTheme,
         LocalPlayerVisualizerEnabled provides visualizerEnabled,
@@ -1468,7 +1468,7 @@ when (page) {
                                                                             rowColors.forEach { colorValue ->
                                                                                 Box(
                                                                                     Modifier.size(34.dp).clip(CircleShape)
-                                                                                        .background(Color(colorValue))
+                                                                                        .background(Color(colorValue.toInt()))
                                                                                         .border(if (selectedAccent == colorValue) 3.dp else 1.dp,
                                                                                             if (selectedAccent == colorValue) Foreground else Color.White.copy(alpha = 0.35f), CircleShape)
                                                                                         .clickable {
