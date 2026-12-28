@@ -33,6 +33,7 @@ internal fun TypographySettingsScreen(
     onFontSizeChanged: (Int) -> Unit
 ) {
     var draftSize by androidx.compose.runtime.remember(fontSizePercent) { androidx.compose.runtime.mutableStateOf(fontSizePercent.toFloat()) }
+    val previewScale = draftSize / 100f
     val choices = listOf(
         "inter" to stringResource(R.string.font_family_inter),
         "manrope" to stringResource(R.string.font_family_manrope),
@@ -113,13 +114,13 @@ internal fun TypographySettingsScreen(
         ) {
             Text(stringResource(R.string.typography_preview), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             ProvideTextStyle(TextStyle(fontFamily = appFontFamily(selectedFontId))) {
-                Text(stringResource(R.string.typography_preview_title), color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.typography_preview_track), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.typography_preview_artist), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                Text("Aa Bb Cc · Аа Бб Вв · 0123456789", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                Text(stringResource(R.string.typography_preview_title), color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp * previewScale, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.typography_preview_track), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp * previewScale, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.typography_preview_artist), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp * previewScale)
+                Text("Aa Bb Cc · Аа Бб Вв · 0123456789", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp * previewScale)
             }
         }
-        TextButton(onClick = { onFontSelected("inter"); onFontSizeChanged(100) }, modifier = Modifier.align(Alignment.End)) {
+        TextButton(onClick = { draftSize = 100f; onFontSelected("inter"); onFontSizeChanged(100) }, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(R.string.typography_reset))
         }
     }
