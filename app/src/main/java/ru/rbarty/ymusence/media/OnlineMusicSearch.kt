@@ -243,43 +243,75 @@ private fun normalizeSearch(value: String): String =
 
 private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     val normalized = normalizeSearch(query)
-    val words = normalized.split(" ").filter { it.isNotBlank() }
-    // Search both the exact phrase and useful token permutations. Audius exposes a
-    // dedicated autocomplete endpoint that indexes tracks across the catalog.
-    val variants = (listOf(query, normalized, words.reversed().joinToString(" ")) +
-        words.filter { it.length >= 3 }).filter { it.isNotBlank() }.distinct().take(6)
-    val found = mutableListOf<AudiusSearchTrack>()
-    var succeeded = false
-    var failure: Exception? = null
+    val parts = query.split(Regex("\\s*[-—–:]\\s*"))
+        .map(::normalizeSearch).filter { it.isNotBlank() }.distinct()
+    // A query written as "artist — track" or "track — artist" is treated
+    // as two fields instead of being expanded into unrelated one-word searches.
+    val titleHint = parts.minByOrNull { it.length }.orEmpty()
+    val artistHint = parts.maxByOrNull { it.length }.orEmpty()
+    val variants = buildList {
+        add(query.trim())
+        if (parts.size >= 2) {
+            add("$titleHint $artistHint")
+            add("$artistHint $titleHint")
+            add(titleHint)
+            add(artistHint)
+        } else {
+            add(normalized)
+        }
+    }.filter { it.isNotBlank() }.distinct().take(5)
+
     val responses = coroutineScope {
         variants.map { variant ->
             async {
                 try {
-                    val trackSearch = requestAudius(variant, autocomplete = false)
-                    val autocomplete = runCatching { requestAudius(variant, autocomplete = true) }.getOrDefault(emptyList())
-                    Result.success(trackSearch + autocomplete)
+                    Result.success(requestAudius(variant, autocomplete = false))
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (e: Exception) {
-                    Result.failure<List<AudiusSearchTrack>>(e)
+                } catch (error: Exception) {
+                    Result.failure<List<AudiusSearchTrack>>(error)
                 }
             }
         }.map { it.await() }
     }
-    for (response in responses) {
+
+    val found = mutableListOf<AudiusSearchTrack>()
+    var succeeded = false
+    var failure: Exception? = null
+    responses.forEach { response ->
         response.onSuccess { found.addAll(it); succeeded = true }
             .onFailure { failure = it as? Exception }
     }
     if (!succeeded) throw failure ?: IllegalStateException("Music search failed")
-    return found.distinctBy { it.id }.sortedByDescending { track ->
+
+    val titleTokens = titleHint.split(" ").filter { it.length >= 2 }
+    val artistTokens = artistHint.split(" ").filter { it.length >= 2 }
+    fun score(track: AudiusSearchTrack): Int {
         val title = normalizeSearch(track.title)
         val artist = normalizeSearch(track.artist)
-        val combined = "$title $artist"
-        (if (title == normalized) 100 else 0) +
-            (if (artist == normalized) 90 else 0) +
-            (if (combined.contains(normalized)) 50 else 0) +
-            words.count { combined.contains(it) } * 10
+        var points = 0
+        if (titleHint.isNotBlank() && title == titleHint) points += 240
+        if (artistHint.isNotBlank() && artist == artistHint) points += 200
+        if (titleHint.isNotBlank() && title.contains(titleHint)) points += 100
+        if (artistHint.isNotBlank() && artist.contains(artistHint)) points += 90
+        titleTokens.forEach { token ->
+            if (title.split(" ").any { it == token }) points += 35
+            else if (title.contains(token)) points += 18
+        }
+        artistTokens.forEach { token ->
+            if (artist.split(" ").any { it == token }) points += 30
+            else if (artist.contains(token)) points += 15
+        }
+        return points
     }
+
+    return found.distinctBy { it.id }
+        .map { it to score(it) }
+        .filter { (_, points) -> parts.size < 2 || points >= 65 }
+        .sortedWith(compareByDescending<Pair<AudiusSearchTrack, Int>> { it.second }
+            .thenBy { it.first.title.lowercase(java.util.Locale.ROOT) })
+        .take(100)
+        .map { it.first }
 }
 
 private suspend fun requestAudius(query: String, autocomplete: Boolean): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
