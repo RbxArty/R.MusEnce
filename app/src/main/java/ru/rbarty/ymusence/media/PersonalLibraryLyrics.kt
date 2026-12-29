@@ -541,10 +541,19 @@ internal fun PersonalLibraryVisualizer(
     }
     // Use the live frequency spectrum, not a decoded track waveform. A track
     // waveform resembles a voice-message scrubber and does not react to sound.
-    var spectrum by remember(audioSessionId) { mutableStateOf(List(32) { 0.035f }) }
+    var spectrum by remember { mutableStateOf(List(32) { 0.035f }) }
+    var targetSpectrum by remember { mutableStateOf(List(32) { 0.035f }) }
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            spectrum = spectrum.zip(targetSpectrum) { current, target ->
+                current + (target - current) * (if (target > current) 0.22f else 0.12f)
+            }
+            delay(16)
+        }
+    }
     LaunchedEffect(audioSessionId, isPlaying) {
         if (!isPlaying || audioSessionId <= 0) {
-            spectrum = List(32) { 0.035f }
+            targetSpectrum = List(32) { 0.035f }
             return@LaunchedEffect
         }
         val effect = runCatching {
@@ -561,7 +570,7 @@ internal fun PersonalLibraryVisualizer(
                     val half = fft.size / 2
                     val minBin = 1
                     val maxBin = (half - 1).coerceAtLeast(minBin + 1)
-                    spectrum = List(32) { index ->
+                    targetSpectrum = List(32) { index ->
                         val fraction = index / 32f
                         val low = (minBin * (maxBin.toFloat() / minBin).pow(fraction)).toInt().coerceIn(minBin, maxBin)
                         val high = (minBin * (maxBin.toFloat() / minBin).pow((index + 1) / 32f))
@@ -575,7 +584,7 @@ internal fun PersonalLibraryVisualizer(
                             count++
                         }
                         val average = if (count == 0) 0.0 else magnitude / count
-                        ((log10(1.0 + average) / log10(129.0)) * 1.65)
+                        ((log10(1.0 + average) / log10(182.0)) * 0.92)
                             .toFloat().coerceIn(0.035f, 1f)
                     }
                 }
@@ -599,18 +608,18 @@ internal fun PersonalLibraryVisualizer(
     Canvas(modifier = modifier) {
         val bars = 32
         val slot = size.width / bars
-        val barWidth = (slot * .58f).coerceAtLeast(2.dp.toPx())
+        val barWidth = slot * .58f
         val centerY = size.height / 2f
         for (index in 0 until bars) {
             val level = spectrum.getOrNull(index) ?: 0.035f
-            val barHeight = (size.height * .88f * level).coerceAtLeast(2.dp.toPx())
+            val barHeight = (size.height * .88f * level).coerceIn(0f, size.height)
             val x = index * slot + (slot - barWidth) / 2f
             drawRoundRect(
                 brush = gradient,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth),
-                alpha = if (isPlaying) 1f else .3f
+                alpha = 1f
             )
         }
     }
