@@ -154,15 +154,7 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.wrapped_total_minutes, snapshot.timeMs.coerceAtLeast(0L) / 60_000L), color=Color.White, fontSize=32.sp, fontWeight=FontWeight.ExtraBold)
                     if (snapshot.timeMs > 0L) {
-                        val minutes = snapshot.timeMs / 60_000L
-                        val foodTimeMinutes = 365L * 90L
-                        val foodPercent = ((minutes * 100.0) / foodTimeMinutes).roundToInt().coerceAtLeast(1)
-                        Text(
-                            stringResource(R.string.wrapped_food_fact, foodPercent),
-                            color=Color.White.copy(alpha=.82f),
-                            fontSize=11.sp,
-                            lineHeight=15.sp
-                        )
+                        WrappedOnlineFact(snapshot.year, snapshot.timeMs)
                     }
                 }
                 1 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -301,4 +293,49 @@ private fun formatWrappedTime(ms: Long): String {
     val hours = minutes / 60L
     val rest = minutes % 60L
     return if (hours > 0) "${hours} ч ${rest} мин" else "${minutes} мин"
+}
+
+@Composable
+private fun WrappedOnlineFact(year: Int, timeMs: Long) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val russian = Locale.getDefault().language == "ru"
+    val prefs = remember(context) { context.getSharedPreferences("wrapped_facts", 0) }
+    val key = "orbital_period_$year"
+    var fact by remember(year) { androidx.compose.runtime.mutableStateOf(prefs.getString(key, null)) }
+    androidx.compose.runtime.LaunchedEffect(year) {
+        if (fact == null) {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                try {
+                    val connection = java.net.URL("https://api.le-systeme-solaire.net/rest/bodies/").openConnection() as java.net.HttpURLConnection
+                    connection.connectTimeout = 5000
+                    connection.readTimeout = 5000
+                    try {
+                        val bodies = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getJSONArray("bodies")
+                        val candidates = (0 until bodies.length()).map { bodies.getJSONObject(it) }.filter {
+                            it.optBoolean("isPlanet") && it.optDouble("sideralOrbit", 0.0) > 0.0 && it.optString("englishName").isNotBlank()
+                        }
+                        candidates.randomOrNull()?.let { it.optString("englishName") + "|" + it.optDouble("sideralOrbit") }
+                    } finally { connection.disconnect() }
+                } catch (e: java.io.IOException) { null }
+                  catch (e: org.json.JSONException) { null }
+            }
+            if (result != null) {
+                prefs.edit().putString(key, result).apply()
+                fact = result
+            }
+        }
+    }
+    val parts = fact?.split("|")
+    val days = parts?.getOrNull(1)?.toDoubleOrNull()
+    val minutes = timeMs / 60_000.0
+    val message = if (days != null && days > 0 && days.isFinite()) {
+        val name = parts?.firstOrNull().orEmpty()
+        val percent = String.format(Locale.getDefault(), "%.3f", minutes / (days * 1440.0) * 100.0)
+        if (russian) "За это время прошло бы $percent% года на планете $name. Источник: Solar System OpenData."
+        else "Your listening time equals $percent% of a year on $name. Source: Solar System OpenData."
+    } else {
+        val hours = String.format(Locale.getDefault(), "%.1f", minutes / 60.0)
+        if (russian) "Это $hours часов непрерывной музыки." else "That's $hours hours of continuous music."
+    }
+    Text(message, color = Color.White.copy(alpha = .82f), fontSize = 11.sp, lineHeight = 15.sp)
 }
