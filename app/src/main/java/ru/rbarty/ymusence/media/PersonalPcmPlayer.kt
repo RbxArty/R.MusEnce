@@ -81,6 +81,11 @@ internal class PersonalPcmPlayer(context: Context) {
             DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf(processor)).build()
     }).build()
     private var ready = false
+    private var fallback: android.media.MediaPlayer? = null
+    private var sourceUri: Uri? = null
+    private var released = false
+    private val appContext = context.applicationContext
+    private var nativeAttributes: android.media.AudioAttributes? = null
     private var preparedListener: ((PersonalPcmPlayer) -> Unit)? = null
     private var completionListener: ((PersonalPcmPlayer) -> Unit)? = null
     private var errorListener: ((PersonalPcmPlayer, Int, Int) -> Boolean)? = null
@@ -88,33 +93,71 @@ internal class PersonalPcmPlayer(context: Context) {
         engine.setAudioAttributes(AudioAttributes.DEFAULT, false)
         engine.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
+                if (released || fallback != null) return
                 if (state == Player.STATE_READY && !ready) {
                     ready = true
                     preparedListener?.invoke(this@PersonalPcmPlayer)
                 } else if (state == Player.STATE_ENDED) completionListener?.invoke(this@PersonalPcmPlayer)
             }
             override fun onPlayerError(error: PlaybackException) {
-                errorListener?.invoke(this@PersonalPcmPlayer, error.errorCode, 0)
+                if (released || fallback != null) return
+                android.util.Log.e("PersonalPcmPlayer", "Media3 playback failed", error)
+                val uri = sourceUri
+                if (uri == null) {
+                    errorListener?.invoke(this@PersonalPcmPlayer, error.errorCode, 0)
+                    return
+                }
+                val position = engine.currentPosition.coerceAtLeast(0L)
+                val wasPlaying = engine.playWhenReady
+                val native = android.media.MediaPlayer()
+                fallback = native
+                engine.stop()
+                PersonalPcmSpectrum.clear()
+                try {
+                    nativeAttributes?.let { native.setAudioAttributes(it) }
+                    native.setOnPreparedListener {
+                        if (!released && fallback === native) {
+                            if (position > 0) native.seekTo(position.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                            if (!ready) {
+                                ready = true
+                                preparedListener?.invoke(this@PersonalPcmPlayer)
+                            } else if (wasPlaying) native.start()
+                        }
+                    }
+                    native.setOnCompletionListener { if (!released) completionListener?.invoke(this@PersonalPcmPlayer) }
+                    native.setOnErrorListener { _, what, extra ->
+                        android.util.Log.e("PersonalPcmPlayer", "Native playback failed: $what/$extra")
+                        errorListener?.invoke(this@PersonalPcmPlayer, what, extra) ?: true
+                    }
+                    native.setDataSource(appContext, uri)
+                    native.prepareAsync()
+                } catch (failure: Exception) {
+                    android.util.Log.e("PersonalPcmPlayer", "Fallback failed", failure)
+                    errorListener?.invoke(this@PersonalPcmPlayer, error.errorCode, 0)
+                }
             }
         })
     }
-    val audioSessionId get() = engine.audioSessionId
-    val duration get() = engine.duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-    val currentPosition get() = engine.currentPosition.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
-    val isPlaying get() = engine.playWhenReady && engine.playbackState != Player.STATE_ENDED
+    val audioSessionId get() = fallback?.audioSessionId ?: engine.audioSessionId
+    val duration get() = fallback?.let { runCatching { it.duration }.getOrDefault(0) } ?: engine.duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+    val currentPosition get() = fallback?.let { runCatching { it.currentPosition }.getOrDefault(0) } ?: engine.currentPosition.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+    val isPlaying get() = fallback?.let { runCatching { it.isPlaying }.getOrDefault(false) } ?: (engine.playWhenReady && engine.playbackState != Player.STATE_ENDED)
     fun setAudioAttributes(attributes: android.media.AudioAttributes) {
+        nativeAttributes = attributes
         engine.setAudioAttributes(AudioAttributes.Builder().setUsage(attributes.usage).setContentType(attributes.contentType).build(), false)
     }
     fun setOnPreparedListener(listener: (PersonalPcmPlayer) -> Unit) { preparedListener = listener }
     fun setOnCompletionListener(listener: (PersonalPcmPlayer) -> Unit) { completionListener = listener }
     fun setOnErrorListener(listener: (PersonalPcmPlayer, Int, Int) -> Boolean) { errorListener = listener }
     fun setDataSource(source: String) {
-        engine.setMediaItem(MediaItem.fromUri(if (source.startsWith("/")) Uri.fromFile(File(source)) else Uri.parse(source)))
+        val uri = if (source.startsWith("/")) Uri.fromFile(File(source)) else Uri.parse(source)
+        sourceUri = uri
+        engine.setMediaItem(MediaItem.fromUri(uri))
     }
     fun prepareAsync() = engine.prepare()
-    fun start() = engine.play()
-    fun pause() = engine.pause()
-    fun seekTo(position: Int) = engine.seekTo(position.toLong())
-    fun stop() = engine.stop()
-    fun release() { engine.release(); PersonalPcmSpectrum.clear() }
+    fun start() { fallback?.let { it.start(); return }; engine.play() }
+    fun pause() { fallback?.let { it.pause(); return }; engine.pause() }
+    fun seekTo(position: Int) { fallback?.let { it.seekTo(position); return }; engine.seekTo(position.toLong()) }
+    fun stop() { fallback?.let { runCatching { it.stop() }; return }; engine.stop() }
+    fun release() { released = true; fallback?.release(); fallback = null; engine.release(); PersonalPcmSpectrum.clear() }
 }
