@@ -96,6 +96,8 @@ internal class PersonalPcmPlayer(context: Context) {
     private var fallback: android.media.MediaPlayer? = null
     private var sourceUri: Uri? = null
     private var released = false
+    // Keep the user's playback intent separate from ExoPlayer's transient state during fallback.
+    private var playRequested = false
     private val appContext = context.applicationContext
     private var nativeAttributes: android.media.AudioAttributes? = null
     private var preparedListener: ((PersonalPcmPlayer) -> Unit)? = null
@@ -133,7 +135,7 @@ internal class PersonalPcmPlayer(context: Context) {
                             if (!ready) {
                                 ready = true
                                 preparedListener?.invoke(this@PersonalPcmPlayer)
-                            } else if (wasPlaying) native.start()
+                            } else if (playRequested || wasPlaying) native.start()
                         }
                     }
                     native.setOnCompletionListener { if (!released) completionListener?.invoke(this@PersonalPcmPlayer) }
@@ -167,9 +169,9 @@ internal class PersonalPcmPlayer(context: Context) {
         engine.setMediaItem(MediaItem.fromUri(uri))
     }
     fun prepareAsync() = engine.prepare()
-    fun start() { fallback?.let { it.start(); return }; engine.play() }
-    fun pause() { fallback?.let { it.pause(); return }; engine.pause() }
+    fun start() { playRequested = true; fallback?.let { it.start(); return }; engine.play() }
+    fun pause() { playRequested = false; fallback?.let { it.pause(); return }; engine.pause() }
     fun seekTo(position: Int) { fallback?.let { it.seekTo(position); return }; engine.seekTo(position.toLong()) }
-    fun stop() { fallback?.let { runCatching { it.stop() }; return }; engine.stop() }
-    fun release() { released = true; fallback?.release(); fallback = null; engine.release(); PersonalPcmSpectrum.clear() }
+    fun stop() { playRequested = false; fallback?.let { runCatching { it.stop() }; return }; engine.stop() }
+    fun release() { playRequested = false; released = true; fallback?.release(); fallback = null; engine.release(); PersonalPcmSpectrum.clear() }
 }

@@ -244,7 +244,10 @@ private fun normalizeSearch(value: String): String =
 private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     val normalized = normalizeSearch(query)
     val words = normalized.split(" ").filter { it.isNotBlank() }
-    val variants = listOf(query, normalized, words.reversed().joinToString(" ")).filter { it.isNotBlank() }.distinct()
+    // Search both the exact phrase and useful token permutations. Audius exposes a
+    // dedicated autocomplete endpoint that indexes tracks across the catalog.
+    val variants = (listOf(query, normalized, words.reversed().joinToString(" ")) +
+        words.filter { it.length >= 3 }).filter { it.isNotBlank() }.distinct().take(6)
     val found = mutableListOf<AudiusSearchTrack>()
     var succeeded = false
     var failure: Exception? = null
@@ -252,7 +255,9 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         variants.map { variant ->
             async {
                 try {
-                    Result.success(requestAudius(variant))
+                    val trackSearch = requestAudius(variant, autocomplete = false)
+                    val autocomplete = runCatching { requestAudius(variant, autocomplete = true) }.getOrDefault(emptyList())
+                    Result.success(trackSearch + autocomplete)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
@@ -277,9 +282,13 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     }
 }
 
-private suspend fun requestAudius(query: String): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
+private suspend fun requestAudius(query: String, autocomplete: Boolean): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
     val encoded = URLEncoder.encode(query, "UTF-8")
-    val endpoint = "https://api.audius.co/v1/tracks/search?query=$encoded&limit=100&app_name=RMusEnce"
+    val endpoint = if (autocomplete) {
+        "https://api.audius.co/v1/search/autocomplete?query=$encoded&kind=tracks&limit=100&app_name=RMusEnce"
+    } else {
+        "https://api.audius.co/v1/tracks/search?query=$encoded&limit=100&app_name=RMusEnce"
+    }
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     connection.requestMethod = "GET"
     connection.connectTimeout = 9000

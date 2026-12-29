@@ -469,7 +469,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         if (loginPromptHandled && backgroundPromptHandled) showMusicAccessDialog = true
     }
 
-    LaunchedEffect(resumeSignal, authCallbackVersion) {
+    // OAuth exchange is driven by the durable callback marker, not every ON_RESUME.
+    // Otherwise a lifecycle resume can cancel an in-flight PKCE exchange and its finally block
+    // can consume the one-time code before the exchange has completed.
+    LaunchedEffect(authCallbackVersion) {
         val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
         val callbackError = authPrefs.getString("callback_error", null)
         if (!callbackError.isNullOrBlank()) {
