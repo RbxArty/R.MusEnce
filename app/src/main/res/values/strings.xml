@@ -408,4 +408,5 @@
     <string name="theme_gradient_second">Middle colour</string>
     <string name="theme_gradient_third">End colour</string>
     <string name="theme_color_hex_hint">Enter a hex colour such as #AABBCC.</string>
+    <string name="wrapped_go_home">Home</string>
 </resources>

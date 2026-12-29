@@ -118,7 +118,7 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
 }
 
 @Composable
-internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false) {
+internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false, onHome: () -> Unit) {
     var page by remember(snapshot.year, archived) { mutableIntStateOf(0) }
     val pageCount = 5
     Column(
@@ -192,8 +192,8 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                 Text(stringResource(R.string.wrapped_previous))
             }
             Text("${page + 1}/$pageCount", color=Muted, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
-            TextButton(onClick = { page = (page + 1).coerceAtMost(pageCount - 1) }, enabled = page < pageCount - 1) {
-                Text(stringResource(R.string.wrapped_next))
+            TextButton(onClick = { if (page == pageCount - 1) onHome() else page++ }) {
+                Text(stringResource(if (page == pageCount - 1) R.string.wrapped_go_home else R.string.wrapped_next))
             }
         }
     }

@@ -403,4 +403,5 @@
     <string name="theme_gradient_second">Mittlere Farbe</string>
     <string name="theme_gradient_third">Letzte Farbe</string>
     <string name="theme_color_hex_hint">HEX-Farbcode eingeben, z. B. #AABBCC.</string>
+    <string name="wrapped_go_home">Zur Startseite</string>
 </resources>
