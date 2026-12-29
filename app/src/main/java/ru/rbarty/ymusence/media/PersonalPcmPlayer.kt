@@ -26,7 +26,12 @@ private class SpectrumProcessor : BaseAudioProcessor() {
     private var count = 0
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
+    private var lastAnalysisNs = 0L
     override fun queueInput(inputBuffer: ByteBuffer) {
+        // Spectrum analysis must never interrupt the audio pipeline.
+        try {
+        val now = System.nanoTime()
+        if (now - lastAnalysisNs >= 45_000_000L) {
         val copy = inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
         val channels = inputAudioFormat.channelCount.coerceAtLeast(1)
         while (copy.remaining() >= channels * 2) {
@@ -66,11 +71,18 @@ private class SpectrumProcessor : BaseAudioProcessor() {
                     (ln(1 + peak * 150) / ln(25.0)).toFloat().coerceIn(0.035f, 0.95f)
                 }
                 count = 0
+                lastAnalysisNs = now
+                break
             }
+        }
+        }
+        } catch (error: Exception) {
+            count = 0
+            android.util.Log.w("PersonalPcmPlayer", "Spectrum analysis failed", error)
         }
         replaceOutputBuffer(inputBuffer.remaining()).put(inputBuffer).flip()
     }
-    override fun onFlush() { count = 0; PersonalPcmSpectrum.clear() }
+    override fun onFlush() { count = 0; lastAnalysisNs = 0L; PersonalPcmSpectrum.clear() }
 }
 
 @UnstableApi
