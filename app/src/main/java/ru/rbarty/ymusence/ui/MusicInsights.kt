@@ -361,7 +361,7 @@ private fun WrappedOnlineFact(year: Int, timeMs: Long) {
     }
 
     val article = remember(factJson) {
-        runCatching { factJson?.let(::org.json.JSONObject) }.getOrNull()
+        runCatching { factJson?.let { org.json.JSONObject(it) } }.getOrNull()
     }
     val hours = String.format(locale, "%.1f", timeMs.coerceAtLeast(0L) / 3_600_000.0)
     if (article != null) {

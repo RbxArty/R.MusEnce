@@ -736,7 +736,12 @@ class MusicSessionListener : NotificationListenerService() {
             "org.videolan.vlc",
             "com.mxtech.videoplayer.ad",
             "com.mxtech.videoplayer.pro",
-            "com.brouken.player"
+            "com.brouken.player",
+            // TikTok exposes videos and LIVE streams as MediaSessions. They are
+            // not standalone music-player sessions and must not become track status.
+            "com.zhiliaoapp.musically",
+            "com.ss.android.ugc.trill",
+            "com.ss.android.ugc.aweme"
         )
         if (controller.packageName in knownVideoPackages) return true
 
