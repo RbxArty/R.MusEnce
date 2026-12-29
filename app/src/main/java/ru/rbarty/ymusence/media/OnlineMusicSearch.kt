@@ -20,6 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -68,6 +71,27 @@ internal fun OnlineMusicSearchScreen(
     var searched by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
 
+    LaunchedEffect(query) {
+        val requested = query.trim()
+        results = emptyList()
+        error = ""
+        searched = false
+        loading = requested.isNotEmpty()
+        if (requested.isEmpty()) return@LaunchedEffect
+        try {
+            delay(350)
+            results = searchAudius(requested)
+            searched = true
+            if (results.isEmpty()) error = context.getString(ru.rbarty.ymusence.R.string.music_search_empty)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            error = context.getString(ru.rbarty.ymusence.R.string.music_search_failed)
+        } finally {
+            loading = false
+        }
+    }
+
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(ru.rbarty.ymusence.R.string.music_search_description),
@@ -83,32 +107,6 @@ internal fun OnlineMusicSearchScreen(
             shape = RoundedCornerShape(14.dp),
             label = { Text(stringResource(ru.rbarty.ymusence.R.string.music_search_hint)) }
         )
-        Button(
-            onClick = {
-                val requested = query.trim()
-                if (requested.isNotEmpty() && !loading) {
-                    loading = true
-                    error = ""
-                    searched = true
-                    scope.launch {
-                        try {
-                            results = searchAudius(requested)
-                            if (results.isEmpty()) error = context.getString(ru.rbarty.ymusence.R.string.music_search_empty)
-                        } catch (_: Exception) {
-                            results = emptyList()
-                            error = context.getString(ru.rbarty.ymusence.R.string.music_search_failed)
-                        } finally {
-                            loading = false
-                        }
-                    }
-                }
-            },
-            enabled = query.isNotBlank() && !loading,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Text(stringResource(ru.rbarty.ymusence.R.string.music_search_button))
-        }
         if (loading) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
@@ -237,9 +235,42 @@ private fun AudiusTrackRow(
     }
 }
 
-private suspend fun searchAudius(query: String): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
+private fun normalizeSearch(value: String): String =
+    value.lowercase(java.util.Locale.ROOT).replace('ё', 'е')
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+
+private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
+    val normalized = normalizeSearch(query)
+    val words = normalized.split(" ").filter { it.isNotBlank() }
+    val variants = listOf(query, normalized, words.reversed().joinToString(" ")).filter { it.isNotBlank() }.distinct()
+    val found = mutableListOf<AudiusSearchTrack>()
+    var succeeded = false
+    var failure: Exception? = null
+    for (variant in variants) {
+        try {
+            found.addAll(requestAudius(variant))
+            succeeded = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            failure = e
+        }
+    }
+    if (!succeeded) throw failure ?: IllegalStateException("Music search failed")
+    return found.distinctBy { it.id }.sortedByDescending { track ->
+        val title = normalizeSearch(track.title)
+        val artist = normalizeSearch(track.artist)
+        val combined = "$title $artist"
+        (if (title == normalized) 100 else 0) +
+            (if (artist == normalized) 90 else 0) +
+            (if (combined.contains(normalized)) 50 else 0) +
+            words.count { combined.contains(it) } * 10
+    }
+}
+
+private suspend fun requestAudius(query: String): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
     val encoded = URLEncoder.encode(query, "UTF-8")
-    val endpoint = "https://api.audius.co/v1/tracks/search?query=$encoded&limit=25&app_name=RMusEnce"
+    val endpoint = "https://api.audius.co/v1/tracks/search?query=$encoded&limit=100&app_name=RMusEnce"
     val connection = URL(endpoint).openConnection() as HttpURLConnection
     connection.requestMethod = "GET"
     connection.connectTimeout = 9000
