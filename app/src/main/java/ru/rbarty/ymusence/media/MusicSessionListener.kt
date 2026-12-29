@@ -851,6 +851,9 @@ class MusicSessionListener : NotificationListenerService() {
         val whitelistEnabled = preferences.getBoolean("whitelist_enabled", false)
         val allowedPackages = preferences.getStringSet("whitelist_packages", emptySet()).orEmpty()
         val candidates = sessions.filter { controller ->
+            // Hard media-type exclusion must run before the user whitelist:
+            // allowing an app never turns video/live sessions into music.
+            if (isVideoSession(controller)) return@filter false
             if (whitelistEnabled && controller.packageName !in allowedPackages) return@filter false
             if (controller.packageName in takeoverPausedPackages) return@filter false
             val metadata = controller.metadata ?: return@filter false
