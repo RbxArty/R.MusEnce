@@ -20,28 +20,23 @@ internal object PersonalPcmSpectrum {
     fun clear() { levels = List(32) { 0.035f } }
 }
 
-@UnstableApi
-private class SpectrumProcessor : BaseAudioProcessor() {
-    private val samples = DoubleArray(1024)
+internal class FrequencyAnalyzer {
+    private val n = 4096
+    private val samples = DoubleArray(n)
+    private val real = DoubleArray(n)
+    private val imag = DoubleArray(n)
+    private val window = DoubleArray(n) { 0.5 - 0.5 * cos(2 * PI * it / (n - 1)) }
     private var count = 0
-    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
-        if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
-    private var lastAnalysisNs = 0L
-    override fun queueInput(inputBuffer: ByteBuffer) {
-        // Spectrum analysis must never interrupt the audio pipeline.
-        try {
-        val now = System.nanoTime()
-        if (now - lastAnalysisNs >= 45_000_000L) {
-        val copy = inputBuffer.duplicate().order(ByteOrder.LITTLE_ENDIAN)
-        val channels = inputAudioFormat.channelCount.coerceAtLeast(1)
-        while (copy.remaining() >= channels * 2) {
+    fun reset() { count = 0 }
+    fun feed(buffer: ByteBuffer, channels: Int, rate: Int, floatPcm: Boolean, publish: (List<Float>) -> Unit) {
+        val copy = buffer.duplicate().order(ByteOrder.nativeOrder())
+        val bytes = if (floatPcm) 4 else 2
+        while (copy.remaining() >= channels * bytes) {
             var sample = 0.0
-            repeat(channels) { sample += copy.short / 32768.0 }
+            repeat(channels) { sample += if (floatPcm) copy.float.toDouble() else copy.short / 32768.0 }
             samples[count++] = sample / channels
-            if (count == samples.size) {
-                val n = samples.size
-                val real = DoubleArray(n) { samples[it] * (0.5 - 0.5 * cos(2 * PI * it / (n - 1))) }
-                val imag = DoubleArray(n)
+            if (count == n) {
+                for (i in 0 until n) { real[i] = samples[i] * window[i]; imag[i] = 0.0 }
                 var j = 0
                 for (i in 1 until n) {
                     var bit = n shr 1
@@ -51,38 +46,53 @@ private class SpectrumProcessor : BaseAudioProcessor() {
                 }
                 var len = 2
                 while (len <= n) {
-                    for (i in 0 until n step len) {
-                        for (k in 0 until len / 2) {
-                            val angle = -2 * PI * k / len
-                            val a = i + k
+                    for (k in 0 until len / 2) {
+                        val angle = -2 * PI * k / len
+                        val c = cos(angle)
+                        val d = sin(angle)
+                        for (a in k until n step len) {
                             val b = a + len / 2
-                            val r = real[b] * cos(angle) - imag[b] * sin(angle)
-                            val q = real[b] * sin(angle) + imag[b] * cos(angle)
+                            val r = real[b] * c - imag[b] * d
+                            val q = real[b] * d + imag[b] * c
                             real[b] = real[a] - r; imag[b] = imag[a] - q
                             real[a] += r; imag[a] += q
                         }
                     }
                     len *= 2
                 }
-                PersonalPcmSpectrum.levels = List(32) { index ->
-                    val low = 511.0.pow(index / 32.0).toInt().coerceIn(1, 511)
-                    val high = 511.0.pow((index + 1) / 32.0).toInt().coerceIn(low + 1, 512)
-                    val peak = (low until high).maxOf { hypot(real[it], imag[it]) / n }
-                    (ln(1 + peak * 150) / ln(25.0)).toFloat().coerceIn(0.035f, 0.95f)
-                }
-                count = 0
-                lastAnalysisNs = now
-                break
+                val top = min(16000.0, rate / 2.0)
+                publish(List(32) { index ->
+                    val lo = (40.0 * (top / 40.0).pow(index / 32.0) * n / rate).toInt().coerceIn(1, n / 2 - 1)
+                    val hi = ceil(40.0 * (top / 40.0).pow((index + 1) / 32.0) * n / rate).toInt().coerceIn(lo + 1, n / 2)
+                    val peak = (lo until hi).maxOf { hypot(real[it], imag[it]) * 4 / n }
+                    val db = 20 * log10(peak.coerceAtLeast(1e-8))
+                    ((db + 65) / 60).toFloat().coerceIn(0.035f, 0.95f)
+                })
+                samples.copyInto(samples, 0, n / 2, n)
+                count = n / 2
             }
         }
-        }
+    }
+}
+
+@UnstableApi
+private class SpectrumProcessor : BaseAudioProcessor() {
+    private val analyzer = FrequencyAnalyzer()
+    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
+        if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT)
+            inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
+    override fun queueInput(inputBuffer: ByteBuffer) {
+        try {
+            analyzer.feed(inputBuffer, inputAudioFormat.channelCount.coerceAtLeast(1),
+                inputAudioFormat.sampleRate.coerceAtLeast(1),
+                inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { PersonalPcmSpectrum.levels = it }
         } catch (error: Exception) {
-            count = 0
+            analyzer.reset()
             android.util.Log.w("PersonalPcmPlayer", "Spectrum analysis failed", error)
         }
         replaceOutputBuffer(inputBuffer.remaining()).put(inputBuffer).flip()
     }
-    override fun onFlush() { count = 0; lastAnalysisNs = 0L; PersonalPcmSpectrum.clear() }
+    override fun onFlush() { analyzer.reset(); PersonalPcmSpectrum.clear() }
 }
 
 @UnstableApi

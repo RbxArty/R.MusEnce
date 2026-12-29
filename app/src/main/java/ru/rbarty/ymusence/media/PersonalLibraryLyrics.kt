@@ -524,7 +524,7 @@ internal fun PersonalLibraryVisualizer(
     LaunchedEffect(Unit) {
         while (isActive) {
             spectrum = spectrum.zip(targetSpectrum) { current, target ->
-                current + (target - current) * (if (target > current) 0.22f else 0.12f)
+                current + (target - current) * (if (target > current) 0.65f else 0.16f)
             }
             delay(16)
         }
@@ -532,7 +532,7 @@ internal fun PersonalLibraryVisualizer(
     LaunchedEffect(audioSessionId, isPlaying) {
         while (isActive) {
             targetSpectrum = if (isPlaying) PersonalPcmSpectrum.levels else List(32) { 0.035f }
-            delay(45)
+            delay(20)
         }
     }
     val primary = MaterialTheme.colorScheme.primary
