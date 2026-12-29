@@ -85,6 +85,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation(project(":shared"))
     implementation(libs.gson)
     if (hasDiscordSocialSdk) implementation(files(discordSocialSdkAar))

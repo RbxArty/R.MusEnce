@@ -17,7 +17,7 @@
         </intent>
     </queries>
     <!-- Required by Android for playback-session spectrum visualization. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
 
     <application
         android:allowBackup="false"

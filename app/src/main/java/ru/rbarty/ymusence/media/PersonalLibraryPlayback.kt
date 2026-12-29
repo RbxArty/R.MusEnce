@@ -31,7 +31,6 @@ import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.media.MediaPlayer
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
@@ -117,7 +116,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var player: MediaPlayer? = null
+    private var player: PersonalPcmPlayer? = null
     private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
@@ -183,7 +182,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         // Promote playback to a foreground media service while the user is still
         // in the app; async preparation may finish after the Activity is backgrounded.
         PersonalLibraryMediaNotificationService.start(appContext, mediaSession.sessionToken)
-        val next = MediaPlayer()
+        val next = PersonalPcmPlayer(appContext)
         player = next
         prepared = false
         _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L, repeatMode, shuffle, next.audioSessionId)
