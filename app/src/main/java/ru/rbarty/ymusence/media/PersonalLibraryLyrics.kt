@@ -2,6 +2,8 @@ package ru.rbarty.ymusence.media
 
 import android.content.Context
 import android.media.audiofx.Visualizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 import ru.rbarty.ymusence.ui.LocalAppearance
 import android.util.Log
@@ -520,6 +522,23 @@ internal fun PersonalLibraryVisualizer(
     progressFraction: Float = 0f,
     audioSessionId: Int = 0
 ) {
+    val visualizerContext = androidx.compose.ui.platform.LocalContext.current
+    var permissionGranted by remember {
+        mutableStateOf(visualizerContext.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED)
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        permissionGranted = it
+    }
+    if (!permissionGranted) {
+        androidx.compose.foundation.layout.Box(modifier, contentAlignment = androidx.compose.ui.Alignment.Center) {
+            androidx.compose.material3.TextButton(onClick = {
+                permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+            }) {
+                androidx.compose.material3.Text(if (java.util.Locale.getDefault().language == "ru") "Разрешить визуализацию звука" else "Enable audio visualization")
+            }
+        }
+        return
+    }
     // Use the live frequency spectrum, not a decoded track waveform. A track
     // waveform resembles a voice-message scrubber and does not react to sound.
     var spectrum by remember(audioSessionId) { mutableStateOf(List(32) { 0.035f }) }
@@ -543,7 +562,7 @@ internal fun PersonalLibraryVisualizer(
                     val minBin = 1
                     val maxBin = (half - 1).coerceAtLeast(minBin + 1)
                     spectrum = List(32) { index ->
-                        val fraction = index / 31f
+                        val fraction = index / 32f
                         val low = (minBin * (maxBin.toFloat() / minBin).pow(fraction)).toInt().coerceIn(minBin, maxBin)
                         val high = (minBin * (maxBin.toFloat() / minBin).pow((index + 1) / 32f))
                             .toInt().coerceIn(low + 1, maxBin + 1)

@@ -22,6 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -246,15 +248,22 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     val found = mutableListOf<AudiusSearchTrack>()
     var succeeded = false
     var failure: Exception? = null
-    for (variant in variants) {
-        try {
-            found.addAll(requestAudius(variant))
-            succeeded = true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (e: Exception) {
-            failure = e
-        }
+    val responses = coroutineScope {
+        variants.map { variant ->
+            async {
+                try {
+                    Result.success(requestAudius(variant))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    Result.failure<List<AudiusSearchTrack>>(e)
+                }
+            }
+        }.map { it.await() }
+    }
+    for (response in responses) {
+        response.onSuccess { found.addAll(it); succeeded = true }
+            .onFailure { failure = it as? Exception }
     }
     if (!succeeded) throw failure ?: IllegalStateException("Music search failed")
     return found.distinctBy { it.id }.sortedByDescending { track ->
