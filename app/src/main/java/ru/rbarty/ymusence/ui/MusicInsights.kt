@@ -298,44 +298,94 @@ private fun formatWrappedTime(ms: Long): String {
 @Composable
 private fun WrappedOnlineFact(year: Int, timeMs: Long) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val russian = Locale.getDefault().language == "ru"
+    val locale = Locale.getDefault()
+    val language = if (locale.language == "ru") "ru" else "en"
     val prefs = remember(context) { context.getSharedPreferences("wrapped_facts", 0) }
-    val key = "orbital_period_$year"
-    var fact by remember(year) { androidx.compose.runtime.mutableStateOf(prefs.getString(key, null)) }
+    // A new key intentionally invalidates the old planet-only fact and its generic fallback.
+    val key = "random_wikipedia_fact_$year"
+    var factJson by remember(year) {
+        androidx.compose.runtime.mutableStateOf(prefs.getString(key, null))
+    }
+
     androidx.compose.runtime.LaunchedEffect(year) {
-        if (fact == null) {
-            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                try {
-                    val connection = java.net.URL("https://api.le-systeme-solaire.net/rest/bodies/").openConnection() as java.net.HttpURLConnection
-                    connection.connectTimeout = 5000
-                    connection.readTimeout = 5000
-                    try {
-                        val bodies = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getJSONArray("bodies")
-                        val candidates = (0 until bodies.length()).map { bodies.getJSONObject(it) }.filter {
-                            it.optBoolean("isPlanet") && it.optDouble("sideralOrbit", 0.0) > 0.0 && it.optString("englishName").isNotBlank()
+        if (factJson == null) {
+            val downloaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                suspendFact@ run {
+                    val languages = listOf(language, if (language == "ru") "en" else "ru")
+                    for (lang in languages) {
+                        repeat(3) {
+                            var connection: java.net.HttpURLConnection? = null
+                            try {
+                                connection = (java.net.URL("https://$lang.wikipedia.org/api/rest_v1/page/random/summary")
+                                    .openConnection() as java.net.HttpURLConnection).apply {
+                                    requestMethod = "GET"
+                                    connectTimeout = 9000
+                                    readTimeout = 9000
+                                    setRequestProperty("Accept", "application/json")
+                                    setRequestProperty("User-Agent", "R.MusEnce/0.12 (Android app)")
+                                }
+                                val response = connection.inputStream.bufferedReader().use { it.readText() }
+                                val article = org.json.JSONObject(response)
+                                val title = article.optString("title").trim()
+                                val extract = article.optString("extract").replace(Regex("\\s+"), " ").trim()
+                                val pageUrl = article.optJSONObject("content_urls")
+                                    ?.optJSONObject("desktop")?.optString("page").orEmpty()
+                                if (title.isNotBlank() && extract.length >= 100) {
+                                    val sentenceEnd = extract.indexOfAny(charArrayOf('.', '!', '?'), 180)
+                                    val readable = if (extract.length > 360) {
+                                        if (sentenceEnd in 180..360) extract.substring(0, sentenceEnd + 1)
+                                        else extract.take(357).trimEnd() + "…"
+                                    } else extract
+                                    val result = org.json.JSONObject()
+                                        .put("title", title)
+                                        .put("extract", readable)
+                                        .put("url", pageUrl)
+                                        .put("language", lang)
+                                    return@run result.toString()
+                                }
+                            } catch (_: Exception) {
+                                // Retry another random page, then try the other Wikipedia language.
+                            } finally {
+                                connection?.disconnect()
+                            }
                         }
-                        candidates.randomOrNull()?.let { it.optString("englishName") + "|" + it.optDouble("sideralOrbit") }
-                    } finally { connection.disconnect() }
-                } catch (e: java.io.IOException) { null }
-                  catch (e: org.json.JSONException) { null }
+                    }
+                    null
+                }
             }
-            if (result != null) {
-                prefs.edit().putString(key, result).apply()
-                fact = result
+            if (downloaded != null) {
+                prefs.edit().putString(key, downloaded).apply()
+                factJson = downloaded
             }
         }
     }
-    val parts = fact?.split("|")
-    val days = parts?.getOrNull(1)?.toDoubleOrNull()
-    val minutes = timeMs / 60_000.0
-    val message = if (days != null && days > 0 && days.isFinite()) {
-        val name = parts?.firstOrNull().orEmpty()
-        val percent = String.format(Locale.getDefault(), "%.3f", minutes / (days * 1440.0) * 100.0)
-        if (russian) "За это время прошло бы $percent% года на планете $name. Источник: Solar System OpenData."
-        else "Your listening time equals $percent% of a year on $name. Source: Solar System OpenData."
-    } else {
-        val hours = String.format(Locale.getDefault(), "%.1f", minutes / 60.0)
-        if (russian) "Это $hours часов непрерывной музыки." else "That's $hours hours of continuous music."
+
+    val article = remember(factJson) {
+        runCatching { factJson?.let(::org.json.JSONObject) }.getOrNull()
     }
-    Text(message, color = Color.White.copy(alpha = .82f), fontSize = 11.sp, lineHeight = 15.sp)
+    val hours = String.format(locale, "%.1f", timeMs.coerceAtLeast(0L) / 3_600_000.0)
+    if (article != null) {
+        val title = article.optString("title")
+        val extract = article.optString("extract")
+        val source = article.optString("url")
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                if (language == "ru") "За $hours ч музыки — случайный факт из интернета:"
+                else "During your $hours hours of music — a random fact from the internet:",
+                color = Color.White.copy(alpha = .9f), fontSize = 11.sp, lineHeight = 15.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text("$title. $extract", color = Color.White.copy(alpha = .82f), fontSize = 11.sp, lineHeight = 15.sp)
+            Text(
+                if (language == "ru") "Источник: Википедия" else "Source: Wikipedia",
+                color = Color.White.copy(alpha = .62f), fontSize = 9.sp
+            )
+        }
+    } else {
+        Text(
+            if (language == "ru") "Не удалось загрузить случайный факт. Проверь подключение к интернету и открой Wrapped ещё раз."
+            else "Couldn't load a random fact. Check your internet connection and reopen Wrapped.",
+            color = Color.White.copy(alpha = .82f), fontSize = 11.sp, lineHeight = 15.sp
+        )
+    }
 }
