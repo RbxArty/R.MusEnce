@@ -235,9 +235,26 @@ private fun AudiusTrackRow(
     }
 }
 
-private fun normalizeSearch(value: String): String =
+internal fun normalizeSearch(value: String): String =
     value.lowercase(java.util.Locale.ROOT).replace('ё', 'е')
         .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+
+internal fun musicSearchFieldScore(fieldValue: String, hintValue: String): Int {
+    val field = normalizeSearch(fieldValue)
+    val hint = normalizeSearch(hintValue)
+    if (field.isBlank() || hint.isBlank()) return 0
+    if (field == hint) return 260
+    if (field.contains(hint)) return 190
+    val tokens = hint.split(" ").filter { it.isNotBlank() }.distinct()
+    val words = field.split(" ").filter { it.isNotBlank() }
+    if (tokens.isEmpty() || words.isEmpty()) return 0
+    val matched = tokens.count { token ->
+        words.any { word -> word == token || (token.length >= 3 && word.startsWith(token)) }
+    }
+    if (matched == tokens.size) return 145 + matched * 5
+    val minimum = if (tokens.size <= 2) tokens.size else (tokens.size * 0.6).toInt().coerceAtLeast(2)
+    return if (matched >= minimum) 55 + matched * 12 else 0
+}
 
 private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     val normalized = normalizeSearch(query)
@@ -282,22 +299,7 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     }
     if (!succeeded) throw failure ?: IllegalStateException("Music search failed")
 
-    fun match(field: String, hint: String): Int {
-        if (field.isBlank() || hint.isBlank()) return 0
-        if (field == hint) return 260
-        if (field.contains(hint)) return 190
-        val tokens = hint.split(" ").filter { it.isNotBlank() }.distinct()
-        val words = field.split(" ").filter { it.isNotBlank() }
-        if (tokens.isEmpty() || words.isEmpty()) return 0
-        val matched = tokens.count { token ->
-            words.any { word -> word == token || (token.length >= 3 && word.startsWith(token)) }
-        }
-        if (matched == tokens.size) return 145 + matched * 5
-        // Allow a reasonably strong partial match for long natural-language
-        // queries, but reject one-word coincidences in otherwise unrelated tracks.
-        val minimum = if (tokens.size <= 2) tokens.size else (tokens.size * 0.6).toInt().coerceAtLeast(2)
-        return if (matched >= minimum) 55 + matched * 12 else 0
-    }
+    fun match(field: String, hint: String): Int = musicSearchFieldScore(field, hint)
     fun score(track: AudiusSearchTrack): Int {
         val title = normalizeSearch(track.title)
         val artist = normalizeSearch(track.artist)
