@@ -374,6 +374,22 @@ class SupabaseAccountClient(
         )
     }
 
+    /** Inserts a yearly snapshot without replacing an existing archive entry. */
+    fun saveWrappedSnapshot(session: AccountSession, year: Int, snapshotJson: String) {
+        require(year in 2000..9999)
+        val snapshot = JsonParser.parseString(snapshotJson).asJsonObject
+        val body = JsonObject().apply {
+            addProperty("user_id", session.userId)
+            addProperty("year", year)
+            add("snapshot", snapshot)
+        }
+        requestRaw(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_wrapped?on_conflict=user_id,year",
+            "POST", body, session.accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=ignore-duplicates,return=minimal")
+        )
+    }
+
     /** Loads immutable yearly snapshots belonging to the authenticated account. */
     fun loadWrappedArchive(session: AccountSession): Map<Int, String> {
         val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_wrapped" +
