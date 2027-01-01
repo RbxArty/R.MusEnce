@@ -124,6 +124,7 @@ internal class PersonalPcmPlayer(context: Context) {
                 .setAudioProcessors(arrayOf(processor))
                 .build()
     }).build()
+    private var localDurationMs = 0
     private var ready = false
     private var fallback: android.media.MediaPlayer? = null
     private var sourceUri: Uri? = null
@@ -207,7 +208,7 @@ internal class PersonalPcmPlayer(context: Context) {
         })
     }
     val audioSessionId get() = fallback?.audioSessionId ?: engine.audioSessionId
-    val duration get() = fallback?.let { runCatching { it.duration }.getOrDefault(0) } ?: engine.duration.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+    val duration get() = fallback?.let { runCatching { it.duration }.getOrDefault(0) } ?: engine.duration.takeIf { it > 0L }?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: localDurationMs
     val currentPosition get() = fallback?.let { runCatching { it.currentPosition }.getOrDefault(0) } ?: engine.currentPosition.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
     val isPlaying get() = fallback?.let { runCatching { it.isPlaying }.getOrDefault(false) } ?: (engine.playWhenReady && engine.playbackState != Player.STATE_ENDED)
     fun setAudioAttributes(attributes: android.media.AudioAttributes) {
@@ -220,6 +221,19 @@ internal class PersonalPcmPlayer(context: Context) {
     fun setDataSource(source: String) {
         val uri = if (source.startsWith("/")) Uri.fromFile(File(source)) else Uri.parse(source)
         sourceUri = uri
+        localDurationMs = 0
+        if (uri.scheme == "file") {
+            val retriever = android.media.MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(uri.path ?: source)
+                localDurationMs = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                    ?.toLongOrNull()?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt() ?: 0
+            } catch (_: Exception) {
+                // Media3 may still determine duration from the timeline.
+            } finally {
+                runCatching { retriever.release() }
+            }
+        }
         engine.setMediaItem(MediaItem.fromUri(uri))
     }
     fun prepareAsync() = engine.prepare()
