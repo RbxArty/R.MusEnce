@@ -532,8 +532,13 @@ internal fun PersonalLibraryVisualizer(
             previousFrame = now
             val pcmIsFresh = PersonalPcmSpectrum.lastUpdateElapsedMs > 0L &&
                 now - PersonalPcmSpectrum.lastUpdateElapsedMs < 500L
-            val target = if (isPlaying && pcmIsFresh) PersonalPcmSpectrum.levels else idleLevels
-            val timeConstantMs = if (target.any { it > spectrum.average() }) 95f else 360f
+            // PCM is analyzed before AudioTrack presents its queued samples.
+            // Read the matching earlier spectrum frame so bars follow audible output,
+            // not the decoder's ahead-of-playback buffer.
+            val target = if (isPlaying && pcmIsFresh) {
+                PersonalPcmSpectrum.levelsAlignedToOutput(now)
+            } else idleLevels
+            val timeConstantMs = if (target.any { it > spectrum.average() }) 55f else 150f
             val amount = (1.0 - kotlin.math.exp(-deltaMs.toDouble() / timeConstantMs.toDouble())).toFloat().coerceIn(0.02f, 0.8f)
             spectrum = spectrum.zip(target) { current, value ->
                 (current + (value - current) * amount).coerceIn(0.035f, 0.95f)
