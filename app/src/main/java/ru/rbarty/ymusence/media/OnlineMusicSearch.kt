@@ -283,12 +283,20 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     if (!succeeded) throw failure ?: IllegalStateException("Music search failed")
 
     fun match(field: String, hint: String): Int {
-        if (hint.isBlank()) return 0
-        if (field == hint) return 240
-        if (field.contains(hint)) return 120
-        val tokens = hint.split(" ").filter { it.isNotBlank() }
-        val words = field.split(" ").toSet()
-        return if (tokens.all { it in words }) 90 else 0
+        if (field.isBlank() || hint.isBlank()) return 0
+        if (field == hint) return 260
+        if (field.contains(hint)) return 190
+        val tokens = hint.split(" ").filter { it.isNotBlank() }.distinct()
+        val words = field.split(" ").filter { it.isNotBlank() }
+        if (tokens.isEmpty() || words.isEmpty()) return 0
+        val matched = tokens.count { token ->
+            words.any { word -> word == token || (token.length >= 3 && word.startsWith(token)) }
+        }
+        if (matched == tokens.size) return 145 + matched * 5
+        // Allow a reasonably strong partial match for long natural-language
+        // queries, but reject one-word coincidences in otherwise unrelated tracks.
+        val minimum = if (tokens.size <= 2) tokens.size else (tokens.size * 0.6).toInt().coerceAtLeast(2)
+        return if (matched >= minimum) 55 + matched * 12 else 0
     }
     fun score(track: AudiusSearchTrack): Int {
         val title = normalizeSearch(track.title)
@@ -301,8 +309,11 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
             }
             return maxOf(pair(parts[0], parts[1]), pair(parts[1], parts[0]))
         }
-        return maxOf(match(title, normalized), match(artist, normalized),
-            match("$title $artist", normalized), match("$artist $title", normalized))
+        val titleScore = match(title, normalized)
+        val artistScore = match(artist, normalized)
+        val combinedScore = match("$title $artist", normalized)
+        return maxOf(titleScore, artistScore, combinedScore) +
+            if (titleScore > 0 && artistScore > 0) 25 else 0
     }
 
     return found.distinctBy { it.id }
