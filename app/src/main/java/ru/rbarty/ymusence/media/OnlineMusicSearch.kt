@@ -250,14 +250,14 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     val variants = buildList {
         add(query.trim())
         if (parts.size >= 2) {
-            add("$titleHint $artistHint")
+            // Search the full artist/title pair in both common orders.
+            // Avoid title-only and artist-only fan-out: it inflates results
+            // with unrelated tracks and makes relevance ranking noisy.
             add("$artistHint $titleHint")
-            add(titleHint)
-            add(artistHint)
-        } else {
+        } else if (normalized != query.trim()) {
             add(normalized)
         }
-    }.filter { it.isNotBlank() }.distinct().take(5)
+    }.filter { it.isNotBlank() }.distinct().take(2)
 
     val responses = coroutineScope {
         variants.map { variant ->
@@ -310,7 +310,7 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         .filter { (_, points) -> points > 0 }
         .sortedWith(compareByDescending<Pair<AudiusSearchTrack, Int>> { it.second }
             .thenBy { it.first.title.lowercase(java.util.Locale.ROOT) })
-        .take(100)
+        .take(50)
         .map { it.first }
 }
 
