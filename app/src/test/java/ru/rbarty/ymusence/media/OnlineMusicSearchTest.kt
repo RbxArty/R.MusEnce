@@ -22,6 +22,13 @@ class OnlineMusicSearchTest {
     }
 
     @Test
+    fun separatedArtistAndTitleMustBothMatchFully() {
+        assertTrue(musicSearchPairScore("Miracle Musical", "Labyrinth", "Miracle Musical", "Labyrinth") > 0)
+        assertEquals(0, musicSearchPairScore("Miracle Musical", "Various Artists", "Miracle Musical", "Labyrinth"))
+        assertEquals(0, musicSearchPairScore("Miracle Song", "Labyrinth", "Miracle Musical", "Labyrinth"))
+    }
+
+    @Test
     fun pcmAnalyzerProducesVisibleBandsForMusicSignal() {
         val sampleRate = 44_100
         val samples = 4_096
