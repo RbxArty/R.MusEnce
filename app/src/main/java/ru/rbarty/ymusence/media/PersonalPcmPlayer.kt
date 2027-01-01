@@ -81,9 +81,11 @@ internal class FrequencyAnalyzer {
 private class SpectrumProcessor : BaseAudioProcessor() {
     private val analyzer = FrequencyAnalyzer()
     private var receivedPcm = false
-    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
-        if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT)
-            inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
+    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
+        val supported = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
+        android.util.Log.i("PersonalPcmPlayer", "Spectrum format: $inputAudioFormat, supported=$supported")
+        return if (supported) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
+    }
     override fun queueInput(inputBuffer: ByteBuffer) {
         try {
             if (!receivedPcm && inputBuffer.hasRemaining()) {
@@ -142,7 +144,7 @@ internal class PersonalPcmPlayer(context: Context) {
             }
             override fun onPlayerError(error: PlaybackException) {
                 if (released || fallback != null) return
-                android.util.Log.e("PersonalPcmPlayer", "Media3 playback failed", error)
+                android.util.Log.e("PersonalPcmPlayer", "Media3 playback failed: code=${error.errorCode}, pcmTimestamp=${PersonalPcmSpectrum.lastUpdateElapsedMs}", error)
                 val uri = sourceUri
                 if (uri == null) {
                     errorListener?.invoke(this@PersonalPcmPlayer, error.errorCode, 0)
