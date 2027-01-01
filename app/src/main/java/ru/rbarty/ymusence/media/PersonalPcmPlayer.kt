@@ -78,11 +78,16 @@ internal class FrequencyAnalyzer {
 @UnstableApi
 private class SpectrumProcessor : BaseAudioProcessor() {
     private val analyzer = FrequencyAnalyzer()
+    private var receivedPcm = false
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT)
             inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
     override fun queueInput(inputBuffer: ByteBuffer) {
         try {
+            if (!receivedPcm && inputBuffer.hasRemaining()) {
+                receivedPcm = true
+                android.util.Log.i("PersonalPcmPlayer", "Visualizer PCM active: ${inputAudioFormat.sampleRate} Hz, ${inputAudioFormat.channelCount} channels")
+            }
             analyzer.feed(inputBuffer, inputAudioFormat.channelCount.coerceAtLeast(1),
                 inputAudioFormat.sampleRate.coerceAtLeast(1),
                 inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { PersonalPcmSpectrum.levels = it }
@@ -92,7 +97,7 @@ private class SpectrumProcessor : BaseAudioProcessor() {
         }
         replaceOutputBuffer(inputBuffer.remaining()).put(inputBuffer).flip()
     }
-    override fun onFlush() { analyzer.reset(); PersonalPcmSpectrum.clear() }
+    override fun onFlush() { receivedPcm = false; analyzer.reset(); PersonalPcmSpectrum.clear() }
 }
 
 @UnstableApi
@@ -118,6 +123,12 @@ internal class PersonalPcmPlayer(context: Context) {
     private var completionListener: ((PersonalPcmPlayer) -> Unit)? = null
     private var errorListener: ((PersonalPcmPlayer, Int, Int) -> Boolean)? = null
     init {
+        engine.trackSelectionParameters = engine.trackSelectionParameters.buildUpon()
+            .setAudioOffloadPreferences(
+                TrackSelectionParameters.AudioOffloadPreferences.Builder()
+                    .setAudioOffloadMode(TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED)
+                    .build()
+            ).build()
         engine.setAudioAttributes(AudioAttributes.DEFAULT, false)
         engine.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
@@ -139,6 +150,7 @@ internal class PersonalPcmPlayer(context: Context) {
                 val wasPlaying = engine.playWhenReady
                 val native = android.media.MediaPlayer()
                 fallback = native
+                android.util.Log.w("PersonalPcmPlayer", "Native fallback has no PCM spectrum tap")
                 engine.stop()
                 PersonalPcmSpectrum.clear()
                 try {
