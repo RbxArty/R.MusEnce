@@ -258,7 +258,7 @@ internal fun musicSearchFieldScore(fieldValue: String, hintValue: String): Int {
 
 private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     val normalized = normalizeSearch(query)
-    val parts = query.split(Regex("\\s*[-—–:]\\s*"))
+    val parts = query.split(Regex("\\s+[—–:]\\s+|\\s+-\\s+"))
         .map(::normalizeSearch).filter { it.isNotBlank() }.distinct()
     // A query written as "artist — track" or "track — artist" is treated
     // as two fields instead of being expanded into unrelated one-word searches.
