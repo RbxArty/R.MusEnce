@@ -17,14 +17,42 @@ import java.io.File
 import kotlin.math.*
 
 internal object PersonalPcmSpectrum {
-    @Volatile var levels = List(32) { 0.035f }
+    private val idleLevels = List(32) { 0.035f }
+    private val history = ArrayDeque<Pair<Long, List<Float>>>()
+    @Volatile var levels = idleLevels
     @Volatile var lastUpdateElapsedMs: Long = 0L
-    fun publish(value: List<Float>) { levels = value; lastUpdateElapsedMs = android.os.SystemClock.elapsedRealtime() }
-    fun clear() { levels = List(32) { 0.035f }; lastUpdateElapsedMs = 0L }
+
+    @Synchronized
+    fun publish(value: List<Float>) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        levels = value
+        lastUpdateElapsedMs = now
+        history.addLast(now to value)
+        while (history.size > 32) history.removeFirst()
+    }
+
+    @Synchronized
+    fun levelsAlignedToOutput(nowElapsedMs: Long, outputCompensationMs: Long = 120L): List<Float> {
+        val targetTime = nowElapsedMs - outputCompensationMs
+        if (lastUpdateElapsedMs == 0L || nowElapsedMs - lastUpdateElapsedMs > 500L) return idleLevels
+        var selected: List<Float>? = null
+        for ((timestamp, frame) in history) {
+            if (timestamp <= targetTime) selected = frame else break
+        }
+        return selected ?: idleLevels
+    }
+
+    @Synchronized
+    fun clear() {
+        history.clear()
+        levels = idleLevels
+        lastUpdateElapsedMs = 0L
+    }
 }
 
 internal class FrequencyAnalyzer {
-    private val n = 4096
+    // 2048 samples reduce analysis-window latency to ~46 ms at 44.1 kHz.
+    private val n = 2048
     private val samples = DoubleArray(n)
     private val real = DoubleArray(n)
     private val imag = DoubleArray(n)
