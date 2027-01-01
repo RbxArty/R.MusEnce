@@ -284,30 +284,32 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
     }
     if (!succeeded) throw failure ?: IllegalStateException("Music search failed")
 
-    val titleTokens = titleHint.split(" ").filter { it.length >= 2 }
-    val artistTokens = artistHint.split(" ").filter { it.length >= 2 }
+    fun match(field: String, hint: String): Int {
+        if (hint.isBlank()) return 0
+        if (field == hint) return 240
+        if (field.contains(hint)) return 120
+        val tokens = hint.split(" ").filter { it.isNotBlank() }
+        val words = field.split(" ").toSet()
+        return if (tokens.all { it in words }) 90 else 0
+    }
     fun score(track: AudiusSearchTrack): Int {
         val title = normalizeSearch(track.title)
         val artist = normalizeSearch(track.artist)
-        var points = 0
-        if (titleHint.isNotBlank() && title == titleHint) points += 240
-        if (artistHint.isNotBlank() && artist == artistHint) points += 200
-        if (titleHint.isNotBlank() && title.contains(titleHint)) points += 100
-        if (artistHint.isNotBlank() && artist.contains(artistHint)) points += 90
-        titleTokens.forEach { token ->
-            if (title.split(" ").any { it == token }) points += 35
-            else if (title.contains(token)) points += 18
+        if (parts.size == 2) {
+            fun pair(a: String, b: String): Int {
+                val t = match(title, a)
+                val p = match(artist, b)
+                return if (t > 0 && p > 0) t + p else 0
+            }
+            return maxOf(pair(parts[0], parts[1]), pair(parts[1], parts[0]))
         }
-        artistTokens.forEach { token ->
-            if (artist.split(" ").any { it == token }) points += 30
-            else if (artist.contains(token)) points += 15
-        }
-        return points
+        return maxOf(match(title, normalized), match(artist, normalized),
+            match("$title $artist", normalized), match("$artist $title", normalized))
     }
 
     return found.distinctBy { it.id }
         .map { it to score(it) }
-        .filter { (_, points) -> parts.size < 2 || points >= 65 }
+        .filter { (_, points) -> points > 0 }
         .sortedWith(compareByDescending<Pair<AudiusSearchTrack, Int>> { it.second }
             .thenBy { it.first.title.lowercase(java.util.Locale.ROOT) })
         .take(100)
