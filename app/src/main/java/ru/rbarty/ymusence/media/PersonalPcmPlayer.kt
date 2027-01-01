@@ -100,7 +100,11 @@ internal class PersonalPcmPlayer(context: Context) {
     private val processor = SpectrumProcessor()
     private val engine = ExoPlayer.Builder(context, object : DefaultRenderersFactory(context) {
         override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-            DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf(processor)).build()
+            DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(false)
+                .setAudioCapabilities(androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
+                .setAudioProcessors(arrayOf(processor))
+                .build()
     }).build()
     private var ready = false
     private var fallback: android.media.MediaPlayer? = null
