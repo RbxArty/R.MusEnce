@@ -103,7 +103,12 @@ private class SpectrumProcessor : BaseAudioProcessor() {
             AppDiagnostics.recordFailure("visualizer", "analysis_failed", error)
             android.util.Log.w("PersonalPcmPlayer", "Spectrum analysis failed", error)
         }
-        replaceOutputBuffer(inputBuffer.remaining()).put(inputBuffer).flip()
+        // Use a distinct view so ByteBuffer.put never receives its own destination.
+        val source = inputBuffer.duplicate()
+        val output = replaceOutputBuffer(source.remaining())
+        output.put(source)
+        inputBuffer.position(inputBuffer.limit())
+        output.flip()
     }
     override fun onFlush() { receivedPcm = false; analyzer.reset(); PersonalPcmSpectrum.clear() }
 }
