@@ -111,7 +111,7 @@ class MusicSessionListener : NotificationListenerService() {
         takeoverObservedMissingPackages.remove(packageName)
         takeoverObservedPausedPackages.remove(packageName)
         takeoverLastPositions.remove(packageName)
-        takeoverSuppressedAt[packageName] = System.currentTimeMillis()
+        takeoverSuppressedAt[packageName] = SystemClock.elapsedRealtime()
         persistTakeoverPausedPackages()
     }
 
