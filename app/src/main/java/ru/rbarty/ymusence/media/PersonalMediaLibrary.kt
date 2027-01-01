@@ -645,6 +645,13 @@ internal fun sortPersonalLibraryTracks(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun normalizeLibrarySearchText(value: String): String =
+    value.lowercase(java.util.Locale.ROOT)
+        .replace('ё', 'е')
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .trim()
+        .replace(Regex("\\s+"), " ")
+
 internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
     accountClient: SupabaseAccountClient,
@@ -668,11 +675,21 @@ internal fun PersonalMediaLibraryScreen(
         sortPersonalLibraryTracks(tracks.toList(), sortMode, trackStats)
     }
     val filteredTracks = remember(sortedTracks, searchQuery) {
-        val query = searchQuery.trim()
+        val query = normalizeLibrarySearchText(searchQuery)
         if (query.isBlank()) sortedTracks
-        else sortedTracks.filter { track ->
-            listOf(track.title, track.artist, track.album.orEmpty())
-                .any { value -> value.contains(query, ignoreCase = true) }
+        else {
+            val queryTokens = query.split(' ').filter { it.isNotBlank() }
+            sortedTracks.filter { track ->
+                val metadata = normalizeLibrarySearchText(
+                    listOf(track.title, track.artist, track.album.orEmpty()).joinToString(" ")
+                )
+                val metadataTokens = metadata.split(' ').toSet()
+                // Match every query word across title, artist and album, regardless
+                // of their order. This supports "artist — track" and Russian ё/e.
+                queryTokens.all { token ->
+                    token in metadataTokens || metadataTokens.any { it.startsWith(token) }
+                }
+            }
         }
     }
     var deletingTrackIds by remember { mutableStateOf<Set<String>>(emptySet()) }
