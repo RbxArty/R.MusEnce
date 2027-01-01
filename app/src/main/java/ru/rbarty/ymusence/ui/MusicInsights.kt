@@ -119,6 +119,9 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
 
 @Composable
 internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false, onHome: () -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(snapshot.year, archived) {
+        if (!archived) ListeningStatsStore.saveViewedWrapped(snapshot)
+    }
     var page by remember(snapshot.year, archived) { mutableIntStateOf(0) }
     val pageCount = 5
     Column(
