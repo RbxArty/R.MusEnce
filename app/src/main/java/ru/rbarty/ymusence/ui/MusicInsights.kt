@@ -203,8 +203,8 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
 }
 
 @Composable
-internal fun MyWrappedsScreen(onOpen: (Int) -> Unit) {
-    val years = remember { ListeningStatsStore.archivedWrappedYears() }
+internal fun MyWrappedsScreen(refreshKey: Int = 0, onOpen: (Int) -> Unit) {
+    val years = remember(refreshKey) { ListeningStatsStore.archivedWrappedYears() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.wrapped_archive_description), color=Muted, fontSize=12.sp, lineHeight=18.sp)
         if (years.isEmpty()) {
