@@ -149,7 +149,20 @@ internal class PersonalPcmPlayer(context: Context) {
             override fun onPlayerError(error: PlaybackException) {
                 if (released || fallback != null) return
                 android.util.Log.e("PersonalPcmPlayer", "Media3 playback failed: code=${error.errorCode}, pcmTimestamp=${PersonalPcmSpectrum.lastUpdateElapsedMs}", error)
-                AppDiagnostics.record("visualizer", "media3_error", "state=code_${error.errorCode}")
+                val rootCause = generateSequence(error as Throwable?) { cause ->
+                    cause.cause?.takeIf { it !== cause }
+                }.take(8).lastOrNull() ?: error
+                val firstFrame = rootCause.stackTrace.firstOrNull()
+                val frameName = firstFrame?.let {
+                    "${it.className.substringAfterLast('.')}_${it.methodName}"
+                        .replace(Regex("[^A-Za-z0-9_.-]"), "_")
+                        .take(100)
+                } ?: "unknown"
+                AppDiagnostics.record(
+                    "visualizer",
+                    "media3_error",
+                    "state=code_${error.errorCode}; exception=${rootCause.javaClass.simpleName}; frame=$frameName; line=${firstFrame?.lineNumber?.coerceAtLeast(0) ?: 0}"
+                )
                 val uri = sourceUri
                 if (uri == null) {
                     errorListener?.invoke(this@PersonalPcmPlayer, error.errorCode, 0)
