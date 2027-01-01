@@ -268,6 +268,39 @@ object ListeningStatsStore {
         wrappedFromJson(data)
     }
 
+    /** Returns immutable local Wrapped snapshots for account synchronization. */
+    fun wrappedArchiveJson(): Map<Int, String> = synchronized(lock) {
+        archiveCompletedWrappedYears()
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        val result = linkedMapOf<Int, String>()
+        val keys = archive.keys()
+        while (keys.hasNext()) {
+            val year = keys.next().toIntOrNull() ?: continue
+            val data = archive.optJSONObject(year.toString()) ?: continue
+            result[year] = data.toString()
+        }
+        result
+    }
+
+    /** Cloud snapshots are canonical for their account and replace stale local copies. */
+    fun mergeWrappedArchiveJson(remote: Map<Int, String>) = synchronized(lock) {
+        if (remote.isEmpty()) return@synchronized
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        var changed = false
+        remote.forEach { (year, raw) ->
+            if (year !in 2000..9999) return@forEach
+            val snapshot = runCatching { JSONObject(raw) }.getOrNull() ?: return@forEach
+            if (snapshot.optInt("year", year) != year) return@forEach
+            archive.put(year.toString(), snapshot)
+            changed = true
+        }
+        if (changed) prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
+    }
+
     private fun buildWrapped(year: Int): YearlyWrappedSnapshot {
         val daysObject = root.optJSONObject("days") ?: JSONObject()
         var time = 0L
