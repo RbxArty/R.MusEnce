@@ -524,82 +524,22 @@ internal fun PersonalLibraryVisualizer(
     var spectrum by remember { mutableStateOf(idleLevels) }
     var fallbackSpectrum by remember { mutableStateOf(idleLevels) }
 
-    // AudioEffect.Visualizer reads the selected playback session, not the microphone.
-    // It is a fallback for devices/codecs where Media3's PCM processor receives no data.
-    DisposableEffect(audioSessionId, isPlaying) {
-        var effect: android.media.audiofx.Visualizer? = null
-        if (isPlaying && audioSessionId > 0) {
-            runCatching {
-                android.media.audiofx.Visualizer(audioSessionId).also { visualizer ->
-                    effect = visualizer
-                    val range = android.media.audiofx.Visualizer.getCaptureSizeRange()
-                    visualizer.captureSize = range[1].coerceAtMost(1024).coerceAtLeast(range[0])
-                    visualizer.setScalingMode(android.media.audiofx.Visualizer.SCALING_MODE_NORMALIZED)
-                    visualizer.setDataCaptureListener(
-                        object : android.media.audiofx.Visualizer.OnDataCaptureListener {
-                            override fun onWaveFormDataCapture(
-                                visualizer: android.media.audiofx.Visualizer?,
-                                waveform: ByteArray?,
-                                samplingRate: Int
-                            ) = Unit
-
-                            override fun onFftDataCapture(
-                                visualizer: android.media.audiofx.Visualizer?,
-                                fft: ByteArray?,
-                                samplingRate: Int
-                            ) {
-                                if (fft == null || fft.size < 8) return
-                                val binCount = fft.size / 2
-                                val next = List(32) { index ->
-                                    val lower = (2.0 * (binCount / 2.0).pow(index / 32.0))
-                                        .toInt().coerceIn(1, binCount - 2)
-                                    val upper = (2.0 * (binCount / 2.0).pow((index + 1) / 32.0))
-                                        .toInt().coerceIn(lower + 1, binCount - 1)
-                                    var peak = 0.0
-                                    for (bin in lower until upper) {
-                                        val real = fft[bin * 2].toInt()
-                                        val imaginary = fft[bin * 2 + 1].toInt()
-                                        peak = maxOf(peak, kotlin.math.hypot(real.toDouble(), imaginary.toDouble()))
-                                    }
-                                    val db = 20.0 * log10((peak / 128.0).coerceAtLeast(1e-5))
-                                    ((db + 55.0) / 55.0).toFloat().coerceIn(0.035f, 0.95f)
-                                }
-                                fallbackSpectrum = next
-                            }
-                        },
-                        android.media.audiofx.Visualizer.getMaxCaptureRate(),
-                        false,
-                        true
-                    )
-                    visualizer.enabled = true
-                }
-            }.onFailure { error ->
-                Log.w("PersonalLibraryVisualizer", "Playback-session Visualizer unavailable", error)
-                fallbackSpectrum = idleLevels
-            }
-        } else {
-            fallbackSpectrum = idleLevels
-        }
-        onDispose {
-            effect?.let { visualizer ->
-                runCatching { visualizer.enabled = false }
-                runCatching { visualizer.setDataCaptureListener(null, 0, false, false) }
-                runCatching { visualizer.release() }
-            }
-        }
-    }
-
+    // The built-in player's PCM processor is the only spectrum source.
+    // Android's AudioEffect.Visualizer requires RECORD_AUDIO on many devices,
+    // so it is intentionally not used: the app must never request microphone access.
     LaunchedEffect(audioSessionId, isPlaying) {
+        var previousFrame = SystemClock.elapsedRealtime()
         while (isActive) {
+            val now = SystemClock.elapsedRealtime()
+            val deltaMs = (now - previousFrame).coerceIn(1L, 80L)
+            previousFrame = now
             val pcmIsFresh = PersonalPcmSpectrum.lastUpdateElapsedMs > 0L &&
-                SystemClock.elapsedRealtime() - PersonalPcmSpectrum.lastUpdateElapsedMs < 500L
-            val target = when {
-                !isPlaying -> idleLevels
-                pcmIsFresh -> PersonalPcmSpectrum.levels
-                else -> fallbackSpectrum
-            }
+                now - PersonalPcmSpectrum.lastUpdateElapsedMs < 500L
+            val target = if (isPlaying && pcmIsFresh) PersonalPcmSpectrum.levels else idleLevels
+            val timeConstantMs = if (target.any { it > spectrum.average() }) 95f else 360f
+            val amount = (1f - kotlin.math.exp(-deltaMs / timeConstantMs)).coerceIn(0.02f, 0.8f)
             spectrum = spectrum.zip(target) { current, value ->
-                current + (value - current) * (if (value > current) 0.58f else 0.20f)
+                (current + (value - current) * amount).coerceIn(0.035f, 0.95f)
             }
             delay(24L)
         }
