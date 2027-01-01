@@ -1640,6 +1640,7 @@ when (page) {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
+                                GradientButton(stringResource(R.string.wrapped_archive_title)) { navigateToPage("my_wrappeds") }
                                 GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
                                 GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
                                 GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
@@ -1842,7 +1843,6 @@ when (page) {
                                                                 })
                                                             }
                                                             GradientButton(stringResource(R.string.statistics_tab)) { navigateToPage("stats") }
-                                                            GradientButton(stringResource(R.string.wrapped_archive_title)) { navigateToPage("my_wrappeds") }
                                                         }
                         }
                         "settings_apps" -> {
