@@ -237,6 +237,7 @@ object ListeningStatsStore {
     }
 
     fun archivedWrappedYears(): List<Int> = synchronized(lock) {
+        archiveCompletedWrappedYears()
         val archive = runCatching {
             JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
         }.getOrElse { JSONObject() }
