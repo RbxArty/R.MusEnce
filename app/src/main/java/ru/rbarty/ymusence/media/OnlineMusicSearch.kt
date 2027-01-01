@@ -1,6 +1,8 @@
 package ru.rbarty.ymusence.media
 
 import android.graphics.Bitmap
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -126,7 +128,7 @@ internal fun OnlineMusicSearchScreen(
             )
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(9.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 results.forEach { track ->
                     AudiusTrackRow(
@@ -180,6 +182,8 @@ private fun AudiusTrackRow(
     onAdd: () -> Unit,
     onPlay: () -> Unit
 ) {
+    val playLabel = stringResource(ru.rbarty.ymusence.R.string.music_search_play)
+    val addLabel = stringResource(ru.rbarty.ymusence.R.string.music_search_add)
     val artwork by produceState<Bitmap?>(initialValue = null, track.artworkUrl) {
         value = withContext(Dispatchers.IO) {
             runCatching {
@@ -196,43 +200,37 @@ private fun AudiusTrackRow(
             }.getOrNull()
         }
     }
-    Column(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(17.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = .35f), RoundedCornerShape(17.dp))
-            .padding(11.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            androidx.compose.foundation.layout.Box(
-                Modifier.size(58.dp).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                if (artwork != null) {
-                    Image(artwork!!.asImageBitmap(), contentDescription = track.title, modifier = Modifier.size(58.dp), contentScale = ContentScale.Crop)
-                } else {
-                    Text("♫", color = MaterialTheme.colorScheme.primary, fontSize = 22.sp)
-                }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(track.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                Text(track.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, maxLines = 1)
-                if (track.durationSeconds > 0) {
-                    val minutes = track.durationSeconds / 60
-                    val seconds = track.durationSeconds % 60
-                    Text("%d:%02d".format(minutes, seconds), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp)
-                }
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(46.dp).clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            if (artwork != null) {
+                Image(artwork!!.asImageBitmap(), contentDescription = track.title,
+                    modifier = Modifier.size(46.dp), contentScale = ContentScale.Crop)
+            } else {
+                Text("♫", color = MaterialTheme.colorScheme.primary, fontSize = 20.sp)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onPlay, modifier = Modifier.weight(1f)) {
-                Text(stringResource(ru.rbarty.ymusence.R.string.music_search_play))
-            }
-            Button(onClick = onAdd, modifier = Modifier.weight(1f)) {
-                Text(stringResource(ru.rbarty.ymusence.R.string.music_search_add))
-            }
+        Column(Modifier.weight(1f)) {
+            Text(track.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(track.artist, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        androidx.compose.material3.IconButton(onClick = onPlay) {
+            Text("▶", fontSize = 19.sp, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { contentDescription = playLabel })
+        }
+        androidx.compose.material3.IconButton(onClick = onAdd) {
+            Text("+", fontSize = 24.sp, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { contentDescription = addLabel })
         }
     }
 }
