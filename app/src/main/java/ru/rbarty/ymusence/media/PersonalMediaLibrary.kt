@@ -251,7 +251,22 @@ internal object PersonalMediaLibraryStore {
         return parsedTitle.ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) } to parsedArtist
     }
 
-    fun import(context: Context, uri: Uri): PersonalLibraryTrack {
+    class DuplicateAudioException : IllegalArgumentException()
+
+    private fun audioHash(file: File): ByteArray {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(65536)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest()
+    }
+
+    fun import(context: Context, uri: Uri, pending: List<PersonalLibraryTrack> = emptyList()): PersonalLibraryTrack {
         val resolver = context.contentResolver
         val displayName = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor ->
@@ -296,6 +311,12 @@ internal object PersonalMediaLibraryStore {
             require(target.length() > 0L) {
                 context.getString(ru.rbarty.ymusence.R.string.library_open_audio_failed)
             }
+            val hash = audioHash(target)
+            if ((load(context) + pending).any { track ->
+                    track.streamUrl == null && File(directory(context), track.localFileName).let { existing ->
+                        existing.isFile && existing.length() == target.length() && audioHash(existing).contentEquals(hash)
+                    }
+                }) throw DuplicateAudioException()
             val retriever = MediaMetadataRetriever()
             val metadata = try {
                 runCatching {
@@ -699,16 +720,25 @@ internal fun PersonalMediaLibraryScreen(
                 busy = true
                 try {
                     val existingTracks = tracks.toList()
+                    var duplicates = 0
                     val imported = withContext(Dispatchers.IO) {
                         val batch = mutableListOf<PersonalLibraryTrack>()
                         try {
-                            uris.forEach { uri -> batch += PersonalMediaLibraryStore.import(context, uri) }
+                            uris.forEach { uri ->
+                                try {
+                                    batch += PersonalMediaLibraryStore.import(context, uri, batch)
+                                } catch (_: PersonalMediaLibraryStore.DuplicateAudioException) {
+                                    duplicates++
+                                }
+                            }
                             batch
                         } catch (error: Exception) {
                             batch.forEach { PersonalMediaLibraryStore.discardUncommittedImport(context, it) }
                             throw error
                         }
                     }
+                    if (duplicates > 0) onMessage(if (java.util.Locale.getDefault().language == "ru") "Трек уже есть в медиатеке" else "Track already in library")
+                    if (imported.isEmpty()) return@launch
                     val merged = (existingTracks + imported).distinctBy { it.id }
                     try {
                         withContext(Dispatchers.IO) { PersonalMediaLibraryStore.save(context, merged) }
