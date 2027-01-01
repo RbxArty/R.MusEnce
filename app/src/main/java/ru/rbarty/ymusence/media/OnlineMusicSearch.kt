@@ -262,16 +262,12 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         .map(::normalizeSearch).filter { it.isNotBlank() }.distinct()
     // A query written as "artist — track" or "track — artist" is treated
     // as two fields instead of being expanded into unrelated one-word searches.
-    val titleHint = parts.minByOrNull { it.length }.orEmpty()
-    val artistHint = parts.maxByOrNull { it.length }.orEmpty()
     val variants = buildList {
         add(query.trim())
-        if (parts.size >= 2) {
-            // Search the full artist/title pair in both common orders.
-            // Avoid title-only and artist-only fan-out: it inflates results
-            // with unrelated tracks and makes relevance ranking noisy.
-            add("$artistHint $titleHint")
-        } else if (normalized != query.trim()) {
+        if (normalized != query.trim()) {
+            // Keep the user's original word order. Guessing which side of a
+            // separator is the artist based on string length breaks for short
+            // artist names and long track titles.
             add(normalized)
         }
     }.filter { it.isNotBlank() }.distinct().take(2)
