@@ -120,6 +120,7 @@ jobs:
             -H "Authorization: Bearer ${GH_TOKEN}" "$STATE_API")"
           STATE_SHA="$(printf '%s' "$STATE_RESPONSE" | jq -r '.sha // empty')"
           STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
+          STATE_CONTENT="${STATE_CONTENT:-{}}"
           OLD_ENTRY="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" '.[$tag] // {}' 2>/dev/null || printf '{}')"
           OLD_IDS="$(printf '%s' "$OLD_ENTRY" | jq -c '
             if (.message_ids | type) == "array" then .message_ids
@@ -127,7 +128,7 @@ jobs:
             end')"
 
           if [ -n "${MESSAGE_ID_OVERRIDE:-}" ]; then
-            OLD_IDS="$(jq -cn --arg id "$MESSAGE_ID_OVERRIDE" '[$id]')"
+            OLD_IDS="$(jq -cn --arg id "$MESSAGE_ID_OVERRIDE" --argjson old "$OLD_IDS" '[$id] + ($old[1:] // [])')"
           fi
 
           if [ "$(jq 'length' <<<"$OLD_IDS")" -gt 0 ]; then
