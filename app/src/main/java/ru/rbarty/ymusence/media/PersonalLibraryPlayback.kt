@@ -1040,7 +1040,7 @@ private fun LibraryPlayerModeButton(
             }
         }
         if (badge != null) {
-            Text(badge, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 5.dp), color = tint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(badge, modifier = Modifier.align(Alignment.Center).offset(x = 15.dp, y = 6.dp), color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
