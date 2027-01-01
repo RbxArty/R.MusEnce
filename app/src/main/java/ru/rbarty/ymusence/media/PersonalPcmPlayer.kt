@@ -17,7 +17,9 @@ import kotlin.math.*
 
 internal object PersonalPcmSpectrum {
     @Volatile var levels = List(32) { 0.035f }
-    fun clear() { levels = List(32) { 0.035f } }
+    @Volatile var lastUpdateElapsedMs: Long = 0L
+    fun publish(value: List<Float>) { levels = value; lastUpdateElapsedMs = android.os.SystemClock.elapsedRealtime() }
+    fun clear() { levels = List(32) { 0.035f }; lastUpdateElapsedMs = 0L }
 }
 
 internal class FrequencyAnalyzer {
@@ -90,7 +92,7 @@ private class SpectrumProcessor : BaseAudioProcessor() {
             }
             analyzer.feed(inputBuffer, inputAudioFormat.channelCount.coerceAtLeast(1),
                 inputAudioFormat.sampleRate.coerceAtLeast(1),
-                inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { PersonalPcmSpectrum.levels = it }
+                inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { PersonalPcmSpectrum.publish(it) }
         } catch (error: Exception) {
             analyzer.reset()
             android.util.Log.w("PersonalPcmPlayer", "Spectrum analysis failed", error)
