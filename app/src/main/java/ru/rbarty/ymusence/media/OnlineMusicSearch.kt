@@ -300,12 +300,10 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         val title = normalizeSearch(track.title)
         val artist = normalizeSearch(track.artist)
         if (parts.size == 2) {
-            fun pair(a: String, b: String): Int {
-                val t = match(title, a)
-                val p = match(artist, b)
-                return if (t > 0 && p > 0) t + p else 0
-            }
-            return maxOf(pair(parts[0], parts[1]), pair(parts[1], parts[0]))
+            return maxOf(
+                musicSearchPairScore(title, artist, parts[0], parts[1]),
+                musicSearchPairScore(title, artist, parts[1], parts[0])
+            )
         }
         val titleScore = match(title, normalized)
         val artistScore = match(artist, normalized)
@@ -319,8 +317,16 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         .filter { (_, points) -> points > 0 }
         .sortedWith(compareByDescending<Pair<AudiusSearchTrack, Int>> { it.second }
             .thenBy { it.first.title.lowercase(java.util.Locale.ROOT) })
-        .take(50)
+        .take(20)
         .map { it.first }
+}
+
+internal fun musicSearchPairScore(title: String, artist: String, firstHint: String, secondHint: String): Int {
+    val titleScore = musicSearchFieldScore(title, firstHint)
+    val artistScore = musicSearchFieldScore(artist, secondHint)
+    // A separated artist/title query must match both fields fully; partial token
+    // overlap is too permissive and was returning dozens of unrelated tracks.
+    return if (titleScore >= 145 && artistScore >= 145) titleScore + artistScore else 0
 }
 
 private suspend fun requestAudius(query: String, autocomplete: Boolean): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
