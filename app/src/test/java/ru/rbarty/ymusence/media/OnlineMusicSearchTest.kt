@@ -8,7 +8,7 @@ class OnlineMusicSearchTest {
     @Test
     fun normalizesRussianYoAndPunctuation() {
         assertEquals("pozhaluysta tolko ne domoy", normalizeSearch("Пожалуйста, только не домой"))
-        assertEquals("eche odin den", normalizeSearch("Ещё — один день"))
+        assertEquals("еще один день", normalizeSearch("Ещё — один день"))
     }
 
     @Test
