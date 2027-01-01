@@ -214,6 +214,19 @@ object ListeningStatsStore {
         buildWrapped(year)
     }
 
+    fun saveViewedWrapped(snapshot: YearlyWrappedSnapshot) = synchronized(lock) {
+        if (snapshot.timeMs > 0L) {
+            val archive = runCatching {
+                JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+            }.getOrElse { JSONObject() }
+            val key = snapshot.year.toString()
+            if (!archive.has(key)) {
+                archive.put(key, wrappedToJson(snapshot))
+                prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
+            }
+        }
+    }
+
     fun archiveCompletedWrappedYears() = synchronized(lock) {
         val currentYear = LocalDate.now().year
         val archive = runCatching {
