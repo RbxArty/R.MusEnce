@@ -336,36 +336,65 @@ internal fun musicSearchPairScore(title: String, artist: String, firstHint: Stri
 
 private suspend fun requestAudius(query: String, autocomplete: Boolean): List<AudiusSearchTrack> = withContext(Dispatchers.IO) {
     val encoded = URLEncoder.encode(query, "UTF-8")
-    val endpoint = if (autocomplete) {
-        "https://api.audius.co/v1/search/autocomplete?query=$encoded&kind=tracks&limit=100&app_name=RMusEnce"
+    val endpoints = if (autocomplete) {
+        listOf("https://api.audius.co/v1/search/autocomplete?query=$encoded&kind=tracks&limit=100&app_name=RMusEnce")
     } else {
-        "https://api.audius.co/v1/tracks/search?query=$encoded&limit=100&app_name=RMusEnce"
+        listOf(
+            "https://api.audius.co/v1/tracks/search?query=$encoded&limit=100&app_name=RMusEnce",
+            "https://api.audius.co/v1/search/full?query=$encoded&kind=tracks&limit=100&app_name=RMusEnce"
+        )
     }
-    val connection = URL(endpoint).openConnection() as HttpURLConnection
-    connection.requestMethod = "GET"
-    connection.connectTimeout = 9000
-    connection.readTimeout = 12000
-    connection.setRequestProperty("Accept", "application/json")
-    connection.setRequestProperty("User-Agent", "R.MusEnce Android")
-    try {
-        if (connection.responseCode !in 200..299) error("Music search request failed")
-        val response = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        val data = response.optJSONArray("data") ?: return@withContext emptyList()
-        buildList {
-            for (index in 0 until data.length()) {
-                val item = data.optJSONObject(index) ?: continue
-                val id = item.optString("id").takeIf { it.isNotBlank() } ?: continue
-                if (!item.optBoolean("is_streamable", true)) continue
-                val title = item.optString("title").trim().takeIf { it.isNotBlank() } ?: continue
-                val user = item.optJSONObject("user") ?: JSONObject()
-                val artist = user.optString("name").trim().ifBlank { "Unknown artist" }
-                val artwork = item.optJSONObject("artwork")
-                val artworkUrl = artwork?.optString("480x480")?.takeIf { it.startsWith("https://") }
-                    ?: artwork?.optString("150x150")?.takeIf { it.startsWith("https://") }
-                add(AudiusSearchTrack(id, title, artist, artworkUrl, item.optInt("duration")))
+
+    fun collectTracks(value: Any?, output: MutableList<AudiusSearchTrack>) {
+        when (value) {
+            is org.json.JSONArray -> {
+                for (index in 0 until value.length()) collectTracks(value.opt(index), output)
+            }
+            is JSONObject -> {
+                val id = value.optString("id").takeIf { it.isNotBlank() }
+                val title = value.optString("title").trim()
+                val user = value.optJSONObject("user")
+                if (id != null && title.isNotBlank() && user != null &&
+                    value.optBoolean("is_streamable", true)
+                ) {
+                    val artist = user.optString("name").trim().ifBlank { "Unknown artist" }
+                    val artwork = value.optJSONObject("artwork")
+                    val artworkUrl = artwork?.optString("480x480")?.takeIf { it.startsWith("https://") }
+                        ?: artwork?.optString("150x150")?.takeIf { it.startsWith("https://") }
+                    output.add(AudiusSearchTrack(id, title, artist, artworkUrl, value.optInt("duration")))
+                    return
+                }
+                val keys = value.keys()
+                while (keys.hasNext()) collectTracks(value.opt(keys.next()), output)
             }
         }
-    } finally {
-        connection.disconnect()
     }
+
+    var lastFailure: Exception? = null
+    for (endpoint in endpoints) {
+        val connection = URL(endpoint).openConnection() as HttpURLConnection
+        connection.requestMethod = "GET"
+        connection.connectTimeout = 9000
+        connection.readTimeout = 12000
+        connection.setRequestProperty("Accept", "application/json")
+        connection.setRequestProperty("User-Agent", "R.MusEnce Android")
+        try {
+            if (connection.responseCode !in 200..299) {
+                lastFailure = IllegalStateException("Music search request failed")
+                continue
+            }
+            val response = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val tracks = mutableListOf<AudiusSearchTrack>()
+            collectTracks(response.opt("data"), tracks)
+            if (tracks.isNotEmpty()) return@withContext tracks.distinctBy { it.id }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            lastFailure = error
+        } finally {
+            connection.disconnect()
+        }
+    }
+    if (lastFailure != null && endpoints.size == 1) throw lastFailure!!
+    emptyList()
 }
