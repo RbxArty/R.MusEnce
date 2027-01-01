@@ -70,7 +70,7 @@ object AppDiagnostics {
         // Persist only explicitly approved key/value diagnostics. Unknown keys,
         // free-form text, URLs, IDs and arbitrary exception messages are discarded.
         val allowedKeys = setOf("version_code", "exception", "thread", "changing_configurations",
-            "state", "positionMs", "durationMs", "package", "buffered")
+            "state", "positionMs", "durationMs", "package", "buffered", "frame", "line")
         val safeDetail = detail.split(';').mapNotNull { part ->
             val separator = part.indexOf('=')
             if (separator <= 0) return@mapNotNull null
@@ -83,6 +83,8 @@ object AppDiagnostics {
                 "exception", "thread" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_.$-]{1,80}")) }
                 "package" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_.]{1,180}")) }
                 "state" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_-]{1,40}")) }
+                "frame" -> raw.takeIf { it.matches(Regex("[A-Za-z0-9_.$-]{1,100}")) }
+                "line" -> raw.toIntOrNull()?.takeIf { it >= 0 }?.toString()
                 else -> null
             } ?: return@mapNotNull null
             "$key=$valid"
