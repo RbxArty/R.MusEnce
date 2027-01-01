@@ -321,6 +321,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     ) {
     var page by remember { mutableStateOf("home") }
     var selectedWrappedYear by remember { mutableIntStateOf(java.time.LocalDate.now().year - 1) }
+    var wrappedArchiveRevision by remember { mutableIntStateOf(0) }
     val pageHistory = remember { mutableStateListOf<String>() }
     fun navigateToPage(target: String) {
         if (target == page) return
@@ -641,6 +642,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
             withContext(Dispatchers.IO) {
                 ListeningStatsStore.mergeWrappedArchiveJson(remoteArchive)
             }
+            wrappedArchiveRevision++
             AppDiagnostics.record("wrapped_sync", "archive_sync_succeeded")
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -2131,7 +2133,7 @@ when (page) {
                         "my_wrappeds" -> {
                             PageHeading(stringResource(R.string.wrapped_archive_title), stringResource(R.string.settings_title))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_section_statistics), color = AccentText) }
-                            MyWrappedsScreen { year ->
+                            MyWrappedsScreen(refreshKey = wrappedArchiveRevision) { year ->
                                 selectedWrappedYear = year
                                 navigateToPage("wrapped_archive")
                             }
