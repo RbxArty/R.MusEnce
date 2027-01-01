@@ -613,6 +613,46 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         }
     }
 
+    // Wrapped snapshots follow the same per-account opt-in as listening-history sync.
+    // Upload uses insert-only semantics; an existing yearly snapshot is never overwritten.
+    LaunchedEffect(accountSession?.userId, resumeSignal) {
+        val session = accountSession ?: return@LaunchedEffect
+        val syncPrefs = context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+        if (!syncPrefs.getBoolean("enabled:${session.userId}", false)) return@LaunchedEffect
+        try {
+            val archiveSession = withContext(Dispatchers.IO) {
+                accountClient.refreshIfNeeded(session)
+            }
+            if (archiveSession != session) {
+                AndroidAccountSessionStore.save(context, archiveSession)
+                accountSession = archiveSession
+            }
+            val localArchive = withContext(Dispatchers.IO) {
+                ListeningStatsStore.wrappedArchiveJson()
+            }
+            withContext(Dispatchers.IO) {
+                localArchive.forEach { (year, snapshotJson) ->
+                    accountClient.saveWrappedSnapshot(archiveSession, year, snapshotJson)
+                }
+            }
+            val remoteArchive = withContext(Dispatchers.IO) {
+                accountClient.loadWrappedArchive(archiveSession)
+            }
+            withContext(Dispatchers.IO) {
+                ListeningStatsStore.mergeWrappedArchiveJson(remoteArchive)
+            }
+            AppDiagnostics.record("wrapped_sync", "archive_sync_succeeded")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AppDiagnostics.record(
+                "wrapped_sync",
+                "archive_sync_failed",
+                "exception=${error.javaClass.simpleName}"
+            )
+        }
+    }
+
     // Sync listening history as independent day buckets. The previous single JSONB
     // row forced large full-document transfers and could time out as history grew.
     LaunchedEffect(accountSession?.userId, resumeSignal) {
