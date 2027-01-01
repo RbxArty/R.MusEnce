@@ -307,6 +307,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val media = player ?: return
         if (!prepared) return
         val duration = media.duration.toLong().coerceAtLeast(0L)
+        if (duration <= 0L) return
         val target = positionMs.coerceIn(0L, duration)
         media.seekTo(target.toInt())
         _state.value = _state.value?.copy(positionMs = target)?.also {
@@ -378,7 +379,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 val position = runCatching { media.currentPosition.toLong() }
                     .getOrDefault(current.positionMs).coerceAtLeast(0L)
                 val duration = runCatching { media.duration.toLong() }
-                    .getOrDefault(current.durationMs).coerceAtLeast(0L)
+                    .getOrDefault(current.durationMs).let { if (it > 0L) it else current.durationMs }
                 _state.value = current.copy(positionMs = position, durationMs = duration, audioSessionId = media.audioSessionId)
                 publishMediaSession(current.track, current.isPlaying, position, duration)
                 delay(500)
@@ -834,7 +835,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                 LibraryTrackProgress(positionMs = state.positionMs, durationMs = state.durationMs, onSeek = onSeek)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatLibraryTime(state.positionMs), color = Muted, fontSize = 11.sp)
-                    Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 11.sp)
+                    Text(if (state.durationMs > 0L) formatLibraryTime(state.durationMs) else "—:—", color = Muted, fontSize = 11.sp)
                 }
             }
 
@@ -912,7 +913,7 @@ private fun LibraryTrackProgress(
 ) {
     val seekDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_seek)
     val duration = durationMs.coerceAtLeast(1L)
-    val progress = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    val progress = if (durationMs > 0L) (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
     // Playback position is refreshed twice per second; keep interpolation short
     // so the thumb follows the audio without accumulating animation lag.
     val animatedProgress by animateFloatAsState(
