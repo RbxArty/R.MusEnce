@@ -643,8 +643,6 @@ internal fun sortPersonalLibraryTracks(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 private fun normalizeLibrarySearchText(value: String): String =
     value.lowercase(java.util.Locale.ROOT)
         .replace('ё', 'е')
@@ -652,6 +650,8 @@ private fun normalizeLibrarySearchText(value: String): String =
         .trim()
         .replace(Regex("\\s+"), " ")
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
     accountClient: SupabaseAccountClient,
