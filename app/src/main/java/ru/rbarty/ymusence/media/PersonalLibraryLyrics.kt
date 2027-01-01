@@ -3,7 +3,6 @@ package ru.rbarty.ymusence.media
 import android.content.Context
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 import ru.rbarty.ymusence.ui.LocalAppearance
-import android.util.Log
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -41,7 +40,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -522,7 +520,6 @@ internal fun PersonalLibraryVisualizer(
 ) {
     val idleLevels = remember { List(32) { 0.035f } }
     var spectrum by remember { mutableStateOf(idleLevels) }
-    var fallbackSpectrum by remember { mutableStateOf(idleLevels) }
 
     // The built-in player's PCM processor is the only spectrum source.
     // Android's AudioEffect.Visualizer requires RECORD_AUDIO on many devices,
