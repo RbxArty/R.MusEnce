@@ -374,6 +374,17 @@ class SupabaseAccountClient(
         )
     }
 
+    /** Loads immutable yearly snapshots belonging to the authenticated account. */
+    fun loadWrappedArchive(session: AccountSession): Map<Int, String> {
+        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_wrapped" +
+            "?select=year,snapshot&user_id=eq.${urlEncode(session.userId)}&order=year.desc"
+        val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+        return rows.associate { element ->
+            val row = element.asJsonObject
+            row.get("year").asInt to gson.toJson(row.get("snapshot"))
+        }
+    }
+
     data class CloudLibraryStreamTrack(
         val trackId: String,
         val title: String,
