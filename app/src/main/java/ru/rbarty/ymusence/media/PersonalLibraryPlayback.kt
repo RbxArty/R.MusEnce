@@ -379,7 +379,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                     .getOrDefault(current.positionMs).coerceAtLeast(0L)
                 val duration = runCatching { media.duration.toLong() }
                     .getOrDefault(current.durationMs).coerceAtLeast(0L)
-                _state.value = current.copy(positionMs = position, durationMs = duration)
+                _state.value = current.copy(positionMs = position, durationMs = duration, audioSessionId = media.audioSessionId)
                 publishMediaSession(current.track, current.isPlaying, position, duration)
                 delay(500)
             }
