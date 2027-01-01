@@ -270,7 +270,12 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
             // artist names and long track titles.
             add(normalized)
         }
-    }.filter { it.isNotBlank() }.distinct().take(2)
+        if (parts.size == 2) addAll(parts)
+        else if (normalized.contains(' ')) {
+            add(normalized.substringBeforeLast(' '))
+            add(normalized.substringBefore(' '))
+        }
+    }.filter { it.isNotBlank() }.distinct().take(4)
 
     val responses = coroutineScope {
         variants.map { variant ->
@@ -307,9 +312,9 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         }
         val titleScore = match(title, normalized)
         val artistScore = match(artist, normalized)
-        val combinedScore = match("$title $artist", normalized)
-        return maxOf(titleScore, artistScore, combinedScore) +
-            if (titleScore > 0 && artistScore > 0) 25 else 0
+        val combinedScore = maxOf(match("$title $artist", normalized), match("$artist $title", normalized))
+        return maxOf(titleScore, artistScore, combinedScore).takeIf { it >= 145 }?.let { it +
+            (if (titleScore > 0 && artistScore > 0) 25 else 0) } ?: 0
     }
 
     return found.distinctBy { it.id }
