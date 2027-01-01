@@ -1,6 +1,7 @@
 package ru.rbarty.ymusence.media
 
 import android.content.Context
+import ru.rbarty.ymusence.presence.AppDiagnostics
 import android.net.Uri
 import androidx.media3.common.*
 import androidx.media3.common.audio.AudioProcessor
@@ -84,12 +85,14 @@ private class SpectrumProcessor : BaseAudioProcessor() {
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         val supported = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
         android.util.Log.i("PersonalPcmPlayer", "Spectrum format: $inputAudioFormat, supported=$supported")
+        AppDiagnostics.record("visualizer", "pcm_format", "state=${if (supported) "supported" else "unsupported"}")
         return if (supported) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
     }
     override fun queueInput(inputBuffer: ByteBuffer) {
         try {
             if (!receivedPcm && inputBuffer.hasRemaining()) {
                 receivedPcm = true
+                AppDiagnostics.record("visualizer", "pcm_received")
                 android.util.Log.i("PersonalPcmPlayer", "Visualizer PCM active: ${inputAudioFormat.sampleRate} Hz, ${inputAudioFormat.channelCount} channels")
             }
             analyzer.feed(inputBuffer, inputAudioFormat.channelCount.coerceAtLeast(1),
@@ -97,6 +100,7 @@ private class SpectrumProcessor : BaseAudioProcessor() {
                 inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { PersonalPcmSpectrum.publish(it) }
         } catch (error: Exception) {
             analyzer.reset()
+            AppDiagnostics.recordFailure("visualizer", "analysis_failed", error)
             android.util.Log.w("PersonalPcmPlayer", "Spectrum analysis failed", error)
         }
         replaceOutputBuffer(inputBuffer.remaining()).put(inputBuffer).flip()
@@ -145,6 +149,7 @@ internal class PersonalPcmPlayer(context: Context) {
             override fun onPlayerError(error: PlaybackException) {
                 if (released || fallback != null) return
                 android.util.Log.e("PersonalPcmPlayer", "Media3 playback failed: code=${error.errorCode}, pcmTimestamp=${PersonalPcmSpectrum.lastUpdateElapsedMs}", error)
+                AppDiagnostics.record("visualizer", "media3_error", "state=code_${error.errorCode}")
                 val uri = sourceUri
                 if (uri == null) {
                     errorListener?.invoke(this@PersonalPcmPlayer, error.errorCode, 0)
@@ -154,6 +159,7 @@ internal class PersonalPcmPlayer(context: Context) {
                 val wasPlaying = engine.playWhenReady
                 val native = android.media.MediaPlayer()
                 fallback = native
+                AppDiagnostics.record("visualizer", "native_fallback")
                 android.util.Log.w("PersonalPcmPlayer", "Native fallback has no PCM spectrum tap")
                 engine.stop()
                 PersonalPcmSpectrum.clear()
