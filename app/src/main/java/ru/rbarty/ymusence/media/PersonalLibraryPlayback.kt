@@ -37,6 +37,8 @@ import android.media.session.PlaybackState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -928,17 +930,21 @@ private fun LibraryTrackProgress(
     val inactive = MaterialTheme.colorScheme.onSurface.copy(alpha = .16f)
     Canvas(
         Modifier.fillMaxWidth().height(30.dp)
-            .pointerInput(duration) {
-                detectTapGestures { point ->
-                    onSeek((point.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
-                }
-            }
-            .pointerInput(duration) {
-                detectDragGestures(onDragStart = { point ->
-                    onSeek((point.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
-                }) { change, _ ->
-                    change.consume()
-                    onSeek((change.position.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
+            .pointerInput(durationMs) {
+                if (durationMs <= 0L) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    var target = down.position.x
+                    var released = false
+                    do {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        target = change.position.x
+                        change.consume()
+                        released = !change.pressed
+                    } while (!released)
+                    if (released) onSeek((target / size.width.coerceAtLeast(1) * durationMs.toFloat()).toLong().coerceIn(0L, durationMs))
                 }
             }
             .semantics { contentDescription = seekDescription }
