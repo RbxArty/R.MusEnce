@@ -272,7 +272,7 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         }
         if (parts.size == 2) addAll(parts)
         else if (normalized.contains(' ')) {
-            add(normalized.substringBeforeLast(' '))
+            add(normalized.substringAfter(' '))
             add(normalized.substringBefore(' '))
         }
     }.filter { it.isNotBlank() }.distinct().take(4)
@@ -317,13 +317,16 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
             (if (titleScore > 0 && artistScore > 0) 25 else 0) } ?: 0
     }
 
-    return found.distinctBy { it.id }
+    val ranked = found.distinctBy { it.id }
         .map { it to score(it) }
-        .filter { (_, points) -> points > 0 }
         .sortedWith(compareByDescending<Pair<AudiusSearchTrack, Int>> { it.second }
             .thenBy { it.first.title.lowercase(java.util.Locale.ROOT) })
-        .take(20)
-        .map { it.first }
+    val exact = ranked.filter { it.second > 0 }
+    if (exact.isNotEmpty()) return exact.take(20).map { it.first }
+    // Fall back to title matches when uploader metadata differs from the artist.
+    val hints = if (parts.size == 2) parts else listOf(normalized, normalized.substringBefore(' '), normalized.substringAfter(' '))
+    return ranked.map { it.first }.map { track -> track to hints.maxOf { musicSearchFieldScore(track.title, it) } }
+        .filter { it.second >= 145 }.sortedByDescending { it.second }.take(20).map { it.first }
 }
 
 internal fun musicSearchPairScore(title: String, artist: String, firstHint: String, secondHint: String): Int {
@@ -357,7 +360,8 @@ private suspend fun requestAudius(query: String, autocomplete: Boolean): List<Au
                 if (id != null && title.isNotBlank() && user != null &&
                     value.optBoolean("is_streamable", true)
                 ) {
-                    val artist = user.optString("name").trim().ifBlank { "Unknown artist" }
+                    val artist = value.optString("artist").trim().takeUnless { it.isBlank() || it == "null" }
+                        ?: user.optString("name").trim().ifBlank { "Unknown artist" }
                     val artwork = value.optJSONObject("artwork")
                     val artworkUrl = artwork?.optString("480x480")?.takeIf { it.startsWith("https://") }
                         ?: artwork?.optString("150x150")?.takeIf { it.startsWith("https://") }
