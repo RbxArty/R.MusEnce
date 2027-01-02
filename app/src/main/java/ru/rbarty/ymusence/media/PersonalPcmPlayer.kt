@@ -19,33 +19,23 @@ import kotlin.math.*
 internal object PersonalPcmSpectrum {
     private val idleLevels = List(32) { 0.035f }
     private val history = ArrayDeque<Pair<Long, List<Float>>>()
-    @Volatile var levels = idleLevels
     @Volatile var lastUpdateElapsedMs: Long = 0L
-
-    @Synchronized
-    fun publish(value: List<Float>) {
-        val now = android.os.SystemClock.elapsedRealtime()
-        levels = value
-        lastUpdateElapsedMs = now
-        history.addLast(now to value)
-        while (history.size > 32) history.removeFirst()
+    @Volatile private var outputPositionUs = Long.MIN_VALUE
+    @Synchronized fun publish(positionUs: Long, value: List<Float>) {
+        lastUpdateElapsedMs = android.os.SystemClock.elapsedRealtime()
+        history.addLast(positionUs to value)
+        while (history.size > 4096) history.removeFirst()
     }
-
-    @Synchronized
-    fun levelsAlignedToOutput(nowElapsedMs: Long, outputCompensationMs: Long = 120L): List<Float> {
-        val targetTime = nowElapsedMs - outputCompensationMs
-        if (lastUpdateElapsedMs == 0L || nowElapsedMs - lastUpdateElapsedMs > 500L) return idleLevels
-        var selected: List<Float>? = null
-        for ((timestamp, frame) in history) {
-            if (timestamp <= targetTime) selected = frame else break
-        }
-        return selected ?: idleLevels
+    fun updateOutputPosition(positionUs: Long) { outputPositionUs = positionUs }
+    @Synchronized fun levelsAlignedToOutput(): List<Float> {
+        val position = outputPositionUs
+        if (position == Long.MIN_VALUE) return idleLevels
+        while (history.size > 1 && history[1].first <= position) history.removeFirst()
+        return history.firstOrNull()?.takeIf { it.first <= position && position - it.first < 100000L }?.second ?: idleLevels
     }
-
-    @Synchronized
-    fun clear() {
+    @Synchronized fun clear() {
         history.clear()
-        levels = idleLevels
+        outputPositionUs = Long.MIN_VALUE
         lastUpdateElapsedMs = 0L
     }
 }
@@ -58,14 +48,16 @@ internal class FrequencyAnalyzer {
     private val imag = DoubleArray(n)
     private val window = DoubleArray(n) { 0.5 - 0.5 * cos(2 * PI * it / (n - 1)) }
     private var count = 0
-    fun reset() { count = 0 }
-    fun feed(buffer: ByteBuffer, channels: Int, rate: Int, floatPcm: Boolean, publish: (List<Float>) -> Unit) {
+    private var frames = 0L
+    fun reset() { count = 0; frames = 0L }
+    fun feed(buffer: ByteBuffer, channels: Int, rate: Int, floatPcm: Boolean, publish: (Long, List<Float>) -> Unit) {
         val copy = buffer.duplicate().order(ByteOrder.nativeOrder())
         val bytes = if (floatPcm) 4 else 2
         while (copy.remaining() >= channels * bytes) {
             var sample = 0.0
             repeat(channels) { sample += if (floatPcm) copy.float.toDouble() else copy.short / 32768.0 }
             samples[count++] = sample / channels
+            frames++
             if (count == n) {
                 for (i in 0 until n) { real[i] = samples[i] * window[i]; imag[i] = 0.0 }
                 var j = 0
@@ -92,7 +84,7 @@ internal class FrequencyAnalyzer {
                     len *= 2
                 }
                 val top = min(16000.0, rate / 2.0)
-                publish(List(32) { index ->
+                publish((frames - n / 2) * 1000000L / rate, List(32) { index ->
                     val lo = (40.0 * (top / 40.0).pow(index / 32.0) * n / rate).toInt().coerceIn(1, n / 2 - 1)
                     val hi = ceil(40.0 * (top / 40.0).pow((index + 1) / 32.0) * n / rate).toInt().coerceIn(lo + 1, n / 2)
                     val peak = (lo until hi).maxOf { hypot(real[it], imag[it]) * 4 / n }
@@ -110,6 +102,8 @@ internal class FrequencyAnalyzer {
 private class SpectrumProcessor : BaseAudioProcessor() {
     private val analyzer = FrequencyAnalyzer()
     private var receivedPcm = false
+    private var originUs: Long? = null
+    fun anchor(timestampUs: Long) { if (originUs == null) originUs = timestampUs }
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         val supported = inputAudioFormat.encoding == C.ENCODING_PCM_16BIT || inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT
         android.util.Log.i("PersonalPcmPlayer", "Spectrum format: $inputAudioFormat, supported=$supported")
@@ -125,7 +119,7 @@ private class SpectrumProcessor : BaseAudioProcessor() {
             }
             analyzer.feed(inputBuffer, inputAudioFormat.channelCount.coerceAtLeast(1),
                 inputAudioFormat.sampleRate.coerceAtLeast(1),
-                inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { PersonalPcmSpectrum.publish(it) }
+                inputAudioFormat.encoding == C.ENCODING_PCM_FLOAT) { offset, levels -> originUs?.let { PersonalPcmSpectrum.publish(it + offset, levels) } }
         } catch (error: Exception) {
             analyzer.reset()
             AppDiagnostics.recordFailure("visualizer", "analysis_failed", error)
@@ -138,7 +132,7 @@ private class SpectrumProcessor : BaseAudioProcessor() {
         inputBuffer.position(inputBuffer.limit())
         output.flip()
     }
-    override fun onFlush() { receivedPcm = false; analyzer.reset(); PersonalPcmSpectrum.clear() }
+    override fun onFlush() { receivedPcm = false; originUs = null; analyzer.reset(); PersonalPcmSpectrum.clear() }
 }
 
 @UnstableApi
@@ -146,11 +140,19 @@ internal class PersonalPcmPlayer(context: Context) {
     private val processor = SpectrumProcessor()
     private val engine = ExoPlayer.Builder(context, object : DefaultRenderersFactory(context) {
         override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-            DefaultAudioSink.Builder(context)
+            object : androidx.media3.exoplayer.audio.ForwardingAudioSink(DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(false)
                 .setAudioCapabilities(androidx.media3.exoplayer.audio.AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
                 .setAudioProcessors(arrayOf(processor))
-                .build()
+                .build()) {
+                override fun handleBuffer(buffer: ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
+                    processor.anchor(presentationTimeUs)
+                    return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+                }
+                override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
+                    return super.getCurrentPositionUs(sourceEnded).also { PersonalPcmSpectrum.updateOutputPosition(it) }
+                }
+            }
     }).build()
     private var localDurationMs = 0
     private var ready = false
