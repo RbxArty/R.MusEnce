@@ -371,6 +371,7 @@ private suspend fun requestAudius(query: String, autocomplete: Boolean): List<Au
     }
 
     var lastFailure: Exception? = null
+    var successfulResponse = false
     for (endpoint in endpoints) {
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
@@ -386,6 +387,7 @@ private suspend fun requestAudius(query: String, autocomplete: Boolean): List<Au
             val response = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
             val tracks = mutableListOf<AudiusSearchTrack>()
             collectTracks(response.opt("data"), tracks)
+            successfulResponse = true
             if (tracks.isNotEmpty()) return@withContext tracks.distinctBy { it.id }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -395,6 +397,6 @@ private suspend fun requestAudius(query: String, autocomplete: Boolean): List<Au
             connection.disconnect()
         }
     }
-    if (lastFailure != null && endpoints.size == 1) throw lastFailure!!
+    if (!successfulResponse) throw lastFailure ?: IllegalStateException("No successful Audius response")
     emptyList()
 }
