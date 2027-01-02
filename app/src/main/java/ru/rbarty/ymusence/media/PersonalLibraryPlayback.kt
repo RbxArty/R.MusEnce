@@ -928,6 +928,8 @@ private fun LibraryTrackProgress(
     )
     val active = MaterialTheme.colorScheme.primary
     val inactive = MaterialTheme.colorScheme.onSurface.copy(alpha = .16f)
+    var dragProgress by remember { mutableStateOf<Float?>(null) }
+    val latestSeek by androidx.compose.runtime.rememberUpdatedState(onSeek)
     Canvas(
         Modifier.fillMaxWidth().height(30.dp)
             .pointerInput(durationMs) {
@@ -936,21 +938,25 @@ private fun LibraryTrackProgress(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
                     var target = down.position.x
+                    dragProgress = (target / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    try {
                     var released = false
                     do {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         target = change.position.x
+                        dragProgress = (target / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
                         change.consume()
                         released = !change.pressed
                     } while (!released)
-                    if (released) onSeek((target / size.width.coerceAtLeast(1) * durationMs.toFloat()).toLong().coerceIn(0L, durationMs))
+                    if (released) latestSeek((target / size.width.coerceAtLeast(1) * durationMs.toFloat()).toLong().coerceIn(0L, durationMs))
+                    } finally { dragProgress = null }
                 }
             }
             .semantics { contentDescription = seekDescription }
     ) {
         val centerY = size.height / 2f
-        val thumbX = (size.width * animatedProgress).coerceIn(0f, size.width)
+        val thumbX = (size.width * (dragProgress ?: animatedProgress)).coerceIn(0f, size.width)
         val trackHeight = 4.dp.toPx()
         val thumbRadius = 6.dp.toPx()
         drawRoundRect(
