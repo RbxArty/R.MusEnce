@@ -307,7 +307,8 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         if (parts.size == 2) {
             return maxOf(
                 musicSearchPairScore(title, artist, parts[0], parts[1]),
-                musicSearchPairScore(title, artist, parts[1], parts[0])
+                musicSearchPairScore(title, artist, parts[1], parts[0]),
+                match("$title $artist", normalized).takeIf { it >= 145 } ?: 0
             )
         }
         val titleScore = match(title, normalized)
@@ -321,12 +322,7 @@ private suspend fun searchAudius(query: String): List<AudiusSearchTrack> {
         .map { it to score(it) }
         .sortedWith(compareByDescending<Pair<AudiusSearchTrack, Int>> { it.second }
             .thenBy { it.first.title.lowercase(java.util.Locale.ROOT) })
-    val exact = ranked.filter { it.second > 0 }
-    if (exact.isNotEmpty()) return exact.take(20).map { it.first }
-    // Fall back to title matches when uploader metadata differs from the artist.
-    val hints = if (parts.size == 2) parts else listOf(normalized, normalized.substringBefore(' '), normalized.substringAfter(' '))
-    return ranked.map { it.first }.map { track -> track to hints.maxOf { musicSearchFieldScore(track.title, it) } }
-        .filter { it.second >= 145 }.sortedByDescending { it.second }.take(20).map { it.first }
+    return ranked.filter { it.second > 0 }.take(100).map { it.first }
 }
 
 internal fun musicSearchPairScore(title: String, artist: String, firstHint: String, secondHint: String): Int {
