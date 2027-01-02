@@ -153,7 +153,12 @@ internal class PersonalPcmPlayer(context: Context) {
                     return super.getCurrentPositionUs(sourceEnded).also { PersonalPcmSpectrum.updateOutputPosition(it) }
                 }
             }
-    }).build()
+    }).setMediaSourceFactory(
+        androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context,
+            androidx.media3.extractor.DefaultExtractorsFactory()
+                .setConstantBitrateSeekingEnabled(true)
+                .setMp3ExtractorFlags(androidx.media3.extractor.mp3.Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING))
+    ).build()
     private var localDurationMs = 0
     private var ready = false
     private var fallback: android.media.MediaPlayer? = null
