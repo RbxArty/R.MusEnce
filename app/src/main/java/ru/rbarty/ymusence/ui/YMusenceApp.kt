@@ -17,6 +17,7 @@ import ru.rbarty.ymusence.media.syncPersonalMediaLibrary
 import ru.rbarty.ymusence.media.PersonalLibraryPlaybackController
 import ru.rbarty.ymusence.media.PersonalLibraryMiniPlayer
 import ru.rbarty.ymusence.media.PersonalLibraryFullPlayerScreen
+import ru.rbarty.ymusence.media.OnlineMusicSearchScreen
 import ru.rbarty.ymusence.media.MusicArtworkPlaceholder
 import ru.rbarty.ymusence.shared.SupabaseAccountClient
 import ru.rbarty.ymusence.shared.SupabaseRequestException
@@ -107,6 +108,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 
+// Avoid overlapping cloud-history cycles when lifecycle/resume effects restart.
+private val listeningHistorySyncLock = java.util.concurrent.atomic.AtomicBoolean(false)
+
 internal val LocalAppearance = compositionLocalOf { "cosmic" }
 internal val LocalCurrentPage = compositionLocalOf { "home" }
 internal val LocalPlayerVisualizerEnabled = compositionLocalOf { true }
@@ -129,6 +133,21 @@ internal fun standardThemeOutline(): Brush = if (LocalAppearance.current == "cos
     val edge = if (LocalAppearance.current == "light") Color(0xFFD8D8DC) else Color(0xFF3B3B40)
     Brush.linearGradient(listOf(edge, edge))
 }
+
+private fun parseThemeColor(raw: String): Long? {
+    val hex = raw.trim().removePrefix("#")
+    val value = runCatching {
+        when (hex.length) {
+            6 -> 0xFF000000L or hex.toLong(16)
+            8 -> hex.toLong(16)
+            else -> return null
+        }
+    }.getOrNull() ?: return null
+    return value.takeIf { (it ushr 24) > 0L }
+}
+
+private fun themeColorHex(value: Long): String =
+    "#" + java.lang.Long.toHexString(value).takeLast(8).uppercase().padStart(8, '0')
 
 private fun accentForeground(accent: Color): Color =
     if (accent.red * 0.299f + accent.green * 0.587f + accent.blue * 0.114f > 0.58f) Color.Black else Color.White
@@ -190,11 +209,42 @@ private const val PRIVACY_POLICY_URL = "https://rbxarty.github.io/R.MusEnce/priv
 private const val TERMS_OF_USE_URL = "https://rbxarty.github.io/R.MusEnce/terms.html"
 private const val LICENSE_URL = "https://rbxarty.github.io/R.MusEnce/license.html"
 
-private fun diagonal(colors: List<Color>) = Brush.linearGradient(
-    colors = colors,
-    start = Offset.Zero,
-    end = Offset(900f, 900f)
-)
+@Composable
+private fun diagonal(colors: List<Color>): Brush {
+    return Brush.linearGradient(
+        colors = colors,
+        start = Offset.Zero,
+        end = Offset(900f, 900f)
+    )
+}
+
+@Composable
+private fun GradientColorField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    color: Long
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.weight(1f),
+            singleLine = true,
+            label = { Text(label) },
+            colors = fieldColors()
+        )
+        Box(
+            Modifier.size(34.dp).clip(CircleShape)
+                .background(Color(color.toInt()))
+                .border(1.dp, standardThemeOutline(), CircleShape)
+        )
+    }
+}
 
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
@@ -223,7 +273,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 "rubik" -> "sakura"
                 "nunito" -> "jellybean"
                 "monospace" -> "mainframe"
-                "inter", "modern", "tempo", "sakura", "jellybean", "8bit", "mainframe",
+                "system", "inter", "modern", "tempo", "sakura", "jellybean", "8bit", "mainframe",
                 "journal", "headbang", "serif", "yandex_music" -> savedFamily
                 else -> "inter"
             }
@@ -247,13 +297,19 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         )
     }
     var lightAccent by remember { val stored = themePrefs.getLong("lightAccent", 0xFF000000L); mutableLongStateOf(if (stored == 0xFFFFFFFFL) 0xFF7135C8L else stored) }
-    var darkAccent by remember { val stored = themePrefs.getLong("darkAccent", 0xFFFFFFFFL); mutableLongStateOf(if (stored == 0xFFB38AFFL) 0xFFFFFFFFL else stored) }
+    var darkAccent by remember { val stored = themePrefs.getLong("darkAccent", 0xFF9A35FFL); mutableLongStateOf(if (stored == 0xFFB38AFFL || stored == 0xFF000000L) 0xFF9A35FFL else stored) }
+    var lightAccentInput by remember { mutableStateOf(themeColorHex(lightAccent)) }
+    var darkAccentInput by remember { mutableStateOf(themeColorHex(darkAccent)) }
     val accentPalette = listOf(0xFF7135C8L, 0xFF2563EBL, 0xFF0891B2L, 0xFF0F8A63L, 0xFF946200L, 0xFFDC4B24L, 0xFFCF3348L, 0xFFCA3185L, 0xFF000000L, 0xFFFFFFFFL)
     val effectiveTheme = when (selectedTheme) {
         "system" -> if (androidx.compose.foundation.isSystemInDarkTheme()) "dark" else "light"
         else -> selectedTheme
     }
-    val effectiveAccent = when (effectiveTheme) { "light" -> Color(lightAccent.toInt()); "dark" -> Color(darkAccent.toInt()); else -> Color(0xFF9A35FF) }
+    val effectiveAccent = when (effectiveTheme) {
+        "light" -> Color(lightAccent.toInt())
+        "dark" -> Color(darkAccent.toInt())
+        else -> Violet
+    }
     CompositionLocalProvider(
         LocalAppearance provides effectiveTheme,
         LocalPlayerVisualizerEnabled provides visualizerEnabled,
@@ -265,6 +321,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     ) {
     var page by remember { mutableStateOf("home") }
     var selectedWrappedYear by remember { mutableIntStateOf(java.time.LocalDate.now().year - 1) }
+    var wrappedArchiveRevision by remember { mutableIntStateOf(0) }
     val pageHistory = remember { mutableStateListOf<String>() }
     fun navigateToPage(target: String) {
         if (target == page) return
@@ -413,7 +470,10 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         if (loginPromptHandled && backgroundPromptHandled) showMusicAccessDialog = true
     }
 
-    LaunchedEffect(resumeSignal, authCallbackVersion) {
+    // OAuth exchange is driven by the durable callback marker, not every ON_RESUME.
+    // Otherwise a lifecycle resume can cancel an in-flight PKCE exchange and its finally block
+    // can consume the one-time code before the exchange has completed.
+    LaunchedEffect(authCallbackVersion) {
         val authPrefs = context.getSharedPreferences("rmusence_oauth", Context.MODE_PRIVATE)
         val callbackError = authPrefs.getString("callback_error", null)
         if (!callbackError.isNullOrBlank()) {
@@ -554,6 +614,47 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
         }
     }
 
+    // Wrapped snapshots follow the same per-account opt-in as listening-history sync.
+    // Upload uses insert-only semantics; an existing yearly snapshot is never overwritten.
+    LaunchedEffect(accountSession?.userId, resumeSignal) {
+        val session = accountSession ?: return@LaunchedEffect
+        val syncPrefs = context.getSharedPreferences("rmusence_cloud_sync", Context.MODE_PRIVATE)
+        if (!syncPrefs.getBoolean("enabled:${session.userId}", false)) return@LaunchedEffect
+        try {
+            val archiveSession = withContext(Dispatchers.IO) {
+                accountClient.refreshIfNeeded(session)
+            }
+            if (archiveSession != session) {
+                AndroidAccountSessionStore.save(context, archiveSession)
+                accountSession = archiveSession
+            }
+            val localArchive = withContext(Dispatchers.IO) {
+                ListeningStatsStore.wrappedArchiveJson()
+            }
+            withContext(Dispatchers.IO) {
+                localArchive.forEach { (year, snapshotJson) ->
+                    accountClient.saveWrappedSnapshot(archiveSession, year, snapshotJson)
+                }
+            }
+            val remoteArchive = withContext(Dispatchers.IO) {
+                accountClient.loadWrappedArchive(archiveSession)
+            }
+            withContext(Dispatchers.IO) {
+                ListeningStatsStore.mergeWrappedArchiveJson(remoteArchive)
+            }
+            wrappedArchiveRevision++
+            AppDiagnostics.record("wrapped_sync", "archive_sync_succeeded")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            AppDiagnostics.record(
+                "wrapped_sync",
+                "archive_sync_failed",
+                "exception=${error.javaClass.simpleName}"
+            )
+        }
+    }
+
     // Sync listening history as independent day buckets. The previous single JSONB
     // row forced large full-document transfers and could time out as history grew.
     LaunchedEffect(accountSession?.userId, resumeSignal) {
@@ -585,7 +686,15 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
         while (true) {
             if (syncPrefs.getBoolean(enabledKey, false)) {
+                var ownsHistorySyncLock = false
                 try {
+                    ownsHistorySyncLock = listeningHistorySyncLock.compareAndSet(false, true)
+                    if (!ownsHistorySyncLock) {
+                        // A previous cycle may still be finishing a blocking HTTP request.
+                        // Let it release the lock instead of running a competing sync.
+                        delay(1_000L)
+                        continue
+                    }
                     session = withContext(Dispatchers.IO) { accountClient.refreshIfNeeded(session) }
                     if (session != accountSession) {
                         AndroidAccountSessionStore.save(context, session)
@@ -627,6 +736,7 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
 
                     val uploads = linkedMapOf<String, String>()
                     val pulled = mutableSetOf<String>()
+                    val pulls = linkedMapOf<String, String>()
 
                     // Local edits are uploaded as only the changed day JSON objects.
                     for ((day, localDayJson) in localDays) {
@@ -640,37 +750,26 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         when {
                             remoteVersion == null -> uploads[day] = localDayJson
                             localHash != previousHash -> uploads[day] = localDayJson
-                            remoteVersion != previousRemoteVersion -> {
-                                val remoteDay = withContext(Dispatchers.IO) {
-                                    accountClient.loadListeningHistoryDay(session, day)
-                                }
-                                if (!remoteDay.isNullOrBlank()) {
-                                    val restored = withContext(Dispatchers.IO) {
-                                        ListeningStatsStore.replaceHistoryDay(day, remoteDay)
-                                    }
-                                    if (!restored) error("Cloud history day $day could not be restored.")
-                                    syncPrefs.edit()
-                                        .putString(hashKey, hashHistoryValue(remoteDay))
-                                        .putString(versionKey, remoteVersion)
-                                        .apply()
-                                    pulled += day
-                                }
-                            }
+                            remoteVersion != previousRemoteVersion -> pulls[day] = remoteVersion
                             else -> Unit
                         }
                     }
 
-                    // Also fetch remote-only days (for example on a newly paired device).
+                    // Collect remote-only days first, then download all changed
+                    // days in bounded requests instead of issuing one request per day.
                     for ((day, remoteVersion) in remoteVersions) {
-                        if (day in localDays || day in pulled) continue
-                        val remoteDay = withContext(Dispatchers.IO) {
-                            accountClient.loadListeningHistoryDay(session, day)
+                        if (day !in localDays && day !in pulled) pulls.putIfAbsent(day, remoteVersion)
+                    }
+                    if (pulls.isNotEmpty()) {
+                        val remoteDays = withContext(Dispatchers.IO) {
+                            accountClient.loadListeningHistoryDays(session, pulls.keys)
                         }
-                        if (!remoteDay.isNullOrBlank()) {
+                        remoteDays.forEach { (day, remoteDay) ->
                             val restored = withContext(Dispatchers.IO) {
                                 ListeningStatsStore.replaceHistoryDay(day, remoteDay)
                             }
                             if (!restored) error("Cloud history day $day could not be restored.")
+                            val remoteVersion = pulls[day] ?: return@forEach
                             syncPrefs.edit()
                                 .putString("history_day_hash:${session.userId}:$day", hashHistoryValue(remoteDay))
                                 .putString("history_day_updated_at:${session.userId}:$day", remoteVersion)
@@ -715,6 +814,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                         showAccountFailure(context.getString(R.string.account_sync_failed), error)
                         cloudSyncFailureNotifiedForUser = session.userId
                     }
+                } finally {
+                    if (ownsHistorySyncLock) listeningHistorySyncLock.set(false)
                 }
             }
             delay(60_000L)
@@ -805,10 +906,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 else -> lightAccent
             }
             darkAccent = when {
-                remoteDarkAccent == 0xFFB38AFFL -> 0xFFFFFFFFL
+                remoteDarkAccent == 0xFFB38AFFL || remoteDarkAccent == 0xFF000000L -> 0xFF9A35FFL
                 remoteDarkAccent in 0xFF000000L..0xFFFFFFFFL -> remoteDarkAccent
                 else -> darkAccent
             }
+            lightAccentInput = themeColorHex(lightAccent)
+            darkAccentInput = themeColorHex(darkAccent)
             themePrefs.edit()
                 .putString("theme", selectedTheme)
                 .putLong("lightAccent", lightAccent)
@@ -930,7 +1033,8 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
     // Push preference changes shortly after the user changes them. The allowlist
     // and Android runtime grants are intentionally absent from this payload.
     LaunchedEffect(
-        accountSession?.userId, settingsSyncReadyUser, selectedTheme, lightAccent, darkAccent, selectedLanguage,
+        accountSession?.userId, settingsSyncReadyUser, selectedTheme, lightAccent, darkAccent,
+        selectedLanguage,
         discordPresenceEnabled, autoTrackDraft, collectStatistics,
         appName, details, state, largeImage, smallImage, activeProfile, profileNames
     ) {
@@ -1276,7 +1380,12 @@ fun YMusenceApp(listenerAccess: Boolean, authCallbackVersion: Int, onOpenNotific
                 colors = when (effectiveTheme) {
                     "light" -> listOf(Color(0xFFF7F7F8), Color(0xFFF7F7F8))
                     "dark" -> listOf(Color(0xFF111113), Color(0xFF111113))
-                    else -> listOf(Color(0xFF10091F), Night, Color(0xFF19091D), Color(0xFF080510))
+                    else -> listOf(
+                        Violet.copy(alpha = .34f),
+                        Night,
+                        Magenta.copy(alpha = .28f),
+                        Red.copy(alpha = .22f)
+                    )
                 },
                 start = Offset.Zero, end = Offset(1100f, 1800f)
             )
@@ -1513,6 +1622,28 @@ when (page) {
                                     }.onFailure {
                                         accountMessage = it.message ?: context.getString(R.string.library_operation_failed)
                                     }
+                                },
+                                onSearch = { navigateToPage("music_search") }
+                            )
+                        }
+                        "music_search" -> {
+                            PageHeading(stringResource(R.string.music_search_title), stringResource(R.string.library_title))
+                            TextButton(onClick = { navigateBack() }) {
+                                Text("‹  " + stringResource(R.string.library_title), color = AccentText)
+                            }
+                            OnlineMusicSearchScreen(
+                                onAdded = { message -> showAccountNotice(message) },
+                                onPlay = { selected ->
+                                    runCatching {
+                                        if (libraryPlayback.play(selected)) {
+                                            navigateBack()
+                                            navigateToPage("player")
+                                        } else {
+                                            accountMessage = context.getString(R.string.playback_audio_focus_unavailable)
+                                        }
+                                    }.onFailure {
+                                        accountMessage = it.message ?: context.getString(R.string.library_operation_failed)
+                                    }
                                 }
                             )
                         }
@@ -1551,6 +1682,7 @@ when (page) {
                                 GradientButton(stringResource(R.string.settings_section_personalization)) { navigateToPage("settings_personalization") }
                                 GradientButton(stringResource(R.string.settings_section_presence)) { navigateToPage("settings_presence") }
                                 GradientButton(stringResource(R.string.settings_section_statistics)) { navigateToPage("settings_statistics") }
+                                GradientButton(stringResource(R.string.wrapped_archive_title)) { navigateToPage("my_wrappeds") }
                                 GradientButton(stringResource(R.string.settings_section_apps)) { navigateToPage("settings_apps") }
                                 GradientButton(stringResource(R.string.settings_section_account)) { navigateToPage("settings_account") }
                                 GradientButton(stringResource(R.string.settings_section_about)) { navigateToPage("settings_about") }
@@ -1636,7 +1768,7 @@ when (page) {
                                                                 Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_accent_color), color = Foreground, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                                                 val selectedAccent = if (selectedTheme == "light") lightAccent else darkAccent
                                                                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                                                    accentPalette.filter { selectedTheme != "light" || it != 0xFFFFFFFFL }.chunked(4).forEach { rowColors ->
+                                                                    accentPalette.filter { (effectiveTheme != "light" || it != 0xFFFFFFFFL) && (effectiveTheme != "dark" || it != 0xFF000000L) }.chunked(4).forEach { rowColors ->
                                                                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                                                             rowColors.forEach { colorValue ->
                                                                                 Box(
@@ -1647,9 +1779,11 @@ when (page) {
                                                                                         .clickable {
                                                                                             if (selectedTheme == "light") {
                                                                                                 lightAccent = colorValue
+                                                                                                lightAccentInput = themeColorHex(colorValue)
                                                                                                 themePrefs.edit().putLong("lightAccent", colorValue).apply()
                                                                                             } else {
                                                                                                 darkAccent = colorValue
+                                                                                                darkAccentInput = themeColorHex(colorValue)
                                                                                                 themePrefs.edit().putLong("darkAccent", colorValue).apply()
                                                                                             }
                                                                                         },
@@ -1661,6 +1795,26 @@ when (page) {
                                                                         }
                                                                     }
                                                                 }
+                                                                GradientColorField(
+                                                                    label = "HEX",
+                                                                    value = if (selectedTheme == "light") lightAccentInput else darkAccentInput,
+                                                                    onValueChange = { raw ->
+                                                                        if (selectedTheme == "light") {
+                                                                            lightAccentInput = raw
+                                                                            parseThemeColor(raw)?.let { parsed ->
+                                                                                lightAccent = parsed
+                                                                                themePrefs.edit().putLong("lightAccent", parsed).apply()
+                                                                            }
+                                                                        } else {
+                                                                            darkAccentInput = raw
+                                                                            parseThemeColor(raw)?.let { parsed ->
+                                                                                darkAccent = parsed
+                                                                                themePrefs.edit().putLong("darkAccent", parsed).apply()
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    color = selectedAccent
+                                                                )
                                                             }
                                                         }
                             Panel(stringResource(R.string.typography_title), accent = true, stableKey = "panel_typography_settings") {
@@ -1731,7 +1885,6 @@ when (page) {
                                                                 })
                                                             }
                                                             GradientButton(stringResource(R.string.statistics_tab)) { navigateToPage("stats") }
-                                                            GradientButton(stringResource(R.string.wrapped_archive_title)) { navigateToPage("my_wrappeds") }
                                                         }
                         }
                         "settings_apps" -> {
@@ -1975,12 +2128,12 @@ when (page) {
                         "wrapped" -> {
                             PageHeading(stringResource(R.string.wrapped_title), stringResource(R.string.wrapped_live_caption))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.home_tab), color = AccentText) }
-                            WrappedStoryScreen(ListeningStatsStore.wrappedForYear(java.time.LocalDate.now().year))
+                            WrappedStoryScreen(ListeningStatsStore.wrappedForYear(java.time.LocalDate.now().year), onHome = { navigateToPage("home") })
                         }
                         "my_wrappeds" -> {
                             PageHeading(stringResource(R.string.wrapped_archive_title), stringResource(R.string.settings_title))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.settings_section_statistics), color = AccentText) }
-                            MyWrappedsScreen { year ->
+                            MyWrappedsScreen(refreshKey = wrappedArchiveRevision) { year ->
                                 selectedWrappedYear = year
                                 navigateToPage("wrapped_archive")
                             }
@@ -1989,7 +2142,7 @@ when (page) {
                             PageHeading(stringResource(R.string.wrapped_title), stringResource(R.string.wrapped_archived_caption))
                             TextButton(onClick = { navigateBack() }) { Text("‹  " + stringResource(R.string.wrapped_archive_title), color = AccentText) }
                             val archived = ListeningStatsStore.archivedWrapped(selectedWrappedYear)
-                            if (archived != null) WrappedStoryScreen(archived, archived = true)
+                            if (archived != null) WrappedStoryScreen(archived, archived = true, onHome = { navigateToPage("home") })
                             else Text(stringResource(R.string.wrapped_archive_missing), color = Muted, fontSize = 12.sp)
                         }
                         "contact" -> {

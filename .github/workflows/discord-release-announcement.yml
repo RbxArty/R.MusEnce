@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       message_id:
-        description: 'Existing Discord announcement ID (optional override)'
+        description: 'Existing first Discord announcement message ID (optional override)'
         required: false
         type: string
 
@@ -27,7 +27,7 @@ jobs:
     name: Publish or update release announcement
     runs-on: ubuntu-latest
     steps:
-      - name: Publish or update the announcement and separate release link
+      - name: Publish changelog as regular Discord messages
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           EVENT_NAME: ${{ github.event_name }}
@@ -66,24 +66,52 @@ jobs:
           RELEASE_URL="$(printf '%s' "$RELEASE_JSON" | jq -r '.html_url')"
           TITLE="${RELEASE_NAME:-R.MusEnce ${RELEASE_TAG}}"
           IS_PRERELEASE="$(printf '%s' "$RELEASE_JSON" | jq -r '.prerelease // false')"
-          RELEASE_KIND="STABLE RELEASE"
           if [ "$IS_PRERELEASE" = "true" ]; then
-            RELEASE_KIND="PRE-RELEASE"
             TITLE="🧪 PRE-RELEASE • ${TITLE}"
           fi
           DESCRIPTION="${RELEASE_BODY:-No release notes were provided.}"
-          DESCRIPTION="${DESCRIPTION:0:4000}"
 
-          # Message 1: role ping and changelog embed only.
-          CREATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
-            --arg tag "$RELEASE_TAG" --arg kind "$RELEASE_KIND" \
-            '{content:"<@&1550651529093062757>",allowed_mentions:{parse:[],roles:["1550651529093062757"]},embeds:[{title:$title,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
-          UPDATE_ANNOUNCEMENT_PAYLOAD="$(jq -n --arg title "$TITLE" --arg description "$DESCRIPTION" \
-            --arg tag "$RELEASE_TAG" --arg kind "$RELEASE_KIND" \
-            '{embeds:[{title:$title,description:$description,color:14742015,footer:{text:("R.MusEnce • "+$tag+" • "+$kind)}}]}')"
+          # Keep the existing role ID and put its ping before the release title.
+          ROLE_MENTION="<@&1550651529093062757>"
+          export ROLE_MENTION TITLE DESCRIPTION RELEASE_URL
+          python3 <<'PY'
+          import json, os
 
-          # Message 2: standalone release URL.
-          RELEASE_LINK_PAYLOAD="$(jq -n --arg url "$RELEASE_URL" '{content:$url}')"
+          limit = 2000
+          prefix = os.environ["ROLE_MENTION"] + "\n"
+          text = os.environ["TITLE"] + "\n\n" + os.environ["DESCRIPTION"].strip()
+          text = text.rstrip() + "\n\n" + os.environ["RELEASE_URL"]
+
+          # Split on line boundaries where possible; split oversized lines safely.
+          chunks = []
+          current = ""
+          for line in text.splitlines(keepends=True):
+              while len(line) > limit:
+                  room = limit - len(current)
+                  if room:
+                      current += line[:room]
+                      line = line[room:]
+                  chunks.append(current)
+                  current = ""
+              if len(current) + len(line) > limit:
+                  chunks.append(current)
+                  current = ""
+              current += line
+          if current or not chunks:
+              chunks.append(current)
+
+          # Reserve room for the role mention in the first message.
+          if len(prefix) + len(chunks[0]) > limit:
+              first = chunks.pop(0)
+              room = limit - len(prefix)
+              chunks.insert(0, first[:room])
+              remainder = first[room:]
+              if remainder:
+                  chunks.insert(1, remainder)
+          chunks[0] = prefix + chunks[0]
+          with open("discord_chunks.json", "w", encoding="utf-8") as f:
+              json.dump(chunks, f, ensure_ascii=False)
+          PY
 
           STATE_PATH=".github/discord-release-messages.json"
           STATE_API="https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/${STATE_PATH}"
@@ -92,47 +120,63 @@ jobs:
             -H "Authorization: Bearer ${GH_TOKEN}" "$STATE_API")"
           STATE_SHA="$(printf '%s' "$STATE_RESPONSE" | jq -r '.sha // empty')"
           STATE_CONTENT="$(printf '%s' "$STATE_RESPONSE" | jq -r '.content // empty' | tr -d '\n' | base64 -d 2>/dev/null || true)"
-          ANNOUNCEMENT_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].announcement_id // empty' 2>/dev/null || true)"
-          LINK_ID="$(printf '%s' "$STATE_CONTENT" | jq -r --arg tag "$RELEASE_TAG" '.[$tag].link_id // empty' 2>/dev/null || true)"
+          STATE_CONTENT="${STATE_CONTENT:-{}}"
+          OLD_ENTRY="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" '.[$tag] // {}' 2>/dev/null || printf '{}')"
+          OLD_IDS="$(printf '%s' "$OLD_ENTRY" | jq -c '
+            if (.message_ids | type) == "array" then .message_ids
+            else [(.announcement_id // empty), (.link_id // empty)] | map(select(length > 0))
+            end')"
 
           if [ -n "${MESSAGE_ID_OVERRIDE:-}" ]; then
-            ANNOUNCEMENT_ID="$MESSAGE_ID_OVERRIDE"
+            OLD_IDS="$(jq -cn --arg id "$MESSAGE_ID_OVERRIDE" --argjson old "$OLD_IDS" '[$id] + ($old[1:] // [])')"
           fi
 
-          if [ -n "$ANNOUNCEMENT_ID" ]; then
-            echo "Updating the existing changelog embed for $RELEASE_TAG; no new ping."
-            curl --fail-with-body --silent --show-error -X PATCH \
-              -H "Content-Type: application/json" -d "$UPDATE_ANNOUNCEMENT_PAYLOAD" \
-              "${DISCORD_WEBHOOK_URL}/messages/${ANNOUNCEMENT_ID}"
+          if [ "$(jq 'length' <<<"$OLD_IDS")" -gt 0 ]; then
+            if [ "$EVENT_NAME" = "release" ] && [ "$RELEASE_ACTION" = "edited" ] || [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "Updating existing Discord announcement without sending another role ping."
+            fi
           elif [ "$EVENT_NAME" = "release" ] && [ "$RELEASE_ACTION" = "edited" ]; then
-            echo "::warning::No saved Discord announcement ID for edited release $RELEASE_TAG. Skipping to avoid a duplicate ping."
+            echo "::warning::No saved Discord message IDs for edited release $RELEASE_TAG. Skipping to avoid a duplicate ping."
             exit 0
-          else
-            echo "Creating message 1: role ping and changelog embed."
-            ANNOUNCEMENT_RESPONSE="$(curl --fail-with-body --silent --show-error \
-              -H "Content-Type: application/json" -d "$CREATE_ANNOUNCEMENT_PAYLOAD" \
-              "${DISCORD_WEBHOOK_URL}?wait=true")"
-            ANNOUNCEMENT_ID="$(printf '%s' "$ANNOUNCEMENT_RESPONSE" | jq -er '.id')"
           fi
 
-          if [ -n "$LINK_ID" ]; then
-            echo "Updating the separate release-link message ($LINK_ID)."
-            curl --fail-with-body --silent --show-error -X PATCH \
-              -H "Content-Type: application/json" -d "$RELEASE_LINK_PAYLOAD" \
-              "${DISCORD_WEBHOOK_URL}/messages/${LINK_ID}"
-          else
-            echo "Creating message 2: standalone release URL."
-            LINK_RESPONSE="$(curl --fail-with-body --silent --show-error \
-              -H "Content-Type: application/json" -d "$RELEASE_LINK_PAYLOAD" \
-              "${DISCORD_WEBHOOK_URL}?wait=true")"
-            LINK_ID="$(printf '%s' "$LINK_RESPONSE" | jq -er '.id')"
-          fi
+          NEW_IDS="[]"
+          CHUNK_COUNT="$(jq 'length' discord_chunks.json)"
+          for ((i=0; i<CHUNK_COUNT; i++)); do
+            CHUNK="$(jq -r --argjson i "$i" '.[$i]' discord_chunks.json)"
+            OLD_ID="$(jq -r --argjson i "$i" '.[$i] // empty' <<<"$OLD_IDS")"
+            if [ -n "$OLD_ID" ]; then
+              PAYLOAD="$(jq -n --arg content "$CHUNK" --argjson first "$((i == 0 ? 1 : 0))" \
+                '{content:$content,allowed_mentions:(if $first == 1 then {parse:[],roles:["1550651529093062757"]} else {parse:[]} end),embeds:[]}')"
+              RESPONSE="$(curl --fail-with-body --silent --show-error -X PATCH \
+                -H "Content-Type: application/json" -d "$PAYLOAD" \
+                "${DISCORD_WEBHOOK_URL}/messages/${OLD_ID}")"
+              MESSAGE_ID="$OLD_ID"
+            else
+              PAYLOAD="$(jq -n --arg content "$CHUNK" --argjson first "$((i == 0 ? 1 : 0))" \
+                '{content:$content,allowed_mentions:(if $first == 1 then {parse:[],roles:["1550651529093062757"]} else {parse:[]} end)}')"
+              RESPONSE="$(curl --fail-with-body --silent --show-error \
+                -H "Content-Type: application/json" -d "$PAYLOAD" \
+                "${DISCORD_WEBHOOK_URL}?wait=true")"
+              MESSAGE_ID="$(printf '%s' "$RESPONSE" | jq -er '.id')"
+            fi
+            NEW_IDS="$(jq -cn --argjson ids "$NEW_IDS" --arg id "$MESSAGE_ID" '$ids + [$id]')"
+          done
 
+          # Remove obsolete legacy/extra messages if the edited changelog became shorter.
+          OLD_COUNT="$(jq 'length' <<<"$OLD_IDS")"
+          for ((i=CHUNK_COUNT; i<OLD_COUNT; i++)); do
+            OLD_ID="$(jq -r --argjson i "$i" '.[$i]' <<<"$OLD_IDS")"
+            curl --fail-with-body --silent --show-error -X DELETE \
+              "${DISCORD_WEBHOOK_URL}/messages/${OLD_ID}" >/dev/null
+          done
+
+          FIRST_ID="$(jq -r '.[0]' <<<"$NEW_IDS")"
           NEW_STATE="$(printf '%s' "$STATE_CONTENT" | jq -c --arg tag "$RELEASE_TAG" \
-            --arg announcement "$ANNOUNCEMENT_ID" --arg link "$LINK_ID" \
-            '. // {} | .[$tag] = ((.[$tag] // {}) + {announcement_id:$announcement,link_id:$link})')"
+            --argjson ids "$NEW_IDS" --arg first "$FIRST_ID" \
+            '. // {} | .[$tag] = ((.[$tag] // {}) + {message_ids:$ids,announcement_id:$first,link_id:null})')"
           CONTENT_B64="$(printf '%s' "$NEW_STATE" | base64 -w 0)"
-          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord release message IDs for $RELEASE_TAG" \
+          COMMIT_PAYLOAD="$(jq -n --arg message "Store Discord changelog message IDs for $RELEASE_TAG" \
             --arg content "$CONTENT_B64" --arg sha "$STATE_SHA" \
             '{message:$message,content:$content,branch:"main"} + (if $sha == "" then {} else {sha:$sha} end)')"
           curl --fail-with-body --silent --show-error -X PUT \

@@ -310,7 +310,15 @@ private fun PieChart(v: Map<String, Long>, otherLabel: String) {
               week.forEach{date->
                 val ms=if(date.isAfter(today)) 0L else values[date.toString()]?:0L
                 val intensity = if (ms == 0L) 0f else (ms.toDouble() / max.toDouble()).toFloat().coerceIn(0f, 1f)
-                val alpha = if (ms == 0L) 0f else (.32f + .68f * kotlin.math.sqrt(intensity)).coerceIn(.32f, 1f)
+                // Discrete, clearly separated opacity tiers make low and high activity readable.
+                val alpha = when {
+                  ms == 0L -> 0f
+                  intensity < .10f -> .28f
+                  intensity < .25f -> .43f
+                  intensity < .45f -> .60f
+                  intensity < .70f -> .80f
+                  else -> 1f
+                }
                 val isSelected = selectedDate == date.toString()
                 Box(Modifier.size(cell).clip(RoundedCornerShape(2.dp)).clickable(enabled=!date.isAfter(today)){onDateSelected(date.toString())}.then(
                   when {
@@ -332,7 +340,7 @@ private fun PieChart(v: Map<String, Long>, otherLabel: String) {
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically){
       Text(stringResource(R.string.statistics_less),color=SMuted,fontSize=9.sp)
       Spacer(Modifier.width(4.dp))
-      listOf(.08f,.25f,.5f,.75f,1f).forEach{alpha->
+      listOf(.28f,.43f,.60f,.80f,1f).forEach{alpha->
         Box(Modifier.size(10.dp).background(activityHeatBrush(alpha),RoundedCornerShape(1.dp)))
         Spacer(Modifier.width(3.dp))
       }

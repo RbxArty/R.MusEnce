@@ -38,6 +38,46 @@ data class StatsSnapshot(
     val apps: Map<String, Long> = emptyMap(), val days: List<DayStat> = emptyList()
 )
 
+/**
+ * Collapses package/build variants into the same statistics bucket without
+ * changing the display-name resolver used by Rich Presence.
+ */
+internal fun canonicalStatisticsAppName(packageOrLabel: String, displayLabel: String = ""): String {
+    val raw = packageOrLabel.trim()
+    val normalized = raw.lowercase(Locale.ROOT)
+    val label = displayLabel.trim().lowercase(Locale.ROOT)
+
+    val ownPackages = setOf(
+        "ru.rbarty.ymusence",
+        "ru.rbarty.ymusence.debug",
+        "ru.rbarty.ymusence.release",
+        "ru.rbxarty.y.musence",
+        "ru.rbxarty.y.musence.debug",
+        "ru.rbxarty.y.musence.release",
+        "r.musence",
+        "d.musence"
+    )
+    if (normalized in ownPackages) return "R.MusEnce"
+
+    val resolved = MediaAppNames.displayName(raw, displayLabel.ifBlank { raw })
+    val resolvedKey = resolved.trim().lowercase(Locale.ROOT)
+    if (resolvedKey in setOf("r.musence", "d.musence") || resolvedKey in ownPackages) {
+        return "R.MusEnce"
+    }
+
+    if (normalized == "ru.yandex.music" ||
+        normalized.startsWith("ru.yandex.music.") ||
+        label.startsWith("яндекс музыка") ||
+        label.startsWith("yandex music") ||
+        label.startsWith("yandex музыка") ||
+        resolvedKey.startsWith("яндекс музыка") ||
+        resolvedKey.startsWith("yandex music") ||
+        resolvedKey.startsWith("yandex музыка")
+    ) return "Яндекс Музыка"
+
+    return resolved.ifBlank { "Unknown" }
+}
+
 object ListeningStatsStore {
     private const val PREF = "listening_statistics"
     private const val KEY = "history_v1"
@@ -85,9 +125,14 @@ object ListeningStatsStore {
 
     fun record(track: MusicTrack?) = synchronized(lock) {
         if (prefs == null || !collectionEnabled) return@synchronized
-        val normalizedTrack = track?.copy(
-            title = TrackMetadataSanitizer.cleanTitle(track.title),
-            artist = TrackMetadataSanitizer.cleanArtist(track.artist)
+        // Short-form video feeds can expose MediaSession metadata, but they
+        // are not music players and must not enter listening statistics.
+        val eligibleTrack = track?.takeUnless {
+            isExcludedStatisticsSource(it.packageName, it.sourceAppName)
+        }
+        val normalizedTrack = eligibleTrack?.copy(
+            title = TrackMetadataSanitizer.cleanTitle(eligibleTrack.title),
+            artist = TrackMetadataSanitizer.cleanArtist(eligibleTrack.artist)
         )
         val elapsed = android.os.SystemClock.elapsedRealtime()
         val wall = System.currentTimeMillis()
@@ -169,6 +214,19 @@ object ListeningStatsStore {
         buildWrapped(year)
     }
 
+    fun saveViewedWrapped(snapshot: YearlyWrappedSnapshot) = synchronized(lock) {
+        if (snapshot.timeMs > 0L) {
+            val archive = runCatching {
+                JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+            }.getOrElse { JSONObject() }
+            val key = snapshot.year.toString()
+            if (!archive.has(key)) {
+                archive.put(key, wrappedToJson(snapshot))
+                prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
+            }
+        }
+    }
+
     fun archiveCompletedWrappedYears() = synchronized(lock) {
         val currentYear = LocalDate.now().year
         val archive = runCatching {
@@ -192,6 +250,7 @@ object ListeningStatsStore {
     }
 
     fun archivedWrappedYears(): List<Int> = synchronized(lock) {
+        archiveCompletedWrappedYears()
         val archive = runCatching {
             JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
         }.getOrElse { JSONObject() }
@@ -207,6 +266,39 @@ object ListeningStatsStore {
         }.getOrElse { JSONObject() }
         val data = archive.optJSONObject(year.toString()) ?: return@synchronized null
         wrappedFromJson(data)
+    }
+
+    /** Returns immutable local Wrapped snapshots for account synchronization. */
+    fun wrappedArchiveJson(): Map<Int, String> = synchronized(lock) {
+        archiveCompletedWrappedYears()
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        val result = linkedMapOf<Int, String>()
+        val keys = archive.keys()
+        while (keys.hasNext()) {
+            val year = keys.next().toIntOrNull() ?: continue
+            val data = archive.optJSONObject(year.toString()) ?: continue
+            result[year] = data.toString()
+        }
+        result
+    }
+
+    /** Cloud snapshots are canonical for their account and replace stale local copies. */
+    fun mergeWrappedArchiveJson(remote: Map<Int, String>) = synchronized(lock) {
+        if (remote.isEmpty()) return@synchronized
+        val archive = runCatching {
+            JSONObject(prefs?.getString(WRAPPED_ARCHIVE_KEY, "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
+        var changed = false
+        remote.forEach { (year, raw) ->
+            if (year !in 2000..9999) return@forEach
+            val snapshot = runCatching { JSONObject(raw) }.getOrNull() ?: return@forEach
+            if (snapshot.optInt("year", year) != year) return@forEach
+            archive.put(year.toString(), snapshot)
+            changed = true
+        }
+        if (changed) prefs?.edit()?.putString(WRAPPED_ARCHIVE_KEY, archive.toString())?.apply()
     }
 
     private fun buildWrapped(year: Int): YearlyWrappedSnapshot {
@@ -379,31 +471,23 @@ object ListeningStatsStore {
             true
         }.getOrDefault(false)
     }
-    // Statistics use one bucket per app, regardless of whether Android supplied
-    // a package ID or a localized/display label. Keep this resolver local so the
-    // Rich Presence app-name behavior is not changed.
-    private fun statisticsAppName(packageOrLabel: String, displayLabel: String = ""): String {
-        val raw = packageOrLabel.trim()
-        val normalized = raw.lowercase(Locale.ROOT)
-        val ownApp = setOf(
-            "ru.rbarty.ymusence",
-            "ru.rbarty.ymusence.debug",
-            "ru.rbxarty.y.musence",
-            "ru.rbxarty.y.musence.debug",
-            "r.musence",
-            "d.musence"
-        )
-        if (normalized in ownApp) return "R.MusEnce"
-        // Reuse the existing read-only package/display-name mapping for known
-        // media apps (for example ru.yandex.music + Яндекс Музыка).
-        val resolved = MediaAppNames.displayName(raw, displayLabel.ifBlank { raw })
-        val resolvedKey = resolved.trim().lowercase(Locale.ROOT)
-        return when (resolvedKey) {
-            "ru.rbxarty.y.musence", "ru.rbarty.ymusence", "r.musence" -> "R.MusEnce"
-            "ru.rbxarty.y.musence.debug", "ru.rbarty.ymusence.debug", "d.musence" -> "R.MusEnce"
-            "ru.yandex.music", "yandex music", "яндекс музыка", "yandex музыка" -> "Яндекс Музыка"
-            else -> resolved.ifBlank { "Unknown" }
-        }
+    // Keep statistics aliases independent from Rich Presence's app-name mapping.
+    private fun statisticsAppName(packageOrLabel: String, displayLabel: String = ""): String =
+        canonicalStatisticsAppName(packageOrLabel, displayLabel)
+
+    private fun isExcludedStatisticsSource(packageName: String, sourceAppName: String): Boolean {
+        val pkg = packageName.trim().lowercase(Locale.ROOT)
+        val label = sourceAppName.trim().lowercase(Locale.ROOT)
+        return pkg in setOf(
+            "com.zhiliaoapp.musically",
+            "com.ss.android.ugc.trill",
+            "com.ss.android.ugc.aweme"
+        ) || label == "tiktok" || label == "tik tok"
+    }
+
+    private fun isExcludedStatisticsLabel(label: String): Boolean {
+        val normalized = label.trim().lowercase(Locale.ROOT)
+        return normalized == "tiktok" || normalized == "tik tok"
     }
 
     private fun norm(value: String) = value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
@@ -514,6 +598,7 @@ object ListeningStatsStore {
             while (appKeys.hasNext()) {
                 val key = appKeys.next()
                 val displayName = statisticsAppName(key, key)
+                if (isExcludedStatisticsLabel(displayName) || isExcludedStatisticsLabel(key)) continue
                 apps[displayName] = (apps[displayName] ?: 0L) + dailyApps.optLong(key)
             }
         }

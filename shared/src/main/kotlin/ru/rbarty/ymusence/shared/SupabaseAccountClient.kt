@@ -247,6 +247,36 @@ class SupabaseAccountClient(
         return gson.toJson(rows[0].asJsonObject.get("history_day"))
     }
 
+    /**
+     * Downloads a bounded set of changed history days in batches. This avoids
+     * one HTTP round-trip per day when restoring a device with a long history.
+     */
+    fun loadListeningHistoryDays(session: AccountSession, requestedDays: Collection<String>): Map<String, String> {
+        val validDays = requestedDays.distinct().filter { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+        if (validDays.isEmpty()) return emptyMap()
+
+        val result = linkedMapOf<String, String>()
+        validDays.chunked(HISTORY_DAY_BATCH_SIZE).forEach { batch ->
+            val dayFilter = "in.(${batch.joinToString(",")})"
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days" +
+                "?select=day,history_day&user_id=eq.${urlEncode(session.userId)}" +
+                "&day=${urlEncode(dayFilter)}"
+            val rows = JsonParser.parseString(
+                requestRaw(
+                    url, "GET", null, session.accessToken,
+                    readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS
+                )
+            ).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                val day = row.get("day")?.takeUnless { it.isJsonNull }?.asString ?: return@forEach
+                val historyDay = row.get("history_day")?.takeUnless { it.isJsonNull } ?: return@forEach
+                result[day] = gson.toJson(historyDay)
+            }
+        }
+        return result
+    }
+
     /** Splits an exported history backup into bounded per-day uploads. */
     fun saveListeningHistoryAsDays(session: AccountSession, historyJson: String): String {
         val history = JsonParser.parseString(historyJson).asJsonObject
@@ -278,7 +308,8 @@ class SupabaseAccountClient(
             val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_listening_history_days?on_conflict=user_id,day"
             requestRaw(
                 url, "POST", body, session.accessToken,
-                extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+                extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal"),
+                readTimeoutOverrideMs = HISTORY_TRANSFER_TIMEOUT_MS
             )
         }
         return updatedAt
@@ -343,6 +374,44 @@ class SupabaseAccountClient(
         )
     }
 
+    /** Inserts a yearly snapshot without replacing an existing archive entry. */
+    fun saveWrappedSnapshot(session: AccountSession, year: Int, snapshotJson: String) {
+        require(year in 2000..9999)
+        val snapshot = JsonParser.parseString(snapshotJson).asJsonObject
+        val body = JsonObject().apply {
+            addProperty("user_id", session.userId)
+            addProperty("year", year)
+            add("snapshot", snapshot)
+        }
+        requestRaw(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_wrapped?on_conflict=user_id,year",
+            "POST", body, session.accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=ignore-duplicates,return=minimal")
+        )
+    }
+
+    /** Loads immutable yearly snapshots belonging to the authenticated account. */
+    fun loadWrappedArchive(session: AccountSession): Map<Int, String> {
+        val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_user_wrapped" +
+            "?select=year,snapshot&user_id=eq.${urlEncode(session.userId)}&order=year.desc"
+        val rows = JsonParser.parseString(requestRaw(url, "GET", null, session.accessToken)).asJsonArray
+        return rows.associate { element ->
+            val row = element.asJsonObject
+            row.get("year").asInt to gson.toJson(row.get("snapshot"))
+        }
+    }
+
+    data class CloudLibraryStreamTrack(
+        val trackId: String,
+        val title: String,
+        val artist: String,
+        val streamUrl: String,
+        val artworkUrl: String?,
+        val addedAt: String,
+        val updatedAt: String,
+        val deletedAt: String? = null
+    )
+
     data class CloudLibraryTrack(
         val id: String,
         val title: String,
@@ -383,6 +452,88 @@ class SupabaseAccountClient(
             offset += rows.size()
         }
         return tracks
+    }
+
+    /** Lists the signed-in user's streaming catalogue entries (metadata only). */
+    fun loadPersonalLibraryStreams(session: AccountSession): List<CloudLibraryStreamTrack> {
+        val tracks = mutableListOf<CloudLibraryStreamTrack>()
+        val pageSize = 500
+        var offset = 0
+        while (true) {
+            val url = "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams" +
+                "?select=track_id,title,artist,stream_url,artwork_url,added_at,updated_at,deleted_at" +
+                "&user_id=eq.${urlEncode(session.userId)}&order=track_id.asc&limit=$pageSize&offset=$offset"
+            val rows = JsonParser.parseString(
+                requestRaw(url, "GET", null, session.accessToken)
+            ).asJsonArray
+            rows.forEach { element ->
+                val row = element.asJsonObject
+                val trackId = row.get("track_id").asString
+                val streamUrl = row.get("stream_url").asString
+                val remoteId = streamUrl.substringAfter("/tracks/", "").substringBefore("/stream")
+                if (!streamUrl.startsWith("https://api.audius.co/v1/tracks/") ||
+                    remoteId.isBlank() ||
+                    !remoteId.all { it.isLetterOrDigit() || it == '-' || it == '_' } ||
+                    trackId != "audius-$remoteId"
+                ) return@forEach
+                tracks += CloudLibraryStreamTrack(
+                    trackId = trackId,
+                    title = row.get("title").asString,
+                    artist = row.get("artist").asString,
+                    streamUrl = streamUrl,
+                    artworkUrl = row.get("artwork_url")?.takeUnless { it.isJsonNull }?.asString,
+                    addedAt = row.get("added_at").asString,
+                    updatedAt = row.get("updated_at").asString,
+                    deletedAt = row.get("deleted_at")?.takeUnless { it.isJsonNull }?.asString
+                )
+            }
+            if (rows.size() < pageSize) break
+            offset += rows.size()
+        }
+        return tracks
+    }
+
+    /** Upserts stream metadata only; audio itself remains hosted by Audius. */
+    fun savePersonalLibraryStream(session: AccountSession, track: CloudLibraryStreamTrack) {
+        val remoteId = track.streamUrl.substringAfter("/tracks/", "").substringBefore("/stream")
+        require(track.streamUrl.startsWith("https://api.audius.co/v1/tracks/"))
+        require(remoteId.isNotBlank() && remoteId.all { it.isLetterOrDigit() || it == '-' || it == '_' })
+        require(track.trackId == "audius-$remoteId")
+        require(track.artworkUrl.isNullOrBlank() || track.artworkUrl.startsWith("https://"))
+        val body = JsonObject().apply {
+            addProperty("user_id", session.userId)
+            addProperty("track_id", track.trackId)
+            addProperty("title", track.title.take(240).ifBlank { "Unknown track" })
+            addProperty("artist", track.artist.take(240))
+            addProperty("stream_url", track.streamUrl)
+            if (track.artworkUrl.isNullOrBlank()) {
+                add("artwork_url", com.google.gson.JsonNull.INSTANCE)
+            } else {
+                addProperty("artwork_url", track.artworkUrl)
+            }
+            addProperty(
+                "added_at",
+                track.addedAt.ifBlank { java.time.Instant.now().toString() }
+            )
+            add("deleted_at", com.google.gson.JsonNull.INSTANCE)
+        }
+        request(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams?on_conflict=user_id,track_id",
+            "POST", body, session.accessToken,
+            extraHeaders = mapOf("Prefer" to "resolution=merge-duplicates,return=minimal")
+        )
+    }
+
+    /** Keeps a tombstone so deleted stream entries do not reappear on another device. */
+    fun deletePersonalLibraryStream(session: AccountSession, trackId: String) {
+        require(trackId.startsWith("audius-"))
+        val tombstone = JsonObject().apply {
+            addProperty("deleted_at", java.time.Instant.now().toString())
+        }
+        requestRaw(
+            "${projectUrl.trimEnd('/')}/rest/v1/rmusence_library_streams?track_id=eq.${urlEncode(trackId)}&user_id=eq.${urlEncode(session.userId)}",
+            "PATCH", tombstone, session.accessToken
+        )
     }
 
     /** Uploads a media object to the private account-scoped Storage bucket. */
@@ -612,6 +763,7 @@ class SupabaseAccountClient(
 
     companion object {
         private const val HISTORY_TRANSFER_TIMEOUT_MS = 120_000
+        private const val HISTORY_DAY_BATCH_SIZE = 25
         const val REDIRECT_URI = "rmusence://auth/callback"
         private const val PROJECT_URL = "https://jkhzyymsmdtrziithhyf.supabase.co"
         private const val PUBLISHABLE_KEY = "sb_publishable_H82hbVmw9FM1WI26cgp4Sg_1rRBH7lJ"

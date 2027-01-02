@@ -398,4 +398,10 @@
     <string name="wrapped_archive_title">Meine Wrappeds</string>
     <string name="wrapped_archive_missing">Diese Wrapped-Ausgabe ist nicht verfügbar.</string>
     <string name="statistics_top_tracks">Top-Titel</string>
+    <string name="theme_custom_gradient">Eigener Farbverlauf</string>
+    <string name="theme_gradient_first">Erste Farbe</string>
+    <string name="theme_gradient_second">Mittlere Farbe</string>
+    <string name="theme_gradient_third">Letzte Farbe</string>
+    <string name="theme_color_hex_hint">HEX-Farbcode eingeben, z. B. #AABBCC.</string>
+    <string name="wrapped_go_home">Zur Startseite</string>
 </resources>

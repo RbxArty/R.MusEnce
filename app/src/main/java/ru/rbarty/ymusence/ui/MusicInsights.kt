@@ -118,7 +118,10 @@ internal fun WrappedHomeCard(onOpen: () -> Unit) {
 }
 
 @Composable
-internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false) {
+internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boolean = false, onHome: () -> Unit) {
+    androidx.compose.runtime.LaunchedEffect(snapshot.year, archived) {
+        if (!archived) ListeningStatsStore.saveViewedWrapped(snapshot)
+    }
     var page by remember(snapshot.year, archived) { mutableIntStateOf(0) }
     val pageCount = 5
     Column(
@@ -154,15 +157,7 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.wrapped_total_minutes, snapshot.timeMs.coerceAtLeast(0L) / 60_000L), color=Color.White, fontSize=32.sp, fontWeight=FontWeight.ExtraBold)
                     if (snapshot.timeMs > 0L) {
-                        val minutes = snapshot.timeMs / 60_000L
-                        val foodTimeMinutes = 365L * 90L
-                        val foodPercent = ((minutes * 100.0) / foodTimeMinutes).roundToInt().coerceAtLeast(1)
-                        Text(
-                            stringResource(R.string.wrapped_food_fact, foodPercent),
-                            color=Color.White.copy(alpha=.82f),
-                            fontSize=11.sp,
-                            lineHeight=15.sp
-                        )
+                        WrappedOnlineFact(snapshot.year, snapshot.timeMs)
                     }
                 }
                 1 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -200,16 +195,16 @@ internal fun WrappedStoryScreen(snapshot: YearlyWrappedSnapshot, archived: Boole
                 Text(stringResource(R.string.wrapped_previous))
             }
             Text("${page + 1}/$pageCount", color=Muted, fontSize=11.sp, fontWeight=FontWeight.SemiBold)
-            TextButton(onClick = { page = (page + 1).coerceAtMost(pageCount - 1) }, enabled = page < pageCount - 1) {
-                Text(stringResource(R.string.wrapped_next))
+            TextButton(onClick = { if (page == pageCount - 1) onHome() else page++ }) {
+                Text(stringResource(if (page == pageCount - 1) R.string.wrapped_go_home else R.string.wrapped_next))
             }
         }
     }
 }
 
 @Composable
-internal fun MyWrappedsScreen(onOpen: (Int) -> Unit) {
-    val years = remember { ListeningStatsStore.archivedWrappedYears() }
+internal fun MyWrappedsScreen(refreshKey: Int = 0, onOpen: (Int) -> Unit) {
+    val years = remember(refreshKey) { ListeningStatsStore.archivedWrappedYears() }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.wrapped_archive_description), color=Muted, fontSize=12.sp, lineHeight=18.sp)
         if (years.isEmpty()) {
@@ -301,4 +296,100 @@ private fun formatWrappedTime(ms: Long): String {
     val hours = minutes / 60L
     val rest = minutes % 60L
     return if (hours > 0) "${hours} ч ${rest} мин" else "${minutes} мин"
+}
+
+@Composable
+private fun WrappedOnlineFact(year: Int, timeMs: Long) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val locale = Locale.getDefault()
+    val language = if (locale.language == "ru") "ru" else "en"
+    val prefs = remember(context) { context.getSharedPreferences("wrapped_facts", 0) }
+    val key = "duration_fact_v2_${year}_${timeMs / 60000}_$language"
+    var factJson by remember(key) {
+        androidx.compose.runtime.mutableStateOf(prefs.getString(key, null))
+    }
+    androidx.compose.runtime.LaunchedEffect(key) {
+        if (factJson == null && timeMs > 0L) {
+            val downloaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                // Read actual runtime quantities from Wikidata, rather than unrelated articles.
+                val candidates = listOf("Q25188", "Q180098", "Q16538", "Q24871",
+                    "Q44578", "Q48318", "Q405", "Q308", "Q313", "Q111", "Q2")
+                var connection: java.net.HttpURLConnection? = null
+                try {
+                    val ids = candidates.joinToString("%7C")
+                    connection = (java.net.URL("https://www.wikidata.org/w/api.php?action=wbgetentities&ids=$ids&props=labels%7Cclaims&languages=$language%7Cen&format=json")
+                        .openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 9000
+                        readTimeout = 9000
+                        setRequestProperty("User-Agent", "R.MusEnce/0.12 (Android app)")
+                    }
+                    val entities = org.json.JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getJSONObject("entities")
+                    val facts = mutableListOf<org.json.JSONObject>()
+                    for (id in candidates) {
+                        val entity = entities.optJSONObject(id) ?: continue
+                        val labels = entity.optJSONObject("labels") ?: continue
+                        val title = (labels.optJSONObject(language) ?: labels.optJSONObject("en"))?.optString("value").orEmpty()
+                        if (title.isBlank()) continue
+                        val claims = entity.optJSONObject("claims") ?: continue
+                        for (property in listOf("P2047", "P2146")) {
+                            val statements = claims.optJSONArray(property) ?: continue
+                            for (i in 0 until statements.length()) {
+                                val statement = statements.optJSONObject(i) ?: continue
+                                if (statement.optString("rank") == "deprecated") continue
+                                val value = statement.optJSONObject("mainsnak")?.optJSONObject("datavalue")?.optJSONObject("value") ?: continue
+                                val amount = value.optString("amount").toDoubleOrNull() ?: continue
+                                val factor = when (value.optString("unit").substringAfterLast('/')) {
+                                    "Q11574" -> 1.0
+                                    "Q7727" -> 60.0
+                                    "Q25235" -> 3600.0
+                                    "Q573" -> 86400.0
+                                    "Q577" -> 31557600.0
+                                    else -> continue
+                                }
+                                val seconds = amount * factor
+                                val ratio = timeMs / 1000.0 / seconds
+                                if (!ratio.isFinite() || ratio < 0.1 || ratio > 10000.0) continue
+                                facts.add(org.json.JSONObject().put("title", title).put("ratio", ratio)
+                                    .put("property", property).put("id", id))
+                                break
+                            }
+                        }
+                    }
+                    facts.randomOrNull()?.toString()
+                } catch (_: Exception) {
+                    null
+                } finally {
+                    connection?.disconnect()
+                }
+            }
+            if (downloaded != null) {
+                prefs.edit().putString(key, downloaded).apply()
+                factJson = downloaded
+            }
+        }
+    }
+    val fact = remember(factJson) {
+        runCatching { factJson?.let { org.json.JSONObject(it) } }.getOrNull()
+    }
+    val hours = String.format(locale, "%.1f", timeMs.coerceAtLeast(0L) / 3_600_000.0)
+    val comparison = if (fact != null) {
+        val ratio = String.format(locale, "%.1f", fact.optDouble("ratio"))
+        val title = fact.optString("title")
+        val orbital = fact.optString("property") == "P2146"
+        if (language == "ru") {
+            if (orbital) "Твоё время прослушивания — примерно $ratio орбитального периода объекта «$title»."
+            else "Твоё время прослушивания — примерно $ratio × продолжительность «$title»."
+        } else {
+            if (orbital) "Your listening time equals about $ratio orbital periods of $title."
+            else "Your listening time equals about $ratio times the duration of $title."
+        }
+    } else {
+        if (language == "ru") "Это $hours ч музыки." else "That's $hours hours of music."
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(comparison, color = Color.White.copy(alpha = .9f), fontSize = 11.sp, lineHeight = 15.sp)
+        if (fact != null) {
+            Text("Wikidata · " + fact.optString("id"), color = Color.White.copy(alpha = .62f), fontSize = 9.sp)
+        }
+    }
 }

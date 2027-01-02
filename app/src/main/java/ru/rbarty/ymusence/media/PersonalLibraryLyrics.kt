@@ -1,10 +1,8 @@
 package ru.rbarty.ymusence.media
 
 import android.content.Context
-import android.media.audiofx.Visualizer
 import ru.rbarty.ymusence.ui.LocalPlayerVisualizerEnabled
 import ru.rbarty.ymusence.ui.LocalAppearance
-import android.util.Log
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -63,6 +61,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import kotlin.math.sqrt
+import kotlin.math.pow
+import kotlin.math.log10
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import kotlinx.coroutines.Dispatchers
@@ -257,7 +257,8 @@ internal fun PersonalLibraryLyricsPanel(
     fullScreen: Boolean = false,
     waveform: List<Float>? = null,
     onToggleFullscreen: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    audioSessionId: Int = 0
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val waveformData = waveform ?: rememberPersonalLibraryWaveform(track, durationMs)
@@ -400,13 +401,13 @@ internal fun PersonalLibraryLyricsPanel(
                 }
             }
             LyricsUiState.Missing -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction, audioSessionId = audioSessionId)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_missing), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
             LyricsUiState.Failed -> {
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxSize(), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction, audioSessionId = audioSessionId)
                 else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_lyrics_failed), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, textAlign = TextAlign.Center)
                 }
@@ -501,7 +502,7 @@ internal fun PersonalLibraryLyricsPanel(
                     }
                     }
                 }
-                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction)
+                if (LocalPlayerVisualizerEnabled.current) PersonalLibraryVisualizer(Modifier.fillMaxWidth().height(30.dp), isPlaying = isPlaying, waveform = waveformData, progressFraction = progressFraction, audioSessionId = audioSessionId)
             }
         }
     }
@@ -517,45 +518,28 @@ internal fun PersonalLibraryVisualizer(
     progressFraction: Float = 0f,
     audioSessionId: Int = 0
 ) {
-    var liveLevels by remember(audioSessionId) { mutableStateOf(emptyList<Float>()) }
+    val idleLevels = remember { List(32) { 0.035f } }
+    var spectrum by remember { mutableStateOf(idleLevels) }
+
+    // The built-in player's PCM processor is the only spectrum source.
+    // Android's AudioEffect.Visualizer requires RECORD_AUDIO on many devices,
+    // so it is intentionally not used: the app must never request microphone access.
     LaunchedEffect(audioSessionId, isPlaying) {
-        if (!isPlaying || audioSessionId <= 0) {
-            liveLevels = emptyList()
-            return@LaunchedEffect
-        }
-        val effect = runCatching {
-            Visualizer(audioSessionId).apply {
-                captureSize = Visualizer.getCaptureSizeRange()[1]
-                enabled = true
+        var previousFrame = SystemClock.elapsedRealtime()
+        while (isActive) {
+            val now = SystemClock.elapsedRealtime()
+            val deltaMs = (now - previousFrame).coerceIn(1L, 80L)
+            previousFrame = now
+            val target = if (isPlaying) PersonalPcmSpectrum.levelsAlignedToOutput() else idleLevels
+            val timeConstantMs = if (target.any { it > spectrum.average() }) 55f else 150f
+            val amount = (1.0 - kotlin.math.exp(-deltaMs.toDouble() / timeConstantMs.toDouble())).toFloat().coerceIn(0.02f, 0.8f)
+            spectrum = spectrum.zip(target) { current, value ->
+                (current + (value - current) * amount).coerceIn(0.035f, 0.95f)
             }
-        }.getOrNull() ?: return@LaunchedEffect
-        val samples = ByteArray(effect.captureSize)
-        try {
-            while (isActive) {
-                val captured = runCatching {
-                    effect.getWaveForm(samples) == Visualizer.SUCCESS
-                }.getOrDefault(false)
-                if (captured) {
-                    liveLevels = List(fortyTwo) { bucket ->
-                        val start = bucket * samples.size / fortyTwo
-                        val end = ((bucket + 1) * samples.size / fortyTwo).coerceAtMost(samples.size)
-                        if (end <= start) 0.05f else {
-                            var energy = 0.0
-                            for (index in start until end) {
-                                val value = (samples[index].toInt() - 128) / 128.0
-                                energy += value * value
-                            }
-                            sqrt(energy / (end - start)).toFloat().coerceIn(0.05f, 1f)
-                        }
-                    }
-                }
-                delay(55)
-            }
-        } finally {
-            runCatching { effect.enabled = false }
-            runCatching { effect.release() }
+            delay(24L)
         }
     }
+
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
     val isRMusEnceTheme = LocalAppearance.current == "cosmic"
@@ -566,26 +550,22 @@ internal fun PersonalLibraryVisualizer(
             listOf(primary, secondary)
         }
     )
-    val progress = progressFraction.coerceIn(0f, 1f)
     Canvas(modifier = modifier) {
-        val slot = size.width / fortyTwo
-        val barWidth = (slot * .48f).coerceAtLeast(2.dp.toPx())
+        val bars = 32
+        val slot = size.width / bars
+        val barWidth = slot * .58f
         val centerY = size.height / 2f
-        for (i in 0 until fortyTwo) {
-            val envelope = (liveLevels.getOrNull(i) ?: waveform.getOrNull(i))
-                ?.coerceIn(.04f, 1f) ?: .08f
-            val barHeight = (size.height * .88f * envelope).coerceAtLeast(3.dp.toPx())
-            val x = i * slot + (slot - barWidth) / 2f
-            val played = (i + .5f) / fortyTwo <= progress
+        for (index in 0 until bars) {
+            val level = spectrum.getOrNull(index) ?: 0.035f
+            val barHeight = (size.height * .88f * level).coerceIn(0f, size.height)
+            val x = index * slot + (slot - barWidth) / 2f
             drawRoundRect(
                 brush = gradient,
                 topLeft = Offset(x, centerY - barHeight / 2f),
                 size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(barWidth, barWidth),
-                alpha = if (played) 1f else if (isPlaying) .34f else .22f
+                alpha = 1f
             )
         }
     }
 }
-
-private const val fortyTwo = 42

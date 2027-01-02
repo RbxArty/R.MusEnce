@@ -31,13 +31,14 @@ import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.media.MediaPlayer
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -117,7 +118,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     private val appContext = context.applicationContext
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var player: MediaPlayer? = null
+    private var player: PersonalPcmPlayer? = null
     private var prepared = false
     private var progressJob: Job? = null
     private var focusRequest: AudioFocusRequest? = null
@@ -164,8 +165,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
     fun play(track: PersonalLibraryTrack): Boolean {
         // Validate the target before stopping the current track. A stale library
         // row must not leave the UI showing a player that has already been torn down.
-        val file = File(File(appContext.filesDir, "personal_media_library"), track.localFileName)
-        require(file.isFile && file.length() > 0L) {
+        val localFile = track.localFileName.takeIf { it.isNotBlank() }?.let {
+            File(File(appContext.filesDir, "personal_media_library"), it)
+        }
+        val streamUrl = track.streamUrl?.takeIf { it.startsWith("https://api.audius.co/v1/tracks/") }
+        require(streamUrl != null || (localFile?.isFile == true && localFile.length() > 0L)) {
             appContext.getString(ru.rbarty.ymusence.R.string.playback_file_unavailable)
         }
         stopInternal()
@@ -180,7 +184,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         // Promote playback to a foreground media service while the user is still
         // in the app; async preparation may finish after the Activity is backgrounded.
         PersonalLibraryMediaNotificationService.start(appContext, mediaSession.sessionToken)
-        val next = MediaPlayer()
+        val next = PersonalPcmPlayer(appContext)
         player = next
         prepared = false
         _state.value = PersonalLibraryPlaybackState(track, false, 0L, 0L, repeatMode, shuffle, next.audioSessionId)
@@ -232,7 +236,11 @@ internal class PersonalLibraryPlaybackController(context: Context) {
             true
         }
         try {
-            next.setDataSource(file.absolutePath)
+            if (streamUrl != null) {
+                next.setDataSource(streamUrl)
+            } else {
+                next.setDataSource(requireNotNull(localFile).absolutePath)
+            }
             next.prepareAsync()
             return true
         } catch (error: Exception) {
@@ -301,6 +309,7 @@ internal class PersonalLibraryPlaybackController(context: Context) {
         val media = player ?: return
         if (!prepared) return
         val duration = media.duration.toLong().coerceAtLeast(0L)
+        if (duration <= 0L) return
         val target = positionMs.coerceIn(0L, duration)
         media.seekTo(target.toInt())
         _state.value = _state.value?.copy(positionMs = target)?.also {
@@ -372,8 +381,8 @@ internal class PersonalLibraryPlaybackController(context: Context) {
                 val position = runCatching { media.currentPosition.toLong() }
                     .getOrDefault(current.positionMs).coerceAtLeast(0L)
                 val duration = runCatching { media.duration.toLong() }
-                    .getOrDefault(current.durationMs).coerceAtLeast(0L)
-                _state.value = current.copy(positionMs = position, durationMs = duration)
+                    .getOrDefault(current.durationMs).let { if (it > 0L) it else current.durationMs }
+                _state.value = current.copy(positionMs = position, durationMs = duration, audioSessionId = media.audioSessionId)
                 publishMediaSession(current.track, current.isPlaying, position, duration)
                 delay(500)
             }
@@ -598,6 +607,24 @@ internal fun PersonalLibraryFullPlayerScreen(
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.linearGradient(listOf(Deep, artworkTint.copy(alpha = .22f), Glass)))
             .border(1.dp, standardThemeOutline(), RoundedCornerShape(26.dp))
+            .pointerInput(state.track.id) {
+                var dragDistance = 0f
+                val threshold = 64.dp.toPx()
+                detectHorizontalDragGestures(
+                    onHorizontalDrag = { change, amount ->
+                        dragDistance += amount
+                        change.consume()
+                    },
+                    onDragEnd = {
+                        when {
+                            dragDistance >= threshold -> PersonalLibraryPlaybackController.swipePreviousTrack()
+                            dragDistance <= -threshold -> PersonalLibraryPlaybackController.swipeNextTrack()
+                        }
+                        dragDistance = 0f
+                    },
+                    onDragCancel = { dragDistance = 0f }
+                )
+            }
     ) {
         if (lyricsFullscreen && showLyrics) {
             Column(
@@ -630,6 +657,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                     isPlaying = state.isPlaying,
                     fullScreen = true,
                     waveform = waveform,
+                    audioSessionId = state.audioSessionId,
                     onToggleFullscreen = { lyricsFullscreen = false },
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
@@ -676,24 +704,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                     }
                     .clip(RoundedCornerShape(25.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .pointerInput(state.track.id) {
-                        var dragDistance = 0f
-                        val swipeThreshold = 64.dp.toPx()
-                        detectHorizontalDragGestures(
-                            onHorizontalDrag = { change, dragAmount ->
-                                dragDistance += dragAmount
-                                change.consume()
-                            },
-                            onDragEnd = {
-                                when {
-                                    dragDistance >= swipeThreshold -> PersonalLibraryPlaybackController.swipePreviousTrack()
-                                    dragDistance <= -swipeThreshold -> PersonalLibraryPlaybackController.swipeNextTrack()
-                                }
-                                dragDistance = 0f
-                            },
-                            onDragCancel = { dragDistance = 0f }
-                        )
-                    },
+,
                 contentAlignment = Alignment.Center
             ) {
                 AnimatedContent(
@@ -720,7 +731,8 @@ internal fun PersonalLibraryFullPlayerScreen(
                             durationMs = state.durationMs,
                             isPlaying = state.isPlaying,
                             waveform = waveform,
-                            onToggleFullscreen = { lyricsFullscreen = true },
+                            audioSessionId = state.audioSessionId,
+                    onToggleFullscreen = { lyricsFullscreen = true },
                             modifier = Modifier.fillMaxSize()
                         )
                     } else if (LocalPlayerVisualizerEnabled.current) {
@@ -825,7 +837,7 @@ internal fun PersonalLibraryFullPlayerScreen(
                 LibraryTrackProgress(positionMs = state.positionMs, durationMs = state.durationMs, onSeek = onSeek)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatLibraryTime(state.positionMs), color = Muted, fontSize = 11.sp)
-                    Text(formatLibraryTime(state.durationMs), color = Muted, fontSize = 11.sp)
+                    Text(if (state.durationMs > 0L) formatLibraryTime(state.durationMs) else "—:—", color = Muted, fontSize = 11.sp)
                 }
             }
 
@@ -903,7 +915,7 @@ private fun LibraryTrackProgress(
 ) {
     val seekDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.ui_player_seek)
     val duration = durationMs.coerceAtLeast(1L)
-    val progress = (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    val progress = if (durationMs > 0L) (positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f) else 0f
     // Playback position is refreshed twice per second; keep interpolation short
     // so the thumb follows the audio without accumulating animation lag.
     val animatedProgress by animateFloatAsState(
@@ -916,25 +928,35 @@ private fun LibraryTrackProgress(
     )
     val active = MaterialTheme.colorScheme.primary
     val inactive = MaterialTheme.colorScheme.onSurface.copy(alpha = .16f)
+    var dragProgress by remember { mutableStateOf<Float?>(null) }
+    val latestSeek by androidx.compose.runtime.rememberUpdatedState(onSeek)
     Canvas(
         Modifier.fillMaxWidth().height(30.dp)
-            .pointerInput(duration) {
-                detectTapGestures { point ->
-                    onSeek((point.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
-                }
-            }
-            .pointerInput(duration) {
-                detectDragGestures(onDragStart = { point ->
-                    onSeek((point.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
-                }) { change, _ ->
-                    change.consume()
-                    onSeek((change.position.x / size.width.coerceAtLeast(1) * duration.toFloat()).toLong().coerceIn(0L, duration))
+            .pointerInput(durationMs) {
+                if (durationMs <= 0L) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    var target = down.position.x
+                    dragProgress = (target / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    try {
+                    var released = false
+                    do {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        target = change.position.x
+                        dragProgress = (target / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        change.consume()
+                        released = !change.pressed
+                    } while (!released)
+                    if (released) latestSeek((target / size.width.coerceAtLeast(1) * durationMs.toFloat()).toLong().coerceIn(0L, durationMs))
+                    } finally { dragProgress = null }
                 }
             }
             .semantics { contentDescription = seekDescription }
     ) {
         val centerY = size.height / 2f
-        val thumbX = (size.width * animatedProgress).coerceIn(0f, size.width)
+        val thumbX = (size.width * (dragProgress ?: animatedProgress)).coerceIn(0f, size.width)
         val trackHeight = 4.dp.toPx()
         val thumbRadius = 6.dp.toPx()
         drawRoundRect(
@@ -1031,7 +1053,7 @@ private fun LibraryPlayerModeButton(
             }
         }
         if (badge != null) {
-            Text(badge, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 5.dp), color = tint, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Text(badge, modifier = Modifier.align(Alignment.Center).offset(x = 15.dp, y = 6.dp), color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

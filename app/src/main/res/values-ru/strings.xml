@@ -331,7 +331,8 @@
     <string name="typography_preview_track">Название композиции</string>
     <string name="typography_preview_artist">Исполнитель · Альбом</string>
     <string name="typography_reset">Сбросить настройки</string>
-    <string name="font_family_inter">Inter · R.MusEnce</string>
+        <string name="font_family_system">Системный</string>
+<string name="font_family_inter">Inter · R.MusEnce</string>
     <string name="font_family_modern">Modern · Golos Text</string>
     <string name="font_family_tempo">Tempo · Oswald</string>
     <string name="font_family_sakura">Sakura · Comfortaa</string>
@@ -389,4 +390,20 @@
     <string name="wrapped_archive_title">Мои Wrapped</string>
     <string name="wrapped_archive_missing">Этот выпуск Wrapped недоступен.</string>
     <string name="statistics_top_tracks">Топ треков</string>
+    <string name="music_search_title">Поиск музыки в интернете</string>
+    <string name="music_search_description">Ищи музыку в каталоге Audius, слушай онлайн или добавляй композиции в медиатеку.</string>
+    <string name="music_search_hint">Трек или исполнитель</string>
+    <string name="music_search_button">Найти</string>
+    <string name="music_search_empty">Не найдено доступных для воспроизведения треков.</string>
+    <string name="music_search_failed">Не удалось загрузить результаты. Попробуй позже.</string>
+    <string name="music_search_results">Результатов: %1$d</string>
+    <string name="music_search_added">Добавлено: %1$s</string>
+    <string name="music_search_play">Слушать</string>
+    <string name="music_search_add">В медиатеку</string>
+    <string name="theme_custom_gradient">Свой градиент</string>
+    <string name="theme_gradient_first">Первый цвет</string>
+    <string name="theme_gradient_second">Средний цвет</string>
+    <string name="theme_gradient_third">Последний цвет</string>
+    <string name="theme_color_hex_hint">Введи HEX-цвет, например #AABBCC.</string>
+    <string name="wrapped_go_home">На главную</string>
 </resources>

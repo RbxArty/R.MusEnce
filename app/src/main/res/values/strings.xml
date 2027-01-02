@@ -334,7 +334,8 @@
     <string name="typography_preview_track">A song title</string>
     <string name="typography_preview_artist">Artist name · Album</string>
     <string name="typography_reset">Reset to default</string>
-    <string name="font_family_inter">Inter · R.MusEnce</string>
+        <string name="font_family_system">System default</string>
+<string name="font_family_inter">Inter · R.MusEnce</string>
     <string name="font_family_modern">Modern · Golos Text</string>
     <string name="font_family_tempo">Tempo · Oswald</string>
     <string name="font_family_sakura">Sakura · Comfortaa</string>
@@ -392,4 +393,20 @@
     <string name="wrapped_archive_title">My Wrappeds</string>
     <string name="wrapped_archive_missing">This Wrapped edition is unavailable.</string>
     <string name="statistics_top_tracks">Top tracks</string>
+    <string name="music_search_title">Online music search</string>
+    <string name="music_search_description">Find music from the Audius catalog, play it online, or add it to your library.</string>
+    <string name="music_search_hint">Track or artist</string>
+    <string name="music_search_button">Search</string>
+    <string name="music_search_empty">No streamable tracks found.</string>
+    <string name="music_search_failed">Could not load search results. Try again later.</string>
+    <string name="music_search_results">%1$d results</string>
+    <string name="music_search_added">Added: %1$s</string>
+    <string name="music_search_play">Play</string>
+    <string name="music_search_add">Add to library</string>
+    <string name="theme_custom_gradient">Custom gradient</string>
+    <string name="theme_gradient_first">Start colour</string>
+    <string name="theme_gradient_second">Middle colour</string>
+    <string name="theme_gradient_third">End colour</string>
+    <string name="theme_color_hex_hint">Enter a hex colour such as #AABBCC.</string>
+    <string name="wrapped_go_home">Home</string>
 </resources>

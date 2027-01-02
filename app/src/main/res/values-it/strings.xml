@@ -398,4 +398,10 @@
     <string name="wrapped_archive_title">I miei Wrappeds</string>
     <string name="wrapped_archive_missing">Questa edizione Wrapped non è disponibile.</string>
     <string name="statistics_top_tracks">Brani principali</string>
+    <string name="theme_custom_gradient">Sfumatura personalizzata</string>
+    <string name="theme_gradient_first">Primo colore</string>
+    <string name="theme_gradient_second">Colore centrale</string>
+    <string name="theme_gradient_third">Ultimo colore</string>
+    <string name="theme_color_hex_hint">Inserisci un colore esadecimale, ad es. #AABBCC.</string>
+    <string name="wrapped_go_home">Torna alla home</string>
 </resources>

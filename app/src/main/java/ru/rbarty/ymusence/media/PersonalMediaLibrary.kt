@@ -88,10 +88,70 @@ internal data class PersonalLibraryTrack(
     val mimeType: String,
     val localFileName: String,
     val storagePath: String = "",
-    val addedAt: Long = System.currentTimeMillis()
+    val addedAt: Long = System.currentTimeMillis(),
+    val streamUrl: String? = null,
+    val artworkUrl: String? = null
 )
 
+internal fun audiusLibraryTrackId(streamUrl: String): String? {
+    if (!streamUrl.startsWith("https://api.audius.co/v1/tracks/")) return null
+    val remoteId = streamUrl.substringAfter("/tracks/", "").substringBefore("/stream")
+    if (remoteId.isBlank() || !remoteId.all { it.isLetterOrDigit() || it == '-' || it == '_' }) return null
+    return "audius-$remoteId"
+}
+
 internal object PersonalMediaLibraryStore {
+
+    fun addOnline(
+        context: Context,
+        title: String,
+        artist: String,
+        streamUrl: String,
+        artworkUrl: String?,
+        addedAt: Long? = null,
+        preserveExistingAddedAt: Boolean = false
+    ): PersonalLibraryTrack {
+        require(streamUrl.startsWith("https://api.audius.co/v1/tracks/")) {
+            "Invalid music stream URL"
+        }
+        val id = audiusLibraryTrackId(streamUrl)
+            ?: error("Invalid online track ID")
+        val artworkFile = File(directory(context), "$id.jpg")
+        if (!artworkUrl.isNullOrBlank() && artworkUrl.startsWith("https://")) {
+            runCatching {
+                val connection = java.net.URL(artworkUrl).openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 7000
+                connection.readTimeout = 7000
+                connection.instanceFollowRedirects = true
+                try {
+                    require(connection.responseCode == 200)
+                    val bytes = connection.inputStream.use { it.readBytes() }
+                    require(bytes.size <= 5 * 1024 * 1024)
+                    FileOutputStream(artworkFile).use { it.write(bytes) }
+                } finally {
+                    connection.disconnect()
+                }
+            }
+        }
+        val existing = load(context).firstOrNull { it.id == id }
+        val track = PersonalLibraryTrack(
+            id = id,
+            title = TrackMetadataSanitizer.cleanTitle(title),
+            artist = TrackMetadataSanitizer.cleanArtist(artist),
+            album = null,
+            mimeType = "audio/mpeg",
+            localFileName = "",
+            addedAt = addedAt?.takeIf { it > 0L }
+                ?: if (preserveExistingAddedAt) existing?.addedAt ?: System.currentTimeMillis()
+                else System.currentTimeMillis(),
+            streamUrl = streamUrl,
+            artworkUrl = artworkUrl
+        )
+        save(context, load(context).filterNot { it.id == id } + track)
+        clearDeleted(context, id)
+        return track
+    }
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(LIBRARY_PREFS, Context.MODE_PRIVATE)
 
@@ -106,10 +166,16 @@ internal object PersonalMediaLibraryStore {
             runCatching {
                 val item = array.getJSONObject(index)
                 val id = item.getString("id")
-                val localFileName = item.getString("localFileName")
-                require(id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")))
-                require(localFileName.isNotBlank() && localFileName != "." && localFileName != "..")
-                require('/' !in localFileName && '\\' !in localFileName)
+                val localFileName = item.optString("localFileName")
+                val streamUrl = item.optString("streamUrl").takeIf { it.startsWith("https://api.audius.co/v1/tracks/") }
+                require(
+                    id.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) ||
+                        (id.startsWith("audius-") && id.removePrefix("audius-").all { it.isLetterOrDigit() || it == '-' || it == '_' })
+                )
+                if (streamUrl == null) {
+                    require(localFileName.isNotBlank() && localFileName != "." && localFileName != "..")
+                    require('/' !in localFileName && '\\' !in localFileName)
+                }
                 PersonalLibraryTrack(
                     id = id,
                     title = TrackMetadataSanitizer.cleanTitle(item.optString("title")).ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) },
@@ -118,12 +184,14 @@ internal object PersonalMediaLibraryStore {
                     mimeType = item.optString("mimeType", "application/octet-stream"),
                     localFileName = localFileName,
                     storagePath = item.optString("storagePath"),
-                    addedAt = item.optLong("addedAt", File(directory(context), item.getString("localFileName")).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis())
+                    addedAt = item.optLong("addedAt", File(directory(context), localFileName).lastModified().takeIf { it > 0L } ?: System.currentTimeMillis()),
+                    streamUrl = streamUrl,
+                    artworkUrl = item.optString("artworkUrl").takeIf { it.startsWith("https://") }
                 )
             }.getOrNull()
-        }.filter {
-            val file = File(directory(context), it.localFileName)
-            file.isFile && file.length() > 0L
+        }.filter { track ->
+            track.streamUrl?.startsWith("https://api.audius.co/v1/tracks/") == true ||
+                (track.localFileName.isNotBlank() && File(directory(context), track.localFileName).let { it.isFile && it.length() > 0L })
         }
     }
 
@@ -139,6 +207,8 @@ internal object PersonalMediaLibraryStore {
                 put("localFileName", track.localFileName)
                 put("storagePath", track.storagePath)
                 put("addedAt", track.addedAt)
+                put("streamUrl", track.streamUrl ?: JSONObject.NULL)
+                put("artworkUrl", track.artworkUrl ?: JSONObject.NULL)
             })
         }
         prefs(context).edit().putString(LIBRARY_ITEMS_KEY, array.toString()).apply()
@@ -181,7 +251,22 @@ internal object PersonalMediaLibraryStore {
         return parsedTitle.ifBlank { context.getString(ru.rbarty.ymusence.R.string.unknown_track) } to parsedArtist
     }
 
-    fun import(context: Context, uri: Uri): PersonalLibraryTrack {
+    class DuplicateAudioException : IllegalArgumentException()
+
+    private fun audioHash(file: File): ByteArray {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(65536)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest()
+    }
+
+    fun import(context: Context, uri: Uri, pending: List<PersonalLibraryTrack> = emptyList()): PersonalLibraryTrack {
         val resolver = context.contentResolver
         val displayName = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor ->
@@ -226,6 +311,12 @@ internal object PersonalMediaLibraryStore {
             require(target.length() > 0L) {
                 context.getString(ru.rbarty.ymusence.R.string.library_open_audio_failed)
             }
+            val hash = audioHash(target)
+            if ((load(context) + pending).any { track ->
+                    track.streamUrl == null && File(directory(context), track.localFileName).let { existing ->
+                        existing.isFile && existing.length() == target.length() && audioHash(existing).contentEquals(hash)
+                    }
+                }) throw DuplicateAudioException()
             val retriever = MediaMetadataRetriever()
             val metadata = try {
                 runCatching {
@@ -352,13 +443,120 @@ internal suspend fun syncPersonalMediaLibrary(
     withContext(Dispatchers.IO) {
     var local = PersonalMediaLibraryStore.load(context)
     val cloud = client.loadPersonalLibrary(session)
+    val cloudStreams = client.loadPersonalLibraryStreams(session)
     val deleted = PersonalMediaLibraryStore.deletedIds(context)
+
+    // Streamed catalogue items have metadata and an Audius URL, not a local audio
+    // file. Synchronize those separately so they follow the account on every device.
+    deleted.filter { it.startsWith("audius-") }.forEach { id ->
+        val remote = cloudStreams.firstOrNull { it.trackId == id }
+        if (remote != null && remote.deletedAt.isNullOrBlank()) {
+            client.deletePersonalLibraryStream(session, id)
+        }
+        // The remote delete either just completed or its tombstone already exists.
+        PersonalMediaLibraryStore.clearDeleted(context, id)
+    }
+    val remotelyDeletedStreamIds = cloudStreams.filter { !it.deletedAt.isNullOrBlank() }
+        .associateBy { it.trackId }
+    val readdedLocalStreamIds = mutableSetOf<String>()
+    local.filter { it.streamUrl != null && it.id !in deleted }.forEach { item ->
+        val remoteTombstone = remotelyDeletedStreamIds[item.id] ?: return@forEach
+        val deletedAtMs = runCatching {
+            java.time.Instant.parse(remoteTombstone.deletedAt).toEpochMilli()
+        }.getOrDefault(Long.MAX_VALUE)
+        if (item.addedAt > deletedAtMs) {
+            // A newer local add is an intentional re-add, not an old copy to purge.
+            client.savePersonalLibraryStream(
+                session,
+                SupabaseAccountClient.CloudLibraryStreamTrack(
+                    trackId = item.id,
+                    title = item.title,
+                    artist = item.artist,
+                    streamUrl = item.streamUrl.orEmpty(),
+                    artworkUrl = item.artworkUrl,
+                    addedAt = java.time.Instant.ofEpochMilli(item.addedAt).toString(),
+                    updatedAt = ""
+                )
+            )
+            readdedLocalStreamIds += item.id
+        } else {
+            PersonalMediaLibraryStore.purge(context, item)
+        }
+    }
+    val deletedStreamIds = remotelyDeletedStreamIds.keys - readdedLocalStreamIds
+    val activeCloudStreams = cloudStreams.filter {
+        it.deletedAt.isNullOrBlank() && it.trackId !in deleted
+    }
+    local = PersonalMediaLibraryStore.load(context)
+    local.filter {
+        it.streamUrl != null && it.id !in deleted &&
+            it.id !in deletedStreamIds && it.id !in readdedLocalStreamIds
+    }.forEach { item ->
+            val remote = activeCloudStreams.firstOrNull { it.trackId == item.id }
+            if (remote == null) {
+                client.savePersonalLibraryStream(
+                    session,
+                    SupabaseAccountClient.CloudLibraryStreamTrack(
+                        trackId = item.id,
+                        title = item.title,
+                        artist = item.artist,
+                        streamUrl = item.streamUrl.orEmpty(),
+                        artworkUrl = item.artworkUrl,
+                        addedAt = java.time.Instant.ofEpochMilli(item.addedAt).toString(),
+                        updatedAt = ""
+                    )
+                )
+            } else {
+                val remoteAddedAt = runCatching {
+                    java.time.Instant.parse(remote.addedAt).toEpochMilli()
+                }.getOrNull()
+                when {
+                    remote.streamUrl != item.streamUrl ||
+                        remote.title != item.title ||
+                        remote.artist != item.artist ||
+                        remote.artworkUrl != item.artworkUrl ||
+                        (remoteAddedAt != null && item.addedAt < remoteAddedAt) -> {
+                        PersonalMediaLibraryStore.addOnline(
+                            context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl,
+                            addedAt = remoteAddedAt,
+                            preserveExistingAddedAt = true
+                        )
+                    }
+                    remoteAddedAt != null && item.addedAt > remoteAddedAt -> {
+                        client.savePersonalLibraryStream(
+                            session,
+                            SupabaseAccountClient.CloudLibraryStreamTrack(
+                                trackId = item.id,
+                                title = item.title,
+                                artist = item.artist,
+                                streamUrl = item.streamUrl.orEmpty(),
+                                artworkUrl = item.artworkUrl,
+                                addedAt = java.time.Instant.ofEpochMilli(item.addedAt).toString(),
+                                updatedAt = ""
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    local = PersonalMediaLibraryStore.load(context)
+    activeCloudStreams.filterNot { remote -> local.any { it.id == remote.trackId } }
+        .forEach { remote ->
+            PersonalMediaLibraryStore.addOnline(
+                context, remote.title, remote.artist, remote.streamUrl, remote.artworkUrl,
+                addedAt = runCatching { java.time.Instant.parse(remote.addedAt).toEpochMilli() }.getOrNull(),
+                preserveExistingAddedAt = true
+            )
+        }
+    local = PersonalMediaLibraryStore.load(context)
+
     cloud.filter { it.id in deleted }.forEach { remote ->
         client.deletePersonalLibraryTrack(session, remote.id, remote.storagePath)
         PersonalMediaLibraryStore.clearDeleted(context, remote.id)
     }
     // A locally removed track that never reached the cloud needs no tombstone.
-    deleted.filter { id -> cloud.none { it.id == id } }
+    deleted.filterNot { it.startsWith("audius-") }
+        .filter { id -> cloud.none { it.id == id } }
         .forEach { PersonalMediaLibraryStore.clearDeleted(context, it) }
 
     val remotelyDeletedIds = cloud.filter { !it.deletedAt.isNullOrBlank() }
@@ -390,9 +588,9 @@ internal suspend fun syncPersonalMediaLibrary(
     // Include tracks restored from cloud before persisting the merged library.
     local = PersonalMediaLibraryStore.load(context)
     val knownCloudIds = cloud.map { it.id }.toSet()
-    // Streaming catalogue entries (for example Audius tracks) have no local audio file.
-    // They must stay device-local and must never enter the cloud file-upload path.
-    local.filter { it.id !in knownCloudIds }.forEach { item ->
+    // Streaming catalogue entries have no local audio file; their account metadata
+    // was synchronized in the separate stream table above and they skip file upload.
+    local.filter { it.streamUrl == null && it.id !in knownCloudIds }.forEach { item ->
         val file = File(PersonalMediaLibraryStore.directory(context), item.localFileName)
         // A file can disappear between library loading and this sync pass (user deletion,
         // storage cleanup, or another device-local operation). Skip it rather than aborting
@@ -422,6 +620,15 @@ private enum class LibrarySortMode(val label: Int) {
     RECENT(ru.rbarty.ymusence.R.string.ui_sort_recent)
 }
 
+internal fun libraryTitleSortGroup(title: String): Int {
+    val first = title.trim().firstOrNull() ?: return 0
+    return when {
+        first in 'А'..'Я' || first in 'а'..'я' || first == 'Ё' || first == 'ё' -> 1
+        first.isLetter() -> 2
+        else -> 0
+    }
+}
+
 private fun libraryTrackKey(track: PersonalLibraryTrack): String =
     "${track.artist.trim().lowercase(Locale.ROOT).ifBlank { "unknown artist" }}|${track.title.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")}"
 
@@ -435,17 +642,12 @@ internal fun sortPersonalLibraryTracks(
             val russian = Collator.getInstance(Locale("ru")).apply { strength = Collator.PRIMARY }
             val english = Collator.getInstance(Locale.ENGLISH).apply { strength = Collator.PRIMARY }
             // Requested order: numeric/symbol-prefixed titles first,
-            // then Russian titles, then English titles.
-            fun group(title: String): Int = when {
-                title.firstOrNull()?.let { it in 'А'..'я' || it in 'Ё'..'ё' } == true -> 1
-                title.firstOrNull()?.let { it in 'A'..'Z' || it in 'a'..'z' } == true -> 2
-                else -> 0
-            }
+            // then the exact Russian alphabet, then all other letters.
             tracks.sortedWith { a, b ->
-                val ga = group(a.title.trim())
-                val gb = group(b.title.trim())
+                val ga = libraryTitleSortGroup(a.title)
+                val gb = libraryTitleSortGroup(b.title)
                 if (ga != gb) ga.compareTo(gb) else {
-                    val collator = if (ga == 0) russian else english
+                    val collator = if (ga == 1) russian else english
                     collator.compare(a.title.trim(), b.title.trim())
                 }
             }
@@ -462,13 +664,21 @@ internal fun sortPersonalLibraryTracks(
     }
 }
 
+private fun normalizeLibrarySearchText(value: String): String =
+    value.lowercase(java.util.Locale.ROOT)
+        .replace('ё', 'е')
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .trim()
+        .replace(Regex("\\s+"), " ")
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PersonalMediaLibraryScreen(
     accountSession: SupabaseAccountClient.AccountSession?,
     accountClient: SupabaseAccountClient,
     onMessage: (String) -> Unit,
-    onPlay: (PersonalLibraryTrack) -> Unit
+    onPlay: (PersonalLibraryTrack) -> Unit,
+    onSearch: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val syncNowDescription = androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.library_sync_now)
@@ -486,11 +696,21 @@ internal fun PersonalMediaLibraryScreen(
         sortPersonalLibraryTracks(tracks.toList(), sortMode, trackStats)
     }
     val filteredTracks = remember(sortedTracks, searchQuery) {
-        val query = searchQuery.trim()
+        val query = normalizeLibrarySearchText(searchQuery)
         if (query.isBlank()) sortedTracks
-        else sortedTracks.filter { track ->
-            listOf(track.title, track.artist, track.album.orEmpty())
-                .any { value -> value.contains(query, ignoreCase = true) }
+        else {
+            val queryTokens = query.split(' ').filter { it.isNotBlank() }
+            sortedTracks.filter { track ->
+                val metadata = normalizeLibrarySearchText(
+                    listOf(track.title, track.artist, track.album.orEmpty()).joinToString(" ")
+                )
+                val metadataTokens = metadata.split(' ').toSet()
+                // Match every query word across title, artist and album, regardless
+                // of their order. This supports "artist — track" and Russian ё/e.
+                queryTokens.all { token ->
+                    token in metadataTokens || metadataTokens.any { it.startsWith(token) }
+                }
+            }
         }
     }
     var deletingTrackIds by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -500,16 +720,25 @@ internal fun PersonalMediaLibraryScreen(
                 busy = true
                 try {
                     val existingTracks = tracks.toList()
+                    var duplicates = 0
                     val imported = withContext(Dispatchers.IO) {
                         val batch = mutableListOf<PersonalLibraryTrack>()
                         try {
-                            uris.forEach { uri -> batch += PersonalMediaLibraryStore.import(context, uri) }
+                            uris.forEach { uri ->
+                                try {
+                                    batch += PersonalMediaLibraryStore.import(context, uri, batch)
+                                } catch (_: PersonalMediaLibraryStore.DuplicateAudioException) {
+                                    duplicates++
+                                }
+                            }
                             batch
                         } catch (error: Exception) {
                             batch.forEach { PersonalMediaLibraryStore.discardUncommittedImport(context, it) }
                             throw error
                         }
                     }
+                    if (duplicates > 0) onMessage(if (java.util.Locale.getDefault().language == "ru") "Трек уже есть в медиатеке" else "Track already in library")
+                    if (imported.isEmpty()) return@launch
                     val merged = (existingTracks + imported).distinctBy { it.id }
                     try {
                         withContext(Dispatchers.IO) { PersonalMediaLibraryStore.save(context, merged) }
@@ -554,11 +783,13 @@ internal fun PersonalMediaLibraryScreen(
         }
     }
 
+    // Keep cloud changes from other devices flowing while this screen is open,
+    // but do not reuse the manual-operation flag for silent background refreshes.
+    // The shared library mutex serializes this with imports and manual sync.
     LaunchedEffect(accountSession?.userId) {
         val session = accountSession ?: return@LaunchedEffect
         var firstSync = true
         while (true) {
-            busy = true
             try {
                 val merged = syncPersonalMediaLibrary(context, accountClient, session)
                 tracks.clear()
@@ -568,11 +799,9 @@ internal fun PersonalMediaLibraryScreen(
                 throw cancelled
             } catch (error: Exception) {
                 if (firstSync) onMessage(context.getString(ru.rbarty.ymusence.R.string.library_sync_failed))
-            } finally {
-                busy = false
             }
             firstSync = false
-            delay(45_000)
+            delay(45_000L)
         }
     }
 
@@ -583,6 +812,14 @@ internal fun PersonalMediaLibraryScreen(
             fontSize = 12.sp,
             lineHeight = 18.sp
         )
+        Button(
+            onClick = onSearch,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+        ) {
+            Text(androidx.compose.ui.res.stringResource(ru.rbarty.ymusence.R.string.music_search_title), color = MaterialTheme.colorScheme.onSecondary)
+        }
         if (tracks.isNotEmpty()) {
             OutlinedTextField(
                 value = searchQuery,
