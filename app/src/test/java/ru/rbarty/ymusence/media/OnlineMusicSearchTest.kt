@@ -40,7 +40,10 @@ class OnlineMusicSearchTest {
         }
         pcm.flip()
         var analyzed: List<Float>? = null
-        FrequencyAnalyzer().feed(pcm, channels = 1, rate = sampleRate, floatPcm = false) { analyzed = it }
+        FrequencyAnalyzer().feed(pcm, channels = 1, rate = sampleRate, floatPcm = false) { positionUs, levels ->
+            assertTrue(positionUs in 0L..(samples * 1000000L / sampleRate))
+            analyzed = levels
+        }
 
         val levels = requireNotNull(analyzed)
         assertEquals(32, levels.size)
